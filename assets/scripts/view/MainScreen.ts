@@ -1,7 +1,7 @@
 import { EventTouch, Label, Mask, Node, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { BUILDINGS, BuildingDef, BuildingId } from '../config/buildings';
 import { HEAT, RANKS } from '../config/balance';
-import { BACKGROUND, HEAT_TRACK_BANDS, MAIN_LAYOUT, ROW_LAYOUT, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BACKGROUND, HEAT_TRACK_BANDS, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TABS, TEXT_STYLE } from '../config/mainLayout';
 import { NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC } from '../config/news';
 import { BUILDING_ICON, LOCKED_ICON } from '../config/slices';
 import { formatDuration, formatNumber } from '../core/format';
@@ -26,6 +26,7 @@ interface Row {
     price?: Label;
     button?: Sprite;
     buttonNode?: Node;
+    affordable?: boolean;
 }
 
 export class MainScreen {
@@ -49,6 +50,7 @@ export class MainScreen {
     private rows: Row[] = [];
     private rowsKey = '';
     private golden!: Node;
+    private sparks: Node[] = [];
     private floatLayer!: Node;
     private floats: Node[] = [];
 
@@ -89,9 +91,16 @@ export class MainScreen {
         addSprite(this.oven, 'stage-stall/oven_small');
         this.oven.active = this.game.state.run.buildings.oven > 0;
 
+        // Steam rises from behind the shaobing, so it is added first.
+        L.steams.forEach((r, i) => this.addSteam(this.at(r), i));
         this.shaobing = makeNode('Shaobing', this.root, this.at(L.shaobing));
         this.shaobingSprite = addSprite(this.shaobing, 'stage-stall/shaobing_main');
-        this.addSteam(this.shaobing);
+        this.sparks = [L.sparkLeft, L.sparkRight].map((r, i) => {
+            const n = makeNode(`Spark${i}`, this.root, this.at(r));
+            addSprite(n, 'fx/spark');
+            n.addComponent(UIOpacity).opacity = 0;
+            return n;
+        });
         this.shaobing.on(Node.EventType.TOUCH_START, () => this.onPress());
         this.shaobing.on(Node.EventType.TOUCH_END, () => this.onRelease());
         this.shaobing.on(Node.EventType.TOUCH_CANCEL, () => this.onRelease());
@@ -99,18 +108,15 @@ export class MainScreen {
         // HUD
         addSprite(makeNode('PillCoin', this.root, this.at(L.pillCoin)), 'ui/pill_coin');
         addSprite(makeNode('IconCoin', this.root, this.at(L.iconCoinHud)), 'ui/icon_coin');
-        const coinRect = this.at(L.pillCoin);
-        this.coinLabel = addLabel(makeNode('Coins', this.root, { x: coinRect.x + 64, y: coinRect.y, w: coinRect.w - 80, h: coinRect.h }), '0', TEXT_STYLE.hud);
+        this.coinLabel = addLabel(makeNode('Coins', this.root, this.at(L.coinText)), '0', TEXT_STYLE.hud);
         addSprite(makeNode('PillRate', this.root, this.at(L.pillRate)), 'ui/pill_rate');
-        this.rateLabel = addLabel(makeNode('Rate', this.root, this.inset(this.at(L.pillRate), 14)), '', TEXT_STYLE.hud);
+        this.rateLabel = addLabel(makeNode('Rate', this.root, this.at(L.rateText)), '', TEXT_STYLE.hud);
         addSprite(makeNode('BadgeRank', this.root, this.at(L.badgeRank)), 'ui/badge_rank');
-        const rankRect = this.at(L.badgeRank);
-        this.rankLabel = addLabel(makeNode('Rank', this.root, { x: rankRect.x + 82, y: rankRect.y, w: rankRect.w - 100, h: rankRect.h }), '', TEXT_STYLE.rank);
+        this.rankLabel = addLabel(makeNode('Rank', this.root, this.at(L.rankText)), '', TEXT_STYLE.rank);
 
         addSprite(makeNode('BarNews', this.root, this.at(L.barNews)), 'ui/bar_news');
         addSprite(makeNode('Megaphone', this.root, this.at(L.iconMegaphone)), 'ui/icon_megaphone');
-        const newsRect = this.at(L.barNews);
-        this.newsLabel = addLabel(makeNode('News', this.root, { x: newsRect.x + 110, y: newsRect.y, w: newsRect.w - 130, h: newsRect.h }), '', TEXT_STYLE.news);
+        this.newsLabel = addLabel(makeNode('News', this.root, this.at(L.newsText)), '', TEXT_STYLE.news, 'left');
 
         // Heat
         addLabel(makeNode('HeatCaption', this.root, this.at(L.heatCaption)), '火候', TEXT_STYLE.heatCaption);
@@ -124,10 +130,10 @@ export class MainScreen {
         addSprite(goalCard, 'ui/card_goal');
         onTap(goalCard, () => this.onGoalTap());
         addSprite(makeNode('IconTarget', this.root, this.at(L.iconTarget)), 'ui/icon_target');
-        this.goalText = addLabel(makeNode('GoalText', this.root, this.at(L.goalText)), '', TEXT_STYLE.goal);
+        this.goalText = addLabel(makeNode('GoalText', this.root, this.at(L.goalText)), '', TEXT_STYLE.goal, 'left');
         const track = this.at(L.progressTrack);
         addSprite(makeNode('ProgressTrack', this.root, track), 'ui/progress_track');
-        this.goalFill = makeNode('ProgressFill', this.root, track);
+        this.goalFill = makeNode('ProgressFill', this.root, this.at(L.progressFill));
         addSprite(this.goalFill, 'ui/progress_fill');
         this.goalProgressLabel = addLabel(makeNode('ProgressLabel', this.root, track), '', TEXT_STYLE.progress);
 
@@ -150,15 +156,16 @@ export class MainScreen {
 
         // Tab bar
         const tabbar = this.at(L.tabbar);
-        // Extend the bar down through the home-indicator band.
-        addSprite(makeNode('TabBar', this.root, { ...tabbar, h: tabbar.h + this.m.safeBottom + 40 }), 'ui/tabbar_bg');
+        // The art already covers M1's home-indicator band; extend it further
+        // when the device band is taller, so no sky shows under the bar.
+        const extra = Math.max(0, this.m.safeBottom - (MOCKUP.height - MOCKUP.bottomBandTop)) + 20;
+        addSprite(makeNode('TabBar', this.root, { ...tabbar, h: tabbar.h + extra }), 'ui/tabbar_bg');
         const tabIcons = ['ui/tab_facility', 'ui/tab_upgrade', 'ui/tab_collection', 'ui/tab_heritage'];
         L.tabs.forEach((t, i) => {
-            const r = this.at(t);
-            const tab = makeNode(`Tab${i}`, this.root, r);
+            const tab = makeNode(`Tab${i}`, this.root, this.at(t.button));
             addSprite(tab, i === 0 ? 'ui/tab_button_selected' : 'ui/tab_button');
-            addSprite(makeNode('Icon', tab, { x: r.w / 2 - 40, y: 6, w: 80, h: 70 }), tabIcons[i]);
-            addLabel(makeNode('Text', tab, { x: 0, y: r.h - 50, w: r.w, h: 40 }), TABS[i], TEXT_STYLE.tab);
+            addSprite(makeNode(`TabIcon${i}`, this.root, this.at(t.icon)), tabIcons[i]);
+            addLabel(makeNode(`TabText${i}`, this.root, this.at(t.text)), TABS[i], TEXT_STYLE.tab);
             if (i > 0) onTap(tab, () => this.toast(`${TABS[i]}即将开放`));
         });
 
@@ -171,25 +178,19 @@ export class MainScreen {
         this.floatLayer = makeNode('Floats', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
     }
 
-    private inset(r: Rect, d: number): Rect {
-        return { x: r.x + d, y: r.y, w: r.w - 2 * d, h: r.h };
-    }
-
-    private addSteam(target: Node): void {
-        const t = target.getComponent(UITransform)!;
-        for (let i = 0; i < 2; i++) {
-            const s = makeNode(`Steam${i}`, target, { x: t.width * (0.35 + i * 0.2), y: -40, w: 60, h: 90 });
-            addSprite(s, 'fx/steam');
-            const op = s.addComponent(UIOpacity);
-            const base = s.position.clone();
-            const loop = () => {
-                s.setPosition(base);
-                op.opacity = 0;
-                tween(op).delay(i * 0.9).to(0.6, { opacity: 180 }).to(1.2, { opacity: 0 }).start();
-                tween(s).delay(i * 0.9).by(1.8, { position: new Vec3(0, 70, 0) }).call(loop).start();
-            };
-            loop();
-        }
+    private addSteam(r: Rect, i: number): void {
+        const s = makeNode(`Steam${i}`, this.root, r);
+        addSprite(s, 'fx/steam');
+        const op = s.addComponent(UIOpacity);
+        const base = s.position.clone();
+        const loop = () => {
+            s.setPosition(base);
+            op.opacity = 0;
+            tween(op).to(0.6, { opacity: 200 }).to(1.2, { opacity: 0 }).start();
+            tween(s).by(1.8, { position: new Vec3(0, 70, 0) }).call(loop).start();
+        };
+        // Stagger the wisps so they do not pulse in unison.
+        tween(s).delay(i * 0.6).call(loop).start();
     }
 
     // ---- Input ----
@@ -213,7 +214,10 @@ export class MainScreen {
             return;
         }
         this.spawnFloat(`+${formatNumber(r.gain)}`, r.crit);
-        if (r.crit) Platform.vibrateShort();
+        if (r.crit) {
+            Platform.vibrateShort();
+            this.flashSparks();
+        }
     }
 
     private onBuy(id: BuildingId): void {
@@ -351,7 +355,11 @@ export class MainScreen {
             const cost = buildingCost(s, row.id, 1);
             row.count!.string = String(s.run.buildings[row.id]);
             row.price!.string = formatNumber(cost);
-            setSprite(row.button!, affordableCount(s, row.id, 1) > 0 ? 'ui/button_buy' : 'ui/button_buy_disabled');
+            const affordable = affordableCount(s, row.id, 1) > 0;
+            if (affordable !== row.affordable) {
+                row.affordable = affordable;
+                setSprite(row.button!, affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
+            }
         }
     }
 
@@ -386,10 +394,11 @@ export class MainScreen {
         if (locked) {
             const node = makeNode('Row_locked', this.listContent, rowRect(shown.length));
             addSprite(node, 'ui/card_row_locked');
-            const icon = addSprite(makeNode('Icon', node, ROW_LAYOUT.icon), LOCKED_ICON);
+            const icon = addSprite(makeNode('Icon', node, ROW_LAYOUT.lockedIcon), LOCKED_ICON);
             const name = addLabel(makeNode('Name', node, ROW_LAYOUT.name), '？？？', TEXT_STYLE.rowName);
+            addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
             const prev = BUILDINGS[BUILDINGS.indexOf(locked) - 1];
-            addLabel(makeNode('Hint', node, ROW_LAYOUT.lockedHint), prev ? `买下第一台${prev.name}后解锁` : '即将解锁', TEXT_STYLE.rowLocked);
+            addLabel(makeNode('Hint', node, ROW_LAYOUT.lockedHint), prev ? `买下第一台${prev.name}后解锁` : '即将解锁', TEXT_STYLE.rowLocked, 'left');
             this.rows.push({ id: 'locked', node, icon, name });
         }
         // Newly revealed buildings appear at the bottom: scroll there.
@@ -427,15 +436,25 @@ export class MainScreen {
         this.toastTimer = TOAST_SEC;
     }
 
+    private flashSparks(): void {
+        for (const n of this.sparks) {
+            const op = n.getComponent(UIOpacity)!;
+            tween(op).stop();
+            op.opacity = 255;
+            tween(op).delay(0.15).to(0.3, { opacity: 0 }).start();
+        }
+    }
+
     private spawnFloat(text: string, crit: boolean): void {
-        const origin = resolveRect(MAIN_LAYOUT.floatOrigin, this.m);
-        const x = origin.x - 140 + (Math.random() - 0.5) * 120;
-        const y = origin.y - 20 + (Math.random() - 0.5) * 40;
+        const origin = resolveRect(MAIN_LAYOUT.gainText, this.m);
+        // Start near M1's "+10" spot, jittered so rapid taps do not stack.
+        const x = origin.x - 60 + (Math.random() - 0.5) * 160;
+        const y = origin.y + (Math.random() - 0.5) * 50;
         let n = this.floats.length >= MAX_FLOATS ? this.floats.shift()! : null;
         if (n) {
             n.destroy();
         }
-        n = makeNode('Float', this.floatLayer, { x, y, w: 260, h: 70 });
+        n = makeNode('Float', this.floatLayer, { x, y, w: 260, h: 90 });
         addLabel(n, text, crit ? TEXT_STYLE.floatCrit : TEXT_STYLE.float);
         const op = n.addComponent(UIOpacity);
         this.floats.push(n);

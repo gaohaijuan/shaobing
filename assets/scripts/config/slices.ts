@@ -1,6 +1,6 @@
 // Runtime sprite list and nine-slice borders. Textures are exported at
-// TEXTURE_SCALE x their design size; borders are in texture pixels and get
-// refined from docs/work-log/main-screen-slices/slices.md.
+// TEXTURE_SCALE x their design size; borders are in texture pixels, taken
+// from docs/work-log/main-screen-slices/slices.md.
 
 export const TEXTURE_SCALE = 1.5;
 
@@ -14,20 +14,21 @@ export interface SliceBorder {
 const b = (top: number, bottom: number, left: number, right: number): SliceBorder => ({ top, bottom, left, right });
 
 export const SLICED: Record<string, SliceBorder> = {
-    'ui/pill_coin': b(30, 30, 60, 40),
-    'ui/pill_rate': b(30, 30, 40, 40),
-    'ui/badge_rank': b(30, 30, 110, 40),
-    'ui/bar_news': b(30, 30, 40, 40),
-    'ui/card_goal': b(40, 40, 40, 40),
-    'ui/progress_track': b(18, 18, 20, 20),
-    'ui/progress_fill': b(18, 18, 20, 20),
-    'ui/card_row': b(36, 36, 36, 36),
-    'ui/card_row_locked': b(36, 36, 36, 36),
-    'ui/button_buy': b(36, 36, 40, 40),
-    'ui/button_buy_disabled': b(36, 36, 40, 40),
-    'ui/tabbar_bg': b(60, 20, 40, 40),
-    'ui/tab_button': b(40, 40, 40, 40),
-    'ui/tab_button_selected': b(40, 40, 40, 40),
+    // From slices.md (design px, left/top/right/bottom) x TEXTURE_SCALE.
+    'ui/pill_coin': b(21, 21, 59, 53),
+    'ui/pill_rate': b(21, 21, 48, 48),
+    'ui/badge_rank': b(26, 26, 116, 48),
+    'ui/bar_news': b(20, 20, 47, 47),
+    'ui/card_goal': b(38, 38, 42, 42),
+    'ui/progress_track': b(0, 0, 24, 24),
+    'ui/progress_fill': b(0, 0, 24, 24),
+    'ui/card_row': b(32, 32, 39, 39),
+    'ui/card_row_locked': b(32, 32, 39, 39),
+    'ui/button_buy': b(24, 24, 50, 50),
+    'ui/button_buy_disabled': b(24, 24, 50, 50),
+    'ui/tabbar_bg': b(0, 0, 63, 63),
+    'ui/tab_button': b(53, 53, 57, 57),
+    'ui/tab_button_selected': b(53, 53, 57, 57),
 };
 
 export const FRAMES: readonly string[] = [

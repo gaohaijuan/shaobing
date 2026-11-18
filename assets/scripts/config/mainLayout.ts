@@ -1,7 +1,6 @@
-// Main screen layout, measured on the approved mock-up M1 and expressed in
-// design pixels (720 wide; M1 is 916 px wide, so 1 design px = 916/720 px).
-// y grows downward from M1's top edge. Placeholder values are Claude's own
-// estimates until main-screen-slices delivers layout.json.
+// Main screen layout, measured on the approved mock-up M1
+// (docs/work-log/main-screen-slices/layout.json) in design pixels: 720 wide,
+// y grows downward from M1's top edge.
 //
 // anchor 'top': follows the top safe inset (HUD and news bar).
 // anchor 'bottom': follows the bottom safe inset (everything else, including
@@ -17,84 +16,106 @@ export interface LayoutRect {
     anchor: Anchor;
 }
 
+export interface LocalRect {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
 export const MOCKUP = {
-    height: 1350,
+    height: 1349.6,
     // Bottom of the reserved notch/capsule band in M1.
-    topBandBottom: 144,
+    topBandBottom: 143.1,
     // Top of the reserved home-indicator band in M1.
-    bottomBandTop: 1289,
+    bottomBandTop: 1288.3,
 };
 
 // Background image in design pixels; its lower MOCKUP.height part lines up
 // with M1, the extra height above is sky for tall screens.
-export const BACKGROUND = { w: 720, h: 1560, mockupOffsetY: 1560 - 1350 };
+export const BACKGROUND = { w: 720, h: 1560, mockupOffsetY: 210.4 };
 
 const T = (x: number, y: number, w: number, h: number): LayoutRect => ({ x, y, w, h, anchor: 'top' });
 const B = (x: number, y: number, w: number, h: number): LayoutRect => ({ x, y, w, h, anchor: 'bottom' });
 
 export const MAIN_LAYOUT = {
-    pillCoin: T(27, 149, 209, 59),
-    iconCoinHud: T(24, 146, 64, 64),
-    pillRate: T(252, 151, 192, 55),
-    badgeRank: T(460, 147, 248, 61),
-    barNews: T(27, 222, 665, 54),
-    iconMegaphone: T(50, 219, 80, 58),
+    pillCoin: T(24.4, 149.3, 213, 58.2),
+    iconCoinHud: T(24.4, 146.2, 64.5, 62.9),
+    coinText: T(88.8, 149.3, 135, 58.2),
+    pillRate: T(251.5, 149.3, 194.9, 59),
+    rateText: T(265, 149.3, 168, 59),
+    badgeRank: T(458.3, 143.1, 253.1, 69.2),
+    rankText: T(536.9, 143.1, 154.8, 69.2),
+    barNews: T(25.2, 218.5, 671.3, 59),
+    iconMegaphone: T(51.9, 216.2, 85.7, 58.2),
+    newsText: T(158, 223.2, 519.6, 48.7),
 
-    stallCart: B(55, 279, 292, 224),
-    ovenSmall: B(366, 369, 145, 122),
-    shaobing: B(43, 503, 613, 240),
-    floatOrigin: B(609, 527, 0, 0),
-    heatCaption: B(320, 738, 80, 36),
-    heatTrack: B(47, 782, 625, 39),
-    heatPointer: B(342, 806, 38, 30),
+    stallCart: B(54.2, 279, 294, 227.9),
+    ovenSmall: B(365.5, 366.3, 145.4, 128.9),
+    shaobing: B(37.7, 506.2, 619.4, 269.6),
+    steams: [B(236.6, 444.9, 59, 83.3), B(332.5, 481.8, 56.6, 40.1), B(452, 490.5, 42.4, 49.5)],
+    sparkLeft: B(70, 522.7, 56.6, 59),
+    sparkRight: B(674.4, 486.6, 25.2, 40.9),
+    gainText: B(539.2, 492.1, 134.4, 73.9),
+    heatCaption: B(319.1, 738.9, 81.7, 36.9),
+    heatTrack: B(45.6, 776.6, 628.8, 52.7),
+    heatPointer: B(340.3, 805.7, 40.1, 34.6),
 
-    cardGoal: B(12, 845, 695, 102),
-    iconTarget: B(48, 851, 92, 90),
-    goalText: B(150, 856, 520, 40),
-    progressTrack: B(141, 906, 523, 28),
+    cardGoal: B(11.8, 843.4, 696.4, 105.3),
+    iconTarget: B(49.5, 842.6, 92.8, 89.6),
+    goalText: B(158, 850.5, 506.2, 51.9),
+    progressTrack: B(140.7, 905.5, 529, 31.4),
+    progressFill: B(140.7, 906.3, 529, 28.3),
 
     // Facility list viewport; rows are stacked inside it and scroll.
-    list: B(12, 957, 695, 167),
-    rowHeight: 80,
-    rowGap: 4,
+    list: B(11.8, 955, 696.4, 179),
+    rowHeight: 82,
+    rowGap: 2,
 
-    tabbar: B(0, 1137, 720, 152),
-    tabs: [B(28, 1150, 168, 125), B(204, 1150, 152, 125), B(366, 1150, 152, 125), B(528, 1150, 166, 125)],
+    tabbar: B(0, 1135.8, 720, 213.8),
+    tabs: [
+        { button: B(26.7, 1146.8, 170.6, 128.1), icon: B(59.7, 1153.9, 109.3, 73.9), text: B(60, 1228, 105, 34) },
+        { button: B(202.8, 1149.2, 158, 124.2), icon: B(242.9, 1153.9, 79.4, 66.8), text: B(230, 1227, 105, 34) },
+        { button: B(363.9, 1149.2, 161.9, 124.2), icon: B(389.1, 1160.2, 110.8, 64.5), text: B(393, 1227, 105, 34) },
+        { button: B(529, 1149.2, 169, 124.2), icon: B(566.7, 1154.7, 90.4, 71.5), text: B(561, 1227, 105, 34) },
+    ],
 };
 
-// Positions inside one facility row, relative to the row's top-left corner.
+// Positions inside one facility row, relative to the row's top-left corner
+// (row x = 11.8 and y = 956.6 in M1).
 export const ROW_LAYOUT = {
-    icon: { x: 30, y: 2, w: 100, h: 76 },
-    name: { x: 145, y: 0, w: 140, h: 80 },
-    divider1: { x: 290, y: 18, w: 3, h: 44 },
-    count: { x: 300, y: 0, w: 70, h: 80 },
-    divider2: { x: 375, y: 18, w: 3, h: 44 },
-    coin: { x: 390, y: 22, w: 38, h: 38 },
-    price: { x: 432, y: 0, w: 110, h: 80 },
-    button: { x: 534, y: 12, w: 146, h: 56 },
-    lockedHint: { x: 300, y: 0, w: 380, h: 80 },
-};
+    icon: { x: 35.4, y: 0, w: 99.8, h: 80.2 },
+    name: { x: 141.5, y: 11.8, w: 131.3, h: 56.6 },
+    divider1: { x: 279.8, y: 15.7, w: 3.9, h: 47.2 },
+    count: { x: 290, y: 11, w: 70, h: 57.4 },
+    divider2: { x: 368.6, y: 15.7, w: 3.9, h: 47.2 },
+    coin: { x: 385.1, y: 15.7, w: 48.7, h: 47.2 },
+    price: { x: 434.7, y: 12.6, w: 100, h: 53.5 },
+    button: { x: 534.5, y: 8.6, w: 148.6, h: 63.7 },
+    lockedIcon: { x: 53.4, y: 0.8, w: 71.5, h: 81 },
+    lockedHint: { x: 304.2, y: 14.2, w: 364.7, h: 57.4 },
+} satisfies Record<string, LocalRect>;
 
-// Text styles; colours are sampled from M1 and refined by layout.json.
+// Text styles sampled from M1 (layout.json "texts").
 export const TEXT_STYLE = {
-    hud: { size: 30, color: '#5A3416', bold: true },
-    rank: { size: 28, color: '#FFFFFF', bold: true, outline: '#B3261E', outlineWidth: 2 },
-    news: { size: 26, color: '#5A3416', bold: true },
-    heatCaption: { size: 30, color: '#4A2A10', bold: true },
-    goal: { size: 30, color: '#4A2A10', bold: true },
-    progress: { size: 20, color: '#FFFFFF', bold: true, outline: '#8A4A00', outlineWidth: 2 },
-    rowName: { size: 28, color: '#4A2A10', bold: true },
-    rowValue: { size: 30, color: '#4A2A10', bold: true },
-    rowLocked: { size: 26, color: '#7A6A5A', bold: true },
-    button: { size: 30, color: '#FFFFFF', bold: true, outline: '#1E7A2E', outlineWidth: 2 },
-    tab: { size: 28, color: '#4A2A10', bold: true },
-    float: { size: 44, color: '#FFD84A', bold: true, outline: '#8A4A00', outlineWidth: 3 },
-    floatCrit: { size: 56, color: '#FFB300', bold: true, outline: '#8A2A00', outlineWidth: 4 },
+    hud: { size: 29, color: '#522306', bold: true },
+    rank: { size: 25, color: '#FCF9F9', bold: true, outline: '#8E2515', outlineWidth: 2 },
+    news: { size: 27, color: '#532306', bold: true },
+    heatCaption: { size: 33, color: '#582505', bold: true, outline: '#FFF0DB', outlineWidth: 2 },
+    goal: { size: 32, color: '#502105', bold: true },
+    progress: { size: 23, color: '#F9F7F7', bold: true, outline: '#662600', outlineWidth: 2 },
+    rowName: { size: 30, color: '#512106', bold: true },
+    rowValue: { size: 30, color: '#4F2005', bold: true },
+    rowLocked: { size: 27, color: '#724B38', bold: true },
+    button: { size: 32, color: '#532104', bold: true },
+    tab: { size: 30, color: '#552705', bold: true },
+    float: { size: 60, color: '#FEE427', bold: true, outline: '#673000', outlineWidth: 4 },
+    floatCrit: { size: 76, color: '#FFB300', bold: true, outline: '#673000', outlineWidth: 5 },
 };
 
-// Where the art's three heat colours meet, as fractions of the track length.
+// Where the art's three heat colours meet, as fractions of the track sprite.
 // The logic zones (config/balance HEAT) are mapped onto these so the pointer
 // is inside the gold band exactly when taps crit.
-export const HEAT_TRACK_BANDS = { goldStart: 0.32, goldEnd: 0.69 };
+export const HEAT_TRACK_BANDS = { goldStart: 0.31625, goldEnd: 0.68375 };
 
 export const TABS = ['设施', '升级', '图鉴', '传承'] as const;

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p .",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.view.json",
     "sim": "vite-node --config vitest.config.ts ../sim/run.ts"
   },
   "devDependencies": {

@@ -1,0 +1,23 @@
+{
+  // Type-checks all game scripts against Cocos Creator 3.8.8 typings.
+  // tools/cc-types is a local, untracked copy of the editor's declarations
+  // (ask Codex for engine/bin/.declarations/cc.d.ts and engine/@types/).
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "lib": ["ES2020", "DOM"],
+    "types": []
+  },
+  "include": [
+    "../../assets/scripts/**/*.ts",
+    "../cc-types/cc.d.ts",
+    "../cc-types/cc.env.d.ts",
+    "../cc-types/cc.custom-macro.d.ts",
+    "../cc-types/types/**/*.d.ts"
+  ]
+}
