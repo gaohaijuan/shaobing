@@ -1,12 +1,5 @@
-// Every tunable number outside of building and upgrade tables lives here.
+// Every tunable number outside the item tables (config/items.ts) lives here.
 // Values are prototype targets checked by tools/sim; see docs/design/decisions.md.
-
-export const COST_GROWTH = 1.15;
-// Selling a building refunds nothing in v1; there is no sell action.
-
-export const CLICK = {
-    base: 1,
-};
 
 // Heat (火候): tapping raises heat, idling cools it. Taps inside the golden
 // zone crit; overheating burns the next taps until the cooldown ends.
@@ -67,6 +60,3 @@ export const RANKS: readonly { name: string; at: number }[] = [
     { name: '世界首富', at: 3e12 },
 ];
 export const TYCOON_AT = 3e12;
-
-export const BUILDING_MILESTONES = [10, 25, 50, 100, 150, 200];
-export const MILESTONE_COST_FACTOR = 3;

@@ -1,17 +1,20 @@
-import { BUILDING_IDS, BuildingId } from '../config/buildings';
+import { ITEMS, ItemId } from '../config/items';
 import { RouteId } from '../config/routes';
 
 // Save structure. Field names are persisted: never rename them, only add
 // fields and bump SAVE_VERSION with a migration in save.ts.
+// Version 2 (growth system v1.2) replaced building counts with item levels.
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface RunState {
     coins: number;
     earned: number;
     clicks: number;
-    buildings: Record<BuildingId, number>;
-    upgrades: string[];
+    // The owner's craft level; starts at 1.
+    tapLevel: number;
+    // Tool and staff levels; 0 means not acquired yet.
+    levels: Record<ItemId, number>;
     route: RouteId | null;
     startedAt: number;
 }
@@ -47,14 +50,14 @@ export interface GameState {
     lastActiveAt: number;
 }
 
-export function emptyBuildings(): Record<BuildingId, number> {
-    const b = {} as Record<BuildingId, number>;
-    for (const id of BUILDING_IDS) b[id] = 0;
-    return b;
+export function emptyLevels(): Record<ItemId, number> {
+    const l = {} as Record<ItemId, number>;
+    for (const i of ITEMS) l[i.id] = 0;
+    return l;
 }
 
 export function newRun(now: number, route: RouteId | null = null): RunState {
-    return { coins: 0, earned: 0, clicks: 0, buildings: emptyBuildings(), upgrades: [], route, startedAt: now };
+    return { coins: 0, earned: 0, clicks: 0, tapLevel: 1, levels: emptyLevels(), route, startedAt: now };
 }
 
 export function newPermanent(): PermanentState {

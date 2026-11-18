@@ -1,12 +1,11 @@
-import { BuildingId } from '../config/buildings';
+import { ItemId } from '../config/items';
 import { GOLDEN, HEAT, TYCOON_AT } from '../config/balance';
-import { upgradeDef, UPGRADES } from '../config/upgrades';
 import { perkDef } from '../config/perks';
 import { RouteId } from '../config/routes';
 import { unitOf } from './format';
 import {
-    availableUpgrades, buildingCost, computeRates, goldenDurationMult, goldenIntervalMult,
-    heatZone, isUpgradeUnlocked, offlineTerms, perkEffectsOf, prestigeOwed, rankIndex, Rates, upgradeCost,
+    computeRates, goldenDurationMult, goldenIntervalMult, heatZone, levelCost, offlineTerms,
+    perkEffectsOf, prestigeOwed, rankIndex, Rates, Target,
 } from './rules';
 import { Buff, GameState, newGame, newRun } from './state';
 
@@ -174,26 +173,13 @@ export class Game {
 
     // ---- Purchases ----
 
-    buyBuilding(id: BuildingId, qty = 1): boolean {
-        const cost = buildingCost(this.state, id, qty);
+    buyLevels(target: Target, qty = 1): boolean {
+        const cost = levelCost(this.state, target, qty);
         if (qty < 1 || cost > this.state.run.coins) return false;
         this.state.run.coins -= cost;
-        this.state.run.buildings[id] += qty;
+        if (target === 'tap') this.state.run.tapLevel += qty;
+        else this.state.run.levels[target] += qty;
         return true;
-    }
-
-    buyUpgrade(id: string): boolean {
-        const def = upgradeDef(id);
-        if (!def || this.state.run.upgrades.includes(id) || !isUpgradeUnlocked(this.state, def)) return false;
-        const cost = upgradeCost(this.state, def);
-        if (cost > this.state.run.coins) return false;
-        this.state.run.coins -= cost;
-        this.state.run.upgrades.push(id);
-        return true;
-    }
-
-    availableUpgrades() {
-        return availableUpgrades(this.state);
     }
 
     // ---- Golden shaobing ----
@@ -285,19 +271,17 @@ export class Game {
         perm.prestigeCount++;
         perm.lastRunEarned = this.state.run.earned;
 
-        const kept = perkEffectsOf(this.state, 'keepClickUpgrades').length > 0
-            ? this.state.run.upgrades.filter(id => {
-                const k = UPGRADES.find(u => u.id === id)?.effect.kind;
-                return k === 'click' || k === 'clickCps';
-            })
-            : [];
+        const keepShare = Math.max(0, ...perkEffectsOf(this.state, 'keepTapLevel').map(e => e.share));
+        const keptTap = Math.floor(this.state.run.tapLevel * keepShare);
         this.state.run = newRun(now, route);
-        this.state.run.upgrades = kept;
-        for (const e of perkEffectsOf(this.state, 'startBuildings')) {
-            for (const [id, n] of Object.entries(e.buildings)) {
-                this.state.run.buildings[id as BuildingId] += n ?? 0;
+        for (const e of perkEffectsOf(this.state, 'startLevels')) {
+            if (e.tap) this.state.run.tapLevel = Math.max(this.state.run.tapLevel, e.tap);
+            for (const [id, n] of Object.entries(e.items)) {
+                const key = id as ItemId;
+                this.state.run.levels[key] = Math.max(this.state.run.levels[key], n ?? 0);
             }
         }
+        this.state.run.tapLevel = Math.max(this.state.run.tapLevel, keptTap);
         for (const e of perkEffectsOf(this.state, 'startCoinsFrac')) {
             // Starting capital is a carry-over, not new sales: it does not count
             // toward lifetime earnings or recipe points.

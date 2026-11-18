@@ -1,12 +1,13 @@
-import { BUILDINGS, BuildingDef, BuildingId, buildingDef } from '../config/buildings';
-import { CLICK, COST_GROWTH, HEAT, MORNING_RUSH, OFFLINE, PRESTIGE, RANKS } from '../config/balance';
-import { UPGRADES, UpgradeDef, upgradeDef } from '../config/upgrades';
+import { BOND_MULT, BOND_TIERS, BONDS, BondDef, BREAKTHROUGH, ITEMS, ItemDef, ItemId, itemDef, LEVEL_GROWTH, STAFF, TAP, TOOLS } from '../config/items';
+import { HEAT, MORNING_RUSH, OFFLINE, PRESTIGE, RANKS } from '../config/balance';
 import { perkDef, PerkEffect } from '../config/perks';
 import { routeDef } from '../config/routes';
 import { GameState } from './state';
 
 // Pure production and price rules. Everything here derives from GameState;
-// nothing mutates it.
+// nothing mutates it (previews mutate a copy of one field and restore it).
+
+export type Target = ItemId | 'tap';
 
 export interface RateContext {
     now: number;
@@ -15,16 +16,43 @@ export interface RateContext {
 }
 
 export interface Rates {
-    // Steady production per second: buildings, upgrades, perks, route, prestige.
-    // Offline settlement uses only this.
+    // Steady production per second from tools and staff, with every permanent
+    // multiplier. Offline settlement uses only this.
     baseCps: number;
     // What the player sees online: base plus buffs and the morning rush.
     cps: number;
-    perBuilding: Record<BuildingId, number>;
+    perItem: Record<ItemId, number>;
     // Value of one ordinary tap before heat crits.
     click: number;
     morningRush: boolean;
 }
+
+// ---- Breakthroughs ----
+
+export function breakthroughMult(level: number): number {
+    if (level <= 0) return 0;
+    const b = BREAKTHROUGH;
+    let m = level >= b.first.level ? b.first.mult : 1;
+    m *= Math.pow(b.every25, Math.floor(level / 25));
+    m *= Math.pow(b.every100, Math.floor(level / 100));
+    m *= Math.pow(b.every500, Math.floor(level / 500));
+    m *= Math.pow(b.every1000, Math.floor(level / 1000));
+    return m;
+}
+
+// Number of breakthrough points at or below the level (10, 25, 50, 75, ...).
+export function breakthroughCount(level: number): number {
+    if (level < BREAKTHROUGH.first.level) return 0;
+    return 1 + Math.floor(level / 25);
+}
+
+// The next level that multiplies output, and by how much.
+export function nextBreakthrough(level: number): { level: number; mult: number } {
+    const next = level < BREAKTHROUGH.first.level ? BREAKTHROUGH.first.level : (Math.floor(level / 25) + 1) * 25;
+    return { level: next, mult: breakthroughMult(next) / breakthroughMult(next - 1) };
+}
+
+// ---- Modifiers ----
 
 function perkEffects(state: GameState): PerkEffect[] {
     const out: PerkEffect[] = [];
@@ -35,178 +63,218 @@ function perkEffects(state: GameState): PerkEffect[] {
     return out;
 }
 
-function ownedUpgrades(state: GameState): UpgradeDef[] {
-    const out: UpgradeDef[] = [];
-    for (const id of state.run.upgrades) {
-        const u = upgradeDef(id);
-        if (u) out.push(u);
+export function perkEffectsOf<K extends PerkEffect['kind']>(state: GameState, kind: K): Extract<PerkEffect, { kind: K }>[] {
+    return perkEffects(state).filter((e): e is Extract<PerkEffect, { kind: K }> => e.kind === kind);
+}
+
+// Signature bonus steps a staff member currently grants: one for being hired,
+// plus one per breakthrough reached.
+export function staffSteps(level: number): number {
+    return level > 0 ? 1 + breakthroughCount(level) : 0;
+}
+
+export function bondTier(state: GameState, bond: BondDef): number {
+    const lv = state.run.levels;
+    return BOND_TIERS.filter(t => lv[bond.staff] >= t && lv[bond.tool] >= t).length;
+}
+
+function bondMult(state: GameState, id: ItemId): number {
+    let m = 1;
+    for (const b of BONDS) {
+        if (b.staff === id || b.tool === id) m *= Math.pow(BOND_MULT, bondTier(state, b));
     }
-    return out;
+    return m;
+}
+
+interface Mods {
+    global: number;
+    tap: number;
+    staff: number;
+    tool: Record<string, number>;
+    crit: number;
+    offlineAdd: number;
+    golden: number;
+}
+
+function modifiers(state: GameState): Mods {
+    const route = routeDef(state.run.route);
+    const mods: Mods = {
+        global: 1 + state.perm.prestigeClaimed * PRESTIGE.cpsPerPoint,
+        tap: route?.tapMult ?? 1,
+        staff: route?.staffMult ?? 1,
+        tool: {},
+        crit: 0,
+        offlineAdd: 0,
+        golden: 1,
+    };
+    for (const t of TOOLS) mods.tool[t.id] = (t.tier && route?.tierMult[t.tier]) ?? 1;
+
+    for (const s of STAFF) {
+        const steps = staffSteps(state.run.levels[s.id]);
+        const b = s.bonus;
+        if (!b || steps === 0) continue;
+        const m = 1 + b.per * steps;
+        if (b.kind === 'tap') mods.tap *= m;
+        else if (b.kind === 'all') mods.global *= m;
+        else if (b.kind === 'staff') mods.staff *= m;
+        else if (b.kind === 'tools') {
+            for (const t of TOOLS) {
+                if (!b.targets || b.targets.includes(t.id as never)) mods.tool[t.id] *= m;
+            }
+        } else if (b.kind === 'crit') mods.crit += b.per * steps;
+        else if (b.kind === 'offline') mods.offlineAdd += b.per * steps;
+        else if (b.kind === 'golden') mods.golden *= m;
+    }
+    for (const e of perkEffects(state)) {
+        if (e.kind === 'global') mods.global *= e.mult;
+        else if (e.kind === 'tap') mods.tap *= e.mult;
+    }
+    return mods;
 }
 
 export function isMorningRush(hour: number): boolean {
     return hour >= MORNING_RUSH.startHour && hour < MORNING_RUSH.endHour;
 }
 
-export function prestigeMult(state: GameState): number {
-    return 1 + state.perm.prestigeClaimed * PRESTIGE.cpsPerPoint;
+export function tapCpsShare(tapLevel: number): number {
+    return TAP.cpsShareAt.filter(s => tapLevel >= s.level).reduce((a, s) => a + s.share, 0);
+}
+
+export function itemOutput(state: GameState, def: ItemDef, mods: Mods): number {
+    const level = state.run.levels[def.id];
+    if (level <= 0) return 0;
+    const lineMult = def.line === 'tool' ? mods.tool[def.id] : mods.staff;
+    return def.baseOut * level * breakthroughMult(level) * bondMult(state, def.id) * lineMult * mods.global;
 }
 
 export function computeRates(state: GameState, ctx: RateContext): Rates {
-    const upgrades = ownedUpgrades(state);
-    const perks = perkEffects(state);
-    const route = routeDef(state.run.route);
-    const counts = state.run.buildings;
-
-    let global = prestigeMult(state);
-    let clickMult = route ? route.clickMult : 1;
-    let clickCpsFrac = 0;
-    const buildingMult = {} as Record<BuildingId, number>;
-    for (const b of BUILDINGS) buildingMult[b.id] = route?.tierMult[b.tier] ?? 1;
-
-    for (const u of upgrades) {
-        const e = u.effect;
-        if (e.kind === 'building') buildingMult[e.target] *= e.mult;
-        else if (e.kind === 'click') clickMult *= e.mult;
-        else if (e.kind === 'clickCps') clickCpsFrac += e.frac;
-        else if (e.kind === 'global') global *= e.mult;
-        else if (e.kind === 'synergy') buildingMult[e.target] *= 1 + e.perSource * counts[e.source];
-    }
-    for (const e of perks) {
-        if (e.kind === 'global') global *= e.mult;
-        else if (e.kind === 'click') clickMult *= e.mult;
-    }
-
-    const perBuilding = {} as Record<BuildingId, number>;
+    const mods = modifiers(state);
+    const perItem = {} as Record<ItemId, number>;
     let baseCps = 0;
-    for (const b of BUILDINGS) {
-        const v = counts[b.id] * b.baseCps * buildingMult[b.id] * global;
-        perBuilding[b.id] = v;
+    for (const def of ITEMS) {
+        const v = itemOutput(state, def, mods);
+        perItem[def.id] = v;
         baseCps += v;
     }
 
     let online = 1;
+    let tapBuff = 1;
     for (const buff of state.buffs) {
-        if (buff.kind === 'frenzy' && buff.endsAt > ctx.now) online *= buff.mult;
+        if (buff.endsAt <= ctx.now) continue;
+        if (buff.kind === 'frenzy') online *= buff.mult;
+        else if (buff.kind === 'livestream') tapBuff *= buff.mult;
     }
     const morningRush = isMorningRush(ctx.hour);
     if (morningRush) online *= MORNING_RUSH.mult;
     const cps = baseCps * online;
 
-    let tapMult = 1;
-    for (const buff of state.buffs) {
-        if (buff.kind === 'livestream' && buff.endsAt > ctx.now) tapMult *= buff.mult;
-    }
+    const L = state.run.tapLevel;
+    const ownTap = TAP.basePerLevel * L * breakthroughMult(L) * mods.tap * mods.global;
     // Frenzy and the morning rush scale taps too ("all production").
-    const click = (CLICK.base * clickMult + baseCps * clickCpsFrac) * tapMult * online;
+    const click = (ownTap + baseCps * tapCpsShare(L)) * tapBuff * online;
 
-    return { baseCps, cps, perBuilding, click, morningRush };
+    return { baseCps, cps, perItem, click, morningRush };
 }
 
-export function buildingCostMult(state: GameState): number {
-    let mult = routeDef(state.run.route)?.buildingCostMult ?? 1;
-    for (const e of perkEffects(state)) {
-        if (e.kind === 'buildingCost') mult *= e.mult;
-    }
+// ---- Prices ----
+
+export function levelCostMult(state: GameState): number {
+    let mult = routeDef(state.run.route)?.levelCostMult ?? 1;
+    for (const e of perkEffectsOf(state, 'levelCost')) mult *= e.mult;
     return mult;
 }
 
-// Price of buying `qty` more of a building, as a geometric series.
-export function buildingCost(state: GameState, id: BuildingId, qty = 1): number {
-    const def = buildingDef(id);
-    const owned = state.run.buildings[id];
-    const first = def.baseCost * Math.pow(COST_GROWTH, owned);
-    const series = (Math.pow(COST_GROWTH, qty) - 1) / (COST_GROWTH - 1);
-    return Math.ceil(first * series * buildingCostMult(state));
+export function currentLevel(state: GameState, target: Target): number {
+    return target === 'tap' ? state.run.tapLevel : state.run.levels[target];
 }
 
-// How many can be bought right now, capped at `limit`.
-export function affordableCount(state: GameState, id: BuildingId, limit: number): number {
+// Price of `qty` more levels, as a geometric series from the current level.
+export function levelCost(state: GameState, target: Target, qty = 1): number {
+    const base = target === 'tap' ? TAP.baseCost : itemDef(target).baseCost;
+    // Craft starts at level 1 for free, so its price index is one behind.
+    const index = target === 'tap' ? state.run.tapLevel - 1 : state.run.levels[target];
+    const growth = target === 'tap' ? TAP.growth : LEVEL_GROWTH;
+    const first = base * Math.pow(growth, index);
+    const series = (Math.pow(growth, qty) - 1) / (growth - 1);
+    return Math.ceil(first * series * levelCostMult(state));
+}
+
+// How many levels can be bought right now, capped at `limit`.
+export function affordableLevels(state: GameState, target: Target, limit: number): number {
     let n = 0;
-    while (n < limit && buildingCost(state, id, n + 1) <= state.run.coins) n++;
+    while (n < limit && levelCost(state, target, n + 1) <= state.run.coins) n++;
     return n;
 }
 
-export function upgradeCost(state: GameState, def: UpgradeDef): number {
-    let mult = 1;
-    for (const u of ownedUpgrades(state)) {
-        if (u.effect.kind === 'upgradeCost') mult *= u.effect.mult;
-    }
-    return Math.ceil(def.cost * mult);
-}
+// ---- Visibility ----
 
-export function isUpgradeUnlocked(state: GameState, def: UpgradeDef): boolean {
-    const u = def.unlock;
-    if (u.kind === 'earned') return state.run.earned >= u.amount;
-    if (state.run.buildings[u.building] < u.count) return false;
-    return !u.also || state.run.buildings[u.also.building] >= u.also.count;
-}
-
-export function availableUpgrades(state: GameState): UpgradeDef[] {
-    const owned = new Set(state.run.upgrades);
-    return UPGRADES.filter(u => !owned.has(u.id) && isUpgradeUnlocked(state, u));
-}
-
-// A building shows up (name and price) once the run has earned a share of its
-// price, or the route reveals its tier. Post-tycoon buildings wait for the title.
-export function isBuildingVisible(state: GameState, def: BuildingDef): boolean {
+// The first item of each line is always listed; each later one appears once
+// the previous one in its line is acquired. Post-tycoon items wait for the title.
+export function isItemVisible(state: GameState, def: ItemDef): boolean {
     if (def.afterTycoon && state.perm.tycoonAt === null) return false;
-    if (state.run.buildings[def.id] > 0) return true;
-    if (routeDef(state.run.route)?.revealTiers.includes(def.tier)) return true;
-    const index = BUILDINGS.indexOf(def);
-    if (index === 0) return true;
-    // Silhouette rule: visible when the previous one is owned.
-    return state.run.buildings[BUILDINGS[index - 1].id] > 0;
+    if (state.run.levels[def.id] > 0) return true;
+    if (def.tier && routeDef(state.run.route)?.revealTiers.includes(def.tier)) return true;
+    const line = def.line === 'tool' ? TOOLS : STAFF;
+    const index = line.indexOf(def);
+    return index === 0 || state.run.levels[line[index - 1].id] > 0;
 }
+
+// ---- Previews ----
+
+// Rates as they would be after buying `qty` levels of the target.
+export function previewRates(state: GameState, ctx: RateContext, target: Target, qty = 1): Rates {
+    if (target === 'tap') {
+        const before = state.run.tapLevel;
+        state.run.tapLevel = before + qty;
+        try {
+            return computeRates(state, ctx);
+        } finally {
+            state.run.tapLevel = before;
+        }
+    }
+    const before = state.run.levels[target];
+    state.run.levels[target] = before + qty;
+    try {
+        return computeRates(state, ctx);
+    } finally {
+        state.run.levels[target] = before;
+    }
+}
+
+// ---- Other derived values ----
 
 export function heatZone(state: GameState): { min: number; max: number; crit: number } {
     let min = HEAT.goldenMin;
     let max = HEAT.goldenMax;
-    let crit = HEAT.critMult;
-    for (const e of perkEffects(state)) {
-        if (e.kind === 'heatZone') {
-            min -= e.widen / 2;
-            max += e.widen / 2;
-            crit = Math.max(crit, e.critMult);
-        }
+    let crit = HEAT.critMult + modifiers(state).crit;
+    for (const e of perkEffectsOf(state, 'heatZone')) {
+        min -= e.widen / 2;
+        max += e.widen / 2;
+        crit += e.critAdd;
     }
     return { min, max: Math.min(max, HEAT.burnAt - 0.02), crit };
 }
 
 export function goldenIntervalMult(state: GameState): number {
     let mult = routeDef(state.run.route)?.goldenIntervalMult ?? 1;
-    for (const e of perkEffects(state)) {
-        if (e.kind === 'goldenInterval') mult *= e.mult;
-    }
+    for (const e of perkEffectsOf(state, 'goldenInterval')) mult *= e.mult;
     return mult;
 }
 
 export function goldenDurationMult(state: GameState): number {
-    let mult = 1;
-    for (const e of perkEffects(state)) {
-        if (e.kind === 'goldenDuration') mult *= e.mult;
-    }
+    let mult = modifiers(state).golden;
+    for (const e of perkEffectsOf(state, 'goldenDuration')) mult *= e.mult;
     return mult;
 }
 
 export function offlineTerms(state: GameState): { rate: number; capHours: number } {
     let rate = OFFLINE.baseRate;
     let capHours = OFFLINE.baseCapHours;
-    for (const e of perkEffects(state)) {
-        if (e.kind === 'offline') {
-            if (e.rate !== undefined) rate = Math.max(rate, e.rate);
-            if (e.capHours !== undefined) capHours = Math.max(capHours, e.capHours);
-        }
+    for (const e of perkEffectsOf(state, 'offline')) {
+        if (e.rate !== undefined) rate = Math.max(rate, e.rate);
+        if (e.capHours !== undefined) capHours = Math.max(capHours, e.capHours);
     }
-    return { rate, capHours };
-}
-
-export function hasPerkEffect(state: GameState, kind: PerkEffect['kind']): boolean {
-    return perkEffects(state).some(e => e.kind === kind);
-}
-
-export function perkEffectsOf<K extends PerkEffect['kind']>(state: GameState, kind: K): Extract<PerkEffect, { kind: K }>[] {
-    return perkEffects(state).filter((e): e is Extract<PerkEffect, { kind: K }> => e.kind === kind);
+    return { rate: Math.min(1, rate + modifiers(state).offlineAdd), capHours };
 }
 
 export function rankIndex(lifetimeEarned: number): number {

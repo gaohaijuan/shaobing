@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { heatToTrack, resolveRect } from '../../assets/scripts/core/layout';
 import { currentGoal } from '../../assets/scripts/core/goal';
+import { buildPanel } from '../../assets/scripts/core/panel';
 import { MAIN_LAYOUT, MOCKUP } from '../../assets/scripts/config/mainLayout';
 import { Game } from '../../assets/scripts/core/game';
 
@@ -41,17 +42,73 @@ describe('layout', () => {
 });
 
 describe('goal card', () => {
-    it('walks from first purchase to milestone to upgrade', () => {
+    it('points at the cheapest upcoming breakthrough', () => {
         const g = new Game({ now: 0, hourOf: () => 12 });
-        expect(currentGoal(g.state)?.kind).toBe('unlock');
-        g.state.run.buildings.oven = 8;
+        const first = currentGoal(g.state)!;
+        expect(first.target).toBe('tap');
+        expect(first.text).toBe('老板手艺升到Lv.10突破：点击产量×2');
+        g.state.run.levels.oven = 8;
+        g.state.run.tapLevel = 20;
         const m = currentGoal(g.state)!;
-        expect(m.kind).toBe('milestone');
-        expect(m.text).toBe('再买2台小烤炉，产量翻倍');
-        expect(m.label).toBe('8/10');
-        g.state.run.buildings.oven = 10;
-        const u = currentGoal(g.state)!;
-        expect(u.kind).toBe('upgrade');
-        expect(u.kind === 'upgrade' && u.upgrade.id).toBe('oven_m10');
+        expect(m.target).toBe('oven');
+        expect(m.label).toBe('Lv.8/10');
+        expect(m.text).toBe('小烤炉升到Lv.10突破：产量×2');
+    });
+});
+
+describe('upgrade panels', () => {
+    const ctx = { now: 0, hour: 12 };
+
+    it('shows craft efficiency now and after the next level', () => {
+        const g = new Game({ now: 0, hourOf: () => 12 });
+        const p = buildPanel(g.state, ctx, 'craft', g.rates(0));
+        expect(p.rows).toHaveLength(1);
+        expect(p.rows[0]).toMatchObject({ target: 'tap', level: 1, now: '每次点击 1', next: '升级后 2', breakthrough: false });
+        g.state.run.tapLevel = 9;
+        const q = buildPanel(g.state, ctx, 'craft', g.rates(0)).rows[0];
+        expect(q.next).toBe('突破！20（×2）');
+        expect(q.breakthrough).toBe(true);
+    });
+
+    it('lists tools with a locked silhouette for the next one', () => {
+        const g = new Game({ now: 0, hourOf: () => 12 });
+        let p = buildPanel(g.state, ctx, 'tools', g.rates(0));
+        expect(p.rows.map(r => r.target)).toEqual(['oven']);
+        expect(p.rows[0].next).toBe('获得后 0.2');
+        expect(p.locked?.hint).toBe('小烤炉升到Lv.1后出现');
+        g.state.run.levels.oven = 9;
+        p = buildPanel(g.state, ctx, 'tools', g.rates(0));
+        expect(p.rows[0].now).toBe('每秒 1.8');
+        expect(p.rows[0].next).toBe('突破！4（×2）');
+        expect(p.rows[0].extra).toBe('羁绊：学徒Lv.25×2');
+        expect(p.rows.map(r => r.target)).toEqual(['oven', 'doubleOven']);
+    });
+
+    it('keeps every row line short enough for the efficiency column', () => {
+        // ~240 px at 19 px: CJK counts 1, ASCII about 0.6.
+        const width = (t: string) => [...t].reduce((w, c) => w + (c.charCodeAt(0) < 128 ? 0.6 : 1), 0);
+        const g = new Game({ now: 0, hourOf: () => 12 });
+        for (const lvl of [0, 9, 24, 99, 499]) {
+            for (const id of Object.keys(g.state.run.levels) as (keyof typeof g.state.run.levels)[]) g.state.run.levels[id] = lvl;
+            g.state.run.tapLevel = Math.max(1, lvl);
+            g.state.perm.tycoonAt = 1;
+            for (const tab of ['craft', 'tools', 'staff'] as const) {
+                for (const r of buildPanel(g.state, ctx, tab, g.rates(0)).rows) {
+                    for (const line of [r.now, r.next, r.extra]) expect(width(line), `${r.name} Lv.${lvl}: ${line}`).toBeLessThanOrEqual(12.5);
+                }
+            }
+        }
+    });
+
+    it('shows how the staff bonus grows', () => {
+        const g = new Game({ now: 0, hourOf: () => 12 });
+        let row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
+        expect(row.extra).toBe('点击→×1.5');
+        g.state.run.levels.apprentice = 5;
+        row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
+        expect(row.extra).toBe('点击×1.5，Lv.10再升');
+        g.state.run.levels.apprentice = 9;
+        row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
+        expect(row.extra).toBe('点击×1.5→×2');
     });
 });

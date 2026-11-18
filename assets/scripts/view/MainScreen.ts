@@ -1,15 +1,15 @@
-import { EventTouch, Label, Mask, Node, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
-import { BUILDINGS, BuildingDef, BuildingId } from '../config/buildings';
+import { EventTouch, Label, Mask, Node, RichText, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { HEAT, RANKS } from '../config/balance';
-import { BACKGROUND, HEAT_TRACK_BANDS, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BACKGROUND, EFFECT_COLORS, HEAT_TRACK_BANDS, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import { NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC } from '../config/news';
-import { BUILDING_ICON, LOCKED_ICON } from '../config/slices';
+import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
 import { formatDuration, formatNumber } from '../core/format';
 import { Game, GameEvent, GoldenOutcome, OfflineReport } from '../core/game';
 import { currentGoal } from '../core/goal';
 import { heatToTrack, resolveRect, ScreenMetrics } from '../core/layout';
-import { affordableCount, buildingCost, heatZone, isBuildingVisible, rankIndex } from '../core/rules';
-import { addLabel, addSprite, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
+import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab } from '../core/panel';
+import { affordableLevels, currentLevel, heatZone, nextBreakthrough, rankIndex, Target } from '../core/rules';
+import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
 
 // Taps shorter than this are single taps; longer presses start "hold to bake".
@@ -19,17 +19,19 @@ const TOAST_SEC = 4;
 const MAX_QUEUED_TOASTS = 4;
 const OFFLINE_REPORT_MIN_SEC = 60;
 const FLOAT_W = 260;
+// Holding an upgrade button repeats after this delay, then every interval.
+const REPEAT_AFTER_MS = 400;
+const REPEAT_EVERY_MS = 110;
+const PANEL_TABS: readonly PanelTab[] = ['craft', 'tools', 'staff'];
 
 interface Row {
-    id: BuildingId | 'locked';
-    node: Node;
-    icon: Sprite;
-    name: Label;
-    count?: Label;
-    price?: Label;
-    button?: Sprite;
-    buttonNode?: Node;
+    target: Target;
+    level: Label;
+    effect: RichText;
+    cost: Label;
+    button: Sprite;
     affordable?: boolean;
+    shown?: string;
 }
 
 export class MainScreen {
@@ -52,6 +54,10 @@ export class MainScreen {
     private listHeight = 0;
     private rows: Row[] = [];
     private rowsKey = '';
+    private tab = 0;
+    private tabButtons: Sprite[] = [];
+    private repeatTarget: Target | null = null;
+    private repeatAt = 0;
     private golden!: Node;
     private sparks: Node[] = [];
     private floatLayer!: Node;
@@ -93,7 +99,7 @@ export class MainScreen {
         addSprite(makeNode('StallCart', this.root, this.at(L.stallCart)), 'stage-stall/stall_cart');
         this.oven = makeNode('Oven', this.root, this.at(L.ovenSmall));
         addSprite(this.oven, 'stage-stall/oven_small');
-        this.oven.active = this.game.state.run.buildings.oven > 0;
+        this.oven.active = this.game.state.run.levels.oven > 0;
 
         // Steam rises from behind the shaobing, so it is added first.
         L.steams.forEach((r, i) => this.addSteam(this.at(r), i));
@@ -164,13 +170,12 @@ export class MainScreen {
         // when the device band is taller, so no sky shows under the bar.
         const extra = Math.max(0, this.m.safeBottom - (MOCKUP.height - MOCKUP.bottomBandTop)) + 20;
         addSprite(makeNode('TabBar', this.root, { ...tabbar, h: tabbar.h + extra }), 'ui/tabbar_bg');
-        const tabIcons = ['ui/tab_facility', 'ui/tab_upgrade', 'ui/tab_collection', 'ui/tab_heritage'];
         L.tabs.forEach((t, i) => {
             const tab = makeNode(`Tab${i}`, this.root, this.at(t.button));
-            addSprite(tab, i === 0 ? 'ui/tab_button_selected' : 'ui/tab_button');
-            addSprite(makeNode(`TabIcon${i}`, this.root, this.at(t.icon)), tabIcons[i]);
+            this.tabButtons.push(addSprite(tab, i === this.tab ? 'ui/tab_button_selected' : 'ui/tab_button'));
+            addSprite(makeNode(`TabIcon${i}`, this.root, this.at(t.icon)), TAB_ICONS[i]);
             addLabel(makeNode(`TabText${i}`, this.root, this.at(t.text)), TABS[i], TEXT_STYLE.tab);
-            if (i > 0) onTap(tab, () => this.toast(`${TABS[i]}即将开放`, 'now'));
+            onTap(tab, () => this.selectTab(i));
         });
 
         // Golden shaobing (placeholder visual until its own art is approved).
@@ -224,23 +229,59 @@ export class MainScreen {
         }
     }
 
-    private onBuy(id: BuildingId): void {
-        if (this.dragged) return;
-        const firstOven = id === 'oven' && this.game.state.run.buildings.oven === 0;
-        if (!this.game.buyBuilding(id, 1)) return;
-        if (firstOven) {
-            this.oven.active = true;
-            this.oven.setScale(0.2, 0.2, 1);
-            tween(this.oven).to(0.25, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: ONE }).start();
-            this.toast(NEWS_EVENTS.firstOven, 'now');
+    private selectTab(i: number): void {
+        if (i >= PANEL_TABS.length) {
+            this.toast(`${TABS[i]}即将开放`, 'now');
+            return;
         }
+        if (i === this.tab) return;
+        this.tabButtons.forEach((b, k) => setSprite(b, k === i ? 'ui/tab_button_selected' : 'ui/tab_button'));
+        this.tab = i;
+        this.listOffset = 0;
+        this.rowsKey = '';
+    }
+
+    // Buys up to `qty` levels (fewer if coins run out) and celebrates any
+    // breakthrough crossed. Returns how many levels were bought.
+    private upgrade(target: Target, qty: number): number {
+        const n = affordableLevels(this.game.state, target, qty);
+        if (n === 0) return 0;
+        const before = currentLevel(this.game.state, target);
+        this.game.buyLevels(target, n);
+        if (target === 'oven' && before === 0) this.showOven();
+        if (breakthroughsCrossed(before, before + n) > 0) {
+            const row = this.panel().rows.find(r => r.target === target);
+            const mult = nextBreakthrough(before).mult;
+            const what = target === 'tap' ? '点击产量' : '产量';
+            this.toast(`${row?.name ?? ''}突破到Lv.${before + n}！${what}×${mult}`, 'now');
+            this.flashSparks();
+            Platform.vibrateShort();
+        }
+        return n;
+    }
+
+    private showOven(): void {
+        this.oven.active = true;
+        this.oven.setScale(0.2, 0.2, 1);
+        tween(this.oven).to(0.25, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: ONE }).start();
+        this.toast(NEWS_EVENTS.firstOven, 'now');
+    }
+
+    private onUpgradePress(target: Target): void {
+        this.repeatTarget = target;
+        this.repeatAt = Platform.now() + REPEAT_AFTER_MS;
+    }
+
+    private onUpgradeRelease(target: Target, cancelled: boolean): void {
+        const wasRepeating = this.repeatTarget === target && Platform.now() >= this.repeatAt;
+        this.repeatTarget = null;
+        // A plain tap buys one level; a hold already bought while held.
+        if (!cancelled && !wasRepeating && !this.dragged) this.upgrade(target, 1);
     }
 
     private onGoalTap(): void {
         const goal = currentGoal(this.game.state);
-        if (goal?.kind === 'upgrade' && goal.ready && this.game.buyUpgrade(goal.upgrade.id)) {
-            this.toast(`已购买「${goal.upgrade.name}」：${goal.upgrade.desc}`, 'now');
-        }
+        if (goal) this.upgrade(goal.target, goal.atLevel - goal.level);
     }
 
     private onGoldenTap(): void {
@@ -261,6 +302,10 @@ export class MainScreen {
         const now = Platform.now();
         if (this.pressAt !== null && !this.holding && now - this.pressAt >= HOLD_AFTER_MS) this.holding = true;
         if (this.holding) this.game.hold(now, dt);
+        if (this.repeatTarget !== null && now >= this.repeatAt) {
+            if (this.dragged || this.upgrade(this.repeatTarget, 1) === 0) this.repeatTarget = null;
+            this.repeatAt = now + REPEAT_EVERY_MS;
+        }
         this.game.tick(now);
         for (const e of this.game.drainEvents()) this.onEvent(e);
 
@@ -347,72 +392,77 @@ export class MainScreen {
         }
     }
 
-    // Rows: every visible building in order, then one silhouette for the next.
-    private visibleBuildings(): { shown: BuildingDef[]; locked: BuildingDef | null } {
-        const s = this.game.state;
-        const shown = BUILDINGS.filter(b => isBuildingVisible(s, b));
-        const locked = BUILDINGS.find(b => !shown.includes(b) && !(b.afterTycoon && s.perm.tycoonAt === null)) ?? null;
-        return { shown, locked };
+    private panel(): Panel {
+        const now = Platform.now();
+        return buildPanel(this.game.state, { now, hour: new Date(now).getHours() }, PANEL_TABS[this.tab], this.game.rates(now));
     }
 
     private refreshRows(): void {
-        const { shown, locked } = this.visibleBuildings();
-        const key = shown.map(b => b.id).join(',') + '|' + (locked?.id ?? '');
-        if (key !== this.rowsKey) this.rebuildRows(shown, locked, key);
+        const panel = this.panel();
+        const key = `${this.tab}|${panel.rows.map(r => r.target).join(',')}|${panel.locked?.hint ?? ''}`;
+        if (key !== this.rowsKey) this.rebuildRows(panel, key);
 
-        const s = this.game.state;
-        for (const row of this.rows) {
-            if (row.id === 'locked') continue;
-            const cost = buildingCost(s, row.id, 1);
-            row.count!.string = String(s.run.buildings[row.id]);
-            row.price!.string = formatNumber(cost);
-            const affordable = affordableCount(s, row.id, 1) > 0;
-            if (affordable !== row.affordable) {
-                row.affordable = affordable;
-                setSprite(row.button!, affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
+        panel.rows.forEach((r, i) => {
+            const row = this.rows[i];
+            row.level.string = r.level > 0 ? `Lv.${r.level}` : '未获得';
+            row.cost.string = formatNumber(r.cost);
+            const text = this.effectText(r);
+            if (text !== row.shown) {
+                row.shown = text;
+                row.effect.string = text;
             }
-        }
+            if (r.affordable !== row.affordable) {
+                row.affordable = r.affordable;
+                setSprite(row.button, r.affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
+            }
+        });
     }
 
-    private rebuildRows(shown: BuildingDef[], locked: BuildingDef | null, key: string): void {
-        const grew = this.rows.length > 0 && key.split('|')[0].length > this.rowsKey.split('|')[0].length;
+    private effectText(r: PanelRow): string {
+        const next = colored(r.next, r.breakthrough ? EFFECT_COLORS.breakthrough : EFFECT_COLORS.next);
+        const extra = r.extra ? `\n${colored(r.extra, EFFECT_COLORS.extra)}` : '';
+        return `${r.now}\n${next}${extra}`;
+    }
+
+    private rebuildRows(panel: Panel, key: string): void {
+        const grew = this.rowsKey.startsWith(`${this.tab}|`) && panel.rows.length > this.rows.length;
         this.listContent.removeAllChildren();
         this.rows = [];
         this.rowsKey = key;
         const L = MAIN_LAYOUT;
-        const count = shown.length + (locked ? 1 : 0);
+        const count = panel.rows.length + (panel.locked ? 1 : 0);
         const contentH = Math.max(this.listHeight, count * (L.rowHeight + L.rowGap));
         const listW = this.listContent.getComponent(UITransform)!.width;
         placeNode(this.listContent, { x: 0, y: 0, w: listW, h: contentH });
 
         const rowRect = (i: number): Rect => ({ x: 0, y: i * (L.rowHeight + L.rowGap), w: listW, h: L.rowHeight });
-        shown.forEach((b, i) => {
-            const node = makeNode(`Row_${b.id}`, this.listContent, rowRect(i));
+        panel.rows.forEach((r, i) => {
+            const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(i));
             addSprite(node, 'ui/card_row');
-            const icon = addSprite(makeNode('Icon', node, ROW_LAYOUT.icon), BUILDING_ICON[b.id] ?? LOCKED_ICON);
-            const name = addLabel(makeNode('Name', node, ROW_LAYOUT.name), b.name, TEXT_STYLE.rowName);
+            addSprite(makeNode('Icon', node, ROW_LAYOUT.icon), ITEM_ICON[r.target] ?? LOCKED_ICON);
+            addLabel(makeNode('Name', node, ROW_LAYOUT.name), r.name, TEXT_STYLE.rowName);
+            const level = addLabel(makeNode('Level', node, ROW_LAYOUT.level), '', TEXT_STYLE.rowLevel);
             addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
-            const countL = addLabel(makeNode('Count', node, ROW_LAYOUT.count), '0', TEXT_STYLE.rowValue);
-            addSprite(makeNode('Div2', node, ROW_LAYOUT.divider2), 'ui/divider');
-            addSprite(makeNode('Coin', node, ROW_LAYOUT.coin), 'ui/icon_coin');
-            const price = addLabel(makeNode('Price', node, ROW_LAYOUT.price), '', TEXT_STYLE.rowValue, 'left');
-            const buttonNode = makeNode('Buy', node, ROW_LAYOUT.button);
+            const effect = addRichText(makeNode('Effect', node, ROW_LAYOUT.effect), TEXT_STYLE.effect);
+            const buttonNode = makeNode('Upgrade', node, ROW_LAYOUT.button);
             const button = addSprite(buttonNode, 'ui/button_buy');
-            addLabel(makeNode('Text', buttonNode, { x: 0, y: 0, w: ROW_LAYOUT.button.w, h: ROW_LAYOUT.button.h }), '购买', TEXT_STYLE.button);
-            onTap(buttonNode, () => this.onBuy(b.id));
-            this.rows.push({ id: b.id, node, icon, name, count: countL, price, button, buttonNode });
+            addLabel(makeNode('Title', buttonNode, ROW_LAYOUT.buttonTitle), r.level > 0 ? '升级' : '获得', TEXT_STYLE.buttonTitle);
+            addSprite(makeNode('Coin', buttonNode, ROW_LAYOUT.buttonCoin), 'ui/icon_coin');
+            const cost = addLabel(makeNode('Cost', buttonNode, ROW_LAYOUT.buttonCost), '', TEXT_STYLE.buttonCost, 'left');
+            buttonNode.on(Node.EventType.TOUCH_START, () => this.onUpgradePress(r.target));
+            buttonNode.on(Node.EventType.TOUCH_END, () => this.onUpgradeRelease(r.target, false));
+            buttonNode.on(Node.EventType.TOUCH_CANCEL, () => this.onUpgradeRelease(r.target, true));
+            this.rows.push({ target: r.target, level, effect, cost, button });
         });
-        if (locked) {
-            const node = makeNode('Row_locked', this.listContent, rowRect(shown.length));
+        if (panel.locked) {
+            const node = makeNode('Row_locked', this.listContent, rowRect(panel.rows.length));
             addSprite(node, 'ui/card_row_locked');
-            const icon = addSprite(makeNode('Icon', node, ROW_LAYOUT.lockedIcon), LOCKED_ICON);
-            const name = addLabel(makeNode('Name', node, ROW_LAYOUT.name), '？？？', TEXT_STYLE.rowName);
+            addSprite(makeNode('Icon', node, ROW_LAYOUT.lockedIcon), LOCKED_ICON);
+            addLabel(makeNode('Name', node, { ...ROW_LAYOUT.name, h: 66 }), panel.locked.name, TEXT_STYLE.rowName);
             addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
-            const prev = BUILDINGS[BUILDINGS.indexOf(locked) - 1];
-            addLabel(makeNode('Hint', node, ROW_LAYOUT.lockedHint), prev ? `买下第一台${prev.name}后解锁` : '即将解锁', TEXT_STYLE.rowLocked, 'left');
-            this.rows.push({ id: 'locked', node, icon, name });
+            addLabel(makeNode('Hint', node, ROW_LAYOUT.lockedHint), panel.locked.hint, TEXT_STYLE.rowLocked, 'left');
         }
-        // Newly revealed buildings appear at the bottom: scroll there.
+        // A newly revealed item appears at the bottom: scroll there.
         this.scrollListTo(grew ? Number.POSITIVE_INFINITY : this.listOffset);
     }
 

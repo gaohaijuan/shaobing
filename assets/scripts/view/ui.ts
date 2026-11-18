@@ -1,4 +1,4 @@
-import { Color, Label, LabelOutline, Node, resources, Sprite, SpriteFrame, UITransform, Vec3 } from 'cc';
+import { Color, Label, LabelOutline, Node, resources, RichText, Sprite, SpriteFrame, UITransform, Vec3 } from 'cc';
 import { SLICED, TEXTURE_SCALE } from '../config/slices';
 
 // Small helpers for building UI from code. Rectangles are top-left based in
@@ -110,6 +110,22 @@ export function addLabel(n: Node, text: string, style: TextStyle, align: 'left' 
         o.width = style.outlineWidth ?? 2;
     }
     return l;
+}
+
+// Multi-line text with inline <color=#rrggbb> runs; bold throughout.
+export function addRichText(n: Node, style: TextStyle, align: 'left' | 'center' = 'left'): RichText {
+    const r = n.addComponent(RichText);
+    r.fontSize = style.size;
+    r.lineHeight = Math.round(style.size * 1.25);
+    r.fontColor = hex(style.color);
+    r.maxWidth = n.getComponent(UITransform)!.width;
+    r.horizontalAlign = align === 'left' ? Label.HorizontalAlign.LEFT : Label.HorizontalAlign.CENTER;
+    r.verticalAlign = Label.VerticalAlign.CENTER;
+    return r;
+}
+
+export function colored(text: string, color: string): string {
+    return `<color=${color}>${text}</color>`;
 }
 
 export function onTap(n: Node, cb: () => void): void {

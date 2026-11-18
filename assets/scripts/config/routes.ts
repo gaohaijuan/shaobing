@@ -1,4 +1,4 @@
-import { BuildingTier } from './buildings';
+import { ToolTier } from './items';
 
 // Per-run business route, chosen when starting over after the first prestige.
 
@@ -8,18 +8,19 @@ export interface RouteDef {
     id: RouteId;
     name: string;
     desc: string;
-    buildingCostMult: number;
-    clickMult: number;
+    levelCostMult: number;
+    tapMult: number;
+    staffMult: number;
     goldenIntervalMult: number;
-    tierMult: Partial<Record<BuildingTier, number>>;
-    // Buildings of these tiers become visible from the start of the run.
-    revealTiers: BuildingTier[];
+    tierMult: Partial<Record<ToolTier, number>>;
+    // Tools of these tiers are listed from the start of the run.
+    revealTiers: ToolTier[];
 }
 
 export const ROUTES: readonly RouteDef[] = [
-    { id: 'takeout', name: '外卖路线', desc: '设施便宜15%，点击产量减半', buildingCostMult: 0.85, clickMult: 0.5, goldenIntervalMult: 1, tierMult: {}, revealTiers: [] },
-    { id: 'heritage', name: '老字号路线', desc: '前期设施产量×2，金烧饼变少', buildingCostMult: 1, clickMult: 1, goldenIntervalMult: 1.35, tierMult: { early: 2 }, revealTiers: [] },
-    { id: 'export', name: '出海路线', desc: '全球设施产量×1.5并提前亮相，前期设施产量×0.75', buildingCostMult: 1, clickMult: 1, goldenIntervalMult: 1, tierMult: { global: 1.5, early: 0.75 }, revealTiers: ['global'] },
+    { id: 'takeout', name: '外卖路线', desc: '升级便宜15%，点击产量减半', levelCostMult: 0.85, tapMult: 0.5, staffMult: 1, goldenIntervalMult: 1, tierMult: {}, revealTiers: [] },
+    { id: 'heritage', name: '老字号路线', desc: '员工产量×2，金烧饼变少', levelCostMult: 1, tapMult: 1, staffMult: 2, goldenIntervalMult: 1.35, tierMult: {}, revealTiers: [] },
+    { id: 'export', name: '出海路线', desc: '全球设备产量×1.5并提前亮相，前期设备产量×0.75', levelCostMult: 1, tapMult: 1, staffMult: 1, goldenIntervalMult: 1, tierMult: { global: 1.5, early: 0.75 }, revealTiers: ['global'] },
 ];
 
 export function routeDef(id: RouteId | null): RouteDef | undefined {

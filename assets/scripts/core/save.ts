@@ -1,4 +1,4 @@
-import { BUILDING_IDS } from '../config/buildings';
+import { ITEMS } from '../config/items';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
 import { GameState, newGame, SAVE_VERSION } from './state';
@@ -27,7 +27,9 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
         return null;
     }
     if (!data || typeof data !== 'object' || typeof data.version !== 'number') return null;
-    if (data.version > SAVE_VERSION) return null;
+    // Version 1 used building counts from before growth system v1.2; it was
+    // only ever a prototype, so those saves start fresh instead of migrating.
+    if (data.version !== SAVE_VERSION) return null;
 
     const s = newGame(now, now + GOLDEN.firstSpawnSec * 1000);
     const run = data.run ?? {};
@@ -36,8 +38,8 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.run.coins = num(run.coins, 0);
     s.run.earned = num(run.earned, 0);
     s.run.clicks = num(run.clicks, 0);
-    for (const id of BUILDING_IDS) s.run.buildings[id] = Math.floor(num(run.buildings?.[id], 0));
-    s.run.upgrades = strArray(run.upgrades);
+    s.run.tapLevel = Math.max(1, Math.floor(num(run.tapLevel, 1)));
+    for (const item of ITEMS) s.run.levels[item.id] = Math.floor(num(run.levels?.[item.id], 0));
     s.run.route = ROUTES.some(r => r.id === run.route) ? run.route : null;
     s.run.startedAt = num(run.startedAt, now);
 

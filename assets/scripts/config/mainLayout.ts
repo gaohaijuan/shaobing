@@ -81,17 +81,20 @@ export const MAIN_LAYOUT = {
     ],
 };
 
-// Positions inside one facility row, relative to the row's top-left corner
-// (row x = 11.8 and y = 956.6 in M1).
+// Positions inside one upgrade row, relative to the row's top-left corner
+// (row x = 11.8 and y = 956.6 in M1). The M1 row had name | count | price |
+// button; v1.2 rows show name+level | efficiency now -> next | button with
+// the price inside, reusing the same card, divider and button art.
 export const ROW_LAYOUT = {
     icon: { x: 35.4, y: 0, w: 99.8, h: 80.2 },
-    name: { x: 141.5, y: 11.8, w: 131.3, h: 56.6 },
+    name: { x: 141.5, y: 8, w: 135, h: 38 },
+    level: { x: 141.5, y: 44, w: 135, h: 30 },
     divider1: { x: 279.8, y: 15.7, w: 3.9, h: 47.2 },
-    count: { x: 290, y: 11, w: 70, h: 57.4 },
-    divider2: { x: 368.6, y: 15.7, w: 3.9, h: 47.2 },
-    coin: { x: 385.1, y: 15.7, w: 48.7, h: 47.2 },
-    price: { x: 434.7, y: 12.6, w: 100, h: 53.5 },
+    effect: { x: 290, y: 2, w: 240, h: 78 },
     button: { x: 534.5, y: 8.6, w: 148.6, h: 63.7 },
+    buttonTitle: { x: 0, y: 5, w: 148.6, h: 30 },
+    buttonCoin: { x: 14, y: 34, w: 26, h: 25 },
+    buttonCost: { x: 40, y: 32, w: 100, h: 28 },
     lockedIcon: { x: 53.4, y: 0.8, w: 71.5, h: 81 },
     lockedHint: { x: 304.2, y: 14.2, w: 364.7, h: 57.4 },
 } satisfies Record<string, LocalRect>;
@@ -106,6 +109,10 @@ export const TEXT_STYLE = {
     progress: { size: 23, color: '#F9F7F7', bold: true, outline: '#662600', outlineWidth: 2 },
     rowName: { size: 30, color: '#512106', bold: true },
     rowValue: { size: 30, color: '#4F2005', bold: true },
+    rowLevel: { size: 22, color: '#8A5A2B', bold: true },
+    effect: { size: 19, color: '#512106', bold: true },
+    buttonTitle: { size: 26, color: '#532104', bold: true },
+    buttonCost: { size: 22, color: '#532104', bold: true },
     rowLocked: { size: 27, color: '#724B38', bold: true },
     button: { size: 32, color: '#532104', bold: true },
     tab: { size: 30, color: '#552705', bold: true },
@@ -118,4 +125,10 @@ export const TEXT_STYLE = {
 // is inside the gold band exactly when taps crit.
 export const HEAT_TRACK_BANDS = { goldStart: 0.31625, goldEnd: 0.68375 };
 
-export const TABS = ['设施', '升级', '图鉴', '传承'] as const;
+// Bottom tabs (growth system v1.2). Icons for 手艺 and 员工 reuse existing
+// art until their own icons are approved.
+export const TABS = ['手艺', '设备', '员工', '传承'] as const;
+export const TAB_ICONS = ['ui/tab_upgrade', 'ui/tab_facility', 'ui/silhouette_master', 'ui/tab_heritage'] as const;
+
+// Colours for highlighted parts of the efficiency text.
+export const EFFECT_COLORS = { next: '#2E7D32', breakthrough: '#E0561B', extra: '#8A5A2B' };

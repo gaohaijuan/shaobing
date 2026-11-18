@@ -42,9 +42,10 @@ export const FRAMES: readonly string[] = [
     'ui/tab_facility', 'ui/tab_upgrade', 'ui/tab_collection', 'ui/tab_heritage',
 ];
 
-// Facility list icons. Buildings without approved art yet fall back to the
-// locked silhouette; see docs/standards/CURRENT.md for pending art.
-export const BUILDING_ICON: Record<string, string> = {
+// Row icons. Items without approved art yet fall back to the chef
+// silhouette; see docs/standards/CURRENT.md for pending art.
+export const ITEM_ICON: Record<string, string> = {
+    tap: 'ui/tab_upgrade',
     oven: 'ui/icon_oven_small',
 };
 export const LOCKED_ICON = 'ui/silhouette_master';

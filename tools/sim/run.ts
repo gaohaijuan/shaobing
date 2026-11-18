@@ -1,10 +1,10 @@
 // Pacing simulator: plays the real core rules with a scripted player and
 // prints when each milestone is reached. Run: cd tools/test && npm run sim
 import { Game } from '../../assets/scripts/core/game';
-import { BUILDINGS, BuildingId } from '../../assets/scripts/config/buildings';
+import { ITEMS, STAFF, TOOLS, TAP } from '../../assets/scripts/config/items';
 import { PERKS } from '../../assets/scripts/config/perks';
 import { RANKS } from '../../assets/scripts/config/balance';
-import { buildingCost, isBuildingVisible, upgradeCost } from '../../assets/scripts/core/rules';
+import { breakthroughCount, isItemVisible, levelCost, previewRates, Target } from '../../assets/scripts/core/rules';
 import { formatNumber } from '../../assets/scripts/core/format';
 
 interface Profile {
@@ -27,40 +27,28 @@ const PROFILES: Profile[] = [
 const HOUR = 3600_000;
 const START = Date.UTC(2026, 0, 5, 0, 0, 0); // a Monday, treated as local midnight
 
-type Action = { kind: 'building'; id: BuildingId } | { kind: 'upgrade'; id: string };
-
-function incomeOf(g: Game, now: number, tapValuePerSec: number): number {
-    const r = g.rates(now);
-    return r.baseCps + r.click * tapValuePerSec;
+function nameOf(t: Target): string {
+    return t === 'tap' ? TAP.name : ITEMS.find(i => i.id === t)!.name;
 }
 
-// Greedy: minimise time-to-afford + payback time.
-function pickAction(g: Game, now: number, tapValuePerSec: number): { action: Action; cost: number } | null {
+function incomeOf(g: Game, rates: { baseCps: number; click: number }, tapValuePerSec: number): number {
+    return rates.baseCps + rates.click * tapValuePerSec;
+}
+
+// Greedy: minimise time-to-afford + payback time, over one level of anything.
+function pickTarget(g: Game, now: number, tapValuePerSec: number): { target: Target; cost: number } | null {
     const s = g.state;
-    const base = incomeOf(g, now, tapValuePerSec);
-    let best: { action: Action; cost: number; score: number } | null = null;
-    const consider = (action: Action, cost: number, gain: number) => {
-        if (gain <= 0) return;
+    const ctx = { now, hour: 12 };
+    const base = incomeOf(g, g.rates(now), tapValuePerSec);
+    let best: { target: Target; cost: number; score: number } | null = null;
+    const targets: Target[] = ['tap', ...ITEMS.filter(d => isItemVisible(s, d)).map(d => d.id)];
+    for (const t of targets) {
+        const cost = levelCost(s, t, 1);
+        const gain = incomeOf(g, previewRates(s, ctx, t, 1), tapValuePerSec) - base;
+        if (gain <= 0) continue;
         const wait = Math.max(0, cost - s.run.coins) / Math.max(base, 1e-9);
         const score = wait + cost / gain;
-        if (!best || score < best.score) best = { action, cost, score };
-    };
-    for (const b of BUILDINGS) {
-        if (!isBuildingVisible(s, b)) continue;
-        const cost = buildingCost(s, b.id, 1);
-        s.run.buildings[b.id]++;
-        const gain = incomeOf(g, now, tapValuePerSec) - base;
-        s.run.buildings[b.id]--;
-        consider({ kind: 'building', id: b.id }, cost, gain);
-    }
-    for (const u of g.availableUpgrades()) {
-        const cost = upgradeCost(s, u);
-        s.run.upgrades.push(u.id);
-        let gain = incomeOf(g, now, tapValuePerSec) - base;
-        s.run.upgrades.pop();
-        // Cost-cut upgrades have no direct gain; value them as a modest one.
-        if (u.effect.kind === 'upgradeCost') gain = base * 0.05;
-        consider({ kind: 'upgrade', id: u.id }, cost, gain);
+        if (!best || score < best.score) best = { target: t, cost, score };
     }
     return best;
 }
@@ -74,6 +62,15 @@ function fmtTime(sinceInstall: number, now: number): string {
     return `第${day}天 ${Math.floor(clock)}:${String(Math.round((clock % 1) * 60)).padStart(2, '0')}`;
 }
 
+function levelsLine(g: Game): string {
+    const parts = [`手艺${g.state.run.tapLevel}`];
+    for (const d of [...TOOLS, ...STAFF]) {
+        const l = g.state.run.levels[d.id];
+        if (l > 0) parts.push(`${d.name}${l}`);
+    }
+    return parts.join(' ');
+}
+
 function simulate(p: Profile): void {
     let rngState = 12345;
     const rng = { next: () => ((rngState = (rngState * 1103515245 + 12345) % 2147483648) / 2147483648) };
@@ -84,10 +81,14 @@ function simulate(p: Profile): void {
     const mark = (now: number, what: string) =>
         log.push(`  ${fmtTime(now - firstStart, now).padEnd(12)} 在线${(online / 60_000).toFixed(0).padStart(4)}分  ${what}`);
 
-    const seenBuildings = new Set<string>();
-    const seenUpgrades = new Set<string>();
+    const firstBuy = new Set<string>();
+    let autoOvertook = false;
     let goldenCaught = 0;
     let prestigeAvailableMarked = false;
+    // Breakthroughs bought on a tool/staff while a later item of the same line
+    // was already owned: evidence of "go back and push the old one".
+    let revisits = 0;
+    const revisitSamples: string[] = [];
 
     for (let day = 0; day < p.days; day++) {
         const sessions = day === 0 ? p.day0 : p.daily;
@@ -98,10 +99,13 @@ function simulate(p: Profile): void {
             for (let sec = 0; sec < minutes * 60; sec++) {
                 const now = start + sec * 1000;
                 g.tick(now);
-                const click = g.rates(now).click;
+                const rates = g.rates(now);
                 // Credit taps as a lump: the heat mechanic is folded into tapValuePerSec.
-                (g as any).earn(click * p.tapValuePerSec);
-                g.state.run.clicks += 2;
+                (g as any).earn(rates.click * p.tapValuePerSec);
+                if (!autoOvertook && rates.baseCps > rates.click * p.tapValuePerSec) {
+                    autoOvertook = true;
+                    mark(now, `自动产量首次超过手点（每秒自动 ${formatNumber(rates.baseCps)} vs 手点 ${formatNumber(rates.click * p.tapValuePerSec)}）`);
+                }
                 if (g.goldenVisible() !== null && rng.next() < p.goldenCatchRate / 3) {
                     const out = g.clickGolden(now);
                     if (out && goldenCaught++ === 0) mark(now, `第一次金烧饼：${out.kind}`);
@@ -109,21 +113,26 @@ function simulate(p: Profile): void {
                 for (const e of g.drainEvents()) {
                     if (e.type === 'rankUp') mark(now, `剧情榜晋升：${RANKS[e.rank].name}`);
                     if (e.type === 'tycoon') mark(now, '*** 世界首富 ***');
-                    if (e.type === 'newUnit' && ['亿', '万亿', '京'].includes(e.unit)) mark(now, `经营额首次到达单位「${e.unit}」`);
                 }
-                for (let i = 0; i < 20; i++) {
-                    const pick = pickAction(g, now, p.tapValuePerSec);
+                for (let i = 0; i < 50; i++) {
+                    const pick = pickTarget(g, now, p.tapValuePerSec);
                     if (!pick || pick.cost > g.state.run.coins) break;
-                    const a = pick.action;
-                    const ok = a.kind === 'building' ? g.buyBuilding(a.id) : g.buyUpgrade(a.id);
-                    if (!ok) break;
-                    if (a.kind === 'building' && !seenBuildings.has(a.id) && g.state.perm.prestigeCount === 0) {
-                        seenBuildings.add(a.id);
-                        mark(now, `首次购买 ${BUILDINGS.find(b => b.id === a.id)!.name}`);
+                    const t = pick.target;
+                    const before = t === 'tap' ? g.state.run.tapLevel : g.state.run.levels[t];
+                    if (!g.buyLevels(t, 1)) break;
+                    const after = before + 1;
+                    if (t !== 'tap' && before === 0 && !firstBuy.has(t) && g.state.perm.prestigeCount === 0) {
+                        firstBuy.add(t);
+                        mark(now, `首次获得 ${nameOf(t)}（每秒自动 ${formatNumber(g.rates(now).baseCps)}）`);
                     }
-                    if (a.kind === 'upgrade' && a.id.endsWith('_m10') && seenUpgrades.size === 0) {
-                        seenUpgrades.add(a.id);
-                        mark(now, `第一次里程碑升级 ${a.id}`);
+                    if (t !== 'tap' && breakthroughCount(after) > breakthroughCount(before) && after >= 50) {
+                        const def = ITEMS.find(d => d.id === t)!;
+                        const line = def.line === 'tool' ? TOOLS : STAFF;
+                        const newer = line.slice(line.indexOf(def) + 1).some(d => g.state.run.levels[d.id] > 0);
+                        if (newer) {
+                            revisits++;
+                            if (revisitSamples.length < 6) revisitSamples.push(`${fmtTime(now - firstStart, now)} ${def.name}→Lv.${after}`);
+                        }
                     }
                 }
                 const prev = g.prestigePreview();
@@ -132,20 +141,21 @@ function simulate(p: Profile): void {
                     mark(now, '可以传承（1点秘方）');
                 }
                 // Prestige when it at least doubles claimed points and gives >= 3.
-                const claimed = g.state.perm.prestigeClaimed;
-                if (prev.gain >= Math.max(3, claimed)) {
+                if (prev.gain >= Math.max(3, g.state.perm.prestigeClaimed)) {
                     g.prestige(now, g.state.perm.prestigeCount === 0 ? null : 'heritage');
-                    for (const perk of PERKS) g.buyPerk(perk.id);
-                    for (const perk of PERKS) g.buyPerk(perk.id);
+                    for (let k = 0; k < 2; k++) for (const perk of PERKS) g.buyPerk(perk.id);
                     mark(now, `传承#${g.state.perm.prestigeCount}：+${prev.gain}点（累计${g.state.perm.prestigeClaimed}），已有秘方 ${g.state.perm.perks.length} 项`);
                 }
                 online += 1000;
+                if (online === 5 * 60_000 || online === 15 * 60_000) mark(now, `等级快照：${levelsLine(g)}`);
             }
         }
         const end = START + (day + 1) * 24 * HOUR;
         log.push(`  -- 第${day + 1}天结束：生涯经营额 ${formatNumber(g.state.perm.lifetimeEarned)}，每秒 ${formatNumber(g.rates(end).baseCps)}，累计在线 ${(online / 60_000).toFixed(0)} 分钟`);
+        log.push(`     ${levelsLine(g)}`);
         if (g.state.perm.tycoonAt !== null && day >= 1) break;
     }
+    log.push(`  回头冲老项目的突破（≥50级，且同线已有更新的项目）：${revisits} 次；例：${revisitSamples.join('；')}`);
     console.log(`\n=== ${p.name} ===`);
     console.log(log.join('\n'));
 }
