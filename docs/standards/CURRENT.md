@@ -25,7 +25,8 @@
 | main-screen-view（主界面代码） | Claude | master | 第一版完成，已按实测布局对齐，通过 Cocos 类型检查 |
 | playtest-main-screen（编译、预览、交互取证、对比 M1） | Codex | playtest-main-screen | 已合并；问题已修，回归 playtest-fixes 通过（R6 为不存在的机型组合，记为已知） |
 | growth-v1.2（三条升级线、突破、羁绊、数值重调） | Claude | master | 已完成（3045db3），40 项单测 |
-| playtest-growth（v1.2 试玩取证） | Codex | playtest-growth | 已派发 |
+| playtest-growth / qa-rows（v1.2 试玩与排版回归） | Codex | qa-rows | 已合并；排版已核实通过（3202209） |
+| growth-art（新标签、16 个行图标、新行结构效果图） | Codex | 无（只出图） | 已派发 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
 ## 待出图（现用占位代替）
