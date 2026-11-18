@@ -40,13 +40,21 @@ export const FRAMES: readonly string[] = [
     'ui/icon_oven_small', 'ui/silhouette_master',
     'ui/tabbar_bg', 'ui/tab_button', 'ui/tab_button_selected',
     'ui/tab_facility', 'ui/tab_upgrade', 'ui/tab_collection', 'ui/tab_heritage',
+    // Growth system v1.2 (approved G2 / I1).
+    'ui/tab_craft', 'ui/tab_staff', 'ui/badge_breakthrough',
+    'icons/tap', 'icons/doubleOven', 'icons/mixer', 'icons/tunnel', 'icons/line', 'icons/factory', 'icons/solar', 'icons/orbital',
+    'icons/apprentice', 'icons/master', 'icons/cashier', 'icons/pastry', 'icons/rider', 'icons/manager', 'icons/regional', 'icons/marketing',
 ];
 
-// Row icons. Items without approved art yet fall back to the chef
-// silhouette; see docs/standards/CURRENT.md for pending art.
+// Row icons (approved I1); the oven keeps its M1 icon. Anything unmapped
+// falls back to the chef silhouette.
 export const ITEM_ICON: Record<string, string> = {
-    tap: 'ui/tab_upgrade',
+    tap: 'icons/tap',
     oven: 'ui/icon_oven_small',
+    doubleOven: 'icons/doubleOven', mixer: 'icons/mixer', tunnel: 'icons/tunnel', line: 'icons/line',
+    factory: 'icons/factory', solar: 'icons/solar', orbital: 'icons/orbital',
+    apprentice: 'icons/apprentice', master: 'icons/master', cashier: 'icons/cashier', pastry: 'icons/pastry',
+    rider: 'icons/rider', manager: 'icons/manager', regional: 'icons/regional', marketing: 'icons/marketing',
 };
 export const LOCKED_ICON = 'ui/silhouette_master';
 

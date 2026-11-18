@@ -28,6 +28,7 @@ const PANEL_TABS: readonly PanelTab[] = ['craft', 'tools', 'staff'];
 interface Row {
     target: Target;
     level: Label;
+    badge: Node;
     effect: RichText;
     cost: Label;
     button: Sprite;
@@ -409,6 +410,7 @@ export class MainScreen {
             const row = this.rows[i];
             row.level.string = r.level > 0 ? `Lv.${r.level}` : '未获得';
             row.cost.string = formatNumber(r.cost);
+            row.badge.active = r.breakthrough;
             const text = this.effectText(r);
             if (text !== row.shown) {
                 row.shown = text;
@@ -443,8 +445,8 @@ export class MainScreen {
             const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(i));
             addSprite(node, 'ui/card_row');
             addSprite(makeNode('Icon', node, ROW_LAYOUT.icon), ITEM_ICON[r.target] ?? LOCKED_ICON);
-            addLabel(makeNode('Name', node, ROW_LAYOUT.name), r.name, TEXT_STYLE.rowName);
-            const level = addLabel(makeNode('Level', node, ROW_LAYOUT.level), '', TEXT_STYLE.rowLevel);
+            addLabel(makeNode('Name', node, ROW_LAYOUT.name), r.name, TEXT_STYLE.rowName, 'left');
+            const level = addLabel(makeNode('Level', node, ROW_LAYOUT.level), '', TEXT_STYLE.rowLevel, 'left');
             addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
             const effect = addRichText(makeNode('Effect', node, ROW_LAYOUT.effect), TEXT_STYLE.effect);
             const buttonNode = makeNode('Upgrade', node, ROW_LAYOUT.button);
@@ -455,7 +457,12 @@ export class MainScreen {
             buttonNode.on(Node.EventType.TOUCH_START, () => this.onUpgradePress(r.target));
             buttonNode.on(Node.EventType.TOUCH_END, () => this.onUpgradeRelease(r.target, false));
             buttonNode.on(Node.EventType.TOUCH_CANCEL, () => this.onUpgradeRelease(r.target, true));
-            this.rows.push({ target: r.target, level, effect, cost, button });
+            // Added after the button so it draws on top of its corner.
+            const badge = makeNode('Badge', node, ROW_LAYOUT.badge);
+            addSprite(badge, 'ui/badge_breakthrough');
+            addLabel(makeNode('Text', badge, { x: 0, y: 0, w: ROW_LAYOUT.badge.w, h: ROW_LAYOUT.badge.h }), '突破', TEXT_STYLE.badge);
+            badge.active = false;
+            this.rows.push({ target: r.target, level, badge, effect, cost, button });
         });
         if (panel.locked) {
             const node = makeNode('Row_locked', this.listContent, rowRect(panel.rows.length));

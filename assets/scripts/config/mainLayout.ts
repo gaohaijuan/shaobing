@@ -82,9 +82,9 @@ export const MAIN_LAYOUT = {
 };
 
 // Positions inside one upgrade row, relative to the row's top-left corner
-// (row x = 11.8 and y = 956.6 in M1). The M1 row had name | count | price |
-// button; v1.2 rows show name+level | efficiency now -> next | button with
-// the price inside, reusing the same card, divider and button art.
+// (row x = 11.8 and y = 956.6 in M1). Rows follow the approved G2: icon |
+// name over level (left-aligned) | efficiency now -> next | button with the
+// price inside, and a "突破" badge when the next level breaks through.
 export const ROW_LAYOUT = {
     icon: { x: 35.4, y: 0, w: 99.8, h: 80.2 },
     name: { x: 141.5, y: 8, w: 135, h: 38 },
@@ -95,6 +95,8 @@ export const ROW_LAYOUT = {
     buttonTitle: { x: 0, y: 5, w: 148.6, h: 30 },
     buttonCoin: { x: 14, y: 34, w: 26, h: 25 },
     buttonCost: { x: 40, y: 32, w: 100, h: 28 },
+    // "突破" badge over the button's top-right corner (G2).
+    badge: { x: 640, y: -2, w: 58, h: 30 },
     lockedIcon: { x: 53.4, y: 0.8, w: 71.5, h: 81 },
     lockedHint: { x: 304.2, y: 14.2, w: 364.7, h: 57.4 },
 } satisfies Record<string, LocalRect>;
@@ -113,6 +115,7 @@ export const TEXT_STYLE = {
     effect: { size: 19, color: '#512106', bold: true },
     buttonTitle: { size: 26, color: '#532104', bold: true },
     buttonCost: { size: 22, color: '#532104', bold: true },
+    badge: { size: 16, color: '#FFFFFF', bold: true, outline: '#B3261E', outlineWidth: 1 },
     rowLocked: { size: 27, color: '#724B38', bold: true },
     button: { size: 32, color: '#532104', bold: true },
     tab: { size: 30, color: '#552705', bold: true },
@@ -125,10 +128,9 @@ export const TEXT_STYLE = {
 // is inside the gold band exactly when taps crit.
 export const HEAT_TRACK_BANDS = { goldStart: 0.31625, goldEnd: 0.68375 };
 
-// Bottom tabs (growth system v1.2). Icons for 手艺 and 员工 reuse existing
-// art until their own icons are approved.
+// Bottom tabs (growth system v1.2, approved G2).
 export const TABS = ['手艺', '设备', '员工', '传承'] as const;
-export const TAB_ICONS = ['ui/tab_upgrade', 'ui/tab_facility', 'ui/silhouette_master', 'ui/tab_heritage'] as const;
+export const TAB_ICONS = ['ui/tab_craft', 'ui/icon_oven_small', 'ui/tab_staff', 'ui/tab_heritage'] as const;
 
 // Colours for highlighted parts of the efficiency text.
 export const EFFECT_COLORS = { next: '#2E7D32', breakthrough: '#E0561B', extra: '#8A5A2B' };
