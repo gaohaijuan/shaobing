@@ -10,7 +10,7 @@ P0 起步：搭建 Cocos 工程骨架 + 纯逻辑核心 + 确定美术风格。
 |---|---|
 | 引擎 | Cocos Creator 3.8.8（Dashboard 2.2.2，C:/ProgramData/cocos/editors/Creator/3.8.8） |
 | 微信开发者工具 | 2.02.2609250 |
-| 微信 AppID | 待用户提供（默认 AppID 被开发者工具拒绝，code 10） |
+| 微信 AppID | 暂无（用户 2026-11-18 确认暂时无法提供）；试玩先用 Windows 本地 Cocos 编辑器预览，不走微信开发者工具 |
 | 空工程主包 | 1,907,848 字节（引擎裁剪后），首包预算余量约 2.1MB |
 | Windows 机器 | win-orca（Orca 环境名） |
 | 中心仓库 | Claude 机器 /home/dev/orca/projects/claude-work/shaobing，集成分支 master |
@@ -20,7 +20,9 @@ P0 起步：搭建 Cocos 工程骨架 + 纯逻辑核心 + 确定美术风格。
 |---|---|---|---|
 | cocos-scaffold（工程骨架、环境盘点） | Codex | cocos-scaffold | 已合并（557709d） |
 | style-exploration（主界面风格效果图） | Codex | 无（只出图） | 完成：用户选定方向 B（B1） |
-| main-screen-art（B1 修改第 2 轮） | Codex | 无（只出图） | 已交付 M1/M2，待用户通过（桌面 烧饼主界面第2轮_20261118-1829） |
+| main-screen-art（B1 修改第 2 轮） | Codex | 无（只出图） | 完成：用户 2026-11-18 通过 M1 |
+| main-screen-slices（M1 切图、干净素材、版面测量） | Codex | main-screen-slices | 已派发 |
+| main-screen-view（主界面代码） | Claude | master | 进行中 |
 | core-logic（经济、设施、升级、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成（21 项单测） |
 
 ## 已知环境问题
@@ -29,4 +31,6 @@ P0 起步：搭建 Cocos 工程骨架 + 纯逻辑核心 + 确定美术风格。
 
 ## 已批准资产
 （用户每通过一张效果图，在此登记路径、SHA256、日期、范围。）
-- 暂无。
+| 范围 | 文件 | SHA256 | 通过日期 |
+|---|---|---|---|
+| 主界面（路边摊阶段），风格方向 B | art/approved/main-screen/M1.png（916×1717） | a501b52b2351affb17b38f18402a7d7403f82125e926a349a705e480005ae5b3 | 2026-11-18 |
