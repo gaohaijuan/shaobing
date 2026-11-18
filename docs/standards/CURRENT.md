@@ -19,7 +19,7 @@ P0 起步：搭建 Cocos 工程骨架 + 纯逻辑核心 + 确定美术风格。
 | 任务 | 负责 | 分支 | 状态 |
 |---|---|---|---|
 | cocos-scaffold（工程骨架、环境盘点） | Codex | cocos-scaffold | 已合并（557709d） |
-| style-exploration（主界面风格效果图） | Codex | 无（只出图） | 已派发 |
+| style-exploration（主界面风格效果图） | Codex | 无（只出图） | 已交付 6 张，待用户选方向（桌面 烧饼风格探索_20261118-1759） |
 | core-logic（经济、设施、升级、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成（21 项单测） |
 
 ## 已知环境问题
