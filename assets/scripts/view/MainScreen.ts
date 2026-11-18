@@ -24,6 +24,7 @@ const FLOAT_W = 260;
 const REPEAT_AFTER_MS = 400;
 const REPEAT_EVERY_MS = 110;
 const PANEL_TABS: readonly PanelTab[] = ['craft', 'tools', 'staff'];
+const BADGE_TEXT_ANGLE = 10;
 
 interface Row {
     target: Target;
@@ -142,12 +143,12 @@ export class MainScreen {
         addSprite(goalCard, 'ui/card_goal');
         onTap(goalCard, () => this.onGoalTap());
         addSprite(makeNode('IconTarget', this.root, this.at(L.iconTarget)), 'ui/icon_target');
-        this.goalText = addLabel(makeNode('GoalText', this.root, this.at(L.goalText)), '', TEXT_STYLE.goal, 'left');
+        this.goalText = addLabel(makeNode('GoalText', this.root, this.at(L.goalText)), '', TEXT_STYLE.goal);
         const track = this.at(L.progressTrack);
         addSprite(makeNode('ProgressTrack', this.root, track), 'ui/progress_track');
         this.goalFill = makeNode('ProgressFill', this.root, this.at(L.progressFill));
         addSprite(this.goalFill, 'ui/progress_fill');
-        this.goalProgressLabel = addLabel(makeNode('ProgressLabel', this.root, track), '', TEXT_STYLE.progress);
+        this.goalProgressLabel = addLabel(makeNode('ProgressLabel', this.root, this.at(L.goalLabel)), '', TEXT_STYLE.progress);
 
         // Facility list
         const listRect = this.at(L.list);
@@ -460,7 +461,10 @@ export class MainScreen {
             // Added after the button so it draws on top of its corner.
             const badge = makeNode('Badge', node, ROW_LAYOUT.badge);
             addSprite(badge, 'ui/badge_breakthrough');
-            addLabel(makeNode('Text', badge, { x: 0, y: 0, w: ROW_LAYOUT.badge.w, h: ROW_LAYOUT.badge.h }), '突破', TEXT_STYLE.badge);
+            const badgeText = makeNode('Text', badge, { x: 0, y: 0, w: ROW_LAYOUT.badge.w, h: ROW_LAYOUT.badge.h });
+            addLabel(badgeText, '突破', TEXT_STYLE.badge);
+            // G2 tilts the word 10 degrees counter-clockwise with the badge.
+            badgeText.angle = BADGE_TEXT_ANGLE;
             badge.active = false;
             this.rows.push({ target: r.target, level, badge, effect, cost, button });
         });

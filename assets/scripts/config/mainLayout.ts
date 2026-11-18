@@ -64,6 +64,8 @@ export const MAIN_LAYOUT = {
     cardGoal: B(11.8, 843.4, 696.4, 105.3),
     iconTarget: B(49.5, 842.6, 92.8, 89.6),
     goalText: B(158, 850.5, 506.2, 51.9),
+    // G2 puts the "Lv.8/10" label at the track's right end.
+    goalLabel: B(554.9, 905.5, 103, 30.7),
     progressTrack: B(140.7, 905.5, 529, 31.4),
     progressFill: B(140.7, 906.3, 529, 28.3),
 
@@ -74,9 +76,9 @@ export const MAIN_LAYOUT = {
 
     tabbar: B(0, 1135.8, 720, 213.8),
     tabs: [
-        { button: B(26.7, 1146.8, 170.6, 128.1), icon: B(59.7, 1153.9, 109.3, 73.9), text: B(60, 1228, 105, 34) },
-        { button: B(202.8, 1149.2, 158, 124.2), icon: B(242.9, 1153.9, 79.4, 66.8), text: B(230, 1227, 105, 34) },
-        { button: B(363.9, 1149.2, 161.9, 124.2), icon: B(389.1, 1160.2, 110.8, 64.5), text: B(393, 1227, 105, 34) },
+        { button: B(26.7, 1146.8, 170.6, 128.1), icon: B(56.5, 1157.8, 110, 74), text: B(60, 1228, 105, 34) },
+        { button: B(202.8, 1149.2, 158, 124.2), icon: B(235, 1157, 93.5, 73.1), text: B(230, 1227, 105, 34) },
+        { button: B(363.9, 1149.2, 161.9, 124.2), icon: B(396.5, 1151.5, 103, 88), text: B(393, 1227, 105, 34) },
         { button: B(529, 1149.2, 169, 124.2), icon: B(566.7, 1154.7, 90.4, 71.5), text: B(561, 1227, 105, 34) },
     ],
 };
@@ -86,17 +88,18 @@ export const MAIN_LAYOUT = {
 // name over level (left-aligned) | efficiency now -> next | button with the
 // price inside, and a "突破" badge when the next level breaks through.
 export const ROW_LAYOUT = {
-    icon: { x: 35.4, y: 0, w: 99.8, h: 80.2 },
-    name: { x: 141.5, y: 8, w: 135, h: 38 },
-    level: { x: 141.5, y: 44, w: 135, h: 30 },
-    divider1: { x: 279.8, y: 15.7, w: 3.9, h: 47.2 },
-    effect: { x: 290, y: 2, w: 240, h: 78 },
-    button: { x: 534.5, y: 8.6, w: 148.6, h: 63.7 },
-    buttonTitle: { x: 0, y: 5, w: 148.6, h: 30 },
-    buttonCoin: { x: 14, y: 34, w: 26, h: 25 },
-    buttonCost: { x: 40, y: 32, w: 100, h: 28 },
-    // "突破" badge over the button's top-right corner (G2).
-    badge: { x: 640, y: -2, w: 58, h: 30 },
+    // Measured on G2 (docs/work-log/growth-slices/layout.json).
+    icon: { x: 35.2, y: -1.1, w: 100, h: 80 },
+    name: { x: 156.4, y: 9, w: 120, h: 36 },
+    level: { x: 158.8, y: 42, w: 115, h: 30 },
+    divider1: { x: 279, y: 14.9, w: 4.7, h: 51.1 },
+    // G2 text starts at 309.7; the column runs to the button (12 characters).
+    effect: { x: 302, y: 2, w: 228, h: 78 },
+    button: { x: 530.6, y: 9.4, w: 153.3, h: 64.5 },
+    buttonTitle: { x: 0, y: 3, w: 153.3, h: 32 },
+    buttonCoin: { x: 47.9, y: 35.4, w: 26, h: 24.4 },
+    buttonCost: { x: 76, y: 33, w: 74, h: 28 },
+    badge: { x: 640.1, y: -5.9, w: 58, h: 34 },
     lockedIcon: { x: 53.4, y: 0.8, w: 71.5, h: 81 },
     lockedHint: { x: 304.2, y: 14.2, w: 364.7, h: 57.4 },
 } satisfies Record<string, LocalRect>;
@@ -107,15 +110,15 @@ export const TEXT_STYLE = {
     rank: { size: 25, color: '#FCF9F9', bold: true, outline: '#8E2515', outlineWidth: 2 },
     news: { size: 27, color: '#532306', bold: true },
     heatCaption: { size: 33, color: '#582505', bold: true, outline: '#FFF0DB', outlineWidth: 2 },
-    goal: { size: 32, color: '#502105', bold: true },
-    progress: { size: 23, color: '#F9F7F7', bold: true, outline: '#662600', outlineWidth: 2 },
-    rowName: { size: 30, color: '#512106', bold: true },
+    goal: { size: 32, color: '#552306', bold: true },
+    progress: { size: 23, color: '#F7F5F5', bold: true, outline: '#5B2009', outlineWidth: 2 },
+    rowName: { size: 27, color: '#562107', bold: true },
     rowValue: { size: 30, color: '#4F2005', bold: true },
-    rowLevel: { size: 22, color: '#8A5A2B', bold: true },
-    effect: { size: 19, color: '#512106', bold: true },
-    buttonTitle: { size: 26, color: '#532104', bold: true },
-    buttonCost: { size: 22, color: '#532104', bold: true },
-    badge: { size: 16, color: '#FFFFFF', bold: true, outline: '#B3261E', outlineWidth: 1 },
+    rowLevel: { size: 24, color: '#4E2207', bold: true },
+    effect: { size: 19, color: '#522108', bold: true },
+    buttonTitle: { size: 28, color: '#F7F7F6', bold: true, outline: '#163E0C', outlineWidth: 1.5 },
+    buttonCost: { size: 23, color: '#F8F8F7', bold: true, outline: '#0E3F09', outlineWidth: 1.5 },
+    badge: { size: 17, color: '#FAF7F8', bold: true, outline: '#973D0F', outlineWidth: 1.5 },
     rowLocked: { size: 27, color: '#724B38', bold: true },
     button: { size: 32, color: '#532104', bold: true },
     tab: { size: 30, color: '#552705', bold: true },
@@ -133,4 +136,4 @@ export const TABS = ['手艺', '设备', '员工', '传承'] as const;
 export const TAB_ICONS = ['ui/tab_craft', 'ui/icon_oven_small', 'ui/tab_staff', 'ui/tab_heritage'] as const;
 
 // Colours for highlighted parts of the efficiency text.
-export const EFFECT_COLORS = { next: '#2E7D32', breakthrough: '#E0561B', extra: '#8A5A2B' };
+export const EFFECT_COLORS = { next: '#08990A', breakthrough: '#E0561B', extra: '#8C4F30' };
