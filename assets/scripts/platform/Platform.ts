@@ -1,0 +1,71 @@
+import { game, Game as CCGame, sys, view } from 'cc';
+import { computeSafeInsets, PREVIEW_NOTCH_PHONE, SafeInsets } from '../core/safeArea';
+
+// Thin adapter over WeChat / browser differences. cc's sys.localStorage maps to
+// wx storage on WeChat, and cc's game show/hide events fire on both platforms,
+// so only device metrics need a WeChat-specific path.
+
+declare const wx: any;
+
+function isWeChat(): boolean {
+    return sys.platform === sys.Platform.WECHAT_GAME && typeof wx !== 'undefined';
+}
+
+export const Platform = {
+    isWeChat,
+
+    now(): number {
+        return Date.now();
+    },
+
+    load(key: string): string | null {
+        try {
+            return sys.localStorage.getItem(key);
+        } catch {
+            return null;
+        }
+    },
+
+    save(key: string, value: string): boolean {
+        try {
+            sys.localStorage.setItem(key, value);
+            return true;
+        } catch {
+            return false;
+        }
+    },
+
+    onShow(cb: () => void): void {
+        game.on(CCGame.EVENT_SHOW, cb);
+    },
+
+    onHide(cb: () => void): void {
+        game.on(CCGame.EVENT_HIDE, cb);
+    },
+
+    safeInsets(): SafeInsets {
+        const designWidth = view.getDesignResolutionSize().width;
+        if (isWeChat()) {
+            try {
+                const win = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync();
+                const menu = typeof wx.getMenuButtonBoundingClientRect === 'function' ? wx.getMenuButtonBoundingClientRect() : null;
+                return computeSafeInsets(win, menu, designWidth);
+            } catch {
+                // Fall through to the preview phone so layout still reserves space.
+            }
+        }
+        // Browser: emulate a notch phone with ?device=notch, otherwise no insets.
+        const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+        if (params?.get('device') === 'notch') {
+            return computeSafeInsets(PREVIEW_NOTCH_PHONE.win, PREVIEW_NOTCH_PHONE.menu, designWidth);
+        }
+        const visible = view.getVisibleSize();
+        return { top: 0, bottom: 0, visibleHeight: Math.round(visible.height), menuLeft: null };
+    },
+
+    vibrateShort(): void {
+        if (isWeChat() && typeof wx.vibrateShort === 'function') {
+            wx.vibrateShort({ type: 'light' });
+        }
+    },
+};

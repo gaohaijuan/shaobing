@@ -5,7 +5,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",
-    "sim": "vite-node ../sim/run.ts"
+    "sim": "vite-node --config vitest.config.ts ../sim/run.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
