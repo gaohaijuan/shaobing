@@ -21,9 +21,15 @@ P0 起步：搭建 Cocos 工程骨架 + 纯逻辑核心 + 确定美术风格。
 | cocos-scaffold（工程骨架、环境盘点） | Codex | cocos-scaffold | 已合并（557709d） |
 | style-exploration（主界面风格效果图） | Codex | 无（只出图） | 完成：用户选定方向 B（B1） |
 | main-screen-art（B1 修改第 2 轮） | Codex | 无（只出图） | 完成：用户 2026-11-18 通过 M1 |
-| main-screen-slices（M1 切图、干净素材、版面测量） | Codex | main-screen-slices | 已派发 |
-| main-screen-view（主界面代码） | Claude | master | 进行中 |
-| core-logic（经济、设施、升级、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成（21 项单测） |
+| main-screen-slices（M1 切图、干净素材、版面测量） | Codex | main-screen-slices | 已合并（c86bfda）：32 张，1,035,977 字节 |
+| main-screen-view（主界面代码） | Claude | master | 第一版完成，已按实测布局对齐，通过 Cocos 类型检查 |
+| playtest-main-screen（编译、预览、交互取证、对比 M1） | Codex | playtest-main-screen | 已派发 |
+| core-logic（经济、设施、升级、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成（现共 28 项单测） |
+
+## 待出图（第一版用占位代替）
+- 金烧饼（现用大烧饼缩小染金色）
+- 小烤炉以外的设施图标（现用师傅剪影）
+- 升级、图鉴、传承三个标签页的界面
 
 ## 已知环境问题
 - 编辑器每次打开有 2 条 `406: Session Does Not Exist Or Has Expired`，来自 Cocos 账号遥测与 im-plugin，与工程无关，不计入“编辑器零错误”验收。
