@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "6e15f9b9-5ce9-4820-ae9a-a77e369a9ac6",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "stage-shop",
+    "priority": 1,
+    "bundleConfigID": "wechat-subpackage"
+  }
+}
