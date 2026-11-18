@@ -1,0 +1,963 @@
+{
+  "source": {
+    "file": "art/approved/main-screen/M1.png",
+    "sha256": "a501b52b2351affb17b38f18402a7d7403f82125e926a349a705e480005ae5b3",
+    "width": 916,
+    "height": 1717
+  },
+  "coordinates": {
+    "origin": "M1 左上",
+    "units": "设计像素",
+    "xDirection": "right",
+    "yDirection": "down",
+    "designWidth": 720,
+    "designHeight": 1349.607,
+    "sourceToDesign": 0.7860262008733624,
+    "exportScale": 1.5,
+    "centerFormat": "[x, y]",
+    "safeLines": "h 为 0 的矩形"
+  },
+  "elements": [
+    {
+      "name": "background",
+      "asset": "stage-stall/bg_street",
+      "x": 0,
+      "y": -210.393,
+      "w": 720,
+      "h": 1560
+    },
+    {
+      "name": "top_safe_bottom",
+      "x": 0.0,
+      "y": 143.057,
+      "w": 720.0,
+      "h": 0.0
+    },
+    {
+      "name": "bottom_safe_top",
+      "x": 0.0,
+      "y": 1288.297,
+      "w": 720.0,
+      "h": 0.0
+    },
+    {
+      "name": "stall_cart",
+      "x": 54.236,
+      "y": 279.039,
+      "w": 293.974,
+      "h": 227.948,
+      "asset": "stage-stall/stall_cart"
+    },
+    {
+      "name": "oven_small",
+      "x": 365.502,
+      "y": 366.288,
+      "w": 145.415,
+      "h": 128.908,
+      "asset": "stage-stall/oven_small"
+    },
+    {
+      "name": "shaobing_main",
+      "x": 37.729,
+      "y": 506.201,
+      "w": 619.389,
+      "h": 269.607,
+      "asset": "stage-stall/shaobing_main"
+    },
+    {
+      "name": "steam",
+      "x": 236.594,
+      "y": 444.891,
+      "w": 58.952,
+      "h": 83.319,
+      "asset": "fx/steam"
+    },
+    {
+      "name": "spark",
+      "x": 69.956,
+      "y": 522.707,
+      "w": 56.594,
+      "h": 58.952,
+      "asset": "fx/spark"
+    },
+    {
+      "name": "pill_coin",
+      "x": 24.367,
+      "y": 149.345,
+      "w": 213.013,
+      "h": 58.166,
+      "asset": "ui/pill_coin"
+    },
+    {
+      "name": "icon_coin",
+      "x": 24.367,
+      "y": 146.201,
+      "w": 64.454,
+      "h": 62.882,
+      "asset": "ui/icon_coin"
+    },
+    {
+      "name": "pill_rate",
+      "x": 251.528,
+      "y": 149.345,
+      "w": 194.934,
+      "h": 58.952,
+      "asset": "ui/pill_rate"
+    },
+    {
+      "name": "badge_rank",
+      "x": 458.253,
+      "y": 143.057,
+      "w": 253.1,
+      "h": 69.17,
+      "asset": "ui/badge_rank"
+    },
+    {
+      "name": "bar_news",
+      "x": 25.153,
+      "y": 218.515,
+      "w": 671.266,
+      "h": 58.952,
+      "asset": "ui/bar_news"
+    },
+    {
+      "name": "icon_megaphone",
+      "x": 51.878,
+      "y": 216.157,
+      "w": 85.677,
+      "h": 58.166,
+      "asset": "ui/icon_megaphone"
+    },
+    {
+      "name": "heat_track",
+      "x": 45.59,
+      "y": 776.594,
+      "w": 628.821,
+      "h": 52.664,
+      "asset": "ui/heat_track"
+    },
+    {
+      "name": "heat_pointer",
+      "x": 340.349,
+      "y": 805.677,
+      "w": 40.087,
+      "h": 34.585,
+      "asset": "ui/heat_pointer"
+    },
+    {
+      "name": "card_goal",
+      "x": 11.79,
+      "y": 843.406,
+      "w": 696.419,
+      "h": 105.328,
+      "asset": "ui/card_goal"
+    },
+    {
+      "name": "icon_target",
+      "x": 49.52,
+      "y": 842.62,
+      "w": 92.751,
+      "h": 89.607,
+      "asset": "ui/icon_target"
+    },
+    {
+      "name": "progress_track",
+      "x": 140.699,
+      "y": 905.502,
+      "w": 528.996,
+      "h": 31.441,
+      "asset": "ui/progress_track"
+    },
+    {
+      "name": "progress_fill",
+      "x": 140.699,
+      "y": 906.288,
+      "w": 426.812,
+      "h": 28.297,
+      "asset": "ui/progress_fill"
+    },
+    {
+      "name": "card_row",
+      "x": 11.79,
+      "y": 956.594,
+      "w": 696.419,
+      "h": 80.961,
+      "asset": "ui/card_row"
+    },
+    {
+      "name": "card_row_locked",
+      "x": 11.79,
+      "y": 1039.127,
+      "w": 696.419,
+      "h": 88.035,
+      "asset": "ui/card_row_locked"
+    },
+    {
+      "name": "divider",
+      "x": 291.616,
+      "y": 972.314,
+      "w": 3.93,
+      "h": 47.162,
+      "asset": "ui/divider"
+    },
+    {
+      "name": "button_buy",
+      "x": 546.288,
+      "y": 965.24,
+      "w": 148.559,
+      "h": 63.668,
+      "asset": "ui/button_buy"
+    },
+    {
+      "name": "icon_oven_small",
+      "x": 47.162,
+      "y": 954.236,
+      "w": 99.825,
+      "h": 80.175,
+      "asset": "ui/icon_oven_small"
+    },
+    {
+      "name": "silhouette_master",
+      "x": 65.24,
+      "y": 1039.913,
+      "w": 71.528,
+      "h": 80.961,
+      "asset": "ui/silhouette_master"
+    },
+    {
+      "name": "tabbar_bg",
+      "x": 0.0,
+      "y": 1135.808,
+      "w": 720.0,
+      "h": 213.799,
+      "asset": "ui/tabbar_bg"
+    },
+    {
+      "name": "tab_facility",
+      "x": 59.738,
+      "y": 1153.886,
+      "w": 109.258,
+      "h": 73.886,
+      "asset": "ui/tab_facility"
+    },
+    {
+      "name": "tab_upgrade",
+      "x": 242.882,
+      "y": 1153.886,
+      "w": 79.389,
+      "h": 66.812,
+      "asset": "ui/tab_upgrade"
+    },
+    {
+      "name": "tab_collection",
+      "x": 389.083,
+      "y": 1160.175,
+      "w": 110.83,
+      "h": 64.454,
+      "asset": "ui/tab_collection"
+    },
+    {
+      "name": "tab_heritage",
+      "x": 566.725,
+      "y": 1154.672,
+      "w": 90.393,
+      "h": 71.528,
+      "asset": "ui/tab_heritage"
+    },
+    {
+      "name": "spark_gain_right",
+      "x": 674.41,
+      "y": 486.55,
+      "w": 25.153,
+      "h": 40.873
+    },
+    {
+      "name": "queue_customers",
+      "x": 554.148,
+      "y": 369.432,
+      "w": 80.175,
+      "h": 99.039
+    },
+    {
+      "name": "queue_with_posts",
+      "x": 531.354,
+      "y": 368.646,
+      "w": 132.052,
+      "h": 110.044
+    },
+    {
+      "name": "coin_price",
+      "x": 396.943,
+      "y": 972.314,
+      "w": 48.734,
+      "h": 47.162
+    },
+    {
+      "name": "divider_price",
+      "x": 380.437,
+      "y": 972.314,
+      "w": 3.93,
+      "h": 47.162
+    },
+    {
+      "name": "divider_unlock",
+      "x": 291.616,
+      "y": 1056.419,
+      "w": 3.93,
+      "h": 48.734
+    },
+    {
+      "name": "tab_facility_button",
+      "x": 26.725,
+      "y": 1146.812,
+      "w": 170.568,
+      "h": 128.122
+    },
+    {
+      "name": "tab_upgrade_button",
+      "x": 202.795,
+      "y": 1149.17,
+      "w": 157.991,
+      "h": 124.192
+    },
+    {
+      "name": "tab_collection_button",
+      "x": 363.93,
+      "y": 1149.17,
+      "w": 161.921,
+      "h": 124.192
+    },
+    {
+      "name": "tab_heritage_button",
+      "x": 528.996,
+      "y": 1149.17,
+      "w": 168.996,
+      "h": 124.192
+    },
+    {
+      "name": "goal_text_area",
+      "x": 157.991,
+      "y": 850.48,
+      "w": 506.201,
+      "h": 51.878
+    },
+    {
+      "name": "locked_text_area",
+      "x": 315.983,
+      "y": 1053.275,
+      "w": 364.716,
+      "h": 57.38
+    },
+    {
+      "name": "facility_name_area",
+      "x": 153.275,
+      "y": 968.384,
+      "w": 131.266,
+      "h": 56.594
+    },
+    {
+      "name": "facility_quantity_area",
+      "x": 301.834,
+      "y": 967.598,
+      "w": 69.956,
+      "h": 57.38
+    },
+    {
+      "name": "facility_price_area",
+      "x": 446.463,
+      "y": 969.17,
+      "w": 89.607,
+      "h": 53.45
+    },
+    {
+      "name": "news_text_area",
+      "x": 157.991,
+      "y": 223.231,
+      "w": 519.563,
+      "h": 48.734
+    },
+    {
+      "name": "steam_middle",
+      "x": 332.489,
+      "y": 481.834,
+      "w": 56.594,
+      "h": 40.087
+    },
+    {
+      "name": "steam_right",
+      "x": 451.965,
+      "y": 490.48,
+      "w": 42.445,
+      "h": 49.52
+    },
+    {
+      "name": "label_balance",
+      "x": 105.328,
+      "y": 163.493,
+      "w": 102.183,
+      "h": 27.511,
+      "center": [
+        156.419,
+        177.249
+      ]
+    },
+    {
+      "name": "label_rate",
+      "x": 293.974,
+      "y": 163.493,
+      "w": 113.188,
+      "h": 29.083,
+      "center": [
+        350.568,
+        178.035
+      ]
+    },
+    {
+      "name": "label_rank",
+      "x": 536.856,
+      "y": 161.135,
+      "w": 154.847,
+      "h": 34.585,
+      "center": [
+        614.279,
+        178.428
+      ]
+    },
+    {
+      "name": "label_news",
+      "x": 175.284,
+      "y": 231.878,
+      "w": 424.454,
+      "h": 29.869,
+      "center": [
+        387.511,
+        246.812
+      ]
+    },
+    {
+      "name": "label_gain",
+      "x": 539.214,
+      "y": 492.052,
+      "w": 134.41,
+      "h": 73.886,
+      "center": [
+        606.419,
+        528.996
+      ]
+    },
+    {
+      "name": "label_heat",
+      "x": 319.127,
+      "y": 738.865,
+      "w": 81.747,
+      "h": 36.943,
+      "center": [
+        360.0,
+        757.336
+      ]
+    },
+    {
+      "name": "label_goal",
+      "x": 176.07,
+      "y": 859.127,
+      "w": 459.825,
+      "h": 34.585,
+      "center": [
+        405.983,
+        876.419
+      ]
+    },
+    {
+      "name": "label_progress",
+      "x": 339.563,
+      "y": 905.502,
+      "w": 76.245,
+      "h": 29.869,
+      "center": [
+        377.686,
+        920.437
+      ]
+    },
+    {
+      "name": "label_oven",
+      "x": 165.852,
+      "y": 978.603,
+      "w": 101.397,
+      "h": 28.297,
+      "center": [
+        216.55,
+        992.751
+      ]
+    },
+    {
+      "name": "label_quantity",
+      "x": 329.345,
+      "y": 980.961,
+      "w": 19.651,
+      "h": 25.939,
+      "center": [
+        339.17,
+        993.93
+      ]
+    },
+    {
+      "name": "label_price",
+      "x": 456.681,
+      "y": 981.747,
+      "w": 58.952,
+      "h": 25.153,
+      "center": [
+        486.157,
+        994.323
+      ]
+    },
+    {
+      "name": "label_purchase",
+      "x": 584.803,
+      "y": 980.961,
+      "w": 71.528,
+      "h": 29.083,
+      "center": [
+        620.568,
+        995.502
+      ]
+    },
+    {
+      "name": "label_unknown",
+      "x": 169.782,
+      "y": 1065.066,
+      "w": 77.817,
+      "h": 26.725,
+      "center": [
+        208.69,
+        1078.428
+      ]
+    },
+    {
+      "name": "label_unlock",
+      "x": 328.559,
+      "y": 1067.424,
+      "w": 286.114,
+      "h": 26.725,
+      "center": [
+        471.616,
+        1080.786
+      ]
+    },
+    {
+      "name": "label_tab_facility",
+      "x": 78.603,
+      "y": 1230.917,
+      "w": 68.384,
+      "h": 29.083,
+      "center": [
+        112.795,
+        1245.459
+      ]
+    },
+    {
+      "name": "label_tab_upgrade",
+      "x": 250.742,
+      "y": 1230.131,
+      "w": 63.668,
+      "h": 27.511,
+      "center": [
+        282.576,
+        1243.886
+      ]
+    },
+    {
+      "name": "label_tab_collection",
+      "x": 414.236,
+      "y": 1230.131,
+      "w": 62.882,
+      "h": 27.511,
+      "center": [
+        445.677,
+        1243.886
+      ]
+    },
+    {
+      "name": "label_tab_heritage",
+      "x": 580.873,
+      "y": 1230.131,
+      "w": 65.24,
+      "h": 27.511,
+      "center": [
+        613.493,
+        1243.886
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "name": "balance",
+      "text": "1.23万",
+      "center": [
+        156.419,
+        177.249
+      ],
+      "fontSizeEstimate": 29.1,
+      "fill": "#522306",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "center",
+      "visualCenter": [
+        156.419,
+        177.249
+      ]
+    },
+    {
+      "name": "rate",
+      "text": "每秒 45",
+      "center": [
+        350.568,
+        178.035
+      ],
+      "fontSizeEstimate": 28.3,
+      "fill": "#512305",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "center",
+      "visualCenter": [
+        350.568,
+        178.035
+      ]
+    },
+    {
+      "name": "rank",
+      "text": "隔壁烧饼王",
+      "center": [
+        614.279,
+        178.428
+      ],
+      "fontSizeEstimate": 25.2,
+      "fill": "#FCF9F9",
+      "outline": true,
+      "outlineColor": "#8E2515",
+      "outlineWidth": 1.3,
+      "alignment": "center",
+      "visualCenter": [
+        614.279,
+        178.428
+      ]
+    },
+    {
+      "name": "news",
+      "text": "隔壁摊主开始研究你的烟囱。",
+      "center": [
+        387.511,
+        246.812
+      ],
+      "fontSizeEstimate": 28.3,
+      "fill": "#532306",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "left",
+      "referenceGlyphNote": "M1 的末字“囱”内部笔画近似肉；Label 使用这里的正确文案。",
+      "visualCenter": [
+        387.511,
+        246.812
+      ]
+    },
+    {
+      "name": "gain",
+      "text": "+10",
+      "center": [
+        606.419,
+        528.996
+      ],
+      "fontSizeEstimate": 67.6,
+      "fill": "#FEE427",
+      "outline": true,
+      "outlineColor": "#673000",
+      "outlineWidth": 4.0,
+      "alignment": "center",
+      "gradient": [
+        "#FFF744",
+        "#FFA205"
+      ],
+      "visualCenter": [
+        606.419,
+        528.996
+      ]
+    },
+    {
+      "name": "heat",
+      "text": "火候",
+      "center": [
+        360.0,
+        757.336
+      ],
+      "fontSizeEstimate": 33.0,
+      "fill": "#582505",
+      "outline": true,
+      "outlineColor": "#FFF0DB",
+      "outlineWidth": 2,
+      "alignment": "center",
+      "visualCenter": [
+        360.0,
+        757.336
+      ]
+    },
+    {
+      "name": "goal",
+      "text": "再买2台小烤炉，产量翻倍",
+      "center": [
+        405.983,
+        876.419
+      ],
+      "fontSizeEstimate": 33.0,
+      "fill": "#502105",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "left",
+      "visualCenter": [
+        405.983,
+        876.419
+      ]
+    },
+    {
+      "name": "progress",
+      "text": "8/10",
+      "center": [
+        377.686,
+        920.437
+      ],
+      "fontSizeEstimate": 23.6,
+      "fill": "#F9F7F7",
+      "outline": true,
+      "outlineColor": "#662600",
+      "outlineWidth": 2.0,
+      "alignment": "center",
+      "visualCenter": [
+        377.686,
+        920.437
+      ]
+    },
+    {
+      "name": "oven",
+      "text": "小烤炉",
+      "center": [
+        216.55,
+        992.751
+      ],
+      "fontSizeEstimate": 30.7,
+      "fill": "#512106",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "left",
+      "visualCenter": [
+        216.55,
+        992.751
+      ]
+    },
+    {
+      "name": "quantity",
+      "text": "8",
+      "center": [
+        339.17,
+        993.93
+      ],
+      "fontSizeEstimate": 31.4,
+      "fill": "#4F2005",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "center",
+      "visualCenter": [
+        339.17,
+        993.93
+      ]
+    },
+    {
+      "name": "price",
+      "text": "120",
+      "center": [
+        486.157,
+        994.323
+      ],
+      "fontSizeEstimate": 30.7,
+      "fill": "#4E2206",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "center",
+      "visualCenter": [
+        486.157,
+        994.323
+      ]
+    },
+    {
+      "name": "purchase",
+      "text": "购买",
+      "center": [
+        620.568,
+        995.502
+      ],
+      "fontSizeEstimate": 32.2,
+      "fill": "#532104",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "center",
+      "visualCenter": [
+        620.568,
+        995.502
+      ]
+    },
+    {
+      "name": "unknown",
+      "text": "？？？",
+      "center": [
+        208.69,
+        1078.428
+      ],
+      "fontSizeEstimate": 31.4,
+      "fill": "#502207",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "center",
+      "visualCenter": [
+        208.69,
+        1078.428
+      ]
+    },
+    {
+      "name": "unlock",
+      "text": "攒够 1000 金币解锁",
+      "center": [
+        471.616,
+        1080.786
+      ],
+      "fontSizeEstimate": 27.5,
+      "fill": "#724B38",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "left",
+      "runs": [
+        {
+          "text": "1000",
+          "fill": "#AD4825"
+        }
+      ],
+      "visualCenter": [
+        471.616,
+        1080.786
+      ]
+    },
+    {
+      "name": "tab_facility",
+      "text": "设施",
+      "center": [
+        112.795,
+        1245.459
+      ],
+      "fontSizeEstimate": 29.9,
+      "fill": "#552705",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "center",
+      "visualCenter": [
+        112.795,
+        1245.459
+      ]
+    },
+    {
+      "name": "tab_upgrade",
+      "text": "升级",
+      "center": [
+        282.576,
+        1243.886
+      ],
+      "fontSizeEstimate": 29.9,
+      "fill": "#532406",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "center",
+      "visualCenter": [
+        282.576,
+        1243.886
+      ]
+    },
+    {
+      "name": "tab_collection",
+      "text": "图鉴",
+      "center": [
+        445.677,
+        1243.886
+      ],
+      "fontSizeEstimate": 29.9,
+      "fill": "#522307",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "center",
+      "visualCenter": [
+        445.677,
+        1243.886
+      ]
+    },
+    {
+      "name": "tab_heritage",
+      "text": "传承",
+      "center": [
+        613.493,
+        1243.886
+      ],
+      "fontSizeEstimate": 29.9,
+      "fill": "#532406",
+      "outline": false,
+      "outlineColor": null,
+      "outlineWidth": 0,
+      "alignment": "center",
+      "visualCenter": [
+        613.493,
+        1243.886
+      ]
+    }
+  ],
+  "background": {
+    "asset": "stage-stall/bg_street",
+    "x": 0,
+    "y": -210.393,
+    "w": 720,
+    "h": 1560,
+    "sizing": "按宽等比放置，底部对齐 M1 最底边",
+    "fileSizePx": [
+      1080,
+      2340
+    ],
+    "horizonNote": "原图街面远端被摊车、炉具遮住；相对可见的右侧排队区和木桌后沿定位。"
+  },
+  "heatBoundaries": {
+    "axis": "leftToRight",
+    "wholeTrackWidth": 628.821,
+    "sourceFractions": [
+      0.3175,
+      0.685
+    ],
+    "spriteFractions": [
+      0.31625,
+      0.68375
+    ],
+    "sourcePointerCenterFraction": 0.50062
+  },
+  "textMetricsNote": "字号按可见字形高度估计，色值采自笔画内部。描边宽度是设计像素估计。以相应 label_ 元素为文字矩形，center 供 Label 对齐。",
+  "additionalPlacements": {
+    "buttons": "四个标签各自使用对应 *_button 矩形；选中和未选中 PNG 像素尺寸相同。",
+    "quantity": "设备数量 8 是独立文案。",
+    "locked": "锁定卡片使用 silhouette_master 和单独的解锁文案。",
+    "pillCoin": "icon_coin 在胶囊之上，图标不随胶囊横向拉伸。",
+    "steam": "动画初始区域取图中三处蒸汽位置。"
+  }
+}
