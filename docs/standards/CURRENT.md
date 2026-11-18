@@ -26,7 +26,8 @@
 | playtest-main-screen（编译、预览、交互取证、对比 M1） | Codex | playtest-main-screen | 已合并；问题已修，回归 playtest-fixes 通过（R6 为不存在的机型组合，记为已知） |
 | growth-v1.2（三条升级线、突破、羁绊、数值重调） | Claude | master | 已完成（3045db3），40 项单测 |
 | playtest-growth / qa-rows（v1.2 试玩与排版回归） | Codex | qa-rows | 已合并；排版已核实通过（3202209） |
-| growth-art（新标签、16 个行图标、新行结构效果图） | Codex | 无（只出图） | 已交付 G1–G3、I1–I2，待用户选择（桌面 烧饼成长体系出图_20261119-0432） |
+| growth-art（新标签、16 个行图标、新行结构效果图） | Codex | 无（只出图） | 完成：选定 G2 + I1（用户授权 Claude 决定，2026-11-19） |
+| growth-slices（G2/I1 切图、版面测量） | Codex | growth-slices | 已派发 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
 ## 待出图（现用占位代替）
@@ -48,3 +49,5 @@
 | 范围 | 文件 | SHA256 | 通过日期 |
 |---|---|---|---|
 | 主界面（路边摊阶段），风格方向 B | art/approved/main-screen/M1.png（916×1717） | a501b52b2351affb17b38f18402a7d7403f82125e926a349a705e480005ae5b3 | 2026-11-18 |
+| 主界面 v1.2（新标签、新行结构、突破角标） | art/approved/growth/G2.png（Windows 原件 C:/work/evidence/growth-art-20261119-0432/） | eb6403899ac52d5fc0e0790c757f4db869e0a5fc6a4253f289ea040b6ecab601 | 2026-11-19（用户授权 Claude 选定） |
+| 行图标总览（老板、7 设备、8 员工） | art/approved/growth/I1.png | b272a45623f413a473153f78b7b57a4fa4ff614a42332fef6bbd8a720b3c3ada | 2026-11-19（用户授权 Claude 选定） |
