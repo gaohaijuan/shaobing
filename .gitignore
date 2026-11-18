@@ -1,0 +1,13 @@
+# Cocos Creator
+library/
+temp/
+local/
+build/
+native/
+profiles/
+# Node
+node_modules/
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
