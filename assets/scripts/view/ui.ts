@@ -103,6 +103,9 @@ export function addLabel(n: Node, text: string, style: TextStyle, align: 'left' 
     l.isBold = !!style.bold;
     l.horizontalAlign = align === 'left' ? Label.HorizontalAlign.LEFT : align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.CENTER;
     l.verticalAlign = Label.VerticalAlign.CENTER;
+    // Single-line labels: shrink to fit instead of wrapping (a long rank name
+    // used to drop its last character onto a second line).
+    l.enableWrapText = false;
     l.overflow = Label.Overflow.SHRINK;
     if (style.outline) {
         const o = n.addComponent(LabelOutline);
