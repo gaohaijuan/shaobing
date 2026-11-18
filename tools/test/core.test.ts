@@ -36,6 +36,15 @@ describe('formatNumber', () => {
         expect(formatNumber(1e68)).toBe('1无量大数');
         expect(formatNumber(1.234e75)).toBe('1.23e75');
     });
+    it('keeps trailing zeros of whole mantissas', () => {
+        expect(formatNumber(1_002_650.6)).toBe('100万');
+        expect(formatNumber(16_000_000)).toBe('1600万');
+        expect(formatNumber(1.2e6)).toBe('120万');
+        expect(formatNumber(1.2e5)).toBe('12万');
+        expect(formatNumber(2e10)).toBe('200亿');
+        expect(formatNumber(10.5)).toBe('10.5');
+        expect(formatNumber(20)).toBe('20');
+    });
     it('reports units and durations', () => {
         expect(unitOf(500)).toBeNull();
         expect(unitOf(2e16)).toBe('京');

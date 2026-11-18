@@ -1,6 +1,6 @@
 import { game, Game as CCGame, sys, view } from 'cc';
 import { MOCKUP } from '../config/mainLayout';
-import { computeSafeInsets, PREVIEW_NOTCH_PHONE, SafeInsets } from '../core/safeArea';
+import { computeSafeInsets, previewInsets, SafeInsets } from '../core/safeArea';
 
 // Thin adapter over WeChat / browser differences. cc's sys.localStorage maps to
 // wx storage on WeChat, and cc's game show/hide events fire on both platforms,
@@ -55,12 +55,14 @@ export const Platform = {
                 // Fall through to the preview phone so layout still reserves space.
             }
         }
-        // Browser: ?device=notch emulates a notch phone; ?device=mockup uses
-        // the mock-up's own reserved bands so screenshots overlay M1 exactly.
+        // Browser: ?device=notch / ?device=classic emulate a notch phone or a
+        // 16:9 phone; ?device=mockup uses the mock-up's own reserved bands so
+        // screenshots overlay M1 exactly.
         const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
         const visible = view.getVisibleSize();
-        if (params?.get('device') === 'notch') {
-            return computeSafeInsets(PREVIEW_NOTCH_PHONE.win, PREVIEW_NOTCH_PHONE.menu, designWidth);
+        const device = params?.get('device');
+        if (device === 'notch' || device === 'classic') {
+            return previewInsets(device, visible.height, designWidth);
         }
         if (params?.get('device') === 'mockup') {
             return {

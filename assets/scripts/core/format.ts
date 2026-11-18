@@ -18,8 +18,10 @@ function floorTo(value: number, decimals: number): number {
     return Math.floor(value * p + 1e-9) / p;
 }
 
+// Drops trailing zeros after the decimal point only; "1600" must stay "1600".
 function trimDecimals(value: number, decimals: number): string {
-    return value.toFixed(decimals).replace(/\.?0+$/, '');
+    const s = value.toFixed(decimals);
+    return decimals > 0 ? s.replace(/\.?0+$/, '') : s;
 }
 
 function mantissa(value: number): string {

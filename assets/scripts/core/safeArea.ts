@@ -45,9 +45,30 @@ export function computeSafeInsets(win: WindowMetrics, menu: MenuButtonRect | nul
     };
 }
 
-// Typical notch phone (iPhone 14 class) for browser previews, so web builds
-// can be checked against the same reserved bands as a real device.
-export const PREVIEW_NOTCH_PHONE: { win: WindowMetrics; menu: MenuButtonRect } = {
-    win: { windowWidth: 390, windowHeight: 844, statusBarHeight: 47, safeArea: { top: 47, bottom: 810 } },
-    menu: { top: 51, bottom: 83, left: 296 },
+// Reference phones for browser previews, so web builds can be checked
+// against the same reserved bands as real devices.
+export const PREVIEW_DEVICES: Record<'notch' | 'classic', { win: WindowMetrics; menu: MenuButtonRect }> = {
+    // iPhone 14 class: notch, WeChat capsule, home indicator.
+    notch: {
+        win: { windowWidth: 390, windowHeight: 844, statusBarHeight: 47, safeArea: { top: 47, bottom: 810 } },
+        menu: { top: 51, bottom: 83, left: 296 },
+    },
+    // 16:9 Android: plain status bar, capsule, no home indicator.
+    classic: {
+        win: { windowWidth: 360, windowHeight: 640, statusBarHeight: 24, safeArea: { top: 24, bottom: 640 } },
+        menu: { top: 28, bottom: 60, left: 268 },
+    },
 };
+
+// Applies a reference phone's insets to whatever viewport the preview actually
+// has, so a mismatched browser window does not shift the layout off screen.
+export function previewInsets(device: keyof typeof PREVIEW_DEVICES, visibleHeight: number, designWidth: number): SafeInsets {
+    const { win, menu } = PREVIEW_DEVICES[device];
+    const windowHeight = visibleHeight * win.windowWidth / designWidth;
+    const bottomInset = win.windowHeight - (win.safeArea?.bottom ?? win.windowHeight);
+    return computeSafeInsets({
+        ...win,
+        windowHeight,
+        safeArea: { top: win.safeArea?.top ?? 0, bottom: windowHeight - bottomInset },
+    }, menu, designWidth);
+}

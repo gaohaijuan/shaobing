@@ -16,6 +16,9 @@ import { Platform } from '../platform/Platform';
 const HOLD_AFTER_MS = 400;
 const MAX_FLOATS = 12;
 const TOAST_SEC = 4;
+const MAX_QUEUED_TOASTS = 4;
+const OFFLINE_REPORT_MIN_SEC = 60;
+const FLOAT_W = 260;
 
 interface Row {
     id: BuildingId | 'locked';
@@ -64,6 +67,7 @@ export class MainScreen {
     private newsIndex = 0;
     private newsTimer = 0;
     private toastTimer = 0;
+    private toastQueue: string[] = [];
     private wasMorning = false;
 
     constructor(parent: Node, private readonly game: Game, metrics: ScreenMetrics) {
@@ -166,7 +170,7 @@ export class MainScreen {
             addSprite(tab, i === 0 ? 'ui/tab_button_selected' : 'ui/tab_button');
             addSprite(makeNode(`TabIcon${i}`, this.root, this.at(t.icon)), tabIcons[i]);
             addLabel(makeNode(`TabText${i}`, this.root, this.at(t.text)), TABS[i], TEXT_STYLE.tab);
-            if (i > 0) onTap(tab, () => this.toast(`${TABS[i]}即将开放`));
+            if (i > 0) onTap(tab, () => this.toast(`${TABS[i]}即将开放`, 'now'));
         });
 
         // Golden shaobing (placeholder visual until its own art is approved).
@@ -210,7 +214,7 @@ export class MainScreen {
     private doTap(now: number): void {
         const r = this.game.tap(now);
         if (r.burnt) {
-            this.toast(NEWS_EVENTS.burnt);
+            this.toast(NEWS_EVENTS.burnt, 'now');
             return;
         }
         this.spawnFloat(`+${formatNumber(r.gain)}`, r.crit);
@@ -228,21 +232,21 @@ export class MainScreen {
             this.oven.active = true;
             this.oven.setScale(0.2, 0.2, 1);
             tween(this.oven).to(0.25, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: ONE }).start();
-            this.toast(NEWS_EVENTS.firstOven);
+            this.toast(NEWS_EVENTS.firstOven, 'now');
         }
     }
 
     private onGoalTap(): void {
         const goal = currentGoal(this.game.state);
         if (goal?.kind === 'upgrade' && goal.ready && this.game.buyUpgrade(goal.upgrade.id)) {
-            this.toast(`已购买「${goal.upgrade.name}」：${goal.upgrade.desc}`);
+            this.toast(`已购买「${goal.upgrade.name}」：${goal.upgrade.desc}`, 'now');
         }
     }
 
     private onGoldenTap(): void {
         const out = this.game.clickGolden(Platform.now());
         this.golden.active = false;
-        if (out) this.toast(this.goldenText(out));
+        if (out) this.toast(this.goldenText(out), 'now');
     }
 
     private goldenText(out: GoldenOutcome): string {
@@ -262,12 +266,19 @@ export class MainScreen {
 
         if (this.toastTimer > 0) this.toastTimer -= dt;
         this.newsTimer += dt;
-        if (this.toastTimer <= 0 && this.newsTimer >= NEWS_ROTATE_SEC) this.showNews(this.rotatingNews());
+        if (this.toastTimer <= 0) {
+            const next = this.toastQueue.shift();
+            if (next !== undefined) this.showToast(next);
+            else if (this.newsTimer >= NEWS_ROTATE_SEC) this.showNews(this.rotatingNews());
+        }
         this.refresh(now);
     }
 
     showOfflineReport(r: OfflineReport): void {
-        if (r.coins > 0) this.toast(NEWS_EVENTS.offline(formatDuration(r.seconds), formatNumber(r.coins)));
+        // A reload or a quick app switch is not "being away".
+        if (r.seconds >= OFFLINE_REPORT_MIN_SEC && r.coins > 0) {
+            this.toast(NEWS_EVENTS.offline(formatDuration(r.seconds), formatNumber(r.coins)), 'front');
+        }
     }
 
     private onEvent(e: GameEvent): void {
@@ -431,7 +442,19 @@ export class MainScreen {
         this.newsTimer = 0;
     }
 
-    toast(text: string): void {
+    // 'now' answers the player's own action and replaces whatever is showing;
+    // 'front' jumps the queue; 'queue' waits so announcements never hide each other.
+    toast(text: string, mode: 'now' | 'front' | 'queue' = 'queue'): void {
+        if (mode === 'now') {
+            this.showToast(text);
+            return;
+        }
+        if (mode === 'front') this.toastQueue.unshift(text);
+        else this.toastQueue.push(text);
+        if (this.toastQueue.length > MAX_QUEUED_TOASTS) this.toastQueue.length = MAX_QUEUED_TOASTS;
+    }
+
+    private showToast(text: string): void {
         this.showNews(text);
         this.toastTimer = TOAST_SEC;
     }
@@ -447,14 +470,16 @@ export class MainScreen {
 
     private spawnFloat(text: string, crit: boolean): void {
         const origin = resolveRect(MAIN_LAYOUT.gainText, this.m);
-        // Start near M1's "+10" spot, jittered so rapid taps do not stack.
-        const x = origin.x - 60 + (Math.random() - 0.5) * 160;
+        // Near M1's "+10" spot, jittered so rapid taps do not stack. The label
+        // node is FLOAT_W wide and shrinks long text, so keeping x within
+        // [720 - FLOAT_W - 140, 720 - FLOAT_W] keeps it fully on screen.
+        const x = 720 - FLOAT_W - Math.random() * 140;
         const y = origin.y + (Math.random() - 0.5) * 50;
         let n = this.floats.length >= MAX_FLOATS ? this.floats.shift()! : null;
         if (n) {
             n.destroy();
         }
-        n = makeNode('Float', this.floatLayer, { x, y, w: 260, h: 90 });
+        n = makeNode('Float', this.floatLayer, { x, y, w: FLOAT_W, h: 90 });
         addLabel(n, text, crit ? TEXT_STYLE.floatCrit : TEXT_STYLE.float);
         const op = n.addComponent(UIOpacity);
         this.floats.push(n);
