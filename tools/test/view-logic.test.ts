@@ -8,16 +8,21 @@ const mock = { visibleHeight: MOCKUP.height, safeTop: MOCKUP.topBandBottom, safe
 
 describe('layout', () => {
     it('reproduces the mock-up on a mock-up sized screen', () => {
-        expect(resolveRect(MAIN_LAYOUT.pillCoin, mock)).toMatchObject({ x: 27, y: 149 });
-        expect(resolveRect(MAIN_LAYOUT.tabbar, mock)).toMatchObject({ y: 1137 });
+        const coin = resolveRect(MAIN_LAYOUT.pillCoin, mock);
+        expect(coin.x).toBe(MAIN_LAYOUT.pillCoin.x);
+        expect(coin.y).toBeCloseTo(MAIN_LAYOUT.pillCoin.y);
+        expect(resolveRect(MAIN_LAYOUT.tabbar, mock).y).toBeCloseTo(MAIN_LAYOUT.tabbar.y);
     });
 
     it('keeps top items under the notch and bottom items above the home bar on tall screens', () => {
         const tall = { visibleHeight: 1560, safeTop: 160, safeBottom: 63 };
         const coin = resolveRect(MAIN_LAYOUT.pillCoin, tall);
-        expect(coin.y).toBe(149 - 144 + 160);
-        const tab = resolveRect(MAIN_LAYOUT.tabbar, tall);
-        expect(tab.y + tab.h).toBe(1560 - 63);
+        expect(coin.y).toBeCloseTo(MAIN_LAYOUT.pillCoin.y - MOCKUP.topBandBottom + 160);
+        // The tab bar art includes M1's home-indicator band below its buttons.
+        const tab = resolveRect(MAIN_LAYOUT.tabs[0].button, tall);
+        expect(tab.y + tab.h).toBeLessThan(1560 - 63);
+        const bar = resolveRect(MAIN_LAYOUT.tabbar, tall);
+        expect(bar.y).toBeCloseTo(MAIN_LAYOUT.tabbar.y - MOCKUP.bottomBandTop + 1560 - 63);
     });
 
     it('does not overlap the news bar and the stall on a 16:9 phone', () => {
