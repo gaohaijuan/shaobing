@@ -1,5 +1,6 @@
 import { EventTouch, Label, Mask, Node, RichText, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { HEAT, RANKS } from '../config/balance';
+import { itemDef, TAP } from '../config/items';
 import { BACKGROUND, EFFECT_COLORS, HEAT_TRACK_BANDS, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import { NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC } from '../config/news';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
@@ -250,10 +251,12 @@ export class MainScreen {
         this.game.buyLevels(target, n);
         if (target === 'oven' && before === 0) this.showOven();
         if (breakthroughsCrossed(before, before + n) > 0) {
-            const row = this.panel().rows.find(r => r.target === target);
+            // Look the name up directly: the goal card can level an item from
+            // a tab that is not showing.
+            const name = target === 'tap' ? TAP.name : itemDef(target).name;
             const mult = nextBreakthrough(before).mult;
             const what = target === 'tap' ? '点击产量' : '产量';
-            this.toast(`${row?.name ?? ''}突破到Lv.${before + n}！${what}×${mult}`, 'now');
+            this.toast(`${name}突破到Lv.${before + n}！${what}×${mult}`, 'now');
             this.flashSparks();
             Platform.vibrateShort();
         }

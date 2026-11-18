@@ -114,11 +114,14 @@ export function addLabel(n: Node, text: string, style: TextStyle, align: 'left' 
 
 // Multi-line text with inline <color=#rrggbb> runs; bold throughout.
 export function addRichText(n: Node, style: TextStyle, align: 'left' | 'center' = 'left'): RichText {
+    // Read the width first: adding RichText resizes the node to its (empty)
+    // content, and wrapping at that width split every line into fragments.
+    const width = n.getComponent(UITransform)!.width;
     const r = n.addComponent(RichText);
     r.fontSize = style.size;
     r.lineHeight = Math.round(style.size * 1.25);
     r.fontColor = hex(style.color);
-    r.maxWidth = n.getComponent(UITransform)!.width;
+    r.maxWidth = width;
     r.horizontalAlign = align === 'left' ? Label.HorizontalAlign.LEFT : Label.HorizontalAlign.CENTER;
     r.verticalAlign = Label.VerticalAlign.CENTER;
     return r;
