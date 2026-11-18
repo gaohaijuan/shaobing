@@ -67,9 +67,12 @@ function staffBonusText(def: ItemDef, level: number): string {
     return `${def.bonusText}${fmt(steps)} Lv.${next.level}再升`;
 }
 
-function nextText(after: number, level: number): { text: string; breakthrough: boolean } {
+function nextText(before: number, after: number, level: number): { text: string; breakthrough: boolean } {
     const nb = nextBreakthrough(level);
     if (nb.level === level + 1) return { text: `突破！${formatNumber(after)}（×${nb.mult}）`, breakthrough: true };
+    // Large numbers often round to the same display ("1076万 -> 1076万"),
+    // which reads as "upgrading does nothing"; show the gain instead.
+    if (formatNumber(after) === formatNumber(before)) return { text: `升级后 +${formatNumber(after - before)}`, breakthrough: false };
     return { text: `升级后 ${formatNumber(after)}`, breakthrough: false };
 }
 
@@ -77,7 +80,7 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
     if (tab === 'craft') {
         const level = state.run.tapLevel;
         const after = previewRates(state, ctx, 'tap', 1).click;
-        const n = nextText(after, level);
+        const n = nextText(now.click, after, level);
         const nb = nextBreakthrough(level);
         const share = TAP.cpsShareAt.find(s => s.level > level);
         const extra = share && share.level <= nb.level + 25
@@ -107,7 +110,7 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
         }
         const level = state.run.levels[def.id];
         const after = previewRates(state, ctx, def.id, 1).perItem[def.id];
-        const n = level === 0 ? { text: `获得后 ${formatNumber(after)}`, breakthrough: false } : nextText(after, level);
+        const n = level === 0 ? { text: `获得后 ${formatNumber(after)}`, breakthrough: false } : nextText(now.perItem[def.id], after, level);
         const extra = def.line === 'staff' ? staffBonusText(def, level) : bondText(state, def.id);
         const cost = levelCost(state, def.id, 1);
         rows.push({

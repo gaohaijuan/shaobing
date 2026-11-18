@@ -70,6 +70,18 @@ describe('upgrade panels', () => {
         expect(q.breakthrough).toBe(true);
     });
 
+    it('shows the gain when the rounded value would not change', () => {
+        const g = new Game({ now: 0, hourOf: () => 12 });
+        // The playtest save behind the "1076万 -> 1076万" screenshot.
+        g.state.run.tapLevel = 30;
+        for (const id of ['oven', 'doubleOven', 'mixer', 'tunnel', 'line', 'factory', 'solar', 'apprentice', 'master', 'cashier', 'pastry', 'rider', 'manager', 'regional', 'marketing'] as const) {
+            g.state.run.levels[id] = 30;
+        }
+        const r = buildPanel(g.state, ctx, 'craft', g.rates(0)).rows[0];
+        expect(r.now.replace('每次点击 ', '')).not.toBe(r.next.replace('升级后 ', ''));
+        expect(r.next.startsWith('升级后 +')).toBe(true);
+    });
+
     it('lists tools with a locked silhouette for the next one', () => {
         const g = new Game({ now: 0, hourOf: () => 12 });
         let p = buildPanel(g.state, ctx, 'tools', g.rates(0));
