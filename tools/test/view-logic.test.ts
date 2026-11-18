@@ -85,16 +85,17 @@ describe('upgrade panels', () => {
     });
 
     it('keeps every row line short enough for the efficiency column', () => {
-        // ~240 px at 19 px: CJK counts 1, ASCII about 0.6.
+        // The G2 efficiency column is ~228 px at 19 px: 12 CJK characters,
+        // ASCII about 0.6 each. Keep a little margin.
         const width = (t: string) => [...t].reduce((w, c) => w + (c.charCodeAt(0) < 128 ? 0.6 : 1), 0);
         const g = new Game({ now: 0, hourOf: () => 12 });
-        for (const lvl of [0, 9, 24, 99, 499]) {
+        for (const lvl of [0, 1, 9, 10, 24, 25, 99, 100, 124, 499, 500, 999]) {
             for (const id of Object.keys(g.state.run.levels) as (keyof typeof g.state.run.levels)[]) g.state.run.levels[id] = lvl;
             g.state.run.tapLevel = Math.max(1, lvl);
             g.state.perm.tycoonAt = 1;
             for (const tab of ['craft', 'tools', 'staff'] as const) {
                 for (const r of buildPanel(g.state, ctx, tab, g.rates(0)).rows) {
-                    for (const line of [r.now, r.next, r.extra]) expect(width(line), `${r.name} Lv.${lvl}: ${line}`).toBeLessThanOrEqual(12.5);
+                    for (const line of [r.now, r.next, r.extra]) expect(width(line), `${r.name} Lv.${lvl}: ${line}`).toBeLessThanOrEqual(11.8);
                 }
             }
         }
@@ -106,7 +107,7 @@ describe('upgrade panels', () => {
         expect(row.extra).toBe('点击→×1.5');
         g.state.run.levels.apprentice = 5;
         row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
-        expect(row.extra).toBe('点击×1.5，Lv.10再升');
+        expect(row.extra).toBe('点击×1.5 Lv.10再升');
         g.state.run.levels.apprentice = 9;
         row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
         expect(row.extra).toBe('点击×1.5→×2');

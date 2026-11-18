@@ -42,7 +42,8 @@ function bondText(state: GameState, id: ItemId): string {
     if (!bond) return '';
     const tier = bondTier(state, bond);
     const partner = bond.staff === id ? bond.tool : bond.staff;
-    const partnerName = [...TOOLS, ...STAFF].find(d => d.id === partner)!.name;
+    const partnerDef = [...TOOLS, ...STAFF].find(d => d.id === partner)!;
+    const partnerName = partnerDef.shortName ?? partnerDef.name;
     const next = BOND_TIERS[tier];
     // Rows fit about 12 characters per line, so the bond name lives in the
     // detail view; here only the actionable part.
@@ -63,7 +64,7 @@ function staffBonusText(def: ItemDef, level: number): string {
     const after = staffSteps(level + 1);
     if (after > steps) return `${def.bonusText}${steps > 0 ? fmt(steps) : ''}→${fmt(after)}`;
     const next = nextBreakthrough(level);
-    return `${def.bonusText}${fmt(steps)}，Lv.${next.level}再升`;
+    return `${def.bonusText}${fmt(steps)} Lv.${next.level}再升`;
 }
 
 function nextText(after: number, level: number): { text: string; breakthrough: boolean } {
