@@ -33,8 +33,10 @@ export interface ItemDef {
     tier?: ToolTier;
     // Staff only: applied once per breakthrough reached.
     bonus?: StaffBonus;
-    // Short label shown in the row (the row has room for ~12 characters).
+    // Labels shown in the row's 12-character efficiency column: at most two
+    // characters for the bonus, and a short name for bond hints.
     bonusText?: string;
+    shortName?: string;
     // Only available after reaching the world-richest rank.
     afterTycoon?: boolean;
 }
@@ -83,13 +85,13 @@ export const TOOLS: readonly ItemDef[] = [
 
 export const STAFF: readonly ItemDef[] = [
     { id: 'apprentice', line: 'staff', name: '学徒', desc: '勤快，就是手慢', baseCost: 200, baseOut: 0.5, bonus: { kind: 'tap', per: 0.5 }, bonusText: '点击' },
-    { id: 'master', line: 'staff', name: '烧饼师傅', desc: '三十年炉边功夫', baseCost: 5000, baseOut: 4, bonus: { kind: 'tools', per: 0.5, targets: ['oven', 'doubleOven'] }, bonusText: '炉具' },
-    { id: 'cashier', line: 'staff', name: '收银员', desc: '找零快，队伍就短', baseCost: 1.2e5, baseOut: 32, bonus: { kind: 'all', per: 0.1 }, bonusText: '全部产量' },
-    { id: 'pastry', line: 'staff', name: '面点大师', desc: '火候一眼就知道', baseCost: 3.1e6, baseOut: 260, bonus: { kind: 'crit', per: 0.5 }, bonusText: '暴击' },
-    { id: 'rider', line: 'staff', name: '外卖骑手', desc: '下单十分钟，饼还烫手', baseCost: 7.8e7, baseOut: 2000, bonus: { kind: 'offline', per: 0.05 }, bonusText: '离线' },
+    { id: 'master', line: 'staff', name: '烧饼师傅', shortName: '师傅', desc: '三十年炉边功夫', baseCost: 5000, baseOut: 4, bonus: { kind: 'tools', per: 0.5, targets: ['oven', 'doubleOven'] }, bonusText: '炉具' },
+    { id: 'cashier', line: 'staff', name: '收银员', desc: '找零快，队伍就短', baseCost: 1.2e5, baseOut: 32, bonus: { kind: 'all', per: 0.1 }, bonusText: '全店' },
+    { id: 'pastry', line: 'staff', name: '面点大师', shortName: '大师', desc: '火候一眼就知道', baseCost: 3.1e6, baseOut: 260, bonus: { kind: 'crit', per: 0.5 }, bonusText: '暴击' },
+    { id: 'rider', line: 'staff', name: '外卖骑手', shortName: '骑手', desc: '下单十分钟，饼还烫手', baseCost: 7.8e7, baseOut: 2000, bonus: { kind: 'offline', per: 0.05 }, bonusText: '离线' },
     { id: 'manager', line: 'staff', name: '店长', desc: '人一多，就得有人管', baseCost: 2e9, baseOut: 16000, bonus: { kind: 'staff', per: 0.5 }, bonusText: '员工' },
-    { id: 'regional', line: 'staff', name: '区域经理', desc: '满城跑，盯着每一台炉', baseCost: 4.9e10, baseOut: 1.3e5, bonus: { kind: 'tools', per: 0.25 }, bonusText: '设备' },
-    { id: 'marketing', line: 'staff', name: '营销总监', desc: '让全世界都想吃一口', baseCost: 1.2e12, baseOut: 1e6, bonus: { kind: 'golden', per: 0.15 }, bonusText: '金烧饼' },
+    { id: 'regional', line: 'staff', name: '区域经理', shortName: '经理', desc: '满城跑，盯着每一台炉', baseCost: 4.9e10, baseOut: 1.3e5, bonus: { kind: 'tools', per: 0.25 }, bonusText: '设备' },
+    { id: 'marketing', line: 'staff', name: '营销总监', desc: '让全世界都想吃一口', baseCost: 1.2e12, baseOut: 1e6, bonus: { kind: 'golden', per: 0.15 }, bonusText: '金饼' },
 ];
 
 export const ITEMS: readonly ItemDef[] = [...TOOLS, ...STAFF];
