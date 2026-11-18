@@ -1,0 +1,119 @@
+import { Color, Label, LabelOutline, Node, resources, Sprite, SpriteFrame, UITransform, Vec3 } from 'cc';
+import { SLICED, TEXTURE_SCALE } from '../config/slices';
+
+// Small helpers for building UI from code. Rectangles are top-left based in
+// the parent's space (y down) to match the mock-up measurements.
+
+export interface Rect {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
+export interface TextStyle {
+    size: number;
+    color: string;
+    bold?: boolean;
+    outline?: string;
+    outlineWidth?: number;
+}
+
+export function hex(color: string): Color {
+    return new Color().fromHEX(color);
+}
+
+const frames = new Map<string, SpriteFrame>();
+
+// Loads every listed sprite frame; resolves with the paths that failed so the
+// caller can report them instead of crashing on missing art.
+export function loadFrames(paths: readonly string[]): Promise<string[]> {
+    return Promise.all(paths.map(p => new Promise<string | null>(resolve => {
+        resources.load(`${p}/spriteFrame`, SpriteFrame, (err, sf) => {
+            if (err || !sf) {
+                resolve(p);
+                return;
+            }
+            const border = SLICED[p];
+            if (border) {
+                sf.insetTop = border.top;
+                sf.insetBottom = border.bottom;
+                sf.insetLeft = border.left;
+                sf.insetRight = border.right;
+            }
+            frames.set(p, sf);
+            resolve(null);
+        });
+    }))).then(r => r.filter((p): p is string => p !== null));
+}
+
+export function frame(path: string): SpriteFrame | null {
+    return frames.get(path) ?? null;
+}
+
+export function makeNode(name: string, parent: Node, rect: Rect): Node {
+    const n = new Node(name);
+    parent.addChild(n);
+    n.addComponent(UITransform).setContentSize(rect.w, rect.h);
+    placeNode(n, rect);
+    return n;
+}
+
+// Positions a node from a top-left rect inside its parent's content box.
+export function placeNode(n: Node, rect: Rect): void {
+    const parent = n.parent?.getComponent(UITransform);
+    const pw = parent ? parent.width : 0;
+    const ph = parent ? parent.height : 0;
+    n.setPosition(rect.x + rect.w / 2 - pw / 2, ph / 2 - (rect.y + rect.h / 2));
+    n.getComponent(UITransform)?.setContentSize(rect.w, rect.h);
+}
+
+// Sprites are drawn by a child scaled down by TEXTURE_SCALE, so nine-slice
+// borders (in texture pixels) keep their designed thickness.
+export function addSprite(n: Node, path: string): Sprite {
+    const img = new Node('img');
+    n.addChild(img);
+    const t = n.getComponent(UITransform)!;
+    img.addComponent(UITransform).setContentSize(t.width * TEXTURE_SCALE, t.height * TEXTURE_SCALE);
+    img.setScale(1 / TEXTURE_SCALE, 1 / TEXTURE_SCALE, 1);
+    const s = img.addComponent(Sprite);
+    s.sizeMode = Sprite.SizeMode.CUSTOM;
+    if (SLICED[path]) s.type = Sprite.Type.SLICED;
+    s.spriteFrame = frame(path);
+    return s;
+}
+
+export function setSprite(s: Sprite, path: string): void {
+    s.type = SLICED[path] ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
+    s.spriteFrame = frame(path);
+}
+
+// Resizes a node and its sprite child together.
+export function resizeSprite(n: Node, w: number, h: number): void {
+    n.getComponent(UITransform)?.setContentSize(w, h);
+    n.getChildByName('img')?.getComponent(UITransform)?.setContentSize(w * TEXTURE_SCALE, h * TEXTURE_SCALE);
+}
+
+export function addLabel(n: Node, text: string, style: TextStyle, align: 'left' | 'center' | 'right' = 'center'): Label {
+    const l = n.addComponent(Label);
+    l.string = text;
+    l.fontSize = style.size;
+    l.lineHeight = Math.round(style.size * 1.2);
+    l.color = hex(style.color);
+    l.isBold = !!style.bold;
+    l.horizontalAlign = align === 'left' ? Label.HorizontalAlign.LEFT : align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.CENTER;
+    l.verticalAlign = Label.VerticalAlign.CENTER;
+    l.overflow = Label.Overflow.SHRINK;
+    if (style.outline) {
+        const o = n.addComponent(LabelOutline);
+        o.color = hex(style.outline);
+        o.width = style.outlineWidth ?? 2;
+    }
+    return l;
+}
+
+export function onTap(n: Node, cb: () => void): void {
+    n.on(Node.EventType.TOUCH_END, cb);
+}
+
+export const ONE = new Vec3(1, 1, 1);
