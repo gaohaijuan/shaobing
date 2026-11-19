@@ -1,0 +1,186 @@
+import { LocalRect } from './mainLayout';
+
+// Heritage (传承) panel, start-over dialog and golden shaobing, measured on
+// the approved H3 / R2 / J2 (docs/work-log/heritage-slices/layout.json).
+// Rects are design pixels in the 720-wide mock-up, absolute like the source;
+// the view moves each sheet as a whole (see SHEET) and offsets these.
+// Sprite rects include the textures' transparent margins; text rects are the
+// ink boxes padded to the font size so Labels can shrink-fit.
+
+export const HERITAGE_SHEET = {
+    // Bounding box of everything on the panel (scroll top to panel bottom).
+    panel: { x: 7.9, y: 279.8, w: 703.5, h: 850.5 },
+    // H3's gap from the news bar to the scroll, and from the panel to the tab bar.
+    gapTop: 2.3,
+    gapBottom: 5.5,
+    // Plate top to dialog bottom; centred on the visible screen.
+    dialog: { x: 14.9, y: 330.1, w: 690.1, h: 696.4 },
+};
+
+export const HERITAGE_LAYOUT = {
+    panel: { x: 7.9, y: 311.3, w: 703.5, h: 819 },
+    ribbon: { x: 76.2, y: 286.9, w: 554.9, h: 73.9 },
+    ribbonScroll: { x: 103.8, y: 279.8, w: 73.1, h: 83.3 },
+    title: { x: 239.5, y: 282.3, w: 241.7, h: 72.8 },
+    close: { x: 632.8, y: 286.9, w: 63.7, h: 61.3 },
+    pillPoints: { x: 66.8, y: 365.5, w: 204.4, h: 40.1 },
+    pointsScroll: { x: 64.5, y: 360, w: 41.7, h: 49.5 },
+    points: { x: 110.6, y: 367.6, w: 136.4, h: 33.6 },
+    pillBonus: { x: 305, y: 365.5, w: 354.5, h: 40.1 },
+    bonus: { x: 323.6, y: 369.7, w: 321.9, h: 29.4 },
+
+    cardRestart: { x: 42.5, y: 410.3, w: 634.3, h: 210.7 },
+    restartTitle: { x: 72.9, y: 423.9, w: 167.1, h: 54.6 },
+    restartDivider: { x: 257.8, y: 425.2, w: 3.9, h: 60.5 },
+    gain: { x: 281.2, y: 412.7, w: 273.2, h: 32.2 },
+    progressTrack: { x: 286.9, y: 440.2, w: 352.1, h: 28.3 },
+    progressFill: { x: 291.6, y: 444.9, w: 342.7, h: 19.6 },
+    nextPoint: { x: 318.1, y: 465.9, w: 273.2, h: 28 },
+    boxKeep: { x: 65.2, y: 498.3, w: 286.9, h: 54.2 },
+    keepTitle: { x: 97.5, y: 499.4, w: 82.2, h: 36.4 },
+    keepLines: { x: 180.8, y: 501, w: 165, h: 49.7 },
+    boxReset: { x: 368.6, y: 498.3, w: 287.7, h: 54.2 },
+    resetTitle: { x: 399.3, y: 499, w: 83, h: 36.4 },
+    resetLines: { x: 483.4, y: 501, w: 165, h: 49.7 },
+    buttonPrimary: { x: 184.7, y: 556.5, w: 349.8, h: 59.7 },
+    restartAction: { x: 233.2, y: 559.8, w: 254.3, h: 47.6 },
+
+    tree: { x: 28.3, y: 630.4, w: 664.2, h: 489.7 },
+    treeDividers: [{ x: 259.4, y: 632.8, w: 3.2, h: 470 }, { x: 460.6, y: 632.8, w: 3.2, h: 470 }],
+    // H1's green chips, centred on H3's columns: craft, industry, venture.
+    columns: [
+        { chip: { x: 77, y: 635.9, w: 165.8, h: 32.2 }, icon: { x: 95.1, y: 624.9, w: 64.5, h: 51.1 }, title: { x: 156.2, y: 633.1, w: 74.3, h: 37.8 } },
+        { chip: { x: 279, y: 635.9, w: 165.1, h: 32.2 }, icon: { x: 296.3, y: 624.9, w: 64.5, h: 51.1 }, title: { x: 359.8, y: 633.5, w: 73.5, h: 37.8 } },
+        { chip: { x: 479.5, y: 635.9, w: 166.6, h: 32.2 }, icon: { x: 497.6, y: 624.9, w: 64.5, h: 51.1 }, title: { x: 561, y: 633.5, w: 74.3, h: 37.8 } },
+    ],
+} satisfies Record<string, LocalRect | LocalRect[] | { chip: LocalRect; icon: LocalRect; title: LocalRect }[]>;
+
+export interface PerkSlot {
+    link: LocalRect;
+    node: LocalRect;
+    icon: LocalRect;
+    badge: LocalRect;
+    label: LocalRect;
+}
+
+// One slot per perk, keyed by perk id (config/perks), in H3's grid.
+export const PERK_SLOTS: Record<string, PerkSlot> = {
+    craft_hands: { link: { x: 156.4, y: 665.8, w: 7.9, h: 19.6 }, node: { x: 112.6, y: 683.8, w: 94.7, h: 74 }, icon: { x: 123.2, y: 683.2, w: 72, h: 72 }, badge: { x: 179.9, y: 677.1, w: 34.7, h: 34 }, label: { x: 75, y: 756.4, w: 170, h: 27 } },
+    craft_luck: { link: { x: 156.4, y: 779, w: 7.9, h: 17.3 }, node: { x: 112.2, y: 793.4, w: 94.7, h: 74 }, icon: { x: 124, y: 794.4, w: 72, h: 72 }, badge: { x: 179.9, y: 787.9, w: 34.7, h: 34 }, label: { x: 74.2, y: 862.9, w: 170, h: 27 } },
+    craft_long: { link: { x: 156.4, y: 885.1, w: 7.9, h: 18.1 }, node: { x: 112.6, y: 897.2, w: 94.7, h: 74 }, icon: { x: 124.7, y: 899, w: 72, h: 72 }, badge: { x: 179.2, y: 895.2, w: 34.7, h: 34 }, label: { x: 75, y: 964.7, w: 170, h: 27 } },
+    craft_zone: { link: { x: 156.4, y: 985.7, w: 7.9, h: 18.9 }, node: { x: 112.6, y: 1000.6, w: 94.7, h: 74 }, icon: { x: 125.1, y: 1002, w: 72, h: 72 }, badge: { x: 179.2, y: 997.4, w: 34.7, h: 34 }, label: { x: 75.3, y: 1069.3, w: 170, h: 27 } },
+    ind_stove: { link: { x: 357.6, y: 665.8, w: 7.9, h: 19.6 }, node: { x: 313.8, y: 683.8, w: 94.7, h: 74 }, icon: { x: 325.6, y: 684, w: 72, h: 72 }, badge: { x: 382.7, y: 677.1, w: 34.7, h: 34 }, label: { x: 275.8, y: 756.4, w: 170, h: 27 } },
+    ind_night: { link: { x: 357.6, y: 779, w: 7.9, h: 17.3 }, node: { x: 313.8, y: 793.4, w: 94.7, h: 74 }, icon: { x: 326.8, y: 794.4, w: 72, h: 72 }, badge: { x: 383.1, y: 787.9, w: 34.7, h: 34 }, label: { x: 275.8, y: 863.3, w: 170, h: 27 } },
+    ind_late: { link: { x: 357.6, y: 885.1, w: 7.9, h: 18.1 }, node: { x: 314.2, y: 897.2, w: 94.7, h: 74 }, icon: { x: 326, y: 898.6, w: 72, h: 72 }, badge: { x: 380.8, y: 895.2, w: 34.7, h: 34 }, label: { x: 276.2, y: 964.7, w: 170, h: 27 } },
+    ind_allday: { link: { x: 357.6, y: 985.7, w: 7.9, h: 18.9 }, node: { x: 314.2, y: 1000.6, w: 94.7, h: 74 }, icon: { x: 326, y: 1001.5, w: 72, h: 72 }, badge: { x: 380.8, y: 997.4, w: 34.7, h: 34 }, label: { x: 277, y: 1069.3, w: 170, h: 27 } },
+    ven_open: { link: { x: 558.9, y: 665.8, w: 7.9, h: 19.6 }, node: { x: 514.3, y: 683.8, w: 94.7, h: 74 }, icon: { x: 526, y: 684.8, w: 72, h: 72 }, badge: { x: 582.8, y: 677.1, w: 34.7, h: 34 }, label: { x: 479, y: 756.4, w: 170, h: 27 } },
+    ven_regulars: { link: { x: 558.9, y: 779, w: 7.9, h: 17.3 }, node: { x: 514.3, y: 793.4, w: 94.7, h: 74 }, icon: { x: 526, y: 799.9, w: 72, h: 72 }, badge: { x: 583.2, y: 787.9, w: 34.7, h: 34 }, label: { x: 479.8, y: 863.3, w: 170, h: 27 } },
+    ven_manual: { link: { x: 558.9, y: 885.1, w: 7.9, h: 18.1 }, node: { x: 514.3, y: 897.2, w: 94.7, h: 74 }, icon: { x: 525.2, y: 899, w: 72, h: 72 }, badge: { x: 582.4, y: 895.2, w: 34.7, h: 34 }, label: { x: 478.6, y: 964.7, w: 170, h: 27 } },
+    ven_reopen: { link: { x: 558.9, y: 985.7, w: 7.9, h: 18.9 }, node: { x: 514.7, y: 1000.6, w: 94.7, h: 74 }, icon: { x: 526.8, y: 1002.3, w: 72, h: 72 }, badge: { x: 584.7, y: 997.4, w: 34.7, h: 34 }, label: { x: 480.2, y: 1069.3, w: 170, h: 27 } },
+};
+
+// Start-over dialog (R2). Route cards are listed in config/routes order.
+export const DIALOG_LAYOUT = {
+    panel: { x: 14.9, y: 369.4, w: 690.1, h: 657.1 },
+    plate: { x: 160.3, y: 330.1, w: 398.5, h: 106.1 },
+    title: { x: 229.3, y: 336.3, w: 263.7, h: 86.8 },
+    instructions: { x: 45, y: 445.8, w: 630, h: 46.2 },
+    // Shown instead of the route cards on the first start-over.
+    body: { x: 60, y: 540, w: 600, h: 260 },
+    cards: [
+        { card: { x: 40.1, y: 510.9, w: 211.4, h: 347.4 }, icon: { x: 58.2, y: 541.5, w: 180, h: 156 }, pill: { x: 53.5, y: 715.3, w: 184.7, h: 54.2 }, name: { x: 59.5, y: 717.7, w: 172.6, h: 46.2 }, effect: { x: 43.8, y: 786.4, w: 205.4, h: 25.2 } },
+        { card: { x: 254.3, y: 510.9, w: 211.4, h: 347.4 }, icon: { x: 271.2, y: 539.5, w: 180, h: 156 }, pill: { x: 269.6, y: 715.3, w: 182.4, h: 54.2 }, name: { x: 273.3, y: 717.7, w: 175.7, h: 46.2 }, effect: { x: 258, y: 786.4, w: 205.4, h: 25.2 } },
+        { card: { x: 469.3, y: 510.9, w: 211.4, h: 347.4 }, icon: { x: 485, y: 541.4, w: 180, h: 156 }, pill: { x: 482.6, y: 715.3, w: 184.7, h: 54.2 }, name: { x: 488.2, y: 717.7, w: 173.6, h: 46.2 }, effect: { x: 473.3, y: 786.4, w: 205.4, h: 25.2 } },
+    ],
+    // Selected-card corner tick, relative to the card's top-left.
+    cornerCheck: { x: 135.2, y: -5.5, w: 76.2, h: 52.7 },
+    cancelButton: { x: 61.3, y: 885.1, w: 271.2, h: 93.5 },
+    cancel: { x: 124.8, y: 896.3, w: 146.6, h: 61.6 },
+    confirmButton: { x: 365.5, y: 885.1, w: 295.6, h: 93.5 },
+    confirm: { x: 421.1, y: 896.6, w: 192.2, h: 60.2 },
+};
+
+// The confirm button reuses H3's button_primary scaled up as a whole, so its
+// rounded caps grow with it (R2 is 93.5 tall, H3's button 59.7).
+export const DIALOG_CONFIRM_SCALE = 93.5 / 59.7;
+
+export const HERITAGE_TEXT_STYLE = {
+    title: { size: 52, color: '#FDF280', bold: true, outline: '#A53506', outlineWidth: 2.2 },
+    points: { size: 24, color: '#521E05', bold: true },
+    bonus: { size: 21, color: '#4D1B0A', bold: true },
+    restartTitle: { size: 39, color: '#512004', bold: true },
+    gain: { size: 23, color: '#491C0A', bold: true },
+    nextPoint: { size: 20, color: '#441D0F', bold: true },
+    keepTitle: { size: 26, color: '#0C750B', bold: true },
+    resetTitle: { size: 26, color: '#E22418', bold: true },
+    listLines: { size: 19, color: '#4A1D0C', bold: true },
+    action: { size: 34, color: '#FEF4D1', bold: true, outline: '#A4340B', outlineWidth: 1.8 },
+    column: { size: 27, color: '#511F05', bold: true },
+    perk: { size: 19, color: '#28160C', bold: true },
+    dialogTitle: { size: 62, color: '#FDF5EA', bold: true, outline: '#993008', outlineWidth: 2.7 },
+    instructions: { size: 33, color: '#522004', bold: true },
+    body: { size: 30, color: '#522004', bold: true },
+    routeName: { size: 33, color: '#531F04', bold: true },
+    routeEffect: { size: 18, color: '#521F04', bold: true },
+    cancel: { size: 44, color: '#512003', bold: true },
+    confirm: { size: 43, color: '#FDF5EE', bold: true, outline: '#B62A0B', outlineWidth: 2 },
+};
+
+// Highlighted runs inside the panel's text (layout.json "runs").
+export const HERITAGE_COLORS = { bonus: '#0A6D12', gain: '#078D03', need: '#FD5403', bodyReset: '#E22418', bodyKeep: '#0C750B' };
+
+export const HERITAGE_SPRITES = {
+    dim: 'ui/panel_dialog',
+    panel: 'ui/panel_heritage',
+    ribbon: 'ui/ribbon_title',
+    scroll: 'ui/icon_scroll',
+    close: 'ui/button_close',
+    pillPoints: 'ui/pill_points',
+    pillBonus: 'ui/pill_bonus',
+    cardRestart: 'ui/card_restart',
+    divider: 'ui/divider',
+    boxKeep: 'ui/box_keep',
+    boxReset: 'ui/box_reset',
+    buttonPrimary: 'ui/button_primary',
+    buttonSecondary: 'ui/button_secondary',
+    tree: 'ui/panel_tree',
+    chip: 'ui/chip_column',
+    columnIcons: ['ui/header_craft', 'ui/header_industry', 'ui/header_venture'],
+    link: 'ui/tree_link',
+    dialog: 'ui/panel_dialog',
+    plate: 'ui/plate_title',
+    card: 'ui/card_route',
+    cardSelected: 'ui/card_route_selected',
+    pillRouteName: 'ui/pill_route_name',
+    cornerCheck: 'ui/badge_corner_check',
+} as const;
+
+// Node frame and corner badge per perk state; 'short' (unlocked, not enough
+// points) shows the plain frame without a badge.
+export const PERK_STATE_SPRITES = {
+    owned: { node: 'ui/node_owned', badge: 'ui/badge_check' },
+    buyable: { node: 'ui/node_buyable', badge: 'ui/badge_plus' },
+    short: { node: 'ui/node_locked', badge: null },
+    locked: { node: 'ui/node_locked', badge: 'ui/badge_lock' },
+} as const;
+
+// Dim behind the panel and the dialog (a black-tinted dialog sprite, sized
+// past the screen edges so its rounded corners never show).
+export const DIM = { opacity: 150, overscan: 160 };
+
+// A perk is bought by tapping it twice within this many seconds.
+export const PERK_CONFIRM_SEC = 3;
+
+// Golden shaobing (J2): body size, and the halo spinning and breathing behind it.
+export const GOLDEN_FX = {
+    body: { w: 123, h: 87 },
+    halo: 200,
+    // Kept this far from the screen sides so the halo stays visible.
+    sideMargin: 40,
+    haloSpinSec: 6,
+    haloPulseSec: 0.9,
+    haloPulseMin: 0.9,
+    haloPulseMax: 1.08,
+    bobSec: 1.1,
+    bobPx: 6,
+};

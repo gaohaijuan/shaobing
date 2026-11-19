@@ -29,6 +29,23 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/tabbar_bg': b(0, 0, 63, 63),
     'ui/tab_button': b(53, 53, 57, 57),
     'ui/tab_button_selected': b(53, 53, 57, 57),
+    // Heritage (docs/work-log/heritage-slices/slices.md).
+    'ui/panel_heritage': b(70, 70, 70, 70),
+    'ui/ribbon_title': b(46, 46, 246, 246),
+    'ui/pill_points': b(27, 27, 36, 36),
+    'ui/pill_bonus': b(27, 27, 36, 36),
+    'ui/card_restart': b(42, 42, 43, 43),
+    'ui/box_keep': b(30, 30, 31, 31),
+    'ui/box_reset': b(30, 30, 31, 31),
+    'ui/button_primary': b(40, 40, 59, 59),
+    'ui/button_secondary': b(65, 65, 80, 80),
+    'ui/panel_tree': b(49, 49, 52, 52),
+    'ui/chip_column': b(21, 21, 33, 33),
+    'ui/panel_dialog': b(99, 99, 99, 99),
+    'ui/plate_title': b(69, 69, 116, 116),
+    'ui/card_route': b(48, 48, 48, 48),
+    'ui/card_route_selected': b(48, 48, 48, 48),
+    'ui/pill_route_name': b(35, 35, 46, 46),
 };
 
 export const FRAMES: readonly string[] = [
@@ -44,6 +61,17 @@ export const FRAMES: readonly string[] = [
     'ui/tab_craft', 'ui/tab_staff', 'ui/badge_breakthrough',
     'icons/tap', 'icons/doubleOven', 'icons/mixer', 'icons/tunnel', 'icons/line', 'icons/factory', 'icons/solar', 'icons/orbital',
     'icons/apprentice', 'icons/master', 'icons/cashier', 'icons/pastry', 'icons/rider', 'icons/manager', 'icons/regional', 'icons/marketing',
+    // Heritage panel, start-over dialog and golden shaobing (approved H3 / R2 / J2).
+    'ui/panel_heritage', 'ui/ribbon_title', 'ui/icon_scroll', 'ui/button_close', 'ui/pill_points', 'ui/pill_bonus',
+    'ui/card_restart', 'ui/box_keep', 'ui/box_reset', 'ui/button_primary', 'ui/button_secondary', 'ui/panel_tree',
+    'ui/chip_column', 'ui/header_craft', 'ui/header_industry', 'ui/header_venture', 'ui/tree_link',
+    'ui/node_owned', 'ui/node_buyable', 'ui/node_locked', 'ui/badge_check', 'ui/badge_plus', 'ui/badge_lock',
+    'ui/panel_dialog', 'ui/plate_title', 'ui/card_route', 'ui/card_route_selected', 'ui/badge_corner_check', 'ui/pill_route_name',
+    'perks/craft_hands', 'perks/craft_luck', 'perks/craft_long', 'perks/craft_zone',
+    'perks/ind_stove', 'perks/ind_night', 'perks/ind_late', 'perks/ind_allday',
+    'perks/ven_open', 'perks/ven_regulars', 'perks/ven_manual', 'perks/ven_reopen',
+    'routes/takeout', 'routes/heritage', 'routes/export',
+    'fx/golden', 'fx/golden_halo',
 ];
 
 // Row icons (approved I1); the oven keeps its M1 icon. Anything unmapped
@@ -57,6 +85,10 @@ export const ITEM_ICON: Record<string, string> = {
     rider: 'icons/rider', manager: 'icons/manager', regional: 'icons/regional', marketing: 'icons/marketing',
 };
 export const LOCKED_ICON = 'ui/silhouette_master';
+
+// Perk and route icons are named by id.
+export const perkIcon = (id: string): string => `perks/${id}`;
+export const routeIcon = (id: string): string => `routes/${id}`;
 
 // Sky colour above the background on screens taller than 9:19.5.
 export const SKY_COLOR = '#8EC9F2';

@@ -108,8 +108,9 @@ export interface RouteOption {
     id: RouteId;
     name: string;
     desc: string;
+    card: string;
 }
 
 export function routeOptions(): RouteOption[] {
-    return ROUTES.map(r => ({ id: r.id, name: r.name, desc: r.desc }));
+    return ROUTES.map(r => ({ id: r.id, name: r.name, desc: r.desc, card: r.card }));
 }

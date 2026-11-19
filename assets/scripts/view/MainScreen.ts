@@ -1,5 +1,6 @@
-import { EventTouch, Label, Mask, Node, RichText, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { HEAT, RANKS } from '../config/balance';
+import { GOLDEN_FX } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { BACKGROUND, EFFECT_COLORS, HEAT_TRACK_BANDS, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import { NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC } from '../config/news';
@@ -10,6 +11,7 @@ import { currentGoal } from '../core/goal';
 import { heatToTrack, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab } from '../core/panel';
 import { affordableLevels, currentLevel, heatZone, nextBreakthrough, rankIndex, Target } from '../core/rules';
+import { HeritagePanel } from './HeritagePanel';
 import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
 
@@ -24,6 +26,7 @@ const FLOAT_W = 260;
 const REPEAT_AFTER_MS = 400;
 const REPEAT_EVERY_MS = 110;
 const PANEL_TABS: readonly PanelTab[] = ['craft', 'tools', 'staff'];
+const HERITAGE_TAB = 3;
 const BADGE_TEXT_ANGLE = 10;
 
 interface Row {
@@ -59,9 +62,13 @@ export class MainScreen {
     private rowsKey = '';
     private tab = 0;
     private tabButtons: Sprite[] = [];
+    private shownTab = 0;
+    private heritage!: HeritagePanel;
     private repeatTarget: Target | null = null;
     private repeatAt = 0;
     private golden!: Node;
+    private goldenHalo!: Node;
+    private goldenBody!: Node;
     private sparks: Node[] = [];
     private floatLayer!: Node;
     private floats: Node[] = [];
@@ -79,7 +86,7 @@ export class MainScreen {
     private toastQueue: string[] = [];
     private wasMorning = false;
 
-    constructor(parent: Node, private readonly game: Game, metrics: ScreenMetrics) {
+    constructor(parent: Node, private readonly game: Game, metrics: ScreenMetrics, private readonly save: () => void) {
         this.m = metrics;
         this.root = makeNode('MainScreen', parent, { x: 0, y: 0, w: 720, h: metrics.visibleHeight });
         this.root.setPosition(0, 0);
@@ -114,6 +121,7 @@ export class MainScreen {
             n.addComponent(UIOpacity).opacity = 0;
             return n;
         });
+        this.buildGolden();
         this.shaobing.on(Node.EventType.TOUCH_START, () => this.onPress());
         this.shaobing.on(Node.EventType.TOUCH_END, () => this.onRelease());
         this.shaobing.on(Node.EventType.TOUCH_CANCEL, () => this.onRelease());
@@ -181,13 +189,24 @@ export class MainScreen {
             onTap(tab, () => this.selectTab(i));
         });
 
-        // Golden shaobing (placeholder visual until its own art is approved).
-        this.golden = makeNode('Golden', this.root, { x: 0, y: 0, w: 120, h: 60 });
-        addSprite(this.golden, 'stage-stall/shaobing_main').color = hex('#FFD750');
+        this.floatLayer = makeNode('Floats', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        this.heritage = new HeritagePanel(this.root, this.game, this.m, {
+            toast: (text, mode) => this.toast(text, mode),
+            onRestarted: () => this.onRestarted(),
+            save: this.save,
+        });
+    }
+
+    // Golden shaobing (J2): the body over a halo that spins and breathes.
+    private buildGolden(): void {
+        const G = GOLDEN_FX;
+        this.golden = makeNode('Golden', this.root, { x: 0, y: 0, w: G.halo, h: G.halo });
+        this.goldenHalo = makeNode('Halo', this.golden, { x: 0, y: 0, w: G.halo, h: G.halo });
+        addSprite(this.goldenHalo, 'fx/golden_halo');
+        this.goldenBody = makeNode('Body', this.golden, { x: (G.halo - G.body.w) / 2, y: (G.halo - G.body.h) / 2, w: G.body.w, h: G.body.h });
+        addSprite(this.goldenBody, 'fx/golden');
         this.golden.active = false;
         onTap(this.golden, () => this.onGoldenTap());
-
-        this.floatLayer = makeNode('Floats', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
     }
 
     private addSteam(r: Rect, i: number): void {
@@ -233,12 +252,16 @@ export class MainScreen {
     }
 
     private selectTab(i: number): void {
+        if (i === HERITAGE_TAB) {
+            if (!this.heritage.isOpen) this.heritage.open();
+            return;
+        }
         if (i >= PANEL_TABS.length) {
             this.toast(`${TABS[i]}即将开放`, 'now');
             return;
         }
+        this.heritage.close();
         if (i === this.tab) return;
-        this.tabButtons.forEach((b, k) => setSprite(b, k === i ? 'ui/tab_button_selected' : 'ui/tab_button'));
         this.tab = i;
         this.listOffset = 0;
         this.rowsKey = '';
@@ -289,9 +312,24 @@ export class MainScreen {
         if (goal) this.upgrade(goal.target, goal.atLevel - goal.level);
     }
 
+    // The heritage panel covers the list tabs, so its tab shows selected
+    // while it is open and the list tab comes back when it closes.
+    private refreshTabs(): void {
+        const shown = this.heritage.isOpen ? HERITAGE_TAB : this.tab;
+        if (shown === this.shownTab) return;
+        this.shownTab = shown;
+        this.tabButtons.forEach((b, k) => setSprite(b, k === shown ? 'ui/tab_button_selected' : 'ui/tab_button'));
+    }
+
+    private onRestarted(): void {
+        this.oven.active = this.game.state.run.levels.oven > 0;
+        this.listOffset = 0;
+        this.rowsKey = '';
+    }
+
     private onGoldenTap(): void {
         const out = this.game.clickGolden(Platform.now());
-        this.golden.active = false;
+        this.hideGolden();
         if (out) this.toast(this.goldenText(out), 'now');
     }
 
@@ -313,6 +351,8 @@ export class MainScreen {
         }
         this.game.tick(now);
         for (const e of this.game.drainEvents()) this.onEvent(e);
+        this.heritage.update();
+        this.refreshTabs();
 
         if (this.toastTimer > 0) this.toastTimer -= dt;
         this.newsTimer += dt;
@@ -336,20 +376,44 @@ export class MainScreen {
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit));
         else if (e.type === 'tycoon') this.toast(NEWS_EVENTS.tycoon);
         else if (e.type === 'goldenSpawn') this.spawnGolden();
-        else if (e.type === 'goldenMissed') this.golden.active = false;
+        else if (e.type === 'goldenMissed') this.hideGolden();
     }
 
     private spawnGolden(): void {
-        // Somewhere over the street, clear of the HUD and the big shaobing.
-        const top = resolveRect(MAIN_LAYOUT.stallCart, this.m).y;
-        const bottom = resolveRect(MAIN_LAYOUT.shaobing, this.m).y - 60;
-        const x = 40 + Math.random() * (720 - 200);
-        const y = top + Math.random() * Math.max(10, bottom - top);
-        placeNode(this.golden, { x, y, w: 120, h: 60 });
+        // Somewhere over the street (J2), clear of the big shaobing; the HUD
+        // is drawn over the halo's top if it reaches that high.
+        const G = GOLDEN_FX;
+        const top = resolveRect(MAIN_LAYOUT.stallCart, this.m).y + G.body.h / 2;
+        const bottom = resolveRect(MAIN_LAYOUT.shaobing, this.m).y - G.body.h / 2;
+        const cx = G.sideMargin + G.halo / 2 + Math.random() * (720 - 2 * G.sideMargin - G.halo);
+        const cy = top + Math.random() * Math.max(0, bottom - top);
+        placeNode(this.golden, { x: cx - G.halo / 2, y: cy - G.halo / 2, w: G.halo, h: G.halo });
         this.golden.active = true;
         this.golden.setScale(0, 0, 1);
         tween(this.golden).to(0.3, { scale: new Vec3(1.15, 1.15, 1) }).to(0.15, { scale: ONE }).start();
+
+        const halo = this.goldenHalo;
+        halo.angle = 0;
+        halo.setScale(G.haloPulseMin, G.haloPulseMin, 1);
+        tween(halo).by(G.haloSpinSec, { angle: -360 }).repeatForever().start();
+        tween(halo)
+            .to(G.haloPulseSec, { scale: new Vec3(G.haloPulseMax, G.haloPulseMax, 1) }, { easing: 'sineInOut' })
+            .to(G.haloPulseSec, { scale: new Vec3(G.haloPulseMin, G.haloPulseMin, 1) }, { easing: 'sineInOut' })
+            .union().repeatForever().start();
+        const body = this.goldenBody;
+        placeNode(body, { x: (G.halo - G.body.w) / 2, y: (G.halo - G.body.h) / 2, w: G.body.w, h: G.body.h });
+        tween(body)
+            .by(G.bobSec, { position: new Vec3(0, G.bobPx, 0) }, { easing: 'sineInOut' })
+            .by(G.bobSec, { position: new Vec3(0, -G.bobPx, 0) }, { easing: 'sineInOut' })
+            .union().repeatForever().start();
         this.toast(NEWS_EVENTS.goldenSpawn);
+    }
+
+    private hideGolden(): void {
+        this.golden.active = false;
+        Tween.stopAllByTarget(this.golden);
+        Tween.stopAllByTarget(this.goldenHalo);
+        Tween.stopAllByTarget(this.goldenBody);
     }
 
     private refresh(now: number): void {

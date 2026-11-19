@@ -30,4 +30,30 @@ export const NEWS_EVENTS = {
     bulkOrder: (amount: string) => `神秘团购大单：先来一车！进账${amount}。`,
 };
 
+// Heritage (传承) panel and start-over dialog.
+export const HERITAGE_TEXT = {
+    title: '祖传秘方',
+    points: (n: string) => `秘方点 ${n}`,
+    bonus: (claimed: string, pct: string) => `已领取 ${claimed} 点 · 全部产量 ${pct}`,
+    restartTitle: '重新创业',
+    gain: (n: string) => `现在传承可得 ${n} 秘方点`,
+    nextPoint: (need: string) => `距下一点还差 ${need} 经营额`,
+    keepTitle: '保留：',
+    resetTitle: '重置：',
+    action: '传承并重新开张',
+    perkLabel: (name: string, cost: number) => `${name} · ${cost}点`,
+    perkOwned: (name: string, desc: string) => `「${name}」已点亮：${desc}`,
+    perkAsk: (name: string, cost: number, desc: string) => `「${name}」${cost}点：${desc}。再点一次点亮`,
+    perkShort: (name: string, short: number) => `「${name}」还差${short}点秘方`,
+    perkLocked: (name: string, requires: string) => `先点亮「${requires}」，才能学「${name}」`,
+    perkBought: (name: string, desc: string) => `点亮秘方「${name}」！${desc}`,
+    dialogTitle: '重新开张',
+    chooseRoute: (n: string) => `本轮获得 ${n} 秘方点。选一条路线开新店：`,
+    confirmFirst: (n: string) => `本轮获得 ${n} 秘方点。确定重新开张吗？`,
+    pickRouteFirst: '先选一条路线，再开新店',
+    cancel: '再想想',
+    confirm: '就这么干',
+    done: (n: number, pct: number) => `重新开张！带着${n}点秘方从头再来，全部产量+${pct}%`,
+};
+
 export const NEWS_ROTATE_SEC = 8;

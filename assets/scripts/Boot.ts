@@ -37,7 +37,7 @@ export class Boot extends Component {
             visibleHeight: insets.visibleHeight,
             safeTop: insets.top,
             safeBottom: insets.bottom,
-        });
+        }, () => this.save());
         if (offline) this.screen.showOfflineReport(offline);
 
         Platform.onHide(() => this.save());
