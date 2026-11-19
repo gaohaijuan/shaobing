@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeSafeInsets, PREVIEW_DEVICES, previewInsets } from '../../assets/scripts/core/safeArea';
 import { resolveRect } from '../../assets/scripts/core/layout';
 import { MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
+import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 
 const PREVIEW_NOTCH_PHONE = PREVIEW_DEVICES.notch;
 
@@ -36,7 +37,7 @@ describe('safe area', () => {
         const s = previewInsets('classic', 1280, 720);
         const m = { visibleHeight: s.visibleHeight, safeTop: s.top, safeBottom: s.bottom };
         const news = resolveRect(MAIN_LAYOUT.barNews, m);
-        const cart = resolveRect(MAIN_LAYOUT.stallCart, m);
+        const cart = resolveRect(SCENE_LAYOUT.stallCart, m);
         expect(news.y + news.h).toBeLessThan(cart.y);
     });
 });

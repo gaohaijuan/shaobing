@@ -4,6 +4,7 @@ import { currentGoal } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
 import { MAIN_LAYOUT, MOCKUP } from '../../assets/scripts/config/mainLayout';
 import { Game } from '../../assets/scripts/core/game';
+import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 
 const mock = { visibleHeight: MOCKUP.height, safeTop: MOCKUP.topBandBottom, safeBottom: MOCKUP.height - MOCKUP.bottomBandTop };
 
@@ -29,7 +30,7 @@ describe('layout', () => {
     it('does not overlap the news bar and the stall on a 16:9 phone', () => {
         const short = { visibleHeight: 1280, safeTop: 124, safeBottom: 0 };
         const news = resolveRect(MAIN_LAYOUT.barNews, short);
-        const cart = resolveRect(MAIN_LAYOUT.stallCart, short);
+        const cart = resolveRect(SCENE_LAYOUT.stallCart, short);
         expect(news.y + news.h).toBeLessThan(cart.y);
     });
 });

@@ -50,8 +50,7 @@ export const MAIN_LAYOUT = {
     iconMegaphone: T(51.9, 216.2, 85.7, 58.2),
     newsText: T(158, 223.2, 519.6, 48.7),
 
-    stallCart: B(54.2, 279, 294, 227.9),
-    ovenSmall: B(365.5, 366.3, 145.4, 128.9),
+    // The stall, equipment, staff and queue are laid out in config/scene.
     shaobing: B(37.7, 506.2, 619.4, 269.6),
     steams: [B(236.6, 444.9, 59, 83.3), B(332.5, 481.8, 56.6, 40.1), B(452, 490.5, 42.4, 49.5)],
     sparkLeft: B(70, 522.7, 56.6, 59),

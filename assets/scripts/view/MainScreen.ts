@@ -10,6 +10,7 @@ import {
     ACHIEVEMENT_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
 } from '../config/news';
+import { SCENE_LAYOUT } from '../config/scene';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
 import { formatDuration, formatNumber } from '../core/format';
 import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport } from '../core/game';
@@ -22,6 +23,7 @@ import { tutorialStep, TutorialStep } from '../core/tutorial';
 import { Dialogs } from './Dialog';
 import { Feedback } from './Feedback';
 import { HeritagePanel } from './HeritagePanel';
+import { StallScene } from './StallScene';
 import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
 
@@ -67,7 +69,8 @@ export class MainScreen {
     private rateLabel!: Label;
     private rankLabel!: Label;
     private newsLabel!: Label;
-    private oven!: Node;
+    private scene!: StallScene;
+    private frameDt = 0;
     private shaobing!: Node;
     private goalText!: RichText;
     private goalProgressLabel!: Label;
@@ -132,10 +135,8 @@ export class MainScreen {
         const bg = makeNode('Background', this.root, resolveRect({ x: 0, y: -BACKGROUND.mockupOffsetY, w: BACKGROUND.w, h: BACKGROUND.h, anchor: 'bottom' }, this.m));
         addSprite(bg, 'stage-stall/bg_street');
 
-        addSprite(makeNode('StallCart', this.root, this.at(L.stallCart)), 'stage-stall/stall_cart');
-        this.oven = makeNode('Oven', this.root, this.at(L.ovenSmall));
-        addSprite(this.oven, 'stage-stall/oven_small');
-        this.oven.active = this.game.state.run.levels.oven > 0;
+        this.scene = new StallScene(this.root, this.m);
+        this.scene.sync(this.game.state, false);
 
         // Steam rises from behind the shaobing, so it is added first.
         L.steams.forEach((r, i) => this.addSteam(this.at(r), i));
@@ -309,7 +310,8 @@ export class MainScreen {
         const before = currentLevel(this.game.state, target);
         this.game.buyLevels(target, n);
         this.fx.on('buy');
-        if (target === 'oven' && before === 0) this.showOven();
+        this.scene.sync(this.game.state, true);
+        if (target === 'oven' && before === 0) this.toast(NEWS_EVENTS.firstOven, 'now');
         if (isSkillId(target)) return n;
         if (breakthroughsCrossed(before, before + n) > 0) {
             // Look the name up directly: the goal card can level an item from
@@ -322,13 +324,6 @@ export class MainScreen {
             this.fx.on('breakthrough');
         }
         return n;
-    }
-
-    private showOven(): void {
-        this.oven.active = true;
-        this.oven.setScale(0.2, 0.2, 1);
-        tween(this.oven).to(0.25, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: ONE }).start();
-        this.toast(NEWS_EVENTS.firstOven, 'now');
     }
 
     private onUpgradePress(target: Target): void {
@@ -358,7 +353,7 @@ export class MainScreen {
     }
 
     private onRestarted(): void {
-        this.oven.active = this.game.state.run.levels.oven > 0;
+        this.scene.sync(this.game.state, false);
         this.listOffset = 0;
         this.rowsKey = '';
     }
@@ -382,6 +377,7 @@ export class MainScreen {
 
     update(dt: number): void {
         const now = Platform.now();
+        this.frameDt = dt;
         if (this.pressAt !== null && !this.holding && now - this.pressAt >= HOLD_AFTER_MS) this.holding = true;
         if (this.holding) this.game.hold(now, dt);
         if (this.repeatTarget !== null && now >= this.repeatAt) {
@@ -577,7 +573,7 @@ export class MainScreen {
         // Somewhere over the street (J2), clear of the big shaobing; the HUD
         // is drawn over the halo's top if it reaches that high.
         const G = GOLDEN_FX;
-        const top = resolveRect(MAIN_LAYOUT.stallCart, this.m).y + G.body.h / 2;
+        const top = resolveRect(SCENE_LAYOUT.stallCart, this.m).y + G.body.h / 2;
         const bottom = resolveRect(MAIN_LAYOUT.shaobing, this.m).y - G.body.h / 2;
         const minX = G.sideMargin + G.halo / 2;
         const cx = minX + Math.random() * (G.maxCentreX - minX);
@@ -629,6 +625,7 @@ export class MainScreen {
         // The apprentice's taps count as production per second too.
         this.rateLabel.string = `每秒 ${formatNumber(rates.cps + rates.click * tapTraits(s).autoTapsPerSec)}`;
         this.rankLabel.string = RANKS[rankIndex(s.perm.lifetimeEarned)].name;
+        this.scene.update(this.frameDt, s, now, rates.cps);
         if (rates.morningRush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
         this.wasMorning = rates.morningRush;
 
