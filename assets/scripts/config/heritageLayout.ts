@@ -121,7 +121,13 @@ export const DIALOG_FRAME = {
     // R2's centre is this far below the mock-up's centre.
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy.
-    bodyHeights: { offline: 170, influencer: 190, poach: 270, tycoon: 420 },
+    bodyHeights: { offline: 170, influencer: 190, poach: 270, tycoon: 420, settings: 330 },
+};
+
+// Settings dialog: one toggle button per row in the body area.
+export const SETTINGS_LAYOUT = {
+    row: { x: 199.6, y: 455, w: 320, h: 93.5 },
+    rowStep: 108,
 };
 
 // The confirm button reuses H3's button_primary scaled up as a whole, so its

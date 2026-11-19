@@ -1,5 +1,6 @@
 import { BlockInputEvents, Node, tween, UIOpacity } from 'cc';
 import { DIALOG_CONFIRM_SCALE, DIALOG_FRAME, DIALOG_LAYOUT, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE } from '../config/heritageLayout';
+import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
 import { ScreenMetrics } from '../core/layout';
 import { addLabel, addRichText, addSprite, hex, makeNode, ONE, onTap, Rect } from './ui';
@@ -55,7 +56,7 @@ export class Dialogs {
     private current: Node | null = null;
     private queue: DialogSpec[] = [];
 
-    constructor(parent: Node, private readonly m: ScreenMetrics) {
+    constructor(parent: Node, private readonly m: ScreenMetrics, private readonly feedback: (id: FeedbackId) => void) {
         this.root = makeNode('Dialogs', parent, { x: 0, y: 0, w: 720, h: m.visibleHeight });
     }
 
@@ -124,11 +125,13 @@ export class Dialogs {
             addLabel(makeNode(`ButtonText${i}`, sheet, textRect), b.text, b.primary ? T.confirm : T.cancel);
             onTap(node, () => {
                 if (overlay !== this.current) return;
+                this.feedback('button');
                 if (b.onTap?.() === false) return;
                 this.close();
             });
         });
 
+        this.feedback('dialog');
         overlay.setScale(0.9, 0.9, 1);
         tween(overlay).to(0.12, { scale: ONE }).start();
     }

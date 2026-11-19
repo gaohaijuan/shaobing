@@ -1,5 +1,6 @@
 import { game, Game as CCGame, sys, view } from 'cc';
 import { ADS } from '../config/ads';
+import { Vibration, VIBRATION_MS } from '../config/audio';
 import { MOCKUP } from '../config/mainLayout';
 import { computeSafeInsets, previewInsets, SafeInsets } from '../core/safeArea';
 
@@ -103,9 +104,12 @@ export const Platform = {
         return { top: 0, bottom: 0, visibleHeight: Math.round(visible.height), menuLeft: null };
     },
 
-    vibrateShort(): void {
-        if (isWeChat() && typeof wx.vibrateShort === 'function') {
-            wx.vibrateShort({ type: 'light' });
+    vibrate(kind: Vibration): void {
+        if (isWeChat()) {
+            if (kind === 'long' && typeof wx.vibrateLong === 'function') wx.vibrateLong({});
+            else if (typeof wx.vibrateShort === 'function') wx.vibrateShort({ type: kind === 'long' ? 'heavy' : kind });
+            return;
         }
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(VIBRATION_MS[kind]);
     },
 };

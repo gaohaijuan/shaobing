@@ -176,3 +176,14 @@ describe('first-session guide', () => {
         expect(tutorialStep(g.state)).toBeNull();
     });
 });
+
+describe('audio wiring', () => {
+    it('has an mp3 in the audio bundle for every sound and the music', async () => {
+        const { existsSync } = await import('node:fs');
+        const { resolve } = await import('node:path');
+        const { AUDIO, FEEDBACK } = await import('../../assets/scripts/config/audio');
+        const dir = resolve(__dirname, '../../assets/bundles/audio');
+        const sounds = new Set([AUDIO.music, ...Object.values(FEEDBACK).flatMap(f => (f.sound ? [f.sound] : []))]);
+        for (const s of sounds) expect(existsSync(`${dir}/${s}.mp3`), s).toBe(true);
+    });
+});

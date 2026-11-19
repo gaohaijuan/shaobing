@@ -103,6 +103,13 @@ export const CHOICE_TEXT = {
     },
 };
 
+export const SETTINGS_TEXT = {
+    title: '设置',
+    names: { music: '音乐', sfx: '音效', vibration: '振动' },
+    row: (name: string, on: boolean) => `${name}：${on ? '开' : '关'}`,
+    done: '好的',
+};
+
 // Becoming world-richest (gameplay.md 10.2).
 export const TYCOON_TEXT = {
     title: '世界首富',

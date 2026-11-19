@@ -2,10 +2,10 @@ import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacit
 import { ADS } from '../config/ads';
 import { ACHIEVEMENTS } from '../config/achievements';
 import { CHOICE, HEAT, RANKS, TYCOON_REWARD } from '../config/balance';
-import { DIALOG_FRAME, GOLDEN_FX } from '../config/heritageLayout';
+import { DIALOG_FRAME, GOLDEN_FX, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { BACKGROUND, EFFECT_COLORS, HEAT_TRACK_BANDS, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
-import { ACHIEVEMENT_TEXT, CHOICE_TEXT, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, TUTORIAL_TEXT, TYCOON_TEXT } from '../config/news';
+import { ACHIEVEMENT_TEXT, CHOICE_TEXT, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, SETTINGS_TEXT, TUTORIAL_TEXT, TYCOON_TEXT } from '../config/news';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
 import { formatDuration, formatNumber } from '../core/format';
 import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport } from '../core/game';
@@ -16,6 +16,7 @@ import { affordableLevels, currentLevel, heatZone, levelCost, nextBreakthrough, 
 import { Buff } from '../core/state';
 import { tutorialStep, TutorialStep } from '../core/tutorial';
 import { Dialogs } from './Dialog';
+import { Feedback } from './Feedback';
 import { HeritagePanel } from './HeritagePanel';
 import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
@@ -92,6 +93,7 @@ export class MainScreen {
     private toastQueue: string[] = [];
     private wasMorning = false;
     private dialogs!: Dialogs;
+    private readonly fx: Feedback;
     private guideKey = '';
     private guideText: string | null = null;
     private guideNode: Node | null = null;
@@ -100,6 +102,7 @@ export class MainScreen {
         this.m = metrics;
         this.root = makeNode('MainScreen', parent, { x: 0, y: 0, w: 720, h: metrics.visibleHeight });
         this.root.setPosition(0, 0);
+        this.fx = new Feedback(this.root);
         this.build();
         this.refresh(Platform.now());
         this.showNews(this.rotatingNews());
@@ -146,7 +149,10 @@ export class MainScreen {
         this.coinLabel = addLabel(makeNode('Coins', this.root, this.at(L.coinText)), '0', TEXT_STYLE.hud);
         addSprite(makeNode('PillRate', this.root, this.at(L.pillRate)), 'ui/pill_rate');
         this.rateLabel = addLabel(makeNode('Rate', this.root, this.at(L.rateText)), '', TEXT_STYLE.hud);
-        addSprite(makeNode('BadgeRank', this.root, this.at(L.badgeRank)), 'ui/badge_rank');
+        const badge = makeNode('BadgeRank', this.root, this.at(L.badgeRank));
+        addSprite(badge, 'ui/badge_rank');
+        // Settings open from the title badge until they get their own button art.
+        onTap(badge, () => this.openSettings());
         this.rankLabel = addLabel(makeNode('Rank', this.root, this.at(L.rankText)), '', TEXT_STYLE.rank);
 
         addSprite(makeNode('BarNews', this.root, this.at(L.barNews)), 'ui/bar_news');
@@ -212,9 +218,10 @@ export class MainScreen {
             get dialogs() {
                 return screen.dialogs;
             },
+            feedback: id => this.fx.on(id),
         });
         // Added last so dialogs cover everything, the heritage panel included.
-        this.dialogs = new Dialogs(this.root, this.m);
+        this.dialogs = new Dialogs(this.root, this.m, id => this.fx.on(id));
     }
 
     // Golden shaobing (J2): the body over a halo that spins and breathes.
@@ -255,6 +262,7 @@ export class MainScreen {
     private onPress(): void {
         const now = Platform.now();
         this.pressAt = now;
+        this.fx.unlock();
         this.doTap(now);
         tween(this.shaobing).to(0.05, { scale: new Vec3(0.94, 0.9, 1) }).to(0.08, { scale: ONE }).start();
     }
@@ -265,16 +273,18 @@ export class MainScreen {
     }
 
     private doTap(now: number): void {
+        const wasBurnt = this.game.isBurnt(now);
         const r = this.game.tap(now);
         if (r.burnt) {
+            if (!wasBurnt) this.fx.on('burnt');
             this.toast(NEWS_EVENTS.burnt, 'now');
             return;
         }
         this.spawnFloat(`+${formatNumber(r.gain)}`, r.crit);
         if (r.crit) {
-            Platform.vibrateShort();
+            this.fx.on('crit');
             this.flashSparks();
-        }
+        } else this.fx.on('tap');
     }
 
     private selectTab(i: number): void {
@@ -300,6 +310,7 @@ export class MainScreen {
         if (n === 0) return 0;
         const before = currentLevel(this.game.state, target);
         this.game.buyLevels(target, n);
+        this.fx.on('buy');
         if (target === 'oven' && before === 0) this.showOven();
         if (breakthroughsCrossed(before, before + n) > 0) {
             // Look the name up directly: the goal card can level an item from
@@ -309,7 +320,7 @@ export class MainScreen {
             const what = target === 'tap' ? '点击产量' : '产量';
             this.toast(`${name}突破到Lv.${before + n}！${what}×${mult}`, 'now');
             this.flashSparks();
-            Platform.vibrateShort();
+            this.fx.on('breakthrough');
         }
         return n;
     }
@@ -356,7 +367,10 @@ export class MainScreen {
     private onGoldenTap(): void {
         const out = this.game.clickGolden(Platform.now());
         this.hideGolden();
-        if (out) this.toast(this.goldenText(out), 'now');
+        if (out) {
+            this.toast(this.goldenText(out), 'now');
+            this.fx.on('goldenClick');
+        }
     }
 
     private goldenText(out: GoldenOutcome): string {
@@ -419,14 +433,21 @@ export class MainScreen {
     }
 
     private onEvent(e: GameEvent): void {
-        if (e.type === 'rankUp') this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name));
+        if (e.type === 'rankUp') {
+            this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name));
+            this.fx.on('rankUp');
+        }
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit));
         else if (e.type === 'tycoon') this.showTycoon();
-        else if (e.type === 'goldenSpawn') this.spawnGolden();
+        else if (e.type === 'goldenSpawn') {
+            this.spawnGolden();
+            this.fx.on('goldenSpawn');
+        }
         else if (e.type === 'goldenMissed') this.hideGolden();
         else if (e.type === 'achievement') {
             const a = ACHIEVEMENTS.find(x => x.id === e.id);
             if (a) this.toast(ACHIEVEMENT_TEXT.unlocked(a.name, a.desc));
+            this.fx.on('achievement');
         } else if (e.type === 'choice') this.showChoice(e.choice);
         else if (e.type === 'buffEnded') this.onBuffEnded(e.buff);
     }
@@ -437,7 +458,7 @@ export class MainScreen {
         const body = `${T.body}\n\n${colored(T.rewards(pct), EFFECT_COLORS.next)}\n\n${T.next}`;
         this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.tycoon, buttons: [{ text: T.ok, primary: true }] });
         this.flashSparks();
-        Platform.vibrateShort();
+        this.fx.on('tycoon');
         // The post-tycoon item joins the list.
         this.rowsKey = '';
     }
@@ -480,7 +501,39 @@ export class MainScreen {
         if (b.kind === 'paused') {
             const I = CHOICE_TEXT.influencer;
             this.toast(b.then ? I.boom(b.then.mult, b.then.seconds) : I.flop, 'now');
+            if (b.then) this.fx.on('rush');
         } else if (b.kind === 'staffCut') this.toast(CHOICE_TEXT.poach.cutEnded);
+    }
+
+    // ---- Settings ----
+
+    private openSettings(): void {
+        const T = SETTINGS_TEXT;
+        const keys = ['music', 'sfx', 'vibration'] as const;
+        this.dialogs.show({
+            title: T.title,
+            bodyHeight: DIALOG_FRAME.bodyHeights.settings,
+            content: (sheet, at) => {
+                keys.forEach((key, i) => {
+                    const r = at({ ...SETTINGS_LAYOUT.row, y: SETTINGS_LAYOUT.row.y + i * SETTINGS_LAYOUT.rowStep });
+                    const node = makeNode(`Setting_${key}`, sheet, r);
+                    const sprite = addSprite(node, 'ui/button_secondary');
+                    const label = addLabel(makeNode('Text', node, { x: 24, y: 6, w: r.w - 48, h: r.h - 18 }), '', HERITAGE_TEXT_STYLE.cancel);
+                    const show = () => {
+                        const on = this.fx.settings[key];
+                        label.string = T.row(T.names[key], on);
+                        sprite.color = hex(on ? '#FFFFFF' : '#B8B0A8');
+                    };
+                    show();
+                    onTap(node, () => {
+                        this.fx.toggle(key);
+                        this.fx.on('button');
+                        show();
+                    });
+                });
+            },
+            buttons: [{ text: T.done, primary: true }],
+        });
     }
 
     // ---- First-session guide ----

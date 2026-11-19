@@ -12,6 +12,7 @@ import { Game } from '../core/game';
 import { heritageView, HeritageView, PerkNode, PerkState, routeOptions } from '../core/heritage';
 import { resolveRect, ScreenMetrics } from '../core/layout';
 import { Platform } from '../platform/Platform';
+import { FeedbackId } from '../config/audio';
 import { addDim, addSheet, bold, Dialogs, rel } from './Dialog';
 import { addLabel, addRichText, addSprite, colored, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
@@ -24,6 +25,7 @@ export interface HeritageHost {
     onRestarted(): void;
     save(): void;
     readonly dialogs: Dialogs;
+    feedback(id: FeedbackId): void;
 }
 
 interface PerkView {
@@ -230,7 +232,7 @@ export class HeritagePanel {
         if (!this.game.buyPerk(p.id)) return;
         this.host.toast(HERITAGE_TEXT.perkBought(p.name, p.desc), 'now');
         tween(node).to(0.12, { scale: new Vec3(1.2, 1.2, 1) }).to(0.15, { scale: ONE }).start();
-        Platform.vibrateShort();
+        this.host.feedback('perk');
         this.host.save();
         this.refresh();
     }
@@ -310,7 +312,7 @@ export class HeritagePanel {
         }
         if (!this.game.prestige(Platform.now(), v.choosesRoute ? this.route : null)) return true;
         this.host.toast(HERITAGE_TEXT.done(v.gain, v.bonusAfterPct), 'now');
-        Platform.vibrateShort();
+        this.host.feedback('prestige');
         this.host.onRestarted();
         this.host.save();
         this.refresh();
