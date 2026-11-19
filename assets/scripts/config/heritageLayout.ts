@@ -37,13 +37,13 @@ export const HERITAGE_LAYOUT = {
     // button, the card shows what the next run gains instead, and the tree
     // gets more room and scrolls.
     cardRestart: { x: 42.5, y: 410.3, w: 634.3, h: 196 },
-    help: { x: 610, y: 420, w: 54, h: 46 },
+    help: { x: 612, y: 431, w: 54, h: 46 },
     after: { x: 70, y: 494, w: 580, h: 34 },
     restartTitle: { x: 72.9, y: 423.9, w: 167.1, h: 54.6 },
     restartDivider: { x: 257.8, y: 425.2, w: 3.9, h: 60.5 },
     gain: { x: 281.2, y: 412.7, w: 273.2, h: 32.2 },
-    progressTrack: { x: 286.9, y: 440.2, w: 352.1, h: 28.3 },
-    progressFill: { x: 291.6, y: 444.9, w: 342.7, h: 19.6 },
+    progressTrack: { x: 286.9, y: 440.2, w: 312, h: 28.3 },
+    progressFill: { x: 291.6, y: 444.9, w: 302.6, h: 19.6 },
     nextPoint: { x: 318.1, y: 465.9, w: 273.2, h: 28 },
     buttonPrimary: { x: 184.7, y: 536, w: 349.8, h: 59.7 },
     restartAction: { x: 233.2, y: 539.3, w: 254.3, h: 47.6 },
