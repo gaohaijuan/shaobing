@@ -73,7 +73,7 @@ function staffBonusText(def: ItemDef, level: number): string {
 
 function nextText(before: number, after: number, level: number): { text: string; breakthrough: boolean } {
     const nb = nextBreakthrough(level);
-    if (nb.level === level + 1) return { text: `突破！${formatNumber(after)}（×${nb.mult}）`, breakthrough: true };
+    if (nb.level === level + 1) return { text: `突破！${formatNumber(after)}×${nb.mult}`, breakthrough: true };
     // Large numbers often round to the same display ("1076万 -> 1076万"),
     // which reads as "upgrading does nothing"; show the gain instead.
     if (formatNumber(after) === formatNumber(before)) return { text: `升级后 +${formatNumber(after - before)}`, breakthrough: false };

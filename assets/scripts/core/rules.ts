@@ -1,4 +1,4 @@
-import { BOND_MULT, BOND_TIERS, BONDS, BondDef, BREAKTHROUGH, ITEMS, ItemDef, ItemId, itemDef, LEVEL_GROWTH, STAFF, TAP, TOOLS } from '../config/items';
+import { BOND_MULT, BOND_TIERS, BONDS, BondDef, BREAKTHROUGH, ECONOMY, ITEMS, ItemDef, ItemId, itemDef, STAFF, TAP, TOOLS } from '../config/items';
 import { MORNING_RUSH, OFFLINE, PRESTIGE, RANKS, TYCOON_REWARD } from '../config/balance';
 import { COMBO, isSkillId, SkillDef, skillDef, SkillId } from '../config/craft';
 import { perkDef, PerkEffect } from '../config/perks';
@@ -50,7 +50,8 @@ export function breakthroughCount(level: number): number {
 // The next level that multiplies output, and by how much.
 export function nextBreakthrough(level: number): { level: number; mult: number } {
     const next = level < BREAKTHROUGH.first.level ? BREAKTHROUGH.first.level : (Math.floor(level / 25) + 1) * 25;
-    return { level: next, mult: breakthroughMult(next) / breakthroughMult(next - 1) };
+    // Rounded: non-integer multipliers (×1.6) would print as ×3.1999999999999997.
+    return { level: next, mult: Math.round((breakthroughMult(next) / breakthroughMult(next - 1)) * 100) / 100 };
 }
 
 // ---- Modifiers ----
@@ -207,7 +208,7 @@ export function levelCost(state: GameState, target: Target, qty = 1): number {
         const d = skillDef(target);
         [base, index, growth] = [d.baseCost, state.run.skills[target], d.growth];
     } else {
-        [base, index, growth] = [itemDef(target).baseCost, state.run.levels[target], LEVEL_GROWTH];
+        [base, index, growth] = [itemDef(target).baseCost, state.run.levels[target], ECONOMY.levelGrowth];
     }
     const first = base * Math.pow(growth, index);
     const series = (Math.pow(growth, qty) - 1) / (growth - 1);

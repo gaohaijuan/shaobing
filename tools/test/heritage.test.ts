@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Game } from '../../assets/scripts/core/game';
 import { heritageView, routeOptions } from '../../assets/scripts/core/heritage';
 import { PRESTIGE } from '../../assets/scripts/config/balance';
+import { formatNumber } from '../../assets/scripts/core/format';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DIALOG_LAYOUT, HERITAGE_SPRITES, PERK_SLOTS, PERK_STATE_SPRITES } from '../../assets/scripts/config/heritageLayout';
@@ -56,7 +57,7 @@ describe('heritage panel', () => {
 
     it('advises when starting over is worth it', () => {
         const g = game();
-        expect(heritageView(g.state).advice).toBe('再赚200万经营额，就能领到第一点秘方');
+        expect(heritageView(g.state).advice).toBe(`再赚${formatNumber(PRESTIGE.divisor)}经营额，就能领到第一点秘方`);
         g.state.perm.lifetimeEarned = PRESTIGE.divisor * 8;
         expect(heritageView(g.state).advice).toBe('建议攒到3点再传承，开局更快');
         g.state.perm.lifetimeEarned = PRESTIGE.divisor * 27;

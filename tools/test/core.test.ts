@@ -5,7 +5,7 @@ import { breakthroughMult, computeRates, isSkillVisible, levelCost, nextBreakthr
 import { deserialize, serialize } from '../../assets/scripts/core/save';
 import { GOLDEN, OFFLINE, PRESTIGE, TYCOON_AT } from '../../assets/scripts/config/balance';
 import { COMBO, skillDef } from '../../assets/scripts/config/craft';
-import { BONDS, ITEMS, TAP, TOOLS } from '../../assets/scripts/config/items';
+import { BONDS, BREAKTHROUGH, ITEMS, TAP, TOOLS } from '../../assets/scripts/config/items';
 
 const T0 = Date.UTC(2026, 10, 18, 4, 0, 0);
 
@@ -71,12 +71,13 @@ describe('levels and breakthroughs', () => {
     it('multiplies output at breakthrough levels', () => {
         expect(breakthroughMult(9)).toBe(1);
         expect(breakthroughMult(10)).toBe(2);
-        expect(breakthroughMult(25)).toBe(4);
-        expect(breakthroughMult(100)).toBe(2 * 16 * 2);
-        expect(breakthroughMult(500)).toBe(2 * Math.pow(2, 20) * Math.pow(2, 5) * 5);
+        const b = BREAKTHROUGH.every25;
+        expect(breakthroughMult(25)).toBeCloseTo(2 * b);
+        expect(breakthroughMult(100)).toBeCloseTo(2 * Math.pow(b, 4) * 2);
+        expect(breakthroughMult(500)).toBeCloseTo(2 * Math.pow(b, 20) * Math.pow(2, 5) * 5);
         expect(nextBreakthrough(8)).toEqual({ level: 10, mult: 2 });
-        expect(nextBreakthrough(10)).toEqual({ level: 25, mult: 2 });
-        expect(nextBreakthrough(99)).toEqual({ level: 100, mult: 4 });
+        expect(nextBreakthrough(10)).toEqual({ level: 25, mult: b });
+        expect(nextBreakthrough(99)).toEqual({ level: 100, mult: b * 2 });
     });
 
     it('lets a long-levelled old tool outproduce a newer one', () => {
@@ -323,7 +324,7 @@ describe('prestige', () => {
         g.state.run.earned = 5e6;
         g.state.run.coins = 1e6;
         g.state.run.levels.oven = 50;
-        g.state.run.tapLevel = 41;
+        g.state.run.tapLevel = 61;
         g.state.perm.achievements = ['first_sale'];
         g.state.perm.prestigePoints = 30;
         g.state.perm.prestigeClaimed = 0;
@@ -332,10 +333,10 @@ describe('prestige', () => {
         g.prestige(T0 + 1, 'heritage');
         const s = g.state;
         expect(s.run.coins).toBe(0);
-        expect(s.run.levels.oven).toBe(10);
-        expect(s.run.levels.apprentice).toBe(5);
-        // ven_open starts craft at 10; ven_manual keeps half of 41.
-        expect(s.run.tapLevel).toBe(20);
+        expect(s.run.levels.oven).toBe(25);
+        expect(s.run.levels.apprentice).toBe(25);
+        // ven_open starts craft at 25; ven_manual keeps half of 61.
+        expect(s.run.tapLevel).toBe(30);
         expect(s.run.route).toBe('heritage');
         expect(s.perm.lifetimeEarned).toBe(PRESTIGE.divisor * 27);
         expect(s.perm.achievements).toEqual(['first_sale']);

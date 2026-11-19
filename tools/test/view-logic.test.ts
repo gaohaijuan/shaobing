@@ -59,7 +59,7 @@ describe('upgrade panels', () => {
         expect(p.rows[0]).toMatchObject({ target: 'tap', level: 1, now: '每次点击 1', next: '升级后 2', breakthrough: false });
         g.state.run.tapLevel = 9;
         const q = buildPanel(g.state, ctx, 'craft', g.rates(0)).rows[0];
-        expect(q.next).toBe('突破！20（×2）');
+        expect(q.next).toBe('突破！20×2');
         expect(q.breakthrough).toBe(true);
     });
 
@@ -84,7 +84,7 @@ describe('upgrade panels', () => {
         g.state.run.levels.oven = 9;
         p = buildPanel(g.state, ctx, 'tools', g.rates(0));
         expect(p.rows[0].now).toBe('每秒 1.8');
-        expect(p.rows[0].next).toBe('突破！4（×2）');
+        expect(p.rows[0].next).toBe('突破！4×2');
         expect(p.rows[0].extra).toBe('羁绊：学徒Lv.25×2');
         expect(p.rows.map(r => r.target)).toEqual(['oven', 'doubleOven']);
     });

@@ -29,9 +29,9 @@ export const OFFLINE = {
 
 export const PRESTIGE = {
     // Total points owed for a lifetime of sales: floor(cbrt(lifetime / divisor)).
-    divisor: 2e6,
+    divisor: 5e8,
     // Every point ever claimed adds this much global production, spent or not.
-    cpsPerPoint: 0.03,
+    cpsPerPoint: 0.1,
 };
 
 // Story rank ladder, by lifetime earnings. The last entry is the world-richest
