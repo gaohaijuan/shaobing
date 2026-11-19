@@ -30,7 +30,7 @@
 | growth-slices（G2/I1 切图、版面测量） | Codex | growth-slices | 已合并（b7ad4ed）：19 张，142,539 字节；主包 3,586,076 字节 |
 | playtest-g2（G2/I1 接入验收） | Codex | qa-g2 | 已合并：25/25 行通过，主包 3,587,236 字节 |
 | heritage-art（传承界面、路线弹窗、金烧饼效果图） | Codex | 无（只出图） | 完成：用户选 H3（秘方树列头改用 H1 的绿色）+ J2，R2 与列头颜色授权 Claude 决定（2026-11-19） |
-| heritage-slices（H3/R2/J2 切图、金色光圈、版面测量） | Codex | heritage-slices | 待派发 |
+| heritage-slices（H3/R2/J2 切图、金色光圈、版面测量） | Codex | heritage-slices | 已派发（ctx_57ea28feae42） |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
