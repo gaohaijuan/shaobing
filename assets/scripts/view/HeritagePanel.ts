@@ -3,7 +3,7 @@ import {
     DIALOG_CONFIRM_SCALE, DIALOG_LAYOUT, DIM, HERITAGE_COLORS, HERITAGE_LAYOUT, HERITAGE_SHEET, HERITAGE_SPRITES,
     HERITAGE_TEXT_STYLE, PERK_CONFIRM_SEC, PERK_SLOTS, PERK_STATE_SPRITES,
 } from '../config/heritageLayout';
-import { LocalRect, MAIN_LAYOUT } from '../config/mainLayout';
+import { LocalRect, MAIN_LAYOUT, MOCKUP } from '../config/mainLayout';
 import { HERITAGE_TEXT } from '../config/news';
 import { RouteId } from '../config/routes';
 import { perkIcon, routeIcon } from '../config/slices';
@@ -32,6 +32,9 @@ interface PerkView {
     badgeSprite: Sprite;
     state?: PerkState;
 }
+
+// H3 and R2 set their mixed-colour lines in bold, like the Labels.
+const bold = (text: string) => `<b>${text}</b>`;
 
 // Rect inside a sheet whose top-left is `origin` in mock-up coordinates.
 function rel(r: LocalRect, origin: LocalRect): Rect {
@@ -162,7 +165,7 @@ export class HeritagePanel {
         addSprite(makeNode('Box', sheet, boxRect), sprite);
         addLabel(makeNode('BoxTitle', sheet, titleRect), title, titleStyle, 'left');
         const lines = addRichText(makeNode('BoxLines', sheet, linesRect), HERITAGE_TEXT_STYLE.listLines);
-        lines.string = `${items.slice(0, 2).join('、')}、\n${items.slice(2).join('、')}`;
+        lines.string = bold(`${items.slice(0, 2).join('、')}、\n${items.slice(2).join('、')}`);
     }
 
     private addPerk(sheet: Node, p: PerkNode, at: (r: LocalRect) => Rect): void {
@@ -186,9 +189,9 @@ export class HeritagePanel {
     private refresh(): void {
         const v = heritageView(this.game.state);
         this.pointsLabel.string = HERITAGE_TEXT.points(formatNumber(v.points));
-        this.bonusText.string = HERITAGE_TEXT.bonus(formatNumber(v.claimed), colored(`+${v.bonusPct}%`, HERITAGE_COLORS.bonus));
-        this.gainText.string = HERITAGE_TEXT.gain(colored(`+${formatNumber(v.gain)}`, HERITAGE_COLORS.gain));
-        this.nextText.string = HERITAGE_TEXT.nextPoint(colored(formatNumber(v.nextPointNeed), HERITAGE_COLORS.need));
+        this.bonusText.string = bold(HERITAGE_TEXT.bonus(formatNumber(v.claimed), colored(`+${v.bonusPct}%`, HERITAGE_COLORS.bonus)));
+        this.gainText.string = bold(HERITAGE_TEXT.gain(colored(`+${formatNumber(v.gain)}`, HERITAGE_COLORS.gain)));
+        this.nextText.string = bold(HERITAGE_TEXT.nextPoint(colored(formatNumber(v.nextPointNeed), HERITAGE_COLORS.need)));
         this.actionButton.grayscale = !v.canPrestige;
         this.setFill(v.nextPointProgress);
         for (const col of v.columns) {
@@ -274,7 +277,10 @@ export class HeritagePanel {
         const box = HERITAGE_SHEET.dialog;
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         const scale = Math.min(1, usable / box.h);
-        const sheet = addSheet(overlay, 'Sheet', box, 360, this.m.safeTop + usable / 2, scale);
+        const half = box.h * scale / 2;
+        const wanted = this.m.visibleHeight / 2 + (box.y + box.h / 2 - MOCKUP.height / 2);
+        const cy = Math.min(this.m.visibleHeight - this.m.safeBottom - half, Math.max(this.m.safeTop + half, wanted));
+        const sheet = addSheet(overlay, 'Sheet', box, 360, cy, scale);
         const at = (r: LocalRect) => rel(r, box);
 
         addSprite(makeNode('Panel', sheet, at(D.panel)), S.dialog);
@@ -287,8 +293,8 @@ export class HeritagePanel {
         if (v.choosesRoute) this.addRouteCards(sheet, at);
         else {
             const body = addRichText(makeNode('Body', sheet, at(D.body)), T.body, 'center');
-            body.string = `${colored(HERITAGE_TEXT.resetTitle, HERITAGE_COLORS.bodyReset)}${v.resets.join('、')}\n\n`
-                + `${colored(HERITAGE_TEXT.keepTitle, HERITAGE_COLORS.bodyKeep)}${v.keeps.join('、')}`;
+            body.string = bold(`${colored(HERITAGE_TEXT.resetTitle, HERITAGE_COLORS.bodyReset)}${v.resets.join('、')}\n\n`
+                + `${colored(HERITAGE_TEXT.keepTitle, HERITAGE_COLORS.bodyKeep)}${v.keeps.join('、')}`);
         }
 
         const cancel = makeNode('Cancel', sheet, at(D.cancelButton));

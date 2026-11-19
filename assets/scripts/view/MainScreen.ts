@@ -69,6 +69,7 @@ export class MainScreen {
     private golden!: Node;
     private goldenHalo!: Node;
     private goldenBody!: Node;
+    private goldenSparks: Node[] = [];
     private sparks: Node[] = [];
     private floatLayer!: Node;
     private floats: Node[] = [];
@@ -205,6 +206,12 @@ export class MainScreen {
         addSprite(this.goldenHalo, 'fx/golden_halo');
         this.goldenBody = makeNode('Body', this.golden, { x: (G.halo - G.body.w) / 2, y: (G.halo - G.body.h) / 2, w: G.body.w, h: G.body.h });
         addSprite(this.goldenBody, 'fx/golden');
+        this.goldenSparks = G.sparks.map((r, i) => {
+            const n = makeNode(`Spark${i}`, this.golden, r);
+            addSprite(n, 'fx/spark');
+            n.addComponent(UIOpacity).opacity = 0;
+            return n;
+        });
         this.golden.active = false;
         onTap(this.golden, () => this.onGoldenTap());
     }
@@ -406,6 +413,16 @@ export class MainScreen {
             .by(G.bobSec, { position: new Vec3(0, G.bobPx, 0) }, { easing: 'sineInOut' })
             .by(G.bobSec, { position: new Vec3(0, -G.bobPx, 0) }, { easing: 'sineInOut' })
             .union().repeatForever().start();
+        this.goldenSparks.forEach((n, i) => {
+            const op = n.getComponent(UIOpacity)!;
+            op.opacity = 0;
+            const cycle = 2 * (G.sparkSec + G.sparkGapSec);
+            tween(op).delay(i * (G.sparkSec + G.sparkGapSec))
+                .call(() => tween(op)
+                    .to(G.sparkSec / 2, { opacity: 255 }).to(G.sparkSec / 2, { opacity: 0 }).delay(cycle - G.sparkSec)
+                    .union().repeatForever().start())
+                .start();
+        });
         this.toast(NEWS_EVENTS.goldenSpawn);
     }
 
@@ -414,6 +431,7 @@ export class MainScreen {
         Tween.stopAllByTarget(this.golden);
         Tween.stopAllByTarget(this.goldenHalo);
         Tween.stopAllByTarget(this.goldenBody);
+        for (const n of this.goldenSparks) Tween.stopAllByTarget(n.getComponent(UIOpacity)!);
     }
 
     private refresh(now: number): void {

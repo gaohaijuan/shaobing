@@ -13,7 +13,8 @@ export const HERITAGE_SHEET = {
     // H3's gap from the news bar to the scroll, and from the panel to the tab bar.
     gapTop: 2.3,
     gapBottom: 5.5,
-    // Plate top to dialog bottom; centred on the visible screen.
+    // Plate top to dialog bottom. Kept where R2 has it relative to the
+    // screen centre, moved only as far as needed to stay inside the safe area.
     dialog: { x: 14.9, y: 330.1, w: 690.1, h: 696.4 },
 };
 
@@ -89,7 +90,7 @@ export const DIALOG_LAYOUT = {
     body: { x: 60, y: 540, w: 600, h: 260 },
     cards: [
         { card: { x: 40.1, y: 510.9, w: 211.4, h: 347.4 }, icon: { x: 58.2, y: 541.5, w: 180, h: 156 }, pill: { x: 53.5, y: 715.3, w: 184.7, h: 54.2 }, name: { x: 59.5, y: 717.7, w: 172.6, h: 46.2 }, effect: { x: 43.8, y: 786.4, w: 205.4, h: 25.2 } },
-        { card: { x: 254.3, y: 510.9, w: 211.4, h: 347.4 }, icon: { x: 271.2, y: 539.5, w: 180, h: 156 }, pill: { x: 269.6, y: 715.3, w: 182.4, h: 54.2 }, name: { x: 273.3, y: 717.7, w: 175.7, h: 46.2 }, effect: { x: 258, y: 786.4, w: 205.4, h: 25.2 } },
+        { card: { x: 254.3, y: 510.9, w: 211.4, h: 347.4 }, icon: { x: 263.2, y: 532.5, w: 196, h: 170 }, pill: { x: 269.6, y: 715.3, w: 182.4, h: 54.2 }, name: { x: 273.3, y: 717.7, w: 175.7, h: 46.2 }, effect: { x: 258, y: 786.4, w: 205.4, h: 25.2 } },
         { card: { x: 469.3, y: 510.9, w: 211.4, h: 347.4 }, icon: { x: 485, y: 541.4, w: 180, h: 156 }, pill: { x: 482.6, y: 715.3, w: 184.7, h: 54.2 }, name: { x: 488.2, y: 717.7, w: 173.6, h: 46.2 }, effect: { x: 473.3, y: 786.4, w: 205.4, h: 25.2 } },
     ],
     // Selected-card corner tick, relative to the card's top-left.
@@ -183,4 +184,9 @@ export const GOLDEN_FX = {
     haloPulseMax: 1.08,
     bobSec: 1.1,
     bobPx: 6,
+    // J2's two sparkles (fx/spark), relative to the halo's top-left; they
+    // twinkle in turn.
+    sparks: [{ x: 140, y: 38, w: 34, h: 36 }, { x: 34, y: 120, w: 24, h: 26 }],
+    sparkSec: 0.7,
+    sparkGapSec: 0.5,
 };
