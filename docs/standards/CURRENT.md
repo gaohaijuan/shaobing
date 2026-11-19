@@ -11,7 +11,7 @@
 | 引擎 | Cocos Creator 3.8.8（Dashboard 2.2.2，C:/ProgramData/cocos/editors/Creator/3.8.8） |
 | 微信开发者工具 | 2.02.2609250 |
 | 微信 AppID | 暂无（用户 2026-11-18 确认暂时无法提供）；试玩先用 Windows 本地 Cocos 编辑器预览，不走微信开发者工具 |
-| 本地试玩包 | Windows 桌面“卖烧饼成为世界首富-试玩”快捷方式 → C:/work/shaobing-play（web-mobile 构建 + 本地服务 127.0.0.1:8765 + Edge 手机窗口）。更新：Claude 通过 Orca 运行 C:/work/shaobing-play/更新试玩包.ps1（拉 origin/master、构建、保留旧版）；当前 a1975ba |
+| 本地试玩包 | Windows 桌面“卖烧饼成为世界首富-试玩”快捷方式 → C:/work/shaobing-play（web-mobile 构建 + 本地服务 127.0.0.1:8765 + Edge 手机窗口）。更新：Claude 通过 Orca 运行 C:/work/shaobing-play/更新试玩包.ps1（拉 origin/master、构建、保留旧版）；当前 b77ef78 |
 | 空工程主包 | 1,907,848 字节（引擎裁剪后），首包预算余量约 2.1MB |
 | Windows 机器 | win-orca（Orca 环境名） |
 | 中心仓库 | Claude 机器 /home/dev/orca/projects/claude-work/shaobing，集成分支 master |
@@ -35,6 +35,7 @@
 | heritage-view（传承面板、重新开张弹窗、金烧饼光圈动画） | Claude | master | 已完成（2d49a9c），49 项单测，类型检查通过 |
 | playtest-heritage（传承与金烧饼接入验收） | Codex | qa-heritage | 已合并（e5c6bd2）：三条传承流程与金烧饼动画通过；主包 3,931,098 字节。之后修正弹窗下移 37.5px、老字号图标偏小、混色文字未加粗，补金烧饼两颗星光（未取证） |
 | no-art-features（新手引导、8 个成就、2 个抉择事件、离线回来弹窗、登顶庆祝与 +50% 奖励、广告接口） | Claude | master | 已完成（8bcb14a、a1975ba），61 项单测；Claude 经 Orca 在 Windows 构建并用无头浏览器验证 5 个场景，0 报错。弹窗沿用 R2 外框，属占位视觉，待出效果图 |
+| audio（音乐、13 个音效、振动、设置开关） | Claude | master | 已完成（f20d821、b77ef78）：tools/audio/synth.py 合成、Windows ffmpeg 编码，audio 分包 489,946 字节；主包 3,951,904 字节。Windows 实测音乐播放、设置开关与持久化正常，0 报错。听感、手机振动 NOT_RUN（待用户） |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
@@ -42,10 +43,10 @@
 - 突破特效（现用光芒碎片代替）
 - 图鉴界面
 - 成就列表、抉择事件、离线回来、登顶庆祝的弹窗（现借用 R2 弹窗外框）
-- 音效与音乐（audio 分包为空）
+- 设置按钮图标（现在点右上角称号牌打开设置）
 
 ## 已知问题
-- 主包 3,931,098 字节，距 4MB 红线约 263KB；之后的新美术（突破特效、图鉴）先规划进分包。
+- 主包 3,951,904 字节，距 4MB 红线约 242KB；之后的新美术（突破特效、图鉴）先规划进分包。
 - 360×640 矮屏上传承面板与新闻条、底栏只余 2–3px，属设计内，但不再有余量。
 - 预览参数“刘海屏预留 + 16:9 矮屏”组合下新闻条会压住摊车顶篷；现实中无此机型，暂不处理。
 
