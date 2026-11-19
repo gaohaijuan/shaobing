@@ -33,31 +33,35 @@ export const HERITAGE_LAYOUT = {
     pillBonus: { x: 305, y: 365.5, w: 354.5, h: 40.1 },
     bonus: { x: 323.6, y: 369.7, w: 321.9, h: 29.4 },
 
-    cardRestart: { x: 42.5, y: 410.3, w: 634.3, h: 210.7 },
+    // v1.3 (producer feedback): keep/reset lists moved behind the "?"
+    // button, the card shows what the next run gains instead, and the tree
+    // gets more room and scrolls.
+    cardRestart: { x: 42.5, y: 410.3, w: 634.3, h: 196 },
+    help: { x: 610, y: 420, w: 54, h: 46 },
+    after: { x: 70, y: 494, w: 580, h: 34 },
     restartTitle: { x: 72.9, y: 423.9, w: 167.1, h: 54.6 },
     restartDivider: { x: 257.8, y: 425.2, w: 3.9, h: 60.5 },
     gain: { x: 281.2, y: 412.7, w: 273.2, h: 32.2 },
     progressTrack: { x: 286.9, y: 440.2, w: 352.1, h: 28.3 },
     progressFill: { x: 291.6, y: 444.9, w: 342.7, h: 19.6 },
     nextPoint: { x: 318.1, y: 465.9, w: 273.2, h: 28 },
-    boxKeep: { x: 65.2, y: 498.3, w: 286.9, h: 54.2 },
-    keepTitle: { x: 97.5, y: 499.4, w: 82.2, h: 36.4 },
-    keepLines: { x: 180.8, y: 501, w: 165, h: 49.7 },
-    boxReset: { x: 368.6, y: 498.3, w: 287.7, h: 54.2 },
-    resetTitle: { x: 399.3, y: 499, w: 83, h: 36.4 },
-    resetLines: { x: 483.4, y: 501, w: 165, h: 49.7 },
-    buttonPrimary: { x: 184.7, y: 556.5, w: 349.8, h: 59.7 },
-    restartAction: { x: 233.2, y: 559.8, w: 254.3, h: 47.6 },
+    buttonPrimary: { x: 184.7, y: 536, w: 349.8, h: 59.7 },
+    restartAction: { x: 233.2, y: 539.3, w: 254.3, h: 47.6 },
 
-    tree: { x: 28.3, y: 630.4, w: 664.2, h: 489.7 },
-    treeDividers: [{ x: 259.4, y: 632.8, w: 3.2, h: 470 }, { x: 460.6, y: 632.8, w: 3.2, h: 470 }],
+    tree: { x: 28.3, y: 616, w: 664.2, h: 504 },
+    treeDividers: [{ x: 259.4, y: 619, w: 3.2, h: 492 }, { x: 460.6, y: 619, w: 3.2, h: 492 }],
     // H1's green chips, centred on H3's columns: craft, industry, venture.
     columns: [
-        { chip: { x: 77, y: 635.9, w: 165.8, h: 32.2 }, icon: { x: 95.1, y: 624.9, w: 64.5, h: 51.1 }, title: { x: 156.2, y: 633.1, w: 74.3, h: 37.8 } },
-        { chip: { x: 279, y: 635.9, w: 165.1, h: 32.2 }, icon: { x: 296.3, y: 624.9, w: 64.5, h: 51.1 }, title: { x: 359.8, y: 633.5, w: 73.5, h: 37.8 } },
-        { chip: { x: 479.5, y: 635.9, w: 166.6, h: 32.2 }, icon: { x: 497.6, y: 624.9, w: 64.5, h: 51.1 }, title: { x: 561, y: 633.5, w: 74.3, h: 37.8 } },
+        { chip: { x: 77, y: 622.9, w: 165.8, h: 32.2 }, icon: { x: 95.1, y: 611.9, w: 64.5, h: 51.1 }, title: { x: 156.2, y: 620.1, w: 74.3, h: 37.8 } },
+        { chip: { x: 279, y: 622.9, w: 165.1, h: 32.2 }, icon: { x: 296.3, y: 611.9, w: 64.5, h: 51.1 }, title: { x: 359.8, y: 620.5, w: 73.5, h: 37.8 } },
+        { chip: { x: 479.5, y: 622.9, w: 166.6, h: 32.2 }, icon: { x: 497.6, y: 611.9, w: 64.5, h: 51.1 }, title: { x: 561, y: 620.5, w: 74.3, h: 37.8 } },
     ],
+    // Scrolling viewport for the perk rows, below the column chips.
+    treeView: { x: 28.3, y: 662, w: 664.2, h: 450 },
 } satisfies Record<string, LocalRect | LocalRect[] | { chip: LocalRect; icon: LocalRect; title: LocalRect }[]>;
+
+// Perk rows inside the tree viewport: node tops, label under each node.
+export const PERK_GRID = { firstTop: 16, pitch: 134, labelGap: 4, labelH: 30 };
 
 export interface PerkSlot {
     link: LocalRect;
@@ -121,7 +125,7 @@ export const DIALOG_FRAME = {
     // R2's centre is this far below the mock-up's centre.
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy.
-    bodyHeights: { offline: 170, influencer: 190, poach: 270, tycoon: 420, settings: 330 },
+    bodyHeights: { offline: 170, influencer: 190, poach: 270, tycoon: 420, settings: 330, perk: 300, help: 330 },
 };
 
 // Settings dialog: one toggle button per row in the body area.
@@ -141,12 +145,11 @@ export const HERITAGE_TEXT_STYLE = {
     restartTitle: { size: 39, color: '#512004', bold: true },
     gain: { size: 23, color: '#491C0A', bold: true },
     nextPoint: { size: 20, color: '#441D0F', bold: true },
-    keepTitle: { size: 26, color: '#0C750B', bold: true },
-    resetTitle: { size: 26, color: '#E22418', bold: true },
-    listLines: { size: 19, color: '#4A1D0C', bold: true },
+    after: { size: 24, color: '#4A1D0C', bold: true },
+    help: { size: 32, color: '#FFFFFF', bold: true, outline: '#0C750B', outlineWidth: 2 },
     action: { size: 34, color: '#FEF4D1', bold: true, outline: '#A4340B', outlineWidth: 1.8 },
     column: { size: 27, color: '#511F05', bold: true },
-    perk: { size: 19, color: '#28160C', bold: true },
+    perk: { size: 20, color: '#28160C', bold: true },
     dialogTitle: { size: 62, color: '#FDF5EA', bold: true, outline: '#993008', outlineWidth: 2.7 },
     instructions: { size: 33, color: '#522004', bold: true },
     body: { size: 30, color: '#522004', bold: true },
@@ -197,9 +200,6 @@ export const PERK_STATE_SPRITES = {
 // Dim behind the panel and the dialog (a black-tinted dialog sprite, sized
 // past the screen edges so its rounded corners never show).
 export const DIM = { opacity: 150, overscan: 160 };
-
-// A perk is bought by tapping it twice within this many seconds.
-export const PERK_CONFIRM_SEC = 3;
 
 // Golden shaobing (J2): body size, and the halo spinning and breathing behind it.
 export const GOLDEN_FX = {
