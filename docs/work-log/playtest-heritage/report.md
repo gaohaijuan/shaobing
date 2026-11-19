@@ -158,3 +158,13 @@ python -c "import json; from pathlib import Path; d=Path('build/wechatgame'); su
 3931098
 ```
 
+
+## 制作人目录同步
+
+在 C:/Users/Administrator/orca/shaobing 检查 `git status --porcelain`，输出为空。执行 `git pull --ff-only origin master`，从 c43f61b 快进至 a665155。拉取后工作区仍干净。该目录仅执行 Git 命令。
+
+```text
+git -C C:/Users/Administrator/orca/shaobing log --oneline -1
+a665155 Update current focus to heritage playtest
+```
+
