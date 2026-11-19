@@ -11,6 +11,7 @@
 | 引擎 | Cocos Creator 3.8.8（Dashboard 2.2.2，C:/ProgramData/cocos/editors/Creator/3.8.8） |
 | 微信开发者工具 | 2.02.2609250 |
 | 微信 AppID | 暂无（用户 2026-11-18 确认暂时无法提供）；试玩先用 Windows 本地 Cocos 编辑器预览，不走微信开发者工具 |
+| 本地试玩包 | Windows 桌面“卖烧饼成为世界首富-试玩”快捷方式 → C:/work/shaobing-play（web-mobile 构建 + 本地服务 127.0.0.1:8765 + Edge 手机窗口）。更新：Claude 通过 Orca 运行 C:/work/shaobing-play/更新试玩包.ps1（拉 origin/master、构建、保留旧版）；当前 53843a8 |
 | 空工程主包 | 1,907,848 字节（引擎裁剪后），首包预算余量约 2.1MB |
 | Windows 机器 | win-orca（Orca 环境名） |
 | 中心仓库 | Claude 机器 /home/dev/orca/projects/claude-work/shaobing，集成分支 master |
