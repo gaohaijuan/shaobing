@@ -125,8 +125,11 @@ export class StallScene {
 
     private walkToSlot(c: Customer, i: number): void {
         const L = SCENE_LAYOUT;
+        const far = i >= L.farFrom;
         c.arrived = false;
-        this.walk(c, L.queue[i], i >= L.farFrom ? L.farScale : 1, () => (c.arrived = true));
+        // The deeper row is drawn behind the front row.
+        if (far) c.node.setSiblingIndex(0);
+        this.walk(c, L.queue[i], far ? L.farScale : 1, () => (c.arrived = true));
     }
 
     // Walks with a little hop; returns the walk's duration in seconds.

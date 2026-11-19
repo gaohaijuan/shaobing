@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { QUEUE, SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 import { MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
 import { resolveRect } from '../../assets/scripts/core/layout';
+import { previewInsets } from '../../assets/scripts/core/safeArea';
 import { queueTarget, sceneBusy, sceneProps, serveInterval } from '../../assets/scripts/core/scene';
 import { Game } from '../../assets/scripts/core/game';
 
@@ -17,12 +18,20 @@ describe('street scene', () => {
         for (const q of SCENE_LAYOUT.queue) expect(q.x - SCENE_LAYOUT.person.w / 2).toBeGreaterThan(c.x + c.w - SCENE_LAYOUT.person.w);
     });
 
-    it('keeps the queue below the goal block on a 16:9 phone', () => {
-        const m = { visibleHeight: 1280, safeTop: 0, safeBottom: 0 };
-        const goal = resolveRect(MAIN_LAYOUT.goalCard, m);
-        for (const q of SCENE_LAYOUT.queue) {
-            const feet = resolveRect({ x: q.x, y: q.y, w: 0, h: 0, anchor: 'bottom' }, m);
-            expect(feet.y - SCENE_LAYOUT.person.h * SCENE_LAYOUT.farScale).toBeGreaterThan(goal.y + goal.h - 30);
+    it('keeps the queue between the goal block and the big shaobing on real phone shapes', () => {
+        // A notch on a 16:9 screen does not exist (docs/standards/CURRENT.md).
+        const phones = [['classic', 1280], ['classic', 1386], ['classic', 1560], ['notch', 1560]] as const;
+        for (const [dev, h] of phones) {
+            const s = previewInsets(dev, h, 720);
+            const m = { visibleHeight: s.visibleHeight, safeTop: s.top, safeBottom: s.bottom };
+            const goal = resolveRect(MAIN_LAYOUT.goalCard, m);
+            const shaobing = resolveRect(MAIN_LAYOUT.shaobing, m);
+            SCENE_LAYOUT.queue.forEach((q, i) => {
+                const feet = resolveRect({ x: q.x, y: q.y, w: 0, h: 0, anchor: 'bottom' }, m);
+                const scale = i >= SCENE_LAYOUT.farFrom ? SCENE_LAYOUT.farScale : 1;
+                expect(feet.y - SCENE_LAYOUT.person.h * scale).toBeGreaterThanOrEqual(goal.y + goal.h);
+                expect(feet.y).toBeLessThan(shaobing.y + shaobing.h / 2);
+            });
         }
     });
 

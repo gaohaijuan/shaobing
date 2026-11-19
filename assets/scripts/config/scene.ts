@@ -32,23 +32,24 @@ export const SCENE_LAYOUT = {
         { id: 'apprentice', sprite: 'icons/apprentice', rect: B(262, 352, 78, 64) },
         { id: 'master', sprite: 'icons/master', rect: B(380, 348, 82, 68) },
     ] as SceneProp[],
-    // Where a customer's feet are, front of the queue first: along the rope
-    // to the right, then folding back one row deeper.
+    // Where a customer's feet are, front of the queue first: a row to the
+    // right of the stall, then a second row just behind it. Low enough that
+    // heads stay under the goal block on a 16:9 phone (tools/test/scene).
     queue: [
-        { x: 548, y: 478 }, { x: 590, y: 478 }, { x: 632, y: 478 }, { x: 674, y: 478 },
-        { x: 700, y: 448 }, { x: 660, y: 448 }, { x: 620, y: 448 }, { x: 580, y: 448 },
+        { x: 546, y: 540 }, { x: 588, y: 540 }, { x: 630, y: 540 }, { x: 672, y: 540 },
+        { x: 567, y: 520 }, { x: 609, y: 520 }, { x: 651, y: 520 }, { x: 693, y: 520 },
     ],
     // Queue slots from this one on are the deeper row.
     farFrom: 4,
     // Customers walk in from beyond the right edge.
-    enter: { x: 780, y: 478 },
+    enter: { x: 780, y: 540 },
     // The counter where the front customer pays.
-    counter: { x: 498, y: 486 },
+    counter: { x: 500, y: 534 },
     // Served customers walk off behind the stall towards the left.
     exit: { x: 150, y: 432 },
-    person: { w: 58, h: 70 },
+    person: { w: 54, h: 64 },
     // The deeper queue row and the walk-off path look further away.
-    farScale: 0.85,
+    farScale: 0.9,
 };
 
 export const QUEUE = {
