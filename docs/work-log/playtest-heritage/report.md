@@ -122,3 +122,39 @@
 
 四张均未见文字截断、叠字或前景出屏。短屏 H3 最紧，新闻条、底栏分别仅余 1.85 和 3.45 CSS px。以上为浏览器模拟视口检查。
 
+
+## 构建、编译与控制台
+
+Cocos Creator 3.8.8 在 QA 工作树中依次构建两个平台。web-mobile 和 wechatgame 的构建日志均有 Finished，CLI 均返回该版本成功码 36。严格 TypeScript 检查覆盖全部游戏脚本，退出码 0，诊断 0。导入生成三份脚本 .meta，包括 core/heritage.ts.meta。
+
+六次正式浏览器取证（H3、路线、首次、金烧饼、notch、classic）各有一次 BOOT_OK，均为控制台错误 0、MISSING_FRAMES 0。每次另有 4 条软件 WebGL 的 GPU stall due to ReadPixels 性能警告。编辑器 stderr 的已知账号 406 在 web-mobile 记录 1 次、wechatgame 记录 2 次；还有 Electron 磁盘缓存拒绝访问、iCCP 色彩配置告警、启动计时项缺失及脚本子进程退出调试行。两份构建 stdout 中工程编译错误均为 0。
+
+在 QA 工作树执行的构建与类型检查命令如下。临时 typecheck.json 继承 tools/test/tsconfig.view.json，指向本工作树的脚本、temp/declarations 和 Creator 安装目录的 cc.d.ts 及 @types。
+
+```powershell
+$creator = 'C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe'
+& $creator --project (Get-Location).Path --build ('configPath=' + (Resolve-Path 'settings/web-mobile.json').Path)
+& $creator --project (Get-Location).Path --build ('configPath=' + (Resolve-Path 'settings/wechatgame.json').Path)
+node C:/ProgramData/cocos/editors/Creator/3.8.8/resources/app.asar.unpacked/node_modules/typescript/lib/tsc.js --pretty false -p C:/work/evidence/playtest-heritage_20261119-1358/typecheck.json
+```
+
+## 微信包体
+
+按构建目录中所有文件的实际字节数求和，依据 game.json 的 subpackages.root 扣除各分包。主包 **3,931,098 字节**，上限 **3,950,000 字节**，剩余 **18,902 字节**。
+
+| 项目 | 字节 |
+|---|---:|
+| 主包 | 3,931,098 |
+| audio | 855 |
+| stage-factory | 887 |
+| stage-global | 883 |
+| stage-shop | 875 |
+| 全构建 | 3,934,598 |
+
+主包统计命令与原始输出如下。
+
+```powershell
+python -c "import json; from pathlib import Path; d=Path('build/wechatgame'); subs=[d / s['root'] for s in json.loads((d/'game.json').read_text(encoding='utf-8'))['subpackages']]; print(sum(f.stat().st_size for f in d.rglob('*') if f.is_file() and all(s not in f.parents for s in subs)))"
+3931098
+```
+
