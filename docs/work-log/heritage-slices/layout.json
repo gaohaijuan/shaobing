@@ -1,0 +1,2119 @@
+{
+  "designWidth": 720,
+  "units": "设计像素",
+  "coordinates": "各页原图左上为原点，x 向右，y 向下。所有 rect 均为整页绝对坐标。",
+  "measurement": "rect 为可见轮廓或文字墨迹框。spriteRect 为含透明留边的纹理摆放框。颜色取字芯样本，字号、描边为估值。",
+  "pages": {
+    "H3": {
+      "reference": "art/approved/heritage/H3.png",
+      "sourcePixels": [
+        916,
+        1717
+      ],
+      "designWidth": 720,
+      "designHeightOfReference": 1349.61,
+      "elements": [
+        {
+          "id": "panel_heritage",
+          "rect": {
+            "x": 7.86,
+            "y": 312.05,
+            "width": 703.49,
+            "height": 818.25
+          },
+          "asset": "ui/panel_heritage",
+          "spriteRect": {
+            "x": 7.86,
+            "y": 311.27,
+            "width": 703.49,
+            "height": 819.04
+          }
+        },
+        {
+          "id": "ribbon_title",
+          "rect": {
+            "x": 76.24,
+            "y": 286.9,
+            "width": 554.93,
+            "height": 73.1
+          },
+          "asset": "ui/ribbon_title",
+          "spriteRect": {
+            "x": 76.24,
+            "y": 286.9,
+            "width": 554.93,
+            "height": 73.89
+          }
+        },
+        {
+          "id": "icon_scroll",
+          "rect": {
+            "x": 106.9,
+            "y": 282.97,
+            "width": 66.03,
+            "height": 77.03
+          },
+          "asset": "ui/icon_scroll",
+          "spriteRect": {
+            "x": 103.76,
+            "y": 279.83,
+            "width": 73.1,
+            "height": 83.32
+          }
+        },
+        {
+          "id": "title",
+          "rect": {
+            "x": 251.53,
+            "y": 294.76,
+            "width": 217.73,
+            "height": 47.95
+          },
+          "text": "祖传秘方",
+          "style": {
+            "fontSizeEstimate": 52,
+            "fillHex": "#FDF280",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2.2,
+            "outlineHex": "#A53506"
+          }
+        },
+        {
+          "id": "button_close",
+          "rect": {
+            "x": 635.9,
+            "y": 290.04,
+            "width": 56.59,
+            "height": 54.24
+          },
+          "asset": "ui/button_close",
+          "spriteRect": {
+            "x": 632.75,
+            "y": 286.9,
+            "width": 63.67,
+            "height": 61.31
+          }
+        },
+        {
+          "id": "pill_points",
+          "rect": {
+            "x": 66.81,
+            "y": 365.5,
+            "width": 204.37,
+            "height": 40.09
+          },
+          "asset": "ui/pill_points",
+          "spriteRect": {
+            "x": 66.81,
+            "y": 365.5,
+            "width": 204.37,
+            "height": 40.09
+          }
+        },
+        {
+          "id": "pointsScroll",
+          "rect": {
+            "x": 66.03,
+            "y": 361.57,
+            "width": 37.73,
+            "height": 45.59
+          },
+          "asset": "ui/icon_scroll",
+          "spriteRect": {
+            "x": 64.45,
+            "y": 360.0,
+            "width": 41.66,
+            "height": 49.52
+          }
+        },
+        {
+          "id": "points",
+          "rect": {
+            "x": 122.62,
+            "y": 374.15,
+            "width": 112.4,
+            "height": 20.44
+          },
+          "text": "秘方点 12",
+          "style": {
+            "fontSizeEstimate": 24,
+            "fillHex": "#521E05",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "pill_bonus",
+          "rect": {
+            "x": 304.98,
+            "y": 365.5,
+            "width": 354.5,
+            "height": 40.09
+          },
+          "asset": "ui/pill_bonus",
+          "spriteRect": {
+            "x": 304.98,
+            "y": 365.5,
+            "width": 354.5,
+            "height": 40.09
+          }
+        },
+        {
+          "id": "bonus",
+          "rect": {
+            "x": 335.63,
+            "y": 374.93,
+            "width": 297.9,
+            "height": 18.86
+          },
+          "text": "已领取 24 点 · 全部产量 +72%",
+          "style": {
+            "fontSizeEstimate": 21,
+            "fillHex": "#4D1B0A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          },
+          "runs": [
+            {
+              "text": "+72%",
+              "fillHex": "#0A6D12"
+            }
+          ]
+        },
+        {
+          "id": "card_restart",
+          "rect": {
+            "x": 42.45,
+            "y": 410.31,
+            "width": 634.32,
+            "height": 210.66
+          },
+          "asset": "ui/card_restart",
+          "spriteRect": {
+            "x": 42.45,
+            "y": 410.31,
+            "width": 634.32,
+            "height": 210.66
+          }
+        },
+        {
+          "id": "restartTitle",
+          "rect": {
+            "x": 84.89,
+            "y": 435.46,
+            "width": 143.06,
+            "height": 31.44
+          },
+          "text": "重新创业",
+          "style": {
+            "fontSizeEstimate": 39,
+            "fillHex": "#512004",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "restartDivider",
+          "rect": {
+            "x": 257.82,
+            "y": 425.24,
+            "width": 3.93,
+            "height": 60.52
+          },
+          "note": "原图浅棕竖线；由界面布局层显示。"
+        },
+        {
+          "id": "pointsAvailable",
+          "rect": {
+            "x": 293.19,
+            "y": 418.95,
+            "width": 249.17,
+            "height": 19.65
+          },
+          "text": "现在传承可得 +8 秘方点",
+          "style": {
+            "fontSizeEstimate": 23,
+            "fillHex": "#491C0A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          },
+          "runs": [
+            {
+              "text": "+8",
+              "fillHex": "#078D03"
+            }
+          ]
+        },
+        {
+          "id": "progressTrack",
+          "rect": {
+            "x": 286.9,
+            "y": 440.17,
+            "width": 352.14,
+            "height": 28.3
+          },
+          "asset": "ui/progress_track",
+          "spriteRect": {
+            "x": 286.9,
+            "y": 440.17,
+            "width": 352.14,
+            "height": 28.3
+          }
+        },
+        {
+          "id": "progressFill",
+          "rect": {
+            "x": 291.62,
+            "y": 444.89,
+            "width": 135.2,
+            "height": 19.65
+          },
+          "asset": "ui/progress_fill",
+          "spriteRect": {
+            "x": 291.62,
+            "y": 444.89,
+            "width": 135.2,
+            "height": 19.65
+          }
+        },
+        {
+          "id": "nextPoint",
+          "rect": {
+            "x": 330.13,
+            "y": 469.26,
+            "width": 249.17,
+            "height": 21.22
+          },
+          "text": "距下一点还差 1.2亿 经营额",
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#441D0F",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          },
+          "runs": [
+            {
+              "text": "1.2亿",
+              "fillHex": "#FD5403"
+            }
+          ]
+        },
+        {
+          "id": "box_keep",
+          "rect": {
+            "x": 65.24,
+            "y": 498.34,
+            "width": 286.9,
+            "height": 54.24
+          },
+          "asset": "ui/box_keep",
+          "spriteRect": {
+            "x": 65.24,
+            "y": 498.34,
+            "width": 286.9,
+            "height": 54.24
+          }
+        },
+        {
+          "id": "box_reset",
+          "rect": {
+            "x": 368.65,
+            "y": 498.34,
+            "width": 287.69,
+            "height": 54.24
+          },
+          "asset": "ui/box_reset",
+          "spriteRect": {
+            "x": 368.65,
+            "y": 498.34,
+            "width": 287.69,
+            "height": 54.24
+          }
+        },
+        {
+          "id": "keepTitle",
+          "rect": {
+            "x": 97.47,
+            "y": 506.99,
+            "width": 58.17,
+            "height": 21.22
+          },
+          "text": "保留：",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#0C750B",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "keepLine1",
+          "rect": {
+            "x": 180.79,
+            "y": 506.99,
+            "width": 121.05,
+            "height": 15.72
+          },
+          "text": "秘方点、秘方、",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#4A1D0C",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "keepLine2",
+          "rect": {
+            "x": 180.79,
+            "y": 528.21,
+            "width": 132.84,
+            "height": 16.51
+          },
+          "text": "成就、生涯成绩",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#491D0C",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "resetTitle",
+          "rect": {
+            "x": 399.3,
+            "y": 506.2,
+            "width": 58.95,
+            "height": 22.01
+          },
+          "text": "重置：",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#E22418",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "resetLine1",
+          "rect": {
+            "x": 483.41,
+            "y": 506.99,
+            "width": 102.18,
+            "height": 15.72
+          },
+          "text": "金币、手艺、",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#481F0C",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "resetLine2",
+          "rect": {
+            "x": 482.62,
+            "y": 528.21,
+            "width": 94.32,
+            "height": 16.51
+          },
+          "text": "设备、员工",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#48210F",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "button_primary",
+          "rect": {
+            "x": 184.72,
+            "y": 556.51,
+            "width": 349.78,
+            "height": 59.74
+          },
+          "asset": "ui/button_primary",
+          "spriteRect": {
+            "x": 184.72,
+            "y": 556.51,
+            "width": 349.78,
+            "height": 59.74
+          }
+        },
+        {
+          "id": "restartAction",
+          "rect": {
+            "x": 245.24,
+            "y": 569.08,
+            "width": 230.31,
+            "height": 29.08
+          },
+          "text": "传承并重新开张",
+          "style": {
+            "fontSizeEstimate": 34,
+            "fillHex": "#FEF4D1",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.8,
+            "outlineHex": "#A4340B"
+          }
+        },
+        {
+          "id": "panel_tree",
+          "rect": {
+            "x": 28.3,
+            "y": 630.39,
+            "width": 664.19,
+            "height": 489.69
+          },
+          "asset": "ui/panel_tree",
+          "spriteRect": {
+            "x": 28.3,
+            "y": 630.39,
+            "width": 664.19,
+            "height": 489.69
+          }
+        },
+        {
+          "id": "treeDivider_right",
+          "rect": {
+            "x": 461.4,
+            "y": 632.75,
+            "width": 1.57,
+            "height": 470.04
+          },
+          "referenceStroke": true,
+          "note": "书页上的独立竖分隔线，拼回仅裁原图细线；运行时由界面排版。"
+        },
+        {
+          "id": "treeDivider_left",
+          "rect": {
+            "x": 260.17,
+            "y": 632.75,
+            "width": 1.57,
+            "height": 470.04
+          },
+          "referenceStroke": true,
+          "note": "书页上的独立竖分隔线，拼回仅裁原图细线；运行时由界面排版。"
+        },
+        {
+          "id": "column_craft",
+          "rect": {
+            "x": 77.42,
+            "y": 635.9,
+            "width": 165.85,
+            "height": 32.23
+          },
+          "asset": "ui/chip_column",
+          "sizeReference": "H1.png 列头，列中心与垂直中心取 H3",
+          "spriteRect": {
+            "x": 77.03,
+            "y": 635.9,
+            "width": 165.85,
+            "height": 32.23
+          }
+        },
+        {
+          "id": "header_craft",
+          "rect": {
+            "x": 98.25,
+            "y": 628.03,
+            "width": 57.38,
+            "height": 44.02
+          },
+          "asset": "ui/header_craft",
+          "spriteRect": {
+            "x": 95.11,
+            "y": 624.89,
+            "width": 64.45,
+            "height": 51.09
+          }
+        },
+        {
+          "id": "label_craft",
+          "rect": {
+            "x": 168.21,
+            "y": 640.61,
+            "width": 50.31,
+            "height": 22.79
+          },
+          "text": "手艺",
+          "style": {
+            "fontSizeEstimate": 27,
+            "fillHex": "#511F05",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "column_industry",
+          "rect": {
+            "x": 279.04,
+            "y": 635.9,
+            "width": 165.07,
+            "height": 32.23
+          },
+          "asset": "ui/chip_column",
+          "sizeReference": "H1.png 列头，列中心与垂直中心取 H3",
+          "spriteRect": {
+            "x": 279.04,
+            "y": 635.9,
+            "width": 165.07,
+            "height": 32.23
+          }
+        },
+        {
+          "id": "header_industry",
+          "rect": {
+            "x": 299.48,
+            "y": 628.03,
+            "width": 57.38,
+            "height": 44.02
+          },
+          "asset": "ui/header_industry",
+          "spriteRect": {
+            "x": 296.33,
+            "y": 624.89,
+            "width": 64.45,
+            "height": 51.09
+          }
+        },
+        {
+          "id": "label_industry",
+          "rect": {
+            "x": 371.79,
+            "y": 641.4,
+            "width": 49.52,
+            "height": 22.01
+          },
+          "text": "实业",
+          "style": {
+            "fontSizeEstimate": 27,
+            "fillHex": "#4F1F07",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "column_venture",
+          "rect": {
+            "x": 479.48,
+            "y": 635.9,
+            "width": 166.64,
+            "height": 32.23
+          },
+          "asset": "ui/chip_column",
+          "sizeReference": "H1.png 列头，列中心与垂直中心取 H3",
+          "spriteRect": {
+            "x": 479.48,
+            "y": 635.9,
+            "width": 166.64,
+            "height": 32.23
+          }
+        },
+        {
+          "id": "header_venture",
+          "rect": {
+            "x": 500.7,
+            "y": 628.03,
+            "width": 57.38,
+            "height": 44.02
+          },
+          "asset": "ui/header_venture",
+          "spriteRect": {
+            "x": 497.55,
+            "y": 624.89,
+            "width": 64.45,
+            "height": 51.09
+          }
+        },
+        {
+          "id": "label_venture",
+          "rect": {
+            "x": 573.01,
+            "y": 641.4,
+            "width": 50.31,
+            "height": 22.01
+          },
+          "text": "创业",
+          "style": {
+            "fontSizeEstimate": 27,
+            "fillHex": "#4F1E07",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "craft_hands_link",
+          "rect": {
+            "x": 156.42,
+            "y": 667.34,
+            "width": 7.86,
+            "height": 18.08
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 156.42,
+            "y": 665.76,
+            "width": 7.86,
+            "height": 19.65
+          }
+        },
+        {
+          "id": "craft_hands_node",
+          "rect": {
+            "x": 113.97,
+            "y": 683.84,
+            "width": 91.97,
+            "height": 73.89
+          },
+          "asset": "ui/node_owned",
+          "spriteRect": {
+            "x": 112.4,
+            "y": 682.27,
+            "width": 94.32,
+            "height": 77.03
+          }
+        },
+        {
+          "id": "craft_hands_icon",
+          "rect": {
+            "x": 123.41,
+            "y": 688.56,
+            "width": 71.53,
+            "height": 61.31
+          },
+          "asset": "perks/craft_hands",
+          "grayscale": false,
+          "spriteRect": {
+            "x": 120.26,
+            "y": 683.84,
+            "width": 77.82,
+            "height": 68.38
+          }
+        },
+        {
+          "id": "craft_hands_badge",
+          "rect": {
+            "x": 181.57,
+            "y": 679.13,
+            "width": 31.44,
+            "height": 29.87
+          },
+          "asset": "ui/badge_check",
+          "spriteRect": {
+            "x": 177.64,
+            "y": 675.2,
+            "width": 39.3,
+            "height": 36.94
+          }
+        },
+        {
+          "id": "craft_hands_label",
+          "rect": {
+            "x": 113.97,
+            "y": 761.66,
+            "width": 91.97,
+            "height": 16.51
+          },
+          "text": "巧手 · 1点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#28160C",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "ind_stove_link",
+          "rect": {
+            "x": 357.64,
+            "y": 667.34,
+            "width": 7.86,
+            "height": 18.08
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 357.64,
+            "y": 665.76,
+            "width": 7.86,
+            "height": 19.65
+          }
+        },
+        {
+          "id": "ind_stove_node",
+          "rect": {
+            "x": 314.41,
+            "y": 683.84,
+            "width": 93.54,
+            "height": 73.89
+          },
+          "asset": "ui/node_owned",
+          "spriteRect": {
+            "x": 312.84,
+            "y": 682.27,
+            "width": 95.9,
+            "height": 77.03
+          }
+        },
+        {
+          "id": "ind_stove_icon",
+          "rect": {
+            "x": 323.06,
+            "y": 690.13,
+            "width": 77.03,
+            "height": 59.74
+          },
+          "asset": "perks/ind_stove",
+          "grayscale": false,
+          "spriteRect": {
+            "x": 319.91,
+            "y": 687.77,
+            "width": 83.32,
+            "height": 65.24
+          }
+        },
+        {
+          "id": "ind_stove_badge",
+          "rect": {
+            "x": 384.37,
+            "y": 679.13,
+            "width": 31.44,
+            "height": 29.87
+          },
+          "asset": "ui/badge_check",
+          "spriteRect": {
+            "x": 380.44,
+            "y": 675.2,
+            "width": 39.3,
+            "height": 36.94
+          }
+        },
+        {
+          "id": "ind_stove_label",
+          "rect": {
+            "x": 296.33,
+            "y": 761.66,
+            "width": 128.91,
+            "height": 16.51
+          },
+          "text": "祖传炉灶 · 2点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#28170D",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "ven_open_link",
+          "rect": {
+            "x": 558.86,
+            "y": 667.34,
+            "width": 7.86,
+            "height": 18.08
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 558.86,
+            "y": 665.76,
+            "width": 7.86,
+            "height": 19.65
+          }
+        },
+        {
+          "id": "ven_open_node",
+          "rect": {
+            "x": 514.06,
+            "y": 683.84,
+            "width": 95.11,
+            "height": 73.89
+          },
+          "asset": "ui/node_owned",
+          "spriteRect": {
+            "x": 512.49,
+            "y": 682.27,
+            "width": 98.25,
+            "height": 77.03
+          }
+        },
+        {
+          "id": "ven_open_icon",
+          "rect": {
+            "x": 521.92,
+            "y": 692.49,
+            "width": 80.17,
+            "height": 56.59
+          },
+          "asset": "perks/ven_open",
+          "grayscale": false,
+          "spriteRect": {
+            "x": 518.78,
+            "y": 690.13,
+            "width": 87.25,
+            "height": 61.31
+          }
+        },
+        {
+          "id": "ven_open_badge",
+          "rect": {
+            "x": 584.8,
+            "y": 679.13,
+            "width": 30.66,
+            "height": 29.87
+          },
+          "asset": "ui/badge_check",
+          "spriteRect": {
+            "x": 580.87,
+            "y": 675.2,
+            "width": 37.73,
+            "height": 36.94
+          }
+        },
+        {
+          "id": "ven_open_label",
+          "rect": {
+            "x": 499.91,
+            "y": 761.66,
+            "width": 128.12,
+            "height": 16.51
+          },
+          "text": "开张大吉 · 1点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#2A170B",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "craft_luck_link",
+          "rect": {
+            "x": 156.42,
+            "y": 780.52,
+            "width": 7.86,
+            "height": 15.72
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 156.42,
+            "y": 778.95,
+            "width": 7.86,
+            "height": 17.29
+          }
+        },
+        {
+          "id": "craft_luck_node",
+          "rect": {
+            "x": 113.97,
+            "y": 794.67,
+            "width": 91.18,
+            "height": 71.53
+          },
+          "asset": "ui/node_buyable",
+          "spriteRect": {
+            "x": 110.83,
+            "y": 790.74,
+            "width": 99.04,
+            "height": 78.6
+          }
+        },
+        {
+          "id": "craft_luck_icon",
+          "rect": {
+            "x": 126.55,
+            "y": 801.75,
+            "width": 66.81,
+            "height": 57.38
+          },
+          "asset": "perks/craft_luck",
+          "grayscale": false,
+          "spriteRect": {
+            "x": 123.41,
+            "y": 799.39,
+            "width": 72.31,
+            "height": 62.1
+          }
+        },
+        {
+          "id": "craft_luck_badge",
+          "rect": {
+            "x": 181.57,
+            "y": 789.96,
+            "width": 31.44,
+            "height": 29.87
+          },
+          "asset": "ui/badge_plus",
+          "spriteRect": {
+            "x": 177.64,
+            "y": 786.03,
+            "width": 39.3,
+            "height": 36.94
+          }
+        },
+        {
+          "id": "craft_luck_label",
+          "rect": {
+            "x": 95.11,
+            "y": 867.77,
+            "width": 128.12,
+            "height": 17.29
+          },
+          "text": "福星高照 · 3点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#25160E",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "ind_night_link",
+          "rect": {
+            "x": 357.64,
+            "y": 780.52,
+            "width": 7.86,
+            "height": 15.72
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 357.64,
+            "y": 778.95,
+            "width": 7.86,
+            "height": 17.29
+          }
+        },
+        {
+          "id": "ind_night_node",
+          "rect": {
+            "x": 313.62,
+            "y": 794.67,
+            "width": 95.11,
+            "height": 71.53
+          },
+          "asset": "ui/node_buyable",
+          "spriteRect": {
+            "x": 309.69,
+            "y": 790.74,
+            "width": 102.97,
+            "height": 78.6
+          }
+        },
+        {
+          "id": "ind_night_icon",
+          "rect": {
+            "x": 322.27,
+            "y": 800.17,
+            "width": 80.96,
+            "height": 60.52
+          },
+          "asset": "perks/ind_night",
+          "grayscale": false,
+          "spriteRect": {
+            "x": 319.13,
+            "y": 797.82,
+            "width": 88.03,
+            "height": 66.03
+          }
+        },
+        {
+          "id": "ind_night_badge",
+          "rect": {
+            "x": 384.37,
+            "y": 789.96,
+            "width": 32.23,
+            "height": 29.87
+          },
+          "asset": "ui/badge_plus",
+          "spriteRect": {
+            "x": 380.44,
+            "y": 786.03,
+            "width": 40.09,
+            "height": 36.94
+          }
+        },
+        {
+          "id": "ind_night_label",
+          "rect": {
+            "x": 296.33,
+            "y": 868.56,
+            "width": 128.91,
+            "height": 16.51
+          },
+          "text": "夜班师傅 · 3点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#24160E",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "ven_regulars_link",
+          "rect": {
+            "x": 558.86,
+            "y": 780.52,
+            "width": 7.86,
+            "height": 15.72
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 558.86,
+            "y": 778.95,
+            "width": 7.86,
+            "height": 17.29
+          }
+        },
+        {
+          "id": "ven_regulars_node",
+          "rect": {
+            "x": 514.06,
+            "y": 794.67,
+            "width": 95.11,
+            "height": 71.53
+          },
+          "asset": "ui/node_buyable",
+          "spriteRect": {
+            "x": 510.13,
+            "y": 790.74,
+            "width": 102.97,
+            "height": 78.6
+          }
+        },
+        {
+          "id": "ven_regulars_icon",
+          "rect": {
+            "x": 519.56,
+            "y": 811.18,
+            "width": 84.89,
+            "height": 49.52
+          },
+          "asset": "perks/ven_regulars",
+          "grayscale": false,
+          "spriteRect": {
+            "x": 515.63,
+            "y": 808.82,
+            "width": 91.97,
+            "height": 55.02
+          }
+        },
+        {
+          "id": "ven_regulars_badge",
+          "rect": {
+            "x": 584.8,
+            "y": 789.96,
+            "width": 31.44,
+            "height": 29.87
+          },
+          "asset": "ui/badge_plus",
+          "spriteRect": {
+            "x": 580.87,
+            "y": 786.03,
+            "width": 39.3,
+            "height": 36.94
+          }
+        },
+        {
+          "id": "ven_regulars_label",
+          "rect": {
+            "x": 509.34,
+            "y": 868.56,
+            "width": 110.83,
+            "height": 16.51
+          },
+          "text": "老客户 · 4点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#27170E",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "craft_long_link",
+          "rect": {
+            "x": 156.42,
+            "y": 886.64,
+            "width": 7.86,
+            "height": 16.51
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 156.42,
+            "y": 885.07,
+            "width": 7.86,
+            "height": 18.08
+          }
+        },
+        {
+          "id": "craft_long_node",
+          "rect": {
+            "x": 115.55,
+            "y": 901.57,
+            "width": 88.82,
+            "height": 65.24
+          },
+          "asset": "ui/node_locked",
+          "spriteRect": {
+            "x": 113.97,
+            "y": 900.0,
+            "width": 91.18,
+            "height": 67.6
+          }
+        },
+        {
+          "id": "craft_long_icon",
+          "rect": {
+            "x": 133.62,
+            "y": 907.86,
+            "width": 54.24,
+            "height": 54.24
+          },
+          "asset": "perks/craft_long",
+          "grayscale": true,
+          "spriteRect": {
+            "x": 131.27,
+            "y": 905.5,
+            "width": 58.95,
+            "height": 58.95
+          }
+        },
+        {
+          "id": "craft_long_badge",
+          "rect": {
+            "x": 181.57,
+            "y": 897.64,
+            "width": 29.87,
+            "height": 29.08
+          },
+          "asset": "ui/badge_lock",
+          "spriteRect": {
+            "x": 177.64,
+            "y": 893.71,
+            "width": 36.94,
+            "height": 36.16
+          }
+        },
+        {
+          "id": "craft_long_label",
+          "rect": {
+            "x": 96.68,
+            "y": 969.96,
+            "width": 126.55,
+            "height": 16.51
+          },
+          "text": "好运连连 · 8点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#25170E",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "ind_late_link",
+          "rect": {
+            "x": 357.64,
+            "y": 886.64,
+            "width": 7.86,
+            "height": 16.51
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 357.64,
+            "y": 885.07,
+            "width": 7.86,
+            "height": 18.08
+          }
+        },
+        {
+          "id": "ind_late_node",
+          "rect": {
+            "x": 315.98,
+            "y": 901.57,
+            "width": 91.18,
+            "height": 65.24
+          },
+          "asset": "ui/node_locked",
+          "spriteRect": {
+            "x": 314.41,
+            "y": 900.0,
+            "width": 93.54,
+            "height": 67.6
+          }
+        },
+        {
+          "id": "ind_late_icon",
+          "rect": {
+            "x": 323.84,
+            "y": 907.07,
+            "width": 76.24,
+            "height": 55.02
+          },
+          "asset": "perks/ind_late",
+          "grayscale": true,
+          "spriteRect": {
+            "x": 320.7,
+            "y": 904.72,
+            "width": 82.53,
+            "height": 59.74
+          }
+        },
+        {
+          "id": "ind_late_badge",
+          "rect": {
+            "x": 383.58,
+            "y": 897.64,
+            "width": 29.08,
+            "height": 29.08
+          },
+          "asset": "ui/badge_lock",
+          "spriteRect": {
+            "x": 380.44,
+            "y": 893.71,
+            "width": 36.16,
+            "height": 36.16
+          }
+        },
+        {
+          "id": "ind_late_label",
+          "rect": {
+            "x": 297.12,
+            "y": 969.96,
+            "width": 128.12,
+            "height": 16.51
+          },
+          "text": "通宵营业 · 8点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#25160E",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "ven_manual_link",
+          "rect": {
+            "x": 558.86,
+            "y": 886.64,
+            "width": 7.86,
+            "height": 16.51
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 558.86,
+            "y": 885.07,
+            "width": 7.86,
+            "height": 18.08
+          }
+        },
+        {
+          "id": "ven_manual_node",
+          "rect": {
+            "x": 515.63,
+            "y": 901.57,
+            "width": 91.97,
+            "height": 65.24
+          },
+          "asset": "ui/node_locked",
+          "spriteRect": {
+            "x": 514.06,
+            "y": 900.0,
+            "width": 94.32,
+            "height": 67.6
+          }
+        },
+        {
+          "id": "ven_manual_icon",
+          "rect": {
+            "x": 529.78,
+            "y": 907.86,
+            "width": 62.88,
+            "height": 54.24
+          },
+          "asset": "perks/ven_manual",
+          "grayscale": true,
+          "spriteRect": {
+            "x": 527.42,
+            "y": 905.5,
+            "width": 68.38,
+            "height": 58.95
+          }
+        },
+        {
+          "id": "ven_manual_badge",
+          "rect": {
+            "x": 584.8,
+            "y": 897.64,
+            "width": 29.87,
+            "height": 29.08
+          },
+          "asset": "ui/badge_lock",
+          "spriteRect": {
+            "x": 580.87,
+            "y": 893.71,
+            "width": 36.94,
+            "height": 36.16
+          }
+        },
+        {
+          "id": "ven_manual_label",
+          "rect": {
+            "x": 492.84,
+            "y": 969.96,
+            "width": 141.48,
+            "height": 16.51
+          },
+          "text": "传家手册 · 10点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#26170E",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "craft_zone_link",
+          "rect": {
+            "x": 156.42,
+            "y": 987.25,
+            "width": 7.86,
+            "height": 17.29
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 156.42,
+            "y": 985.68,
+            "width": 7.86,
+            "height": 18.86
+          }
+        },
+        {
+          "id": "craft_zone_node",
+          "rect": {
+            "x": 114.76,
+            "y": 1002.97,
+            "width": 90.39,
+            "height": 69.17
+          },
+          "asset": "ui/node_locked",
+          "spriteRect": {
+            "x": 113.19,
+            "y": 1001.4,
+            "width": 92.75,
+            "height": 71.53
+          }
+        },
+        {
+          "id": "craft_zone_icon",
+          "rect": {
+            "x": 136.77,
+            "y": 1010.83,
+            "width": 48.73,
+            "height": 54.24
+          },
+          "asset": "perks/craft_zone",
+          "grayscale": true,
+          "spriteRect": {
+            "x": 134.41,
+            "y": 1008.47,
+            "width": 52.66,
+            "height": 58.95
+          }
+        },
+        {
+          "id": "craft_zone_badge",
+          "rect": {
+            "x": 181.57,
+            "y": 999.83,
+            "width": 29.87,
+            "height": 29.08
+          },
+          "asset": "ui/badge_lock",
+          "spriteRect": {
+            "x": 177.64,
+            "y": 995.9,
+            "width": 36.94,
+            "height": 36.16
+          }
+        },
+        {
+          "id": "craft_zone_label",
+          "rect": {
+            "x": 89.61,
+            "y": 1074.5,
+            "width": 141.48,
+            "height": 16.51
+          },
+          "text": "火候大师 · 15点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#26160D",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "ind_allday_link",
+          "rect": {
+            "x": 357.64,
+            "y": 987.25,
+            "width": 7.86,
+            "height": 17.29
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 357.64,
+            "y": 985.68,
+            "width": 7.86,
+            "height": 18.86
+          }
+        },
+        {
+          "id": "ind_allday_node",
+          "rect": {
+            "x": 315.2,
+            "y": 1002.97,
+            "width": 92.75,
+            "height": 69.17
+          },
+          "asset": "ui/node_locked",
+          "spriteRect": {
+            "x": 313.62,
+            "y": 1001.4,
+            "width": 95.11,
+            "height": 71.53
+          }
+        },
+        {
+          "id": "ind_allday_icon",
+          "rect": {
+            "x": 331.7,
+            "y": 1010.04,
+            "width": 60.52,
+            "height": 55.02
+          },
+          "asset": "perks/ind_allday",
+          "grayscale": true,
+          "spriteRect": {
+            "x": 329.34,
+            "y": 1007.69,
+            "width": 66.03,
+            "height": 59.74
+          }
+        },
+        {
+          "id": "ind_allday_badge",
+          "rect": {
+            "x": 383.58,
+            "y": 999.83,
+            "width": 29.08,
+            "height": 29.08
+          },
+          "asset": "ui/badge_lock",
+          "spriteRect": {
+            "x": 380.44,
+            "y": 995.9,
+            "width": 36.16,
+            "height": 36.16
+          }
+        },
+        {
+          "id": "ind_allday_label",
+          "rect": {
+            "x": 284.54,
+            "y": 1074.5,
+            "width": 154.85,
+            "height": 16.51
+          },
+          "text": "全天候出饼 · 25点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#28170D",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "ven_reopen_link",
+          "rect": {
+            "x": 558.86,
+            "y": 987.25,
+            "width": 7.86,
+            "height": 17.29
+          },
+          "asset": "ui/tree_link",
+          "spriteRect": {
+            "x": 558.86,
+            "y": 985.68,
+            "width": 7.86,
+            "height": 18.86
+          }
+        },
+        {
+          "id": "ven_reopen_node",
+          "rect": {
+            "x": 514.85,
+            "y": 1002.97,
+            "width": 94.32,
+            "height": 69.17
+          },
+          "asset": "ui/node_locked",
+          "spriteRect": {
+            "x": 513.28,
+            "y": 1001.4,
+            "width": 96.68,
+            "height": 71.53
+          }
+        },
+        {
+          "id": "ven_reopen_icon",
+          "rect": {
+            "x": 529.78,
+            "y": 1013.19,
+            "width": 66.03,
+            "height": 50.31
+          },
+          "asset": "perks/ven_reopen",
+          "grayscale": true,
+          "spriteRect": {
+            "x": 526.64,
+            "y": 1010.83,
+            "width": 71.53,
+            "height": 55.02
+          }
+        },
+        {
+          "id": "ven_reopen_badge",
+          "rect": {
+            "x": 587.16,
+            "y": 999.83,
+            "width": 29.87,
+            "height": 29.08
+          },
+          "asset": "ui/badge_lock",
+          "spriteRect": {
+            "x": 583.23,
+            "y": 995.9,
+            "width": 36.94,
+            "height": 36.16
+          }
+        },
+        {
+          "id": "ven_reopen_label",
+          "rect": {
+            "x": 495.2,
+            "y": 1074.5,
+            "width": 139.91,
+            "height": 16.51
+          },
+          "text": "老店新开 · 20点",
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#28170D",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        }
+      ]
+    },
+    "R2": {
+      "reference": "art/approved/heritage/R2.png",
+      "sourcePixels": [
+        916,
+        1717
+      ],
+      "designWidth": 720,
+      "designHeightOfReference": 1349.61,
+      "elements": [
+        {
+          "id": "panel_dialog",
+          "rect": {
+            "x": 15.72,
+            "y": 369.43,
+            "width": 688.56,
+            "height": 656.33
+          },
+          "asset": "ui/panel_dialog",
+          "spriteRect": {
+            "x": 14.93,
+            "y": 369.43,
+            "width": 690.13,
+            "height": 657.12
+          }
+        },
+        {
+          "id": "plate_title",
+          "rect": {
+            "x": 161.14,
+            "y": 330.13,
+            "width": 397.73,
+            "height": 105.33
+          },
+          "asset": "ui/plate_title",
+          "spriteRect": {
+            "x": 160.35,
+            "y": 330.13,
+            "width": 398.52,
+            "height": 106.11
+          }
+        },
+        {
+          "id": "title",
+          "rect": {
+            "x": 241.31,
+            "y": 350.57,
+            "width": 239.74,
+            "height": 58.17
+          },
+          "text": "重新开张",
+          "style": {
+            "fontSizeEstimate": 62,
+            "fillHex": "#FDF5EA",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2.7,
+            "outlineHex": "#993008"
+          }
+        },
+        {
+          "id": "instructions",
+          "rect": {
+            "x": 77.03,
+            "y": 454.32,
+            "width": 576.16,
+            "height": 29.08
+          },
+          "text": "本轮获得 +8 秘方点。选一条路线开新店：",
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#522004",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "takeout_card",
+          "rect": {
+            "x": 40.09,
+            "y": 510.92,
+            "width": 211.44,
+            "height": 347.42
+          },
+          "asset": "ui/card_route",
+          "spriteRect": {
+            "x": 40.09,
+            "y": 510.92,
+            "width": 211.44,
+            "height": 347.42
+          }
+        },
+        {
+          "id": "takeout_icon",
+          "rect": {
+            "x": 66.81,
+            "y": 543.14,
+            "width": 162.71,
+            "height": 152.49
+          },
+          "asset": "routes/takeout",
+          "spriteRect": {
+            "x": 62.1,
+            "y": 538.43,
+            "width": 172.14,
+            "height": 162.71
+          }
+        },
+        {
+          "id": "takeout_pill",
+          "rect": {
+            "x": 53.45,
+            "y": 715.28,
+            "width": 184.72,
+            "height": 54.24
+          },
+          "asset": "ui/pill_route_name",
+          "spriteRect": {
+            "x": 53.45,
+            "y": 715.28,
+            "width": 184.72,
+            "height": 54.24
+          }
+        },
+        {
+          "id": "takeout_name",
+          "rect": {
+            "x": 84.89,
+            "y": 726.29,
+            "width": 122.62,
+            "height": 29.08
+          },
+          "text": "外卖路线",
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#531F04",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "takeout_effect",
+          "rect": {
+            "x": 55.81,
+            "y": 790.74,
+            "width": 183.14,
+            "height": 16.51
+          },
+          "text": "升级便宜15% · 点击减半",
+          "style": {
+            "fontSizeEstimate": 18,
+            "fillHex": "#521F04",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "heritage_card",
+          "rect": {
+            "x": 256.24,
+            "y": 507.77,
+            "width": 209.08,
+            "height": 350.57
+          },
+          "asset": "ui/card_route_selected",
+          "spriteRect": {
+            "x": 254.67,
+            "y": 505.41,
+            "width": 213.01,
+            "height": 354.5
+          }
+        },
+        {
+          "id": "heritage_icon",
+          "rect": {
+            "x": 276.68,
+            "y": 536.07,
+            "width": 169.0,
+            "height": 162.71
+          },
+          "asset": "routes/heritage",
+          "spriteRect": {
+            "x": 271.97,
+            "y": 530.57,
+            "width": 178.43,
+            "height": 173.71
+          }
+        },
+        {
+          "id": "heritage_pill",
+          "rect": {
+            "x": 269.61,
+            "y": 715.28,
+            "width": 182.36,
+            "height": 54.24
+          },
+          "asset": "ui/pill_route_name",
+          "spriteRect": {
+            "x": 269.61,
+            "y": 715.28,
+            "width": 182.36,
+            "height": 54.24
+          }
+        },
+        {
+          "id": "heritage_name",
+          "rect": {
+            "x": 285.33,
+            "y": 726.29,
+            "width": 151.7,
+            "height": 29.08
+          },
+          "text": "老字号路线",
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#531F04",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "heritage_effect",
+          "rect": {
+            "x": 271.97,
+            "y": 790.74,
+            "width": 180.0,
+            "height": 16.51
+          },
+          "text": "员工产量×2 · 金烧饼变少",
+          "style": {
+            "fontSizeEstimate": 18,
+            "fillHex": "#522005",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "export_card",
+          "rect": {
+            "x": 469.26,
+            "y": 510.92,
+            "width": 211.44,
+            "height": 347.42
+          },
+          "asset": "ui/card_route",
+          "spriteRect": {
+            "x": 469.26,
+            "y": 510.92,
+            "width": 211.44,
+            "height": 347.42
+          }
+        },
+        {
+          "id": "export_icon",
+          "rect": {
+            "x": 487.34,
+            "y": 544.72,
+            "width": 174.5,
+            "height": 149.34
+          },
+          "asset": "routes/export",
+          "spriteRect": {
+            "x": 482.62,
+            "y": 540.0,
+            "width": 184.72,
+            "height": 158.78
+          }
+        },
+        {
+          "id": "export_pill",
+          "rect": {
+            "x": 482.62,
+            "y": 715.28,
+            "width": 184.72,
+            "height": 54.24
+          },
+          "asset": "ui/pill_route_name",
+          "spriteRect": {
+            "x": 482.62,
+            "y": 715.28,
+            "width": 184.72,
+            "height": 54.24
+          }
+        },
+        {
+          "id": "export_name",
+          "rect": {
+            "x": 516.42,
+            "y": 726.29,
+            "width": 122.62,
+            "height": 29.08
+          },
+          "text": "出海路线",
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#522004",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "export_effect",
+          "rect": {
+            "x": 482.62,
+            "y": 791.53,
+            "width": 187.86,
+            "height": 15.72
+          },
+          "text": "全球设备×1.5 · 前期设备×0.75",
+          "style": {
+            "fontSizeEstimate": 15.5,
+            "fillHex": "#501F06",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "badge_corner_check",
+          "rect": {
+            "x": 393.01,
+            "y": 509.34,
+            "width": 69.17,
+            "height": 45.59
+          },
+          "asset": "ui/badge_corner_check",
+          "spriteRect": {
+            "x": 389.87,
+            "y": 505.41,
+            "width": 76.24,
+            "height": 52.66
+          }
+        },
+        {
+          "id": "button_secondary",
+          "rect": {
+            "x": 61.31,
+            "y": 885.07,
+            "width": 271.18,
+            "height": 93.54
+          },
+          "asset": "ui/button_secondary",
+          "spriteRect": {
+            "x": 61.31,
+            "y": 885.07,
+            "width": 271.18,
+            "height": 93.54
+          }
+        },
+        {
+          "id": "cancel",
+          "rect": {
+            "x": 136.77,
+            "y": 907.86,
+            "width": 122.62,
+            "height": 38.52
+          },
+          "text": "再想想",
+          "style": {
+            "fontSizeEstimate": 44,
+            "fillHex": "#512003",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "confirmButton",
+          "rect": {
+            "x": 365.5,
+            "y": 885.07,
+            "width": 295.55,
+            "height": 93.54
+          },
+          "asset": "ui/button_primary",
+          "slicedScaleNote": "横向九宫，端帽按当前按钮高度等比放大。",
+          "spriteRect": {
+            "x": 365.5,
+            "y": 885.07,
+            "width": 295.55,
+            "height": 93.54
+          }
+        },
+        {
+          "id": "confirm",
+          "rect": {
+            "x": 433.1,
+            "y": 905.5,
+            "width": 168.21,
+            "height": 42.45
+          },
+          "text": "就这么干",
+          "style": {
+            "fontSizeEstimate": 43,
+            "fillHex": "#FDF5EE",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#B62A0B"
+          }
+        }
+      ]
+    },
+    "J2": {
+      "reference": "art/approved/heritage/J2.png",
+      "sourcePixels": [
+        916,
+        1717
+      ],
+      "designWidth": 720,
+      "designHeightOfReference": 1349.61,
+      "elements": [
+        {
+          "id": "golden",
+          "rect": {
+            "x": 279.04,
+            "y": 408.73,
+            "width": 115.55,
+            "height": 79.39
+          },
+          "asset": "fx/golden",
+          "spriteRect": {
+            "x": 275.11,
+            "y": 405.59,
+            "width": 123.41,
+            "height": 85.68
+          }
+        }
+      ]
+    }
+  }
+}
