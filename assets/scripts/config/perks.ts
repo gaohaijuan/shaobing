@@ -9,7 +9,7 @@ export type PerkEffect =
     | { kind: 'tap'; mult: number }
     | { kind: 'goldenInterval'; mult: number }
     | { kind: 'goldenDuration'; mult: number }
-    | { kind: 'heatZone'; widen: number; critAdd: number }
+    | { kind: 'tapCps'; share: number }
     | { kind: 'global'; mult: number }
     | { kind: 'offline'; rate?: number; capHours?: number }
     | { kind: 'startLevels'; tap?: number; items: Partial<Record<ItemId, number>> }
@@ -31,7 +31,7 @@ export const PERKS: readonly PerkDef[] = [
     { id: 'craft_hands', branch: 'craft', name: '巧手', desc: '点击产量翻倍', cost: 1, effect: { kind: 'tap', mult: 2 } },
     { id: 'craft_luck', branch: 'craft', name: '福星高照', desc: '金烧饼出现得更频繁', cost: 3, requires: 'craft_hands', effect: { kind: 'goldenInterval', mult: 0.85 } },
     { id: 'craft_long', branch: 'craft', name: '好运连连', desc: '金烧饼效果持续时间×1.5', cost: 8, requires: 'craft_luck', effect: { kind: 'goldenDuration', mult: 1.5 } },
-    { id: 'craft_zone', branch: 'craft', name: '火候大师', desc: '金黄区变宽，暴击倍率+1', cost: 15, requires: 'craft_hands', effect: { kind: 'heatZone', widen: 0.08, critAdd: 1 } },
+    { id: 'craft_zone', branch: 'craft', name: '火候大师', desc: '每次点击额外卖出秒产的5%', cost: 15, requires: 'craft_hands', effect: { kind: 'tapCps', share: 0.05 } },
 
     { id: 'ind_stove', branch: 'industry', name: '祖传炉灶', desc: '全部产量+25%', cost: 2, effect: { kind: 'global', mult: 1.25 } },
     { id: 'ind_night', branch: 'industry', name: '夜班师傅', desc: '离线收益提高到75%', cost: 3, effect: { kind: 'offline', rate: 0.75 } },

@@ -1,8 +1,9 @@
+import { SKILLS, SkillDef } from '../config/craft';
 import { BONDS, BOND_TIERS, ItemDef, ItemId, STAFF, TAP, TOOLS } from '../config/items';
 import { formatNumber } from './format';
 import {
-    affordableLevels, bondTier, breakthroughCount, isItemVisible, levelCost, nextBreakthrough, previewRates,
-    RateContext, staffSteps, Target,
+    affordableLevels, bondTier, breakthroughCount, isItemVisible, isSkillVisible, levelCost, nextBreakthrough, previewRates,
+    RateContext, skillEffect, staffSteps, Target,
 } from './rules';
 import { GameState } from './state';
 
@@ -25,9 +26,13 @@ export interface PanelRow {
     extra: string;
     cost: number;
     affordable: boolean;
+    // Skills stop at their top level.
+    maxed: boolean;
 }
 
 export interface LockedRow {
+    // What it unlocks, so the view can show its silhouette.
+    target: Target;
     name: string;
     hint: string;
 }
@@ -56,7 +61,6 @@ function bondText(state: GameState, id: ItemId): string {
 function staffBonusText(def: ItemDef, level: number): string {
     const b = def.bonus!;
     const fmt = (steps: number) => {
-        if (b.kind === 'crit') return `+${(b.per * steps).toFixed(1)}`;
         if (b.kind === 'offline') return `+${Math.round(b.per * steps * 100)}%`;
         return `×${(1 + b.per * steps).toFixed(2).replace(/\.?0+$/, '')}`;
     };
@@ -76,26 +80,54 @@ function nextText(before: number, after: number, level: number): { text: string;
     return { text: `升级后 ${formatNumber(after)}`, breakthrough: false };
 }
 
-export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, now: { click: number; perItem: Record<ItemId, number> }): Panel {
-    if (tab === 'craft') {
-        const level = state.run.tapLevel;
-        const after = previewRates(state, ctx, 'tap', 1).click;
-        const n = nextText(now.click, after, level);
-        const nb = nextBreakthrough(level);
-        const share = TAP.cpsShareAt.find(s => s.level > level);
-        const extra = share && share.level <= nb.level + 25
-            ? `Lv.${share.level}：点击加${Math.round(share.share * 100)}%秒产`
-            : `下次突破Lv.${nb.level} ×${nb.mult}`;
-        const cost = levelCost(state, 'tap', 1);
-        return {
-            rows: [{
-                target: 'tap', name: TAP.name, level,
-                now: `每次点击 ${formatNumber(now.click)}`, next: n.text, breakthrough: n.breakthrough,
-                extra, cost, affordable: cost <= state.run.coins,
-            }],
-            locked: null,
-        };
+// "now -> next" wording per skill, in the 12-character column.
+function skillTexts(def: SkillDef, value: number, next: number): { now: string; next: string } {
+    const pct = (v: number) => `${+(v * 100).toFixed(2)}%`;
+    switch (def.id) {
+        case 'double': return { now: `双饼几率 ${pct(value)}`, next: `升级后 ${pct(next)}` };
+        case 'shout': return { now: `点击加秒产 ${pct(value)}`, next: `升级后 ${pct(next)}` };
+        case 'combo': return { now: `连击上限 ${value}段`, next: `升级后 ${next}段` };
+        case 'helper': return { now: `每秒代点 ${value}次`, next: `升级后 ${next}次` };
+        case 'lucky': return { now: `引金饼 ${pct(value)}`, next: `升级后 ${pct(next)}` };
     }
+}
+
+function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
+    const level = state.run.tapLevel;
+    const after = previewRates(state, ctx, 'tap', 1).click;
+    const n = nextText(click, after, level);
+    const nb = nextBreakthrough(level);
+    const share = TAP.cpsShareAt.find(s => s.level > level);
+    const extra = share && share.level <= nb.level + 25
+        ? `Lv.${share.level}：点击加${Math.round(share.share * 100)}%秒产`
+        : `下次突破Lv.${nb.level} ×${nb.mult}`;
+    const cost = levelCost(state, 'tap', 1);
+    const rows: PanelRow[] = [{
+        target: 'tap', name: TAP.name, level,
+        now: `每次点击 ${formatNumber(click)}`, next: n.text, breakthrough: n.breakthrough,
+        extra, cost, affordable: cost <= state.run.coins, maxed: false,
+    }];
+    let locked: LockedRow | null = null;
+    for (const def of SKILLS) {
+        if (!isSkillVisible(state, def)) {
+            locked = locked ?? { target: def.id, name: def.name, hint: `${TAP.name}升到Lv.${def.unlockAt}后学会` };
+            continue;
+        }
+        const lv = state.run.skills[def.id];
+        const maxed = lv >= def.maxLevel;
+        const t = skillTexts(def, skillEffect(state, def.id), skillEffect(state, def.id, 1));
+        const skillCost = levelCost(state, def.id, 1);
+        rows.push({
+            target: def.id, name: def.name, level: lv,
+            now: t.now, next: maxed ? '已满级' : lv === 0 ? t.next.replace('升级后', '学会后') : t.next,
+            breakthrough: false, extra: def.desc, cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed,
+        });
+    }
+    return { rows, locked };
+}
+
+export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, now: { click: number; perItem: Record<ItemId, number> }): Panel {
+    if (tab === 'craft') return craftPanel(state, ctx, now.click);
 
     const line = tab === 'tools' ? TOOLS : STAFF;
     const rows: PanelRow[] = [];
@@ -104,7 +136,7 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
         if (!isItemVisible(state, def)) {
             if (!locked && !(def.afterTycoon && state.perm.tycoonAt === null)) {
                 const prev = line[line.indexOf(def) - 1];
-                locked = { name: '？？？', hint: prev ? `${prev.name}升到Lv.1后出现` : '即将出现' };
+                locked = { target: def.id, name: '？？？', hint: prev ? `${prev.name}升到Lv.1后出现` : '即将出现' };
             }
             continue;
         }
@@ -116,7 +148,7 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
         rows.push({
             target: def.id, name: def.name, level,
             now: `每秒 ${formatNumber(now.perItem[def.id])}`, next: n.text, breakthrough: n.breakthrough,
-            extra, cost, affordable: affordableLevels(state, def.id, 1) > 0,
+            extra, cost, affordable: affordableLevels(state, def.id, 1) > 0, maxed: false,
         });
     }
     return { rows, locked };

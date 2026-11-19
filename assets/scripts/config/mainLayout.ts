@@ -57,22 +57,23 @@ export const MAIN_LAYOUT = {
     sparkLeft: B(70, 522.7, 56.6, 59),
     sparkRight: B(674.4, 486.6, 25.2, 40.9),
     gainText: B(539.2, 492.1, 134.4, 73.9),
-    heatCaption: B(319.1, 738.9, 81.7, 36.9),
-    heatTrack: B(45.6, 776.6, 628.8, 52.7),
-    heatPointer: B(340.3, 805.7, 40.1, 34.6),
 
-    cardGoal: B(11.8, 843.4, 696.4, 105.3),
-    iconTarget: B(49.5, 842.6, 92.8, 89.6),
-    goalText: B(158, 850.5, 506.2, 51.9),
-    // G2 puts the "Lv.8/10" label at the track's right end.
-    goalLabel: B(554.9, 905.5, 103, 30.7),
-    progressTrack: B(140.7, 905.5, 529, 31.4),
-    progressFill: B(140.7, 906.3, 529, 28.3),
+    // Goal block under the right end of the news bar (producer layout,
+    // 2026-11-19: the heat bar is gone and the goal no longer spans the
+    // screen, so the upgrade list gets the room).
+    goalCard: T(536, 286, 166, 158),
+    goalIcon: T(544, 290, 46, 44),
+    goalTitle: T(590, 293, 104, 38),
+    goalText: T(542, 334, 154, 64),
+    goalTrack: T(548, 404, 142, 26),
+    goalFill: T(549, 406, 140, 22),
+    goalLabel: T(548, 402, 142, 30),
 
-    // Facility list viewport; rows are stacked inside it and scroll.
-    list: B(11.8, 955, 696.4, 179),
-    rowHeight: 82,
-    rowGap: 2,
+    // Upgrade list viewport, from below the big shaobing to the tab bar;
+    // rows are stacked inside it and scroll.
+    list: B(11.8, 782, 696.4, 352.8),
+    rowHeight: 106,
+    rowGap: 6,
 
     tabbar: B(0, 1135.8, 720, 213.8),
     tabs: [
@@ -88,20 +89,20 @@ export const MAIN_LAYOUT = {
 // name over level (left-aligned) | efficiency now -> next | button with the
 // price inside, and a "突破" badge when the next level breaks through.
 export const ROW_LAYOUT = {
-    // Measured on G2 (docs/work-log/growth-slices/layout.json).
-    icon: { x: 35.2, y: -1.1, w: 100, h: 80 },
-    name: { x: 156.4, y: 9, w: 120, h: 36 },
-    level: { x: 158.8, y: 42, w: 115, h: 30 },
-    divider1: { x: 279, y: 14.9, w: 4.7, h: 51.1 },
-    // G2 text starts at 309.7; the column runs to the button (12 characters).
-    effect: { x: 302, y: 2, w: 228, h: 78 },
-    button: { x: 530.6, y: 9.4, w: 153.3, h: 64.5 },
-    buttonTitle: { x: 0, y: 3, w: 153.3, h: 32 },
-    buttonCoin: { x: 47.9, y: 35.4, w: 26, h: 24.4 },
-    buttonCost: { x: 76, y: 33, w: 74, h: 28 },
-    badge: { x: 640.1, y: -5.9, w: 58, h: 34 },
-    lockedIcon: { x: 53.4, y: 0.8, w: 71.5, h: 81 },
-    lockedHint: { x: 304.2, y: 14.2, w: 364.7, h: 57.4 },
+    // G2's row structure, grown to 106 tall so each part has room.
+    icon: { x: 20, y: 9, w: 110, h: 88 },
+    name: { x: 142, y: 14, w: 148, h: 40 },
+    level: { x: 144, y: 56, w: 146, h: 34 },
+    divider1: { x: 294, y: 20, w: 4.7, h: 66 },
+    // 12 characters at 20 px.
+    effect: { x: 306, y: 6, w: 240, h: 94 },
+    button: { x: 550, y: 15, w: 138, h: 76 },
+    buttonTitle: { x: 0, y: 4, w: 138, h: 36 },
+    buttonCoin: { x: 18, y: 42, w: 28, h: 26 },
+    buttonCost: { x: 48, y: 40, w: 86, h: 30 },
+    badge: { x: 636, y: 0, w: 58, h: 34 },
+    lockedIcon: { x: 20, y: 9, w: 110, h: 88 },
+    lockedHint: { x: 306, y: 20, w: 370, h: 66 },
 } satisfies Record<string, LocalRect>;
 
 // Text styles sampled from M1 (layout.json "texts").
@@ -109,15 +110,15 @@ export const TEXT_STYLE = {
     hud: { size: 29, color: '#522306', bold: true },
     rank: { size: 25, color: '#FCF9F9', bold: true, outline: '#8E2515', outlineWidth: 2 },
     news: { size: 27, color: '#532306', bold: true },
-    heatCaption: { size: 33, color: '#582505', bold: true, outline: '#FFF0DB', outlineWidth: 2 },
-    goal: { size: 32, color: '#552306', bold: true },
-    progress: { size: 23, color: '#F7F5F5', bold: true, outline: '#5B2009', outlineWidth: 2 },
-    rowName: { size: 27, color: '#562107', bold: true },
+    goalTitle: { size: 24, color: '#552306', bold: true },
+    goal: { size: 19, color: '#552306', bold: true },
+    progress: { size: 17, color: '#F7F5F5', bold: true, outline: '#5B2009', outlineWidth: 2 },
+    rowName: { size: 29, color: '#562107', bold: true },
     rowValue: { size: 30, color: '#4F2005', bold: true },
-    rowLevel: { size: 24, color: '#4E2207', bold: true },
-    effect: { size: 19, color: '#522108', bold: true },
-    buttonTitle: { size: 28, color: '#F7F7F6', bold: true, outline: '#163E0C', outlineWidth: 1.5 },
-    buttonCost: { size: 23, color: '#F8F8F7', bold: true, outline: '#0E3F09', outlineWidth: 1.5 },
+    rowLevel: { size: 25, color: '#4E2207', bold: true },
+    effect: { size: 20, color: '#522108', bold: true },
+    buttonTitle: { size: 29, color: '#F7F7F6', bold: true, outline: '#163E0C', outlineWidth: 1.5 },
+    buttonCost: { size: 24, color: '#F8F8F7', bold: true, outline: '#0E3F09', outlineWidth: 1.5 },
     badge: { size: 17, color: '#FAF7F8', bold: true, outline: '#973D0F', outlineWidth: 1.5 },
     rowLocked: { size: 27, color: '#724B38', bold: true },
     button: { size: 32, color: '#532104', bold: true },
@@ -126,14 +127,12 @@ export const TEXT_STYLE = {
     floatCrit: { size: 76, color: '#FFB300', bold: true, outline: '#673000', outlineWidth: 5 },
 };
 
-// Where the art's three heat colours meet, as fractions of the track sprite.
-// The logic zones (config/balance HEAT) are mapped onto these so the pointer
-// is inside the gold band exactly when taps crit.
-export const HEAT_TRACK_BANDS = { goldStart: 0.31625, goldEnd: 0.68375 };
-
 // Bottom tabs (growth system v1.2, approved G2).
 export const TABS = ['手艺', '设备', '员工', '传承'] as const;
 export const TAB_ICONS = ['ui/tab_craft', 'ui/icon_oven_small', 'ui/tab_staff', 'ui/tab_heritage'] as const;
+
+// Locked rows show the next item's own icon multiplied to a dark silhouette.
+export const LOCKED_TINT = '#3A2A22';
 
 // Colours for highlighted parts of the efficiency text.
 export const EFFECT_COLORS = { next: '#08990A', breakthrough: '#E0561B', extra: '#8C4F30' };

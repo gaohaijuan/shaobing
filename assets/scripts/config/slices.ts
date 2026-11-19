@@ -52,7 +52,7 @@ export const FRAMES: readonly string[] = [
     'stage-stall/bg_street', 'stage-stall/stall_cart', 'stage-stall/oven_small', 'stage-stall/shaobing_main',
     'fx/steam', 'fx/spark',
     'ui/pill_coin', 'ui/icon_coin', 'ui/pill_rate', 'ui/badge_rank', 'ui/bar_news', 'ui/icon_megaphone',
-    'ui/heat_track', 'ui/heat_pointer', 'ui/card_goal', 'ui/icon_target', 'ui/progress_track', 'ui/progress_fill',
+    'ui/card_goal', 'ui/icon_target', 'ui/progress_track', 'ui/progress_fill',
     'ui/card_row', 'ui/card_row_locked', 'ui/divider', 'ui/button_buy', 'ui/button_buy_disabled',
     'ui/icon_oven_small', 'ui/silhouette_master',
     'ui/tabbar_bg', 'ui/tab_button', 'ui/tab_button_selected',

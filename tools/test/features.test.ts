@@ -73,16 +73,19 @@ describe('choice events', () => {
         expect(g.state.choiceInSec).toBe(CHOICE.minIntervalSec);
     });
 
-    it('influencer: stops the ovens for the shoot, then a rush when it works', () => {
+    it('influencer: pays the fee, keeps producing, then a rush when it works', () => {
         // pick influencer, then succeed, then schedule the next one
         const g = ready(seq(0, 0, 0.5));
         g.state.run.levels.oven = 10;
         g.tick(T0 + 1500);
         const t = T0 + 1500;
-        expect(g.answerChoice(t, 'accept')).toEqual({ kind: 'shoot', seconds: CHOICE.influencer.pauseSec });
-        expect(g.rates(t + 1000).cps).toBe(0);
-        expect(g.rates(t + 1000).click).toBeGreaterThan(0);
-        const after = play(g, t, CHOICE.influencer.pauseSec + 5);
+        const fee = g.influencerFee(t);
+        g.state.run.coins = fee + 7;
+        expect(g.answerChoice(t, 'accept')).toEqual({ kind: 'shoot', fee, seconds: CHOICE.influencer.shootSec });
+        expect(g.state.run.coins).toBe(7);
+        // Production never stops for the shoot.
+        expect(g.rates(t + 1000).cps).toBeCloseTo(g.rates(t + 1000).baseCps);
+        const after = play(g, t, CHOICE.influencer.shootSec + 5);
         const ended = g.drainEvents().find(e => e.type === 'buffEnded');
         expect(ended && ended.type === 'buffEnded' && ended.buff.then?.mult).toBe(CHOICE.influencer.rushMult);
         expect(g.rates(after).cps).toBeCloseTo(g.rates(after).baseCps * CHOICE.influencer.rushMult);
@@ -90,12 +93,15 @@ describe('choice events', () => {
         expect(g.state.choiceInSec).toBeGreaterThanOrEqual(CHOICE.minIntervalSec - 60);
     });
 
-    it('influencer: a flop only costs the pause', () => {
+    it('influencer: a flop only costs the fee; no coins, no shoot', () => {
         const g = ready(seq(0, 0.99, 0.5));
         g.state.run.levels.oven = 10;
         g.tick(T0 + 1500);
+        g.state.run.coins = 0;
+        expect(g.answerChoice(T0 + 1500, 'accept')?.kind).toBe('cannotAfford');
+        g.state.run.coins = 1e9;
         g.answerChoice(T0 + 1500, 'accept');
-        const after = play(g, T0 + 1500, CHOICE.influencer.pauseSec + 5);
+        const after = play(g, T0 + 1500, CHOICE.influencer.shootSec + 5);
         expect(g.rates(after).cps).toBeCloseTo(g.rates(after).baseCps);
     });
 
@@ -136,9 +142,10 @@ describe('choice events', () => {
     it('saves the countdown and new buff kinds', () => {
         const g = ready(seq(0, 0, 0.5));
         g.tick(T0 + 1500);
+        g.state.run.coins = 1e9;
         g.answerChoice(T0 + 1500, 'accept');
         const loaded = deserialize(serialize(g.state), T0 + 2000)!;
-        expect(loaded.buffs.map(b => b.kind)).toEqual(['paused']);
+        expect(loaded.buffs.map(b => b.kind)).toEqual(['shoot']);
         expect(loaded.buffs[0].then?.mult).toBe(CHOICE.influencer.rushMult);
         expect(loaded.choiceInSec).toBeCloseTo(g.state.choiceInSec);
     });

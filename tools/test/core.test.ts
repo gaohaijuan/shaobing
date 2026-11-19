@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { formatNumber, formatDuration, unitOf } from '../../assets/scripts/core/format';
 import { Game, Rng } from '../../assets/scripts/core/game';
-import { breakthroughMult, computeRates, levelCost, nextBreakthrough, prestigeOwed, previewRates } from '../../assets/scripts/core/rules';
+import { breakthroughMult, computeRates, isSkillVisible, levelCost, nextBreakthrough, prestigeOwed, previewRates } from '../../assets/scripts/core/rules';
 import { deserialize, serialize } from '../../assets/scripts/core/save';
-import { GOLDEN, HEAT, OFFLINE, PRESTIGE, TYCOON_AT } from '../../assets/scripts/config/balance';
+import { GOLDEN, OFFLINE, PRESTIGE, TYCOON_AT } from '../../assets/scripts/config/balance';
+import { COMBO, skillDef } from '../../assets/scripts/config/craft';
 import { BONDS, ITEMS, TAP, TOOLS } from '../../assets/scripts/config/items';
 
 const T0 = Date.UTC(2026, 10, 18, 4, 0, 0);
@@ -152,42 +153,69 @@ describe('levels and breakthroughs', () => {
     });
 });
 
-describe('heat', () => {
-    function run(tapIntervalMs: number, seconds: number): number {
+describe('craft skills', () => {
+    it('unlock at craft levels and stop at their cap', () => {
         const g = game();
-        let t = T0;
-        const end = T0 + seconds * 1000;
-        while (t < end) {
-            g.tap(t);
-            t += tapIntervalMs;
-        }
-        return g.state.run.earned / seconds;
-    }
-
-    it('rewards rhythm over spamming', () => {
-        // A player watching the bar: tap whenever heat is below the zone's
-        // upper part, at most 7 taps/s, otherwise wait.
-        const g = game();
-        let t = T0;
-        const end = T0 + 30_000;
-        while (t < end) {
-            if (g.heatAtTime(t) <= 0.72) g.tap(t);
-            t += 1000 / 7;
-        }
-        const rhythm = g.state.run.earned / 30;
-        const spam = run(1000 / 7, 30);
-        expect(rhythm).toBeGreaterThan(spam * 1.3);
-        expect(rhythm).toBeGreaterThan(5);
+        expect(isSkillVisible(g.state, skillDef('double'))).toBe(false);
+        g.state.run.tapLevel = skillDef('double').unlockAt;
+        expect(isSkillVisible(g.state, skillDef('double'))).toBe(true);
+        g.state.run.coins = 1e30;
+        expect(g.buyLevels('double', skillDef('double').maxLevel)).toBe(true);
+        expect(g.buyLevels('double', 1)).toBe(false);
+        expect(levelCost(g.state, 'double', 1)).toBe(Infinity);
     });
 
-    it('burns when overheated and recovers', () => {
-        const g = game();
+    it('double taps pay twice on a lucky roll', () => {
+        const g = game({ rng: fixedRng([0]) });
+        g.state.run.skills.double = 4;
+        const plain = g.rates(T0).click;
+        const r = g.tap(T0);
+        expect(r.double).toBe(true);
+        expect(r.gain).toBeCloseTo(plain * 2);
+    });
+
+    it('rhythm taps build a combo up to the cap; a pause resets it', () => {
+        const g = game({ rng: fixedRng([0.99]) });
+        g.state.run.skills.combo = 1;
+        const cap = skillDef('combo').per;
         let t = T0;
-        let burnt = false;
-        for (let i = 0; i < 20 && !burnt; i++) { burnt = g.tap(t).burnt; t += 50; }
-        expect(burnt).toBe(true);
-        expect(g.tap(t + 100).gain).toBe(0);
-        expect(g.tap(t + HEAT.burntSeconds * 1000 + 10).burnt).toBe(false);
+        let last = g.tap(t);
+        for (let i = 0; i < 10; i++) last = g.tap((t += 300));
+        expect(last.combo).toBe(cap);
+        expect(last.gain).toBeCloseTo(g.rates(t).click * (1 + cap * COMBO.perStep));
+        expect(g.tap(t + COMBO.windowMs + 1).combo).toBe(0);
+    });
+
+    it('the shout skill adds a share of production to every tap', () => {
+        const g = game();
+        g.state.run.levels.oven = 10;
+        const before = g.rates(T0);
+        g.state.run.skills.shout = 2;
+        expect(g.rates(T0).click - before.click).toBeCloseTo(before.baseCps * 2 * skillDef('shout').per);
+    });
+
+    it('the apprentice taps while the game is open', () => {
+        const g = game();
+        g.state.run.skills.helper = 2;
+        const click = g.rates(T0).click;
+        g.tick(T0 + 1000);
+        expect(g.state.run.earned).toBeCloseTo(click * 2 * skillDef('helper').per);
+    });
+
+    it('lucky taps call the golden shaobing early', () => {
+        const g = game({ rng: fixedRng([0.99, 0]) });
+        g.state.run.skills.lucky = 1;
+        expect(g.tap(T0).calledGolden).toBe(true);
+        g.tick(T0 + 10);
+        expect(g.drainEvents().some(e => e.type === 'goldenSpawn')).toBe(true);
+    });
+
+    it('reset with the run', () => {
+        const g = game();
+        g.state.run.skills.shout = 3;
+        g.state.perm.lifetimeEarned = PRESTIGE.divisor * 8;
+        g.prestige(T0, null);
+        expect(g.state.run.skills.shout).toBe(0);
     });
 });
 

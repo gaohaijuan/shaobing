@@ -9,13 +9,12 @@ export type Vibration = 'light' | 'medium' | 'heavy' | 'long';
 
 // Game moments and how each one sounds and feels.
 export type FeedbackId =
-    | 'tap' | 'crit' | 'burnt' | 'buy' | 'breakthrough' | 'goldenSpawn' | 'goldenClick'
+    | 'tap' | 'double' | 'buy' | 'breakthrough' | 'goldenSpawn' | 'goldenClick'
     | 'rankUp' | 'achievement' | 'perk' | 'prestige' | 'tycoon' | 'dialog' | 'button' | 'rush';
 
 export const FEEDBACK: Record<FeedbackId, { sound?: SoundId; volume?: number; vibrate?: Vibration }> = {
     tap: { sound: 'tap', volume: 0.35 },
-    crit: { sound: 'crit', volume: 0.6, vibrate: 'light' },
-    burnt: { sound: 'burnt', volume: 0.7, vibrate: 'heavy' },
+    double: { sound: 'crit', volume: 0.6, vibrate: 'light' },
     buy: { sound: 'buy', volume: 0.55 },
     breakthrough: { sound: 'breakthrough', volume: 0.8, vibrate: 'medium' },
     goldenSpawn: { sound: 'golden_spawn', volume: 0.7 },

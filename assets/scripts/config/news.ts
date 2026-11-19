@@ -19,12 +19,13 @@ export const NEWS_BY_RANK: readonly string[][] = [
 export const NEWS_EVENTS = {
     firstOven: '你终于腾出了双手，可以认真研究怎么赚更多钱。',
     morningRush: '早高峰到了！上班族排起长队，全部产量×2。',
-    burnt: '烤糊了！火太旺，歇口气再点。',
     newUnit: (unit: string) => `财务第一次见到「${unit}」这个字。`,
     rankUp: (name: string) => `恭喜晋升：${name}！`,
     offline: (duration: string, amount: string) => `你离开的${duration}里，店里卖出了${amount}个烧饼。`,
     tycoon: '你成为了世界首富。记者问你有什么秘诀，你说：趁热卖。',
     goldenSpawn: '金烧饼出现了！快点它！',
+    goldenCalled: '金手指！金烧饼被你点出来了！',
+    combo: (n: number) => `连击${n}`,
     frenzy: '大家突然决定，今天早餐只吃烧饼。全部产量×5！',
     livestream: '直播间一致要求：再来一铲！点击产量×20！',
     bulkOrder: (amount: string) => `神秘团购大单：先来一车！进账${amount}。`,
@@ -83,12 +84,13 @@ export const OFFLINE_TEXT = {
 export const CHOICE_TEXT = {
     influencer: {
         title: '网红探店',
-        body: (seconds: number) => `一位美食网红想来拍你的烧饼摊。\n拍摄时炉子要停 ${seconds} 秒，\n拍得好的话，顾客会排起长队。`,
-        accept: '欢迎来拍',
+        body: (fee: string, seconds: number) => `一位美食网红想来拍你的烧饼摊，\n招待费 ${fee} 金币。\n视频 ${seconds} 秒后上线，火了顾客会排长队。`,
+        accept: (fee: string) => `欢迎来拍（${fee}）`,
         decline: '婉拒',
-        shooting: (seconds: number) => `网红开拍！炉子先停 ${seconds} 秒……`,
+        shooting: (seconds: number) => `网红开拍了！视频 ${seconds} 秒后上线……`,
+        cannotAfford: (fee: string) => `招待费要 ${fee} 金币，钱不够。`,
         boom: (mult: number, seconds: number) => `视频爆了！顾客排起长队，全部产量×${mult}，持续 ${seconds} 秒！`,
-        flop: '视频没火。好在只耽误了半分钟。',
+        flop: '视频没火，招待费就当交个朋友。',
         declined: '你婉拒了网红，继续安心烤饼。',
     },
     poach: {
@@ -102,6 +104,19 @@ export const CHOICE_TEXT = {
         cutEnded: '新员工到岗，员工产量恢复了。',
     },
 };
+
+// Upgrade row buttons and levels.
+export const ROW_TEXT = {
+    upgrade: '升级',
+    acquire: '获得',
+    learn: '学会',
+    maxed: '满级',
+    notOwned: '未获得',
+    notLearned: '未学会',
+};
+
+export const GOAL_TITLE = '目标';
+export const GOAL_DONE = '生意越做越大，继续加油！';
 
 export const SETTINGS_TEXT = {
     title: '设置',

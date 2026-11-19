@@ -23,13 +23,3 @@ export function resolveRect(r: LayoutRect, m: ScreenMetrics): ScreenRect {
         : r.y - MOCKUP.bottomBandTop + (m.visibleHeight - m.safeBottom);
     return { x: r.x, y, w: r.w, h: r.h };
 }
-
-// Maps logic heat (0..1) onto the drawn track so the colour bands line up
-// with the logic zones: [0,zoneMin] -> light, [zoneMin,zoneMax] -> gold,
-// [zoneMax,1] -> dark.
-export function heatToTrack(heat: number, zoneMin: number, zoneMax: number, goldStart: number, goldEnd: number): number {
-    const h = Math.min(1, Math.max(0, heat));
-    if (h <= zoneMin) return (h / zoneMin) * goldStart;
-    if (h <= zoneMax) return goldStart + ((h - zoneMin) / (zoneMax - zoneMin)) * (goldEnd - goldStart);
-    return goldEnd + ((h - zoneMax) / (1 - zoneMax)) * (1 - goldEnd);
-}

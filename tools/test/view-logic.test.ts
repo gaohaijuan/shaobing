@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heatToTrack, resolveRect } from '../../assets/scripts/core/layout';
+import { resolveRect } from '../../assets/scripts/core/layout';
 import { currentGoal } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
 import { MAIN_LAYOUT, MOCKUP } from '../../assets/scripts/config/mainLayout';
@@ -31,13 +31,6 @@ describe('layout', () => {
         const news = resolveRect(MAIN_LAYOUT.barNews, short);
         const cart = resolveRect(MAIN_LAYOUT.stallCart, short);
         expect(news.y + news.h).toBeLessThan(cart.y);
-    });
-
-    it('maps heat zones onto the drawn colour bands', () => {
-        expect(heatToTrack(0, 0.55, 0.82, 0.32, 0.69)).toBe(0);
-        expect(heatToTrack(0.55, 0.55, 0.82, 0.32, 0.69)).toBeCloseTo(0.32);
-        expect(heatToTrack(0.82, 0.55, 0.82, 0.32, 0.69)).toBeCloseTo(0.69);
-        expect(heatToTrack(1.2, 0.55, 0.82, 0.32, 0.69)).toBe(1);
     });
 });
 

@@ -1,12 +1,13 @@
 import { ItemId } from '../config/items';
-import { ACHIEVEMENT_CHECK_SEC, CHOICE, GOLDEN, HEAT, TYCOON_AT } from '../config/balance';
+import { ACHIEVEMENT_CHECK_SEC, CHOICE, GOLDEN, HOLD, TYCOON_AT } from '../config/balance';
+import { COMBO, isSkillId } from '../config/craft';
 import { STAFF } from '../config/items';
 import { perkDef } from '../config/perks';
 import { RouteId } from '../config/routes';
 import { newlyReached } from './achievements';
 import { unitOf } from './format';
 import {
-    computeRates, goldenDurationMult, goldenIntervalMult, heatZone, levelCost, offlineTerms,
+    computeRates, goldenDurationMult, goldenIntervalMult, levelCost, offlineTerms, tapTraits,
     perkEffectsOf, prestigeOwed, rankIndex, Rates, Target,
 } from './rules';
 import { Buff, GameState, newGame, newRun } from './state';
@@ -31,7 +32,7 @@ export type ChoiceId = 'influencer' | 'poach';
 export type ChoiceAnswer = 'accept' | 'decline';
 
 export type ChoiceOutcome =
-    | { kind: 'shoot'; seconds: number }
+    | { kind: 'shoot'; fee: number; seconds: number }
     | { kind: 'declined' }
     | { kind: 'kept'; cost: number }
     | { kind: 'letGo'; refund: number; seconds: number }
@@ -44,9 +45,12 @@ export type GoldenOutcome =
 
 export interface TapResult {
     gain: number;
-    crit: boolean;
-    burnt: boolean;
-    heat: number;
+    // A lucky double tap (一铲双饼).
+    double: boolean;
+    // Current combo steps (手速连击); 0 without the skill.
+    combo: number;
+    // The tap called the golden shaobing (金手指).
+    calledGolden: boolean;
 }
 
 export interface OfflineReport {
@@ -66,9 +70,8 @@ export class Game {
     private events: GameEvent[] = [];
 
     // Transient: not saved.
-    private heat = 0;
-    private heatAt = 0;
-    private burntUntil = 0;
+    private combo = 0;
+    private lastTapAt = -Infinity;
     private goldenVisibleUntil: number | null = null;
     private offlineBonusAvailable = 0;
     private achievementsAt = 0;
@@ -78,7 +81,6 @@ export class Game {
         this.rng = opts.rng ?? mathRng;
         this.hourOf = opts.hourOf ?? (t => new Date(t).getHours());
         this.state = opts.state ?? newGame(opts.now, opts.now + GOLDEN.firstSpawnSec * 1000);
-        this.heatAt = opts.now;
     }
 
     drainEvents(): GameEvent[] {
@@ -114,7 +116,13 @@ export class Game {
         const dt = Math.min(Math.max(0, now - this.state.lastActiveAt), MAX_TICK_MS);
         // Credit production at the rate in effect at the start of the step;
         // ticks are short enough that buff edges do not matter.
-        if (dt > 0) this.earn(this.rates(this.state.lastActiveAt).cps * dt / 1000);
+        if (dt > 0) {
+            const r = this.rates(this.state.lastActiveAt);
+            const t = tapTraits(this.state);
+            // The apprentice taps while the game is open (学徒代点), with lucky doubles on average.
+            const autoTaps = t.autoTapsPerSec * (1 + t.doubleChance);
+            this.earn((r.cps + r.click * autoTaps) * dt / 1000);
+        }
         this.state.lastActiveAt = now;
 
         const kept: Buff[] = [];
@@ -179,6 +187,11 @@ export class Game {
         return out;
     }
 
+    // Hosting fee for the influencer's shoot.
+    influencerFee(now: number): number {
+        return Math.ceil(this.rates(now).baseCps * CHOICE.influencer.feeCpsSec);
+    }
+
     // Coins needed to keep the staff when a rival tries to poach them.
     poachKeepCost(now: number): number {
         return Math.ceil(this.rates(now).baseCps * CHOICE.poach.keepCostCpsSec);
@@ -192,9 +205,12 @@ export class Game {
             const c = CHOICE.influencer;
             if (answer === 'decline') out = { kind: 'declined' };
             else {
+                const fee = this.influencerFee(now);
+                if (fee > this.state.run.coins) return { kind: 'cannotAfford', cost: fee };
+                this.state.run.coins -= fee;
                 const rush = this.rng.next() < c.successChance ? { mult: c.rushMult, seconds: c.rushSec } : undefined;
-                this.addBuff({ kind: 'paused', mult: 0, endsAt: now + c.pauseSec * 1000, then: rush });
-                out = { kind: 'shoot', seconds: c.pauseSec };
+                this.addBuff({ kind: 'shoot', mult: 1, endsAt: now + c.shootSec * 1000, then: rush });
+                out = { kind: 'shoot', fee, seconds: c.shootSec };
             }
         } else {
             const c = CHOICE.poach;
@@ -217,54 +233,29 @@ export class Game {
         return out;
     }
 
-    // ---- Heat and taps ----
-
-    heatAtTime(now: number): number {
-        const dt = Math.max(0, now - this.heatAt) / 1000;
-        return Math.max(0, this.heat - HEAT.decayPerSec * dt);
-    }
-
-    isBurnt(now: number): boolean {
-        return now < this.burntUntil;
-    }
+    // ---- Taps ----
 
     tap(now: number): TapResult {
-        this.heat = this.heatAtTime(now);
-        this.heatAt = now;
-        const click = this.rates(now).click;
-        let gain: number;
-        let crit = false;
-        let burnt = false;
-        if (this.isBurnt(now)) {
-            burnt = true;
-            gain = click * HEAT.burntMult;
-        } else {
-            this.heat += HEAT.perTap;
-            const zone = heatZone(this.state);
-            if (this.heat >= HEAT.burnAt) {
-                burnt = true;
-                this.burntUntil = now + HEAT.burntSeconds * 1000;
-                this.heat = HEAT.resetAfterBurn;
-                gain = click * HEAT.burntMult;
-            } else if (this.heat >= zone.min && this.heat <= zone.max) {
-                crit = true;
-                gain = click * zone.crit;
-            } else {
-                gain = click;
-            }
+        const t = tapTraits(this.state);
+        this.combo = now - this.lastTapAt <= COMBO.windowMs ? Math.min(this.combo + 1, t.comboCap) : 0;
+        this.lastTapAt = now;
+        const double = this.rng.next() < t.doubleChance;
+        const gain = this.rates(now).click * (1 + this.combo * COMBO.perStep) * (double ? 2 : 1);
+        let calledGolden = false;
+        if (this.goldenVisibleUntil === null && t.goldenCallChance > 0 && this.rng.next() < t.goldenCallChance) {
+            this.state.goldenNextAt = Math.min(this.state.goldenNextAt, now);
+            calledGolden = true;
         }
         this.state.run.clicks++;
         this.state.perm.lifetimeClicks++;
         this.earn(gain);
-        return { gain, crit, burnt, heat: this.heat };
+        return { gain, double, combo: this.combo, calledGolden };
     }
 
-    // Long-press: steady taps at the lower edge of the golden zone, never crits.
+    // Long-press: steady taps at HOLD.tapsPerSec, lucky doubles on average,
+    // no combo (a combo needs rhythm).
     hold(now: number, dtSec: number): number {
-        if (this.isBurnt(now)) return 0;
-        this.heat = heatZone(this.state).min - 0.01;
-        this.heatAt = now;
-        const gain = this.rates(now).click * HEAT.holdTapsPerSec * dtSec;
+        const gain = this.rates(now).click * HOLD.tapsPerSec * (1 + tapTraits(this.state).doubleChance) * dtSec;
         this.earn(gain);
         return gain;
     }
@@ -276,6 +267,7 @@ export class Game {
         if (qty < 1 || cost > this.state.run.coins) return false;
         this.state.run.coins -= cost;
         if (target === 'tap') this.state.run.tapLevel += qty;
+        else if (isSkillId(target)) this.state.run.skills[target] += qty;
         else this.state.run.levels[target] += qty;
         return true;
     }
@@ -386,8 +378,7 @@ export class Game {
             this.state.run.coins += perm.lastRunEarned * e.frac;
         }
         this.state.buffs = [];
-        this.burntUntil = 0;
-        this.heat = 0;
+        this.combo = 0;
         return true;
     }
 

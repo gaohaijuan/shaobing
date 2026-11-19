@@ -1,3 +1,4 @@
+import { SKILLS } from '../config/craft';
 import { ITEMS } from '../config/items';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
@@ -40,6 +41,7 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.run.clicks = num(run.clicks, 0);
     s.run.tapLevel = Math.max(1, Math.floor(num(run.tapLevel, 1)));
     for (const item of ITEMS) s.run.levels[item.id] = Math.floor(num(run.levels?.[item.id], 0));
+    for (const sk of SKILLS) s.run.skills[sk.id] = Math.min(sk.maxLevel, Math.floor(num(run.skills?.[sk.id], 0)));
     s.run.route = ROUTES.some(r => r.id === run.route) ? run.route : null;
     s.run.startedAt = num(run.startedAt, now);
 

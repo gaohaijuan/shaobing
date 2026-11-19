@@ -4,7 +4,7 @@ import { Game } from '../../assets/scripts/core/game';
 import { ITEMS, STAFF, TOOLS, TAP } from '../../assets/scripts/config/items';
 import { PERKS } from '../../assets/scripts/config/perks';
 import { RANKS } from '../../assets/scripts/config/balance';
-import { breakthroughCount, isItemVisible, levelCost, previewRates, Target } from '../../assets/scripts/core/rules';
+import { breakthroughCount, currentLevel, isItemVisible, levelCost, previewRates, Target } from '../../assets/scripts/core/rules';
 import { formatNumber } from '../../assets/scripts/core/format';
 
 interface Profile {
@@ -118,7 +118,7 @@ function simulate(p: Profile): void {
                     const pick = pickTarget(g, now, p.tapValuePerSec);
                     if (!pick || pick.cost > g.state.run.coins) break;
                     const t = pick.target;
-                    const before = t === 'tap' ? g.state.run.tapLevel : g.state.run.levels[t];
+                    const before = currentLevel(g.state, t);
                     if (!g.buyLevels(t, 1)) break;
                     const after = before + 1;
                     if (t !== 'tap' && before === 0 && !firstBuy.has(t) && g.state.perm.prestigeCount === 0) {

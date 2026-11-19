@@ -205,8 +205,10 @@ export const PERK_CONFIRM_SEC = 3;
 export const GOLDEN_FX = {
     body: { w: 123, h: 87 },
     halo: 200,
-    // Kept this far from the screen sides so the halo stays visible.
+    // Kept this far from the screen sides so the halo stays visible, and left
+    // of the goal block under the news bar.
     sideMargin: 40,
+    maxCentreX: 430,
     haloSpinSec: 6,
     haloPulseSec: 0.9,
     haloPulseMin: 0.9,

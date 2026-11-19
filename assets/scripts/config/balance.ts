@@ -1,23 +1,8 @@
 // Every tunable number outside the item tables (config/items.ts) lives here.
 // Values are prototype targets checked by tools/sim; see docs/design/decisions.md.
 
-// Heat (火候): tapping raises heat, idling cools it. Taps inside the golden
-// zone crit; overheating burns the next taps until the cooldown ends.
-// Tuned so ~2 taps/s held in the golden zone (≈6 taps of value per second)
-// beats spamming, which burns about every 4 s (≈4 per second).
-export const HEAT = {
-    perTap: 0.1,
-    decayPerSec: 0.2,
-    goldenMin: 0.55,
-    goldenMax: 0.82,
-    burnAt: 0.95,
-    critMult: 3,
-    burntMult: 0,
-    burntSeconds: 3,
-    resetAfterBurn: 0.4,
-    // Long-press holds heat at the lower edge of the golden zone without crits.
-    holdTapsPerSec: 3,
-};
+// Long-press: steady taps without lifting the finger.
+export const HOLD = { tapsPerSec: 3 };
 
 export const GOLDEN = {
     firstSpawnSec: 200,
@@ -71,8 +56,8 @@ export const CHOICE = {
     minIntervalSec: 600,
     maxIntervalSec: 1200,
     minRank: 1,
-    // 网红探店: automatic production stops for the shoot, then usually a big rush.
-    influencer: { pauseSec: 30, successChance: 0.8, rushMult: 7, rushSec: 45 },
+    // 网红探店: pay the hosting fee; when the video is out, usually a big rush.
+    influencer: { feeCpsSec: 60, shootSec: 30, successChance: 0.8, rushMult: 7, rushSec: 45 },
     // 竞争对手挖师傅: pay to keep the staff, or let them go for a while.
     poach: { keepCostCpsSec: 120, cutMult: 0.5, cutSec: 300, refundCpsSec: 30 },
 };

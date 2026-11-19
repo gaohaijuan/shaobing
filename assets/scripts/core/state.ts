@@ -1,4 +1,5 @@
 import { CHOICE } from '../config/balance';
+import { SKILLS, SkillId } from '../config/craft';
 import { ITEMS, ItemId } from '../config/items';
 import { RouteId } from '../config/routes';
 
@@ -16,6 +17,8 @@ export interface RunState {
     tapLevel: number;
     // Tool and staff levels; 0 means not acquired yet.
     levels: Record<ItemId, number>;
+    // Craft skill levels (config/craft); 0 means not learned.
+    skills: Record<SkillId, number>;
     route: RouteId | null;
     startedAt: number;
 }
@@ -35,16 +38,16 @@ export interface PermanentState {
     lastRunEarned: number;
 }
 
-export type BuffKind = 'frenzy' | 'livestream' | 'paused' | 'staffCut';
-export const BUFF_KINDS: readonly BuffKind[] = ['frenzy', 'livestream', 'paused', 'staffCut'];
+export type BuffKind = 'frenzy' | 'livestream' | 'shoot' | 'staffCut';
+export const BUFF_KINDS: readonly BuffKind[] = ['frenzy', 'livestream', 'shoot', 'staffCut'];
 
-// frenzy: all production x mult. livestream: taps x mult. paused: automatic
-// production x mult (0). staffCut: staff output x mult.
+// frenzy: all production x mult. livestream: taps x mult. shoot: an
+// influencer filming (no effect until it ends). staffCut: staff output x mult.
 export interface Buff {
     kind: BuffKind;
     mult: number;
     endsAt: number;
-    // A paused shoot that ends in a rush (网红探店) starts a frenzy when it ends.
+    // A shoot that goes viral (网红探店) starts a frenzy when it ends.
     then?: { mult: number; seconds: number };
 }
 
@@ -66,8 +69,14 @@ export function emptyLevels(): Record<ItemId, number> {
     return l;
 }
 
+export function emptySkills(): Record<SkillId, number> {
+    const s = {} as Record<SkillId, number>;
+    for (const d of SKILLS) s[d.id] = 0;
+    return s;
+}
+
 export function newRun(now: number, route: RouteId | null = null): RunState {
-    return { coins: 0, earned: 0, clicks: 0, tapLevel: 1, levels: emptyLevels(), route, startedAt: now };
+    return { coins: 0, earned: 0, clicks: 0, tapLevel: 1, levels: emptyLevels(), skills: emptySkills(), route, startedAt: now };
 }
 
 export function newPermanent(): PermanentState {

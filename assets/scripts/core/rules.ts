@@ -1,5 +1,6 @@
 import { BOND_MULT, BOND_TIERS, BONDS, BondDef, BREAKTHROUGH, ITEMS, ItemDef, ItemId, itemDef, LEVEL_GROWTH, STAFF, TAP, TOOLS } from '../config/items';
-import { HEAT, MORNING_RUSH, OFFLINE, PRESTIGE, RANKS, TYCOON_REWARD } from '../config/balance';
+import { MORNING_RUSH, OFFLINE, PRESTIGE, RANKS, TYCOON_REWARD } from '../config/balance';
+import { COMBO, isSkillId, SkillDef, skillDef, SkillId } from '../config/craft';
 import { perkDef, PerkEffect } from '../config/perks';
 import { routeDef } from '../config/routes';
 import { Buff, GameState } from './state';
@@ -7,7 +8,7 @@ import { Buff, GameState } from './state';
 // Pure production and price rules. Everything here derives from GameState;
 // nothing mutates it (previews mutate a copy of one field and restore it).
 
-export type Target = ItemId | 'tap';
+export type Target = ItemId | 'tap' | SkillId;
 
 export interface RateContext {
     now: number;
@@ -22,7 +23,7 @@ export interface Rates {
     // What the player sees online: base plus buffs and the morning rush.
     cps: number;
     perItem: Record<ItemId, number>;
-    // Value of one ordinary tap before heat crits.
+    // Value of one ordinary tap, before lucky doubles and combos.
     click: number;
     morningRush: boolean;
 }
@@ -91,7 +92,6 @@ interface Mods {
     tap: number;
     staff: number;
     tool: Record<string, number>;
-    crit: number;
     offlineAdd: number;
     golden: number;
 }
@@ -103,7 +103,6 @@ function modifiers(state: GameState): Mods {
         tap: route?.tapMult ?? 1,
         staff: route?.staffMult ?? 1,
         tool: {},
-        crit: 0,
         offlineAdd: 0,
         golden: 1,
     };
@@ -121,8 +120,7 @@ function modifiers(state: GameState): Mods {
             for (const t of TOOLS) {
                 if (!b.targets || b.targets.includes(t.id as never)) mods.tool[t.id] *= m;
             }
-        } else if (b.kind === 'crit') mods.crit += b.per * steps;
-        else if (b.kind === 'offline') mods.offlineAdd += b.per * steps;
+        } else if (b.kind === 'offline') mods.offlineAdd += b.per * steps;
         else if (b.kind === 'golden') mods.golden *= m;
     }
     for (const e of perkEffects(state)) {
@@ -169,13 +167,13 @@ export function computeRates(state: GameState, ctx: RateContext): Rates {
     const tapBuff = activeBuffMult(state, 'livestream', ctx.now);
     const morningRush = isMorningRush(ctx.hour);
     if (morningRush) online *= MORNING_RUSH.mult;
-    // A paused shoot stops the ovens, not the owner's hands.
-    const cps = baseCps * online * activeBuffMult(state, 'paused', ctx.now);
+    const cps = baseCps * online;
 
     const L = state.run.tapLevel;
     const ownTap = TAP.basePerLevel * L * breakthroughMult(L) * mods.tap * mods.global;
+    const share = tapCpsShare(L) + skillEffect(state, 'shout') + perkEffectsOf(state, 'tapCps').reduce((a, e) => a + e.share, 0);
     // Frenzy and the morning rush scale taps too ("all production").
-    const click = (ownTap + baseCps * tapCpsShare(L)) * tapBuff * online;
+    const click = (ownTap + baseCps * share) * tapBuff * online;
 
     return { baseCps, cps, perItem, click, morningRush };
 }
@@ -189,15 +187,28 @@ export function levelCostMult(state: GameState): number {
 }
 
 export function currentLevel(state: GameState, target: Target): number {
-    return target === 'tap' ? state.run.tapLevel : state.run.levels[target];
+    if (target === 'tap') return state.run.tapLevel;
+    return isSkillId(target) ? state.run.skills[target] : state.run.levels[target];
+}
+
+// Levels that can still be bought (skills have a cap).
+export function levelsLeft(state: GameState, target: Target): number {
+    return isSkillId(target) ? skillDef(target).maxLevel - state.run.skills[target] : Infinity;
 }
 
 // Price of `qty` more levels, as a geometric series from the current level.
 export function levelCost(state: GameState, target: Target, qty = 1): number {
-    const base = target === 'tap' ? TAP.baseCost : itemDef(target).baseCost;
-    // Craft starts at level 1 for free, so its price index is one behind.
-    const index = target === 'tap' ? state.run.tapLevel - 1 : state.run.levels[target];
-    const growth = target === 'tap' ? TAP.growth : LEVEL_GROWTH;
+    if (qty > levelsLeft(state, target)) return Infinity;
+    let base: number, index: number, growth: number;
+    if (target === 'tap') {
+        // Craft starts at level 1 for free, so its price index is one behind.
+        [base, index, growth] = [TAP.baseCost, state.run.tapLevel - 1, TAP.growth];
+    } else if (isSkillId(target)) {
+        const d = skillDef(target);
+        [base, index, growth] = [d.baseCost, state.run.skills[target], d.growth];
+    } else {
+        [base, index, growth] = [itemDef(target).baseCost, state.run.levels[target], LEVEL_GROWTH];
+    }
     const first = base * Math.pow(growth, index);
     const series = (Math.pow(growth, qty) - 1) / (growth - 1);
     return Math.ceil(first * series * levelCostMult(state));
@@ -208,6 +219,42 @@ export function affordableLevels(state: GameState, target: Target, limit: number
     let n = 0;
     while (n < limit && levelCost(state, target, n + 1) <= state.run.coins) n++;
     return n;
+}
+
+// ---- Craft skills ----
+
+export function isSkillVisible(state: GameState, def: SkillDef): boolean {
+    return state.run.tapLevel >= def.unlockAt || state.run.skills[def.id] > 0;
+}
+
+// The skill's effect at its current level, in the unit of SkillDef.per.
+export function skillEffect(state: GameState, id: SkillId, extraLevels = 0): number {
+    return (state.run.skills[id] + extraLevels) * skillDef(id).per;
+}
+
+export interface TapTraits {
+    doubleChance: number;
+    comboCap: number;
+    autoTapsPerSec: number;
+    goldenCallChance: number;
+}
+
+export function tapTraits(state: GameState): TapTraits {
+    return {
+        doubleChance: Math.min(1, skillEffect(state, 'double')),
+        comboCap: skillEffect(state, 'combo'),
+        autoTapsPerSec: skillEffect(state, 'helper'),
+        goldenCallChance: skillEffect(state, 'lucky'),
+    };
+}
+
+// Average income per second from tapping at a steady rhythm, including lucky
+// doubles, a held combo (rhythm players keep it near the cap) and the
+// apprentice's taps. Used by the simulator and the goal advisor.
+export function tapIncomePerSec(state: GameState, rates: Rates, tapsPerSec: number): number {
+    const t = tapTraits(state);
+    const combo = 1 + t.comboCap * COMBO.perStep;
+    return rates.click * ((tapsPerSec * combo + t.autoTapsPerSec) * (1 + t.doubleChance));
 }
 
 // ---- Visibility ----
@@ -227,6 +274,15 @@ export function isItemVisible(state: GameState, def: ItemDef): boolean {
 
 // Rates as they would be after buying `qty` levels of the target.
 export function previewRates(state: GameState, ctx: RateContext, target: Target, qty = 1): Rates {
+    if (isSkillId(target)) {
+        const before = state.run.skills[target];
+        state.run.skills[target] = before + qty;
+        try {
+            return computeRates(state, ctx);
+        } finally {
+            state.run.skills[target] = before;
+        }
+    }
     if (target === 'tap') {
         const before = state.run.tapLevel;
         state.run.tapLevel = before + qty;
@@ -246,18 +302,6 @@ export function previewRates(state: GameState, ctx: RateContext, target: Target,
 }
 
 // ---- Other derived values ----
-
-export function heatZone(state: GameState): { min: number; max: number; crit: number } {
-    let min = HEAT.goldenMin;
-    let max = HEAT.goldenMax;
-    let crit = HEAT.critMult + modifiers(state).crit;
-    for (const e of perkEffectsOf(state, 'heatZone')) {
-        min -= e.widen / 2;
-        max += e.widen / 2;
-        crit += e.critAdd;
-    }
-    return { min, max: Math.min(max, HEAT.burnAt - 0.02), crit };
-}
 
 export function goldenIntervalMult(state: GameState): number {
     let mult = routeDef(state.run.route)?.goldenIntervalMult ?? 1;

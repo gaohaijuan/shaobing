@@ -1,18 +1,22 @@
 import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { ADS } from '../config/ads';
 import { ACHIEVEMENTS } from '../config/achievements';
-import { CHOICE, HEAT, RANKS, TYCOON_REWARD } from '../config/balance';
+import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
+import { isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { DIALOG_FRAME, GOLDEN_FX, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
-import { BACKGROUND, EFFECT_COLORS, HEAT_TRACK_BANDS, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
-import { ACHIEVEMENT_TEXT, CHOICE_TEXT, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, SETTINGS_TEXT, TUTORIAL_TEXT, TYCOON_TEXT } from '../config/news';
+import { BACKGROUND, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
+import {
+    ACHIEVEMENT_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
+    TUTORIAL_TEXT, TYCOON_TEXT,
+} from '../config/news';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
 import { formatDuration, formatNumber } from '../core/format';
 import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport } from '../core/game';
 import { currentGoal } from '../core/goal';
-import { heatToTrack, resolveRect, ScreenMetrics } from '../core/layout';
+import { resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab } from '../core/panel';
-import { affordableLevels, currentLevel, heatZone, levelCost, nextBreakthrough, rankIndex, Target } from '../core/rules';
+import { affordableLevels, currentLevel, levelCost, nextBreakthrough, rankIndex, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
 import { tutorialStep, TutorialStep } from '../core/tutorial';
 import { Dialogs } from './Dialog';
@@ -32,6 +36,13 @@ const FLOAT_W = 260;
 const REPEAT_AFTER_MS = 400;
 const REPEAT_EVERY_MS = 110;
 const PANEL_TABS: readonly PanelTab[] = ['craft', 'tools', 'staff'];
+// Floats name the combo once it is worth noticing.
+const COMBO_SHOWN_FROM = 3;
+
+function iconOf(target: Target): string {
+    if (isSkillId(target)) return SKILL_ICON[target];
+    return ITEM_ICON[target] ?? LOCKED_ICON;
+}
 const HERITAGE_TAB = 3;
 const BADGE_TEXT_ANGLE = 10;
 
@@ -41,6 +52,8 @@ interface Row {
     badge: Node;
     effect: RichText;
     cost: Label;
+    title: Label;
+    coin: Node;
     button: Sprite;
     affordable?: boolean;
     shown?: string;
@@ -56,10 +69,7 @@ export class MainScreen {
     private newsLabel!: Label;
     private oven!: Node;
     private shaobing!: Node;
-    private shaobingSprite!: Sprite;
-    private heatPointer!: Node;
-    private heatTrackRect!: Rect;
-    private goalText!: Label;
+    private goalText!: RichText;
     private goalProgressLabel!: Label;
     private goalFill!: Node;
     private listContent!: Node;
@@ -85,7 +95,6 @@ export class MainScreen {
     private dragStartY = 0;
     private dragStartOffset = 0;
     private listOffset = 0;
-    private burntShown = false;
     private dragged = false;
     private newsIndex = 0;
     private newsTimer = 0;
@@ -131,7 +140,7 @@ export class MainScreen {
         // Steam rises from behind the shaobing, so it is added first.
         L.steams.forEach((r, i) => this.addSteam(this.at(r), i));
         this.shaobing = makeNode('Shaobing', this.root, this.at(L.shaobing));
-        this.shaobingSprite = addSprite(this.shaobing, 'stage-stall/shaobing_main');
+        addSprite(this.shaobing, 'stage-stall/shaobing_main');
         this.sparks = [L.sparkLeft, L.sparkRight].map((r, i) => {
             const n = makeNode(`Spark${i}`, this.root, this.at(r));
             addSprite(n, 'fx/spark');
@@ -159,22 +168,15 @@ export class MainScreen {
         addSprite(makeNode('Megaphone', this.root, this.at(L.iconMegaphone)), 'ui/icon_megaphone');
         this.newsLabel = addLabel(makeNode('News', this.root, this.at(L.newsText)), '', TEXT_STYLE.news, 'left');
 
-        // Heat
-        addLabel(makeNode('HeatCaption', this.root, this.at(L.heatCaption)), '火候', TEXT_STYLE.heatCaption);
-        this.heatTrackRect = this.at(L.heatTrack);
-        addSprite(makeNode('HeatTrack', this.root, this.heatTrackRect), 'ui/heat_track');
-        this.heatPointer = makeNode('HeatPointer', this.root, this.at(L.heatPointer));
-        addSprite(this.heatPointer, 'ui/heat_pointer');
-
-        // Goal card
-        const goalCard = makeNode('GoalCard', this.root, this.at(L.cardGoal));
+        // Goal block
+        const goalCard = makeNode('GoalCard', this.root, this.at(L.goalCard));
         addSprite(goalCard, 'ui/card_goal');
         onTap(goalCard, () => this.onGoalTap());
-        addSprite(makeNode('IconTarget', this.root, this.at(L.iconTarget)), 'ui/icon_target');
-        this.goalText = addLabel(makeNode('GoalText', this.root, this.at(L.goalText)), '', TEXT_STYLE.goal);
-        const track = this.at(L.progressTrack);
-        addSprite(makeNode('ProgressTrack', this.root, track), 'ui/progress_track');
-        this.goalFill = makeNode('ProgressFill', this.root, this.at(L.progressFill));
+        addSprite(makeNode('IconTarget', this.root, this.at(L.goalIcon)), 'ui/icon_target');
+        addLabel(makeNode('GoalTitle', this.root, this.at(L.goalTitle)), GOAL_TITLE, TEXT_STYLE.goalTitle);
+        this.goalText = addRichText(makeNode('GoalText', this.root, this.at(L.goalText)), TEXT_STYLE.goal, 'center');
+        addSprite(makeNode('ProgressTrack', this.root, this.at(L.goalTrack)), 'ui/progress_track');
+        this.goalFill = makeNode('ProgressFill', this.root, this.at(L.goalFill));
         addSprite(this.goalFill, 'ui/progress_fill');
         this.goalProgressLabel = addLabel(makeNode('ProgressLabel', this.root, this.at(L.goalLabel)), '', TEXT_STYLE.progress);
 
@@ -273,18 +275,14 @@ export class MainScreen {
     }
 
     private doTap(now: number): void {
-        const wasBurnt = this.game.isBurnt(now);
         const r = this.game.tap(now);
-        if (r.burnt) {
-            if (!wasBurnt) this.fx.on('burnt');
-            this.toast(NEWS_EVENTS.burnt, 'now');
-            return;
-        }
-        this.spawnFloat(`+${formatNumber(r.gain)}`, r.crit);
-        if (r.crit) {
-            this.fx.on('crit');
+        const combo = r.combo >= COMBO_SHOWN_FROM ? ` ${NEWS_EVENTS.combo(r.combo)}` : '';
+        this.spawnFloat(`+${formatNumber(r.gain)}${r.double ? ' ×2' : ''}${combo}`, r.double);
+        if (r.double) {
+            this.fx.on('double');
             this.flashSparks();
         } else this.fx.on('tap');
+        if (r.calledGolden) this.toast(NEWS_EVENTS.goldenCalled, 'now');
     }
 
     private selectTab(i: number): void {
@@ -312,6 +310,7 @@ export class MainScreen {
         this.game.buyLevels(target, n);
         this.fx.on('buy');
         if (target === 'oven' && before === 0) this.showOven();
+        if (isSkillId(target)) return n;
         if (breakthroughsCrossed(before, before + n) > 0) {
             // Look the name up directly: the goal card can level an item from
             // a tab that is not showing.
@@ -471,7 +470,7 @@ export class MainScreen {
             const I = CHOICE_TEXT.influencer;
             const P = CHOICE_TEXT.poach;
             if (out.kind === 'cannotAfford') {
-                this.toast(P.cannotAfford(formatNumber(out.cost)), 'now');
+                this.toast((choice === 'influencer' ? I : P).cannotAfford(formatNumber(out.cost)), 'now');
                 return false;
             }
             if (out.kind === 'shoot') this.toast(I.shooting(out.seconds), 'now');
@@ -483,9 +482,10 @@ export class MainScreen {
         };
         if (choice === 'influencer') {
             const T = CHOICE_TEXT.influencer;
+            const fee = formatNumber(this.game.influencerFee(now));
             this.dialogs.show({
-                title: T.title, body: T.body(CHOICE.influencer.pauseSec), bodyHeight: DIALOG_FRAME.bodyHeights.influencer,
-                buttons: [{ text: T.decline, onTap: answer('decline') }, { text: T.accept, primary: true, onTap: answer('accept') }],
+                title: T.title, body: T.body(fee, CHOICE.influencer.shootSec), bodyHeight: DIALOG_FRAME.bodyHeights.influencer,
+                buttons: [{ text: T.decline, onTap: answer('decline') }, { text: T.accept(fee), primary: true, onTap: answer('accept') }],
             });
         } else {
             const T = CHOICE_TEXT.poach;
@@ -498,7 +498,7 @@ export class MainScreen {
     }
 
     private onBuffEnded(b: Buff): void {
-        if (b.kind === 'paused') {
+        if (b.kind === 'shoot') {
             const I = CHOICE_TEXT.influencer;
             this.toast(b.then ? I.boom(b.then.mult, b.then.seconds) : I.flop, 'now');
             if (b.then) this.fx.on('rush');
@@ -541,8 +541,9 @@ export class MainScreen {
     private guideFor(step: TutorialStep): { text: string; node: Node | null } {
         if (step.kind === 'tap') return { text: TUTORIAL_TEXT.tap, node: this.shaobing };
         const target = step.target;
-        const tab = target === 'tap' ? 0 : PANEL_TABS.indexOf(itemDef(target).line === 'tool' ? 'tools' : 'staff');
-        const text = target === 'tap' ? TUTORIAL_TEXT.upgrade : TUTORIAL_TEXT.hire(itemDef(target).name);
+        const item = target === 'tap' || isSkillId(target) ? null : itemDef(target);
+        const tab = item ? PANEL_TABS.indexOf(item.line === 'tool' ? 'tools' : 'staff') : 0;
+        const text = item ? TUTORIAL_TEXT.hire(item.name) : TUTORIAL_TEXT.upgrade;
         if (this.heritage.isOpen || tab !== this.tab) return { text, node: this.tabButtons[tab].node.parent };
         const row = this.rows.find(r => r.target === step.target);
         return { text, node: row ? row.button.node.parent : null };
@@ -578,7 +579,8 @@ export class MainScreen {
         const G = GOLDEN_FX;
         const top = resolveRect(MAIN_LAYOUT.stallCart, this.m).y + G.body.h / 2;
         const bottom = resolveRect(MAIN_LAYOUT.shaobing, this.m).y - G.body.h / 2;
-        const cx = G.sideMargin + G.halo / 2 + Math.random() * (720 - 2 * G.sideMargin - G.halo);
+        const minX = G.sideMargin + G.halo / 2;
+        const cx = minX + Math.random() * (G.maxCentreX - minX);
         const cy = top + Math.random() * Math.max(0, bottom - top);
         placeNode(this.golden, { x: cx - G.halo / 2, y: cy - G.halo / 2, w: G.halo, h: G.halo });
         this.golden.active = true;
@@ -624,22 +626,11 @@ export class MainScreen {
         const s = this.game.state;
         const rates = this.game.rates(now);
         this.coinLabel.string = formatNumber(s.run.coins);
-        this.rateLabel.string = `每秒 ${formatNumber(rates.cps)}`;
+        // The apprentice's taps count as production per second too.
+        this.rateLabel.string = `每秒 ${formatNumber(rates.cps + rates.click * tapTraits(s).autoTapsPerSec)}`;
         this.rankLabel.string = RANKS[rankIndex(s.perm.lifetimeEarned)].name;
         if (rates.morningRush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
         this.wasMorning = rates.morningRush;
-
-        // Heat pointer and burnt look.
-        const zone = heatZone(s);
-        const frac = heatToTrack(this.game.heatAtTime(now) / HEAT.burnAt, zone.min / HEAT.burnAt, zone.max / HEAT.burnAt,
-            HEAT_TRACK_BANDS.goldStart, HEAT_TRACK_BANDS.goldEnd);
-        const p = this.heatPointer.getComponent(UITransform)!;
-        placeNode(this.heatPointer, { x: this.heatTrackRect.x + frac * this.heatTrackRect.w - p.width / 2, y: resolveRect(MAIN_LAYOUT.heatPointer, this.m).y, w: p.width, h: p.height });
-        const burnt = this.game.isBurnt(now);
-        if (burnt !== this.burntShown) {
-            this.burntShown = burnt;
-            this.shaobingSprite.color = hex(burnt ? '#785A46' : '#FFFFFF');
-        }
 
         this.refreshGoal();
         this.refreshRows();
@@ -647,14 +638,14 @@ export class MainScreen {
 
     private refreshGoal(): void {
         const goal = currentGoal(this.game.state);
-        const track = resolveRect(MAIN_LAYOUT.progressTrack, this.m);
+        const track = resolveRect(MAIN_LAYOUT.goalFill, this.m);
         if (!goal) {
-            this.goalText.string = '生意越做越大，继续加油！';
+            this.goalText.string = `<b>${GOAL_DONE}</b>`;
             this.goalFill.active = false;
             this.goalProgressLabel.string = '';
             return;
         }
-        this.goalText.string = goal.text;
+        this.goalText.string = `<b>${goal.text}</b>`;
         this.goalProgressLabel.string = goal.label;
         // The fill cannot be narrower than its rounded ends.
         const w = Math.round(track.w * goal.progress);
@@ -677,8 +668,10 @@ export class MainScreen {
 
         panel.rows.forEach((r, i) => {
             const row = this.rows[i];
-            row.level.string = r.level > 0 ? `Lv.${r.level}` : '未获得';
-            row.cost.string = formatNumber(r.cost);
+            row.level.string = this.levelText(r);
+            row.title.string = r.maxed ? ROW_TEXT.maxed : r.level > 0 ? ROW_TEXT.upgrade : isSkillId(r.target) ? ROW_TEXT.learn : ROW_TEXT.acquire;
+            row.coin.active = !r.maxed;
+            row.cost.string = r.maxed ? '' : formatNumber(r.cost);
             row.badge.active = r.breakthrough;
             const text = this.effectText(r);
             if (text !== row.shown) {
@@ -690,6 +683,11 @@ export class MainScreen {
                 setSprite(row.button, r.affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
             }
         });
+    }
+
+    private levelText(r: PanelRow): string {
+        if (!isSkillId(r.target)) return r.level > 0 ? `Lv.${r.level}` : ROW_TEXT.notOwned;
+        return r.level > 0 ? `Lv.${r.level}/${skillDef(r.target).maxLevel}` : ROW_TEXT.notLearned;
     }
 
     private effectText(r: PanelRow): string {
@@ -713,15 +711,16 @@ export class MainScreen {
         panel.rows.forEach((r, i) => {
             const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(i));
             addSprite(node, 'ui/card_row');
-            addSprite(makeNode('Icon', node, ROW_LAYOUT.icon), ITEM_ICON[r.target] ?? LOCKED_ICON);
+            addSprite(makeNode('Icon', node, ROW_LAYOUT.icon), iconOf(r.target));
             addLabel(makeNode('Name', node, ROW_LAYOUT.name), r.name, TEXT_STYLE.rowName, 'left');
             const level = addLabel(makeNode('Level', node, ROW_LAYOUT.level), '', TEXT_STYLE.rowLevel, 'left');
             addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
             const effect = addRichText(makeNode('Effect', node, ROW_LAYOUT.effect), TEXT_STYLE.effect);
             const buttonNode = makeNode('Upgrade', node, ROW_LAYOUT.button);
             const button = addSprite(buttonNode, 'ui/button_buy');
-            addLabel(makeNode('Title', buttonNode, ROW_LAYOUT.buttonTitle), r.level > 0 ? '升级' : '获得', TEXT_STYLE.buttonTitle);
-            addSprite(makeNode('Coin', buttonNode, ROW_LAYOUT.buttonCoin), 'ui/icon_coin');
+            const title = addLabel(makeNode('Title', buttonNode, ROW_LAYOUT.buttonTitle), '', TEXT_STYLE.buttonTitle);
+            const coin = makeNode('Coin', buttonNode, ROW_LAYOUT.buttonCoin);
+            addSprite(coin, 'ui/icon_coin');
             const cost = addLabel(makeNode('Cost', buttonNode, ROW_LAYOUT.buttonCost), '', TEXT_STYLE.buttonCost, 'left');
             buttonNode.on(Node.EventType.TOUCH_START, () => this.onUpgradePress(r.target));
             buttonNode.on(Node.EventType.TOUCH_END, () => this.onUpgradeRelease(r.target, false));
@@ -734,12 +733,13 @@ export class MainScreen {
             // G2 tilts the word 10 degrees counter-clockwise with the badge.
             badgeText.angle = BADGE_TEXT_ANGLE;
             badge.active = false;
-            this.rows.push({ target: r.target, level, badge, effect, cost, button });
+            this.rows.push({ target: r.target, level, badge, effect, cost, title, coin, button });
         });
         if (panel.locked) {
             const node = makeNode('Row_locked', this.listContent, rowRect(panel.rows.length));
             addSprite(node, 'ui/card_row_locked');
-            addSprite(makeNode('Icon', node, ROW_LAYOUT.lockedIcon), LOCKED_ICON);
+            // The next item's own picture as a dark silhouette.
+            addSprite(makeNode('Icon', node, ROW_LAYOUT.lockedIcon), iconOf(panel.locked.target)).color = hex(LOCKED_TINT);
             addLabel(makeNode('Name', node, { ...ROW_LAYOUT.name, h: 66 }), panel.locked.name, TEXT_STYLE.rowName);
             addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
             addLabel(makeNode('Hint', node, ROW_LAYOUT.lockedHint), panel.locked.hint, TEXT_STYLE.rowLocked, 'left');
