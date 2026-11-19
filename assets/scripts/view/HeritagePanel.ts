@@ -1,9 +1,9 @@
-import { BlockInputEvents, Label, Node, RichText, Sprite, tween, UIOpacity, Vec3 } from 'cc';
+import { Label, Node, RichText, Sprite, tween, Vec3 } from 'cc';
 import {
-    DIALOG_CONFIRM_SCALE, DIALOG_LAYOUT, DIM, HERITAGE_COLORS, HERITAGE_LAYOUT, HERITAGE_SHEET, HERITAGE_SPRITES,
+    DIALOG_FRAME, DIALOG_LAYOUT, HERITAGE_COLORS, HERITAGE_LAYOUT, HERITAGE_SHEET, HERITAGE_SPRITES,
     HERITAGE_TEXT_STYLE, PERK_CONFIRM_SEC, PERK_SLOTS, PERK_STATE_SPRITES,
 } from '../config/heritageLayout';
-import { LocalRect, MAIN_LAYOUT, MOCKUP } from '../config/mainLayout';
+import { LocalRect, MAIN_LAYOUT } from '../config/mainLayout';
 import { HERITAGE_TEXT } from '../config/news';
 import { RouteId } from '../config/routes';
 import { perkIcon, routeIcon } from '../config/slices';
@@ -12,7 +12,8 @@ import { Game } from '../core/game';
 import { heritageView, HeritageView, PerkNode, PerkState, routeOptions } from '../core/heritage';
 import { resolveRect, ScreenMetrics } from '../core/layout';
 import { Platform } from '../platform/Platform';
-import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
+import { addDim, addSheet, bold, Dialogs, rel } from './Dialog';
+import { addLabel, addRichText, addSprite, colored, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
 // The heritage (传承) tab: recipe points, starting over, and the perk tree
 // (approved H3), plus the start-over dialog with the route choice (R2).
@@ -22,6 +23,7 @@ export interface HeritageHost {
     // The run was reset: the main screen rebuilds what depends on it.
     onRestarted(): void;
     save(): void;
+    readonly dialogs: Dialogs;
 }
 
 interface PerkView {
@@ -33,31 +35,6 @@ interface PerkView {
     state?: PerkState;
 }
 
-// H3 and R2 set their mixed-colour lines in bold, like the Labels.
-const bold = (text: string) => `<b>${text}</b>`;
-
-// Rect inside a sheet whose top-left is `origin` in mock-up coordinates.
-function rel(r: LocalRect, origin: LocalRect): Rect {
-    return { x: r.x - origin.x, y: r.y - origin.y, w: r.w, h: r.h };
-}
-
-function addDim(parent: Node, rect: Rect): Node {
-    const o = DIM.overscan;
-    const dim = makeNode('Dim', parent, { x: rect.x - o, y: rect.y, w: rect.w + 2 * o, h: rect.h });
-    addSprite(dim, HERITAGE_SPRITES.dim).color = hex('#000000');
-    dim.addComponent(UIOpacity).opacity = DIM.opacity;
-    dim.addComponent(BlockInputEvents);
-    return dim;
-}
-
-// A sheet node holding a mock-up region, scaled down as a whole when the
-// screen is shorter than the mock-up and centred on (cx, cy).
-function addSheet(parent: Node, name: string, box: LocalRect, cx: number, cy: number, scale: number): Node {
-    const sheet = makeNode(name, parent, { x: cx - box.w / 2, y: cy - box.h / 2, w: box.w, h: box.h });
-    sheet.setScale(scale, scale, 1);
-    return sheet;
-}
-
 export class HeritagePanel {
     private readonly root: Node;
     private gainText!: RichText;
@@ -67,7 +44,6 @@ export class HeritagePanel {
     private fill!: Node;
     private actionButton!: Sprite;
     private perks = new Map<string, PerkView>();
-    private dialog: Node | null = null;
     private route: RouteId | null = null;
     private armed: string | null = null;
     private armedUntil = 0;
@@ -89,7 +65,6 @@ export class HeritagePanel {
     }
 
     close(): void {
-        this.closeDialog();
         this.root.active = false;
         this.armed = null;
     }
@@ -272,53 +247,27 @@ export class HeritagePanel {
     // ---- Start-over dialog ----
 
     private openDialog(v: HeritageView): void {
-        this.closeDialog();
         this.route = null;
-        const D = DIALOG_LAYOUT;
-        const S = HERITAGE_SPRITES;
         const T = HERITAGE_TEXT_STYLE;
-        const overlay = makeNode('Dialog', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
-        this.dialog = overlay;
-        addDim(overlay, { x: 0, y: -DIM.overscan, w: 720, h: this.m.visibleHeight + 2 * DIM.overscan });
-
-        const box = HERITAGE_SHEET.dialog;
-        const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
-        const scale = Math.min(1, usable / box.h);
-        const half = box.h * scale / 2;
-        const wanted = this.m.visibleHeight / 2 + (box.y + box.h / 2 - MOCKUP.height / 2);
-        const cy = Math.min(this.m.visibleHeight - this.m.safeBottom - half, Math.max(this.m.safeTop + half, wanted));
-        const sheet = addSheet(overlay, 'Sheet', box, 360, cy, scale);
-        const at = (r: LocalRect) => rel(r, box);
-
-        addSprite(makeNode('Panel', sheet, at(D.panel)), S.dialog);
-        addSprite(makeNode('Plate', sheet, at(D.plate)), S.plate);
-        addLabel(makeNode('Title', sheet, at(D.title)), HERITAGE_TEXT.dialogTitle, T.dialogTitle);
         const gain = `+${formatNumber(v.gain)}`;
         const intro = v.choosesRoute ? HERITAGE_TEXT.chooseRoute(gain) : HERITAGE_TEXT.confirmFirst(gain);
-        addLabel(makeNode('Instructions', sheet, at(D.instructions)), intro, T.instructions);
-
-        if (v.choosesRoute) this.addRouteCards(sheet, at);
-        else {
-            const body = addRichText(makeNode('Body', sheet, at(D.body)), T.body, 'center');
-            body.string = bold(`${colored(HERITAGE_TEXT.resetTitle, HERITAGE_COLORS.bodyReset)}${v.resets.join('、')}\n\n`
-                + `${colored(HERITAGE_TEXT.keepTitle, HERITAGE_COLORS.bodyKeep)}${v.keeps.join('、')}`);
-        }
-
-        const cancel = makeNode('Cancel', sheet, at(D.cancelButton));
-        addSprite(cancel, S.buttonSecondary);
-        addLabel(makeNode('CancelText', sheet, at(D.cancel)), HERITAGE_TEXT.cancel, T.cancel);
-        onTap(cancel, () => this.closeDialog());
-        // button_primary is H3's button: draw it at H3's size and scale it up.
-        const c = at(D.confirmButton);
-        const k = DIALOG_CONFIRM_SCALE;
-        const confirm = makeNode('Confirm', sheet, { x: c.x + (c.w - c.w / k) / 2, y: c.y + (c.h - c.h / k) / 2, w: c.w / k, h: c.h / k });
-        addSprite(confirm, S.buttonPrimary);
-        confirm.setScale(k, k, 1);
-        addLabel(makeNode('ConfirmText', sheet, at(D.confirm)), HERITAGE_TEXT.confirm, T.confirm);
-        onTap(confirm, () => this.confirm());
-
-        overlay.setScale(0.9, 0.9, 1);
-        tween(overlay).to(0.12, { scale: ONE }).start();
+        this.host.dialogs.show({
+            title: HERITAGE_TEXT.dialogTitle,
+            bodyHeight: DIALOG_FRAME.routeBodyHeight,
+            content: (sheet, at) => {
+                addLabel(makeNode('Instructions', sheet, at(DIALOG_LAYOUT.instructions)), intro, T.instructions);
+                if (v.choosesRoute) this.addRouteCards(sheet, at);
+                else {
+                    const body = addRichText(makeNode('Body', sheet, at(DIALOG_LAYOUT.body)), T.body, 'center');
+                    body.string = bold(`${colored(HERITAGE_TEXT.resetTitle, HERITAGE_COLORS.bodyReset)}${v.resets.join('、')}\n\n`
+                        + `${colored(HERITAGE_TEXT.keepTitle, HERITAGE_COLORS.bodyKeep)}${v.keeps.join('、')}`);
+                }
+            },
+            buttons: [
+                { text: HERITAGE_TEXT.cancel },
+                { text: HERITAGE_TEXT.confirm, primary: true, onTap: () => this.confirm() },
+            ],
+        });
     }
 
     private addRouteCards(sheet: Node, at: (r: LocalRect) => Rect): void {
@@ -352,23 +301,19 @@ export class HeritagePanel {
         });
     }
 
-    private confirm(): void {
+    // Returns false to keep the dialog open.
+    private confirm(): boolean {
         const v = heritageView(this.game.state);
         if (v.choosesRoute && this.route === null) {
             this.host.toast(HERITAGE_TEXT.pickRouteFirst, 'now');
-            return;
+            return false;
         }
-        if (!this.game.prestige(Platform.now(), v.choosesRoute ? this.route : null)) return;
-        this.closeDialog();
+        if (!this.game.prestige(Platform.now(), v.choosesRoute ? this.route : null)) return true;
         this.host.toast(HERITAGE_TEXT.done(v.gain, v.bonusAfterPct), 'now');
         Platform.vibrateShort();
         this.host.onRestarted();
         this.host.save();
         this.refresh();
-    }
-
-    private closeDialog(): void {
-        this.dialog?.destroy();
-        this.dialog = null;
+        return true;
     }
 }

@@ -104,6 +104,26 @@ export const DIALOG_LAYOUT = {
     confirm: { x: 421.1, y: 896.6, w: 192.2, h: 60.2 },
 };
 
+// Every dialog shares R2's frame: plate, title and the panel's top edge stay
+// where R2 has them, the body area takes the height its content needs, and
+// the buttons and panel bottom follow. R2 itself has a body of 419.3.
+export const DIALOG_FRAME = {
+    left: 14.9,
+    top: 330.1,
+    width: 690.1,
+    body: { x: 45, y: 445.8, w: 630 },
+    routeBodyHeight: 419.3,
+    bodyToButtons: 20,
+    buttonHeight: 93.5,
+    bottomMargin: 47.9,
+    // One button sits centred, at the confirm button's width.
+    singleButton: { x: 212.2, w: 295.6 },
+    // R2's centre is this far below the mock-up's centre.
+    centreOffset: 3.5,
+    // Body heights of the text-only dialogs, sized for their copy.
+    bodyHeights: { offline: 170, influencer: 190, poach: 270, tycoon: 420 },
+};
+
 // The confirm button reuses H3's button_primary scaled up as a whole, so its
 // rounded caps grow with it (R2 is 93.5 tall, H3's button 59.7).
 export const DIALOG_CONFIRM_SCALE = 93.5 / 59.7;

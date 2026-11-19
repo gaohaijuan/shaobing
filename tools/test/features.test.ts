@@ -1,0 +1,178 @@
+import { describe, expect, it } from 'vitest';
+import { CHOICE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../../assets/scripts/config/balance';
+import { Game, Rng } from '../../assets/scripts/core/game';
+import { tutorialStep } from '../../assets/scripts/core/tutorial';
+import { deserialize, serialize } from '../../assets/scripts/core/save';
+
+const T0 = 1_000_000;
+const seq = (...values: number[]): Rng => {
+    let i = 0;
+    return { next: () => values[Math.min(i++, values.length - 1)] };
+};
+const game = (rng: Rng = seq(0.5)) => new Game({ now: T0, rng, hourOf: () => 12 });
+// Ticks forward in steps short enough to be credited as online play.
+const play = (g: Game, fromMs: number, seconds: number) => {
+    let t = fromMs;
+    for (let s = 0; s < seconds; s += 5) {
+        t += 5000;
+        g.tick(t);
+    }
+    return t;
+};
+const ids = (g: Game) => g.drainEvents().flatMap(e => (e.type === 'achievement' ? [e.id] : []));
+
+describe('achievements', () => {
+    it('records the first sale and first automation once each', () => {
+        const g = game();
+        g.tap(T0);
+        g.tick(T0 + 1500);
+        expect(ids(g)).toEqual(['firstSale']);
+        g.state.run.coins = 1e6;
+        g.buyLevels('apprentice');
+        g.tick(T0 + 3000);
+        expect(ids(g)).toEqual(['firstAuto']);
+        g.tick(T0 + 4500);
+        expect(ids(g)).toEqual([]);
+        expect(g.state.perm.achievements).toEqual(['firstSale', 'firstAuto']);
+    });
+
+    it('awards the heritage and tycoon achievements', () => {
+        const g = game();
+        g.state.perm.lifetimeEarned = TYCOON_AT;
+        g.state.perm.tycoonAt = T0;
+        g.state.perm.prestigeCount = 1;
+        g.tick(T0 + 1500);
+        expect(ids(g)).toEqual(expect.arrayContaining(['heritage', 'tycoon', 'lifetime']));
+    });
+});
+
+describe('choice events', () => {
+    const ready = (rng: Rng) => {
+        const g = game(rng);
+        g.state.perm.lifetimeEarned = RANKS[CHOICE.minRank].at;
+        g.state.choiceInSec = 1;
+        return g;
+    };
+
+    it('counts down online play only, then asks once', () => {
+        const g = ready(seq(0));
+        g.tick(T0 + 500);
+        expect(g.choicePending).toBeNull();
+        g.tick(T0 + 1500);
+        expect(g.choicePending).toBe('influencer');
+        expect(g.drainEvents().filter(e => e.type === 'choice')).toHaveLength(1);
+        g.tick(T0 + 9000);
+        expect(g.drainEvents().filter(e => e.type === 'choice')).toHaveLength(0);
+    });
+
+    it('waits for the first story rank', () => {
+        const g = game();
+        g.state.choiceInSec = 1;
+        g.tick(T0 + 2000);
+        expect(g.choicePending).toBeNull();
+        expect(g.state.choiceInSec).toBe(CHOICE.minIntervalSec);
+    });
+
+    it('influencer: stops the ovens for the shoot, then a rush when it works', () => {
+        // pick influencer, then succeed, then schedule the next one
+        const g = ready(seq(0, 0, 0.5));
+        g.state.run.levels.oven = 10;
+        g.tick(T0 + 1500);
+        const t = T0 + 1500;
+        expect(g.answerChoice(t, 'accept')).toEqual({ kind: 'shoot', seconds: CHOICE.influencer.pauseSec });
+        expect(g.rates(t + 1000).cps).toBe(0);
+        expect(g.rates(t + 1000).click).toBeGreaterThan(0);
+        const after = play(g, t, CHOICE.influencer.pauseSec + 5);
+        const ended = g.drainEvents().find(e => e.type === 'buffEnded');
+        expect(ended && ended.type === 'buffEnded' && ended.buff.then?.mult).toBe(CHOICE.influencer.rushMult);
+        expect(g.rates(after).cps).toBeCloseTo(g.rates(after).baseCps * CHOICE.influencer.rushMult);
+        expect(g.choicePending).toBeNull();
+        expect(g.state.choiceInSec).toBeGreaterThanOrEqual(CHOICE.minIntervalSec - 60);
+    });
+
+    it('influencer: a flop only costs the pause', () => {
+        const g = ready(seq(0, 0.99, 0.5));
+        g.state.run.levels.oven = 10;
+        g.tick(T0 + 1500);
+        g.answerChoice(T0 + 1500, 'accept');
+        const after = play(g, T0 + 1500, CHOICE.influencer.pauseSec + 5);
+        expect(g.rates(after).cps).toBeCloseTo(g.rates(after).baseCps);
+    });
+
+    it('poach: keeping costs coins, letting go halves staff output for a while and refunds', () => {
+        const g = ready(seq(0.99));
+        g.state.run.levels.apprentice = 20;
+        g.state.run.levels.oven = 20;
+        g.tick(T0 + 1500);
+        expect(g.choicePending).toBe('poach');
+        const t = T0 + 1500;
+        const cost = g.poachKeepCost(t);
+        g.state.run.coins = cost - 1;
+        expect(g.answerChoice(t, 'accept')).toEqual({ kind: 'cannotAfford', cost });
+        expect(g.choicePending).toBe('poach');
+
+        const before = g.rates(t);
+        const coins = g.state.run.coins;
+        const out = g.answerChoice(t, 'decline');
+        expect(out?.kind).toBe('letGo');
+        expect(g.state.run.coins).toBeCloseTo(coins + before.baseCps * CHOICE.poach.refundCpsSec);
+        // The refund is not a sale.
+        const during = g.rates(t + 1000);
+        expect(during.perItem.apprentice).toBeCloseTo(before.perItem.apprentice * CHOICE.poach.cutMult);
+        expect(during.perItem.oven).toBeCloseTo(before.perItem.oven);
+        expect(g.rates(t + CHOICE.poach.cutSec * 1000 + 1).perItem.apprentice).toBeCloseTo(before.perItem.apprentice);
+    });
+
+    it('poach: keeping the staff pays the quoted price', () => {
+        const g = ready(seq(0.99));
+        g.state.run.levels.apprentice = 20;
+        g.tick(T0 + 1500);
+        const cost = g.poachKeepCost(T0 + 1500);
+        g.state.run.coins = cost + 5;
+        expect(g.answerChoice(T0 + 1500, 'accept')).toEqual({ kind: 'kept', cost });
+        expect(g.state.run.coins).toBe(5);
+    });
+
+    it('saves the countdown and new buff kinds', () => {
+        const g = ready(seq(0, 0, 0.5));
+        g.tick(T0 + 1500);
+        g.answerChoice(T0 + 1500, 'accept');
+        const loaded = deserialize(serialize(g.state), T0 + 2000)!;
+        expect(loaded.buffs.map(b => b.kind)).toEqual(['paused']);
+        expect(loaded.buffs[0].then?.mult).toBe(CHOICE.influencer.rushMult);
+        expect(loaded.choiceInSec).toBeCloseTo(g.state.choiceInSec);
+    });
+});
+
+describe('tycoon reward', () => {
+    it('raises all production permanently', () => {
+        const g = game();
+        g.state.run.levels.oven = 10;
+        const before = g.rates(T0).baseCps;
+        g.state.perm.tycoonAt = T0;
+        expect(g.rates(T0).baseCps).toBeCloseTo(before * TYCOON_REWARD.globalMult);
+    });
+});
+
+describe('first-session guide', () => {
+    it('walks tap, first craft upgrade, first hire, then stops', () => {
+        const g = game();
+        expect(tutorialStep(g.state)).toEqual({ kind: 'tap' });
+        g.tap(T0);
+        expect(tutorialStep(g.state)).toBeNull();
+        g.state.run.coins = 10;
+        expect(tutorialStep(g.state)).toEqual({ kind: 'upgrade', target: 'tap' });
+        g.buyLevels('tap');
+        g.state.run.coins = 200;
+        expect(tutorialStep(g.state)).toEqual({ kind: 'hire', target: 'apprentice' });
+        g.buyLevels('apprentice');
+        g.state.run.coins = 1e9;
+        expect(tutorialStep(g.state)).toBeNull();
+    });
+
+    it('never shows after a start-over', () => {
+        const g = game();
+        g.state.perm.prestigeCount = 1;
+        expect(tutorialStep(g.state)).toBeNull();
+    });
+});

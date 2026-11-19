@@ -1,7 +1,9 @@
 import { ItemId } from '../config/items';
-import { GOLDEN, HEAT, TYCOON_AT } from '../config/balance';
+import { ACHIEVEMENT_CHECK_SEC, CHOICE, GOLDEN, HEAT, TYCOON_AT } from '../config/balance';
+import { STAFF } from '../config/items';
 import { perkDef } from '../config/perks';
 import { RouteId } from '../config/routes';
+import { newlyReached } from './achievements';
 import { unitOf } from './format';
 import {
     computeRates, goldenDurationMult, goldenIntervalMult, heatZone, levelCost, offlineTerms,
@@ -21,7 +23,19 @@ export type GameEvent =
     | { type: 'tycoon' }
     | { type: 'goldenSpawn'; until: number }
     | { type: 'goldenMissed' }
-    | { type: 'buffEnded'; kind: Buff['kind'] };
+    | { type: 'buffEnded'; buff: Buff }
+    | { type: 'achievement'; id: string }
+    | { type: 'choice'; choice: ChoiceId };
+
+export type ChoiceId = 'influencer' | 'poach';
+export type ChoiceAnswer = 'accept' | 'decline';
+
+export type ChoiceOutcome =
+    | { kind: 'shoot'; seconds: number }
+    | { kind: 'declined' }
+    | { kind: 'kept'; cost: number }
+    | { kind: 'letGo'; refund: number; seconds: number }
+    | { kind: 'cannotAfford'; cost: number };
 
 export type GoldenOutcome =
     | { kind: 'frenzy'; mult: number; seconds: number }
@@ -57,6 +71,8 @@ export class Game {
     private burntUntil = 0;
     private goldenVisibleUntil: number | null = null;
     private offlineBonusAvailable = 0;
+    private achievementsAt = 0;
+    private pendingChoice: ChoiceId | null = null;
 
     constructor(opts: { state?: GameState; now: number; rng?: Rng; hourOf?: (now: number) => number }) {
         this.rng = opts.rng ?? mathRng;
@@ -102,11 +118,18 @@ export class Game {
         this.state.lastActiveAt = now;
 
         const kept: Buff[] = [];
-        for (const b of this.state.buffs) {
-            if (b.endsAt > now) kept.push(b);
-            else this.events.push({ type: 'buffEnded', kind: b.kind });
-        }
+        const ended: Buff[] = [];
+        for (const b of this.state.buffs) (b.endsAt > now ? kept : ended).push(b);
         this.state.buffs = kept;
+        for (const b of ended) {
+            if (b.then) this.addBuff({ kind: 'frenzy', mult: b.then.mult, endsAt: now + b.then.seconds * 1000 });
+            this.events.push({ type: 'buffEnded', buff: b });
+        }
+        this.tickChoice(dt);
+        if (now - this.achievementsAt >= ACHIEVEMENT_CHECK_SEC * 1000) {
+            this.achievementsAt = now;
+            this.checkAchievements(now);
+        }
 
         if (this.goldenVisibleUntil !== null && now >= this.goldenVisibleUntil) {
             this.goldenVisibleUntil = null;
@@ -117,6 +140,81 @@ export class Game {
             this.goldenVisibleUntil = now + GOLDEN.visibleSec * 1000;
             this.events.push({ type: 'goldenSpawn', until: this.goldenVisibleUntil });
         }
+    }
+
+    // ---- Achievements ----
+
+    checkAchievements(now: number): void {
+        for (const a of newlyReached(this.state, this.rates(now))) {
+            this.state.perm.achievements.push(a.id);
+            this.events.push({ type: 'achievement', id: a.id });
+        }
+    }
+
+    // ---- Choice events ----
+
+    get choicePending(): ChoiceId | null {
+        return this.pendingChoice;
+    }
+
+    // Counts down online play only; a choice waits while one is pending.
+    private tickChoice(dtMs: number): void {
+        if (this.pendingChoice !== null) return;
+        this.state.choiceInSec -= dtMs / 1000;
+        if (this.state.choiceInSec > 0) return;
+        const options = this.availableChoices();
+        if (options.length === 0) {
+            this.state.choiceInSec = CHOICE.minIntervalSec;
+            return;
+        }
+        this.pendingChoice = options[Math.floor(this.rng.next() * options.length)];
+        this.events.push({ type: 'choice', choice: this.pendingChoice });
+    }
+
+    private availableChoices(): ChoiceId[] {
+        const out: ChoiceId[] = [];
+        if (rankIndex(this.state.perm.lifetimeEarned) < CHOICE.minRank) return out;
+        out.push('influencer');
+        if (STAFF.some(s => this.state.run.levels[s.id] > 0)) out.push('poach');
+        return out;
+    }
+
+    // Coins needed to keep the staff when a rival tries to poach them.
+    poachKeepCost(now: number): number {
+        return Math.ceil(this.rates(now).baseCps * CHOICE.poach.keepCostCpsSec);
+    }
+
+    answerChoice(now: number, answer: ChoiceAnswer): ChoiceOutcome | null {
+        const choice = this.pendingChoice;
+        if (choice === null) return null;
+        let out: ChoiceOutcome;
+        if (choice === 'influencer') {
+            const c = CHOICE.influencer;
+            if (answer === 'decline') out = { kind: 'declined' };
+            else {
+                const rush = this.rng.next() < c.successChance ? { mult: c.rushMult, seconds: c.rushSec } : undefined;
+                this.addBuff({ kind: 'paused', mult: 0, endsAt: now + c.pauseSec * 1000, then: rush });
+                out = { kind: 'shoot', seconds: c.pauseSec };
+            }
+        } else {
+            const c = CHOICE.poach;
+            if (answer === 'accept') {
+                const cost = this.poachKeepCost(now);
+                if (cost > this.state.run.coins) return { kind: 'cannotAfford', cost };
+                this.state.run.coins -= cost;
+                out = { kind: 'kept', cost };
+            } else {
+                // The rival's compensation is not a sale: coins only.
+                const refund = this.rates(now).baseCps * c.refundCpsSec;
+                this.state.run.coins += refund;
+                this.addBuff({ kind: 'staffCut', mult: c.cutMult, endsAt: now + c.cutSec * 1000 });
+                out = { kind: 'letGo', refund, seconds: c.cutSec };
+            }
+        }
+        this.pendingChoice = null;
+        const span = CHOICE.maxIntervalSec - CHOICE.minIntervalSec;
+        this.state.choiceInSec = CHOICE.minIntervalSec + this.rng.next() * span;
+        return out;
     }
 
     // ---- Heat and taps ----

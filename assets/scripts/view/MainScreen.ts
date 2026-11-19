@@ -1,16 +1,21 @@
 import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
-import { HEAT, RANKS } from '../config/balance';
-import { GOLDEN_FX } from '../config/heritageLayout';
+import { ADS } from '../config/ads';
+import { ACHIEVEMENTS } from '../config/achievements';
+import { CHOICE, HEAT, RANKS, TYCOON_REWARD } from '../config/balance';
+import { DIALOG_FRAME, GOLDEN_FX } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { BACKGROUND, EFFECT_COLORS, HEAT_TRACK_BANDS, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
-import { NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC } from '../config/news';
+import { ACHIEVEMENT_TEXT, CHOICE_TEXT, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, TUTORIAL_TEXT, TYCOON_TEXT } from '../config/news';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
 import { formatDuration, formatNumber } from '../core/format';
-import { Game, GameEvent, GoldenOutcome, OfflineReport } from '../core/game';
+import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport } from '../core/game';
 import { currentGoal } from '../core/goal';
 import { heatToTrack, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab } from '../core/panel';
-import { affordableLevels, currentLevel, heatZone, nextBreakthrough, rankIndex, Target } from '../core/rules';
+import { affordableLevels, currentLevel, heatZone, levelCost, nextBreakthrough, rankIndex, Target } from '../core/rules';
+import { Buff } from '../core/state';
+import { tutorialStep, TutorialStep } from '../core/tutorial';
+import { Dialogs } from './Dialog';
 import { HeritagePanel } from './HeritagePanel';
 import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
@@ -86,6 +91,10 @@ export class MainScreen {
     private toastTimer = 0;
     private toastQueue: string[] = [];
     private wasMorning = false;
+    private dialogs!: Dialogs;
+    private guideKey = '';
+    private guideText: string | null = null;
+    private guideNode: Node | null = null;
 
     constructor(parent: Node, private readonly game: Game, metrics: ScreenMetrics, private readonly save: () => void) {
         this.m = metrics;
@@ -94,6 +103,10 @@ export class MainScreen {
         this.build();
         this.refresh(Platform.now());
         this.showNews(this.rotatingNews());
+        if (tutorialStep(this.game.state)?.kind === 'tap') {
+            this.showToast(TUTORIAL_TEXT.intro);
+            this.toast(TUTORIAL_TEXT.tap);
+        }
     }
 
     private at(r: (typeof MAIN_LAYOUT)['pillCoin']): Rect {
@@ -191,11 +204,17 @@ export class MainScreen {
         });
 
         this.floatLayer = makeNode('Floats', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        const screen = this;
         this.heritage = new HeritagePanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
             onRestarted: () => this.onRestarted(),
             save: this.save,
+            get dialogs() {
+                return screen.dialogs;
+            },
         });
+        // Added last so dialogs cover everything, the heritage panel included.
+        this.dialogs = new Dialogs(this.root, this.m);
     }
 
     // Golden shaobing (J2): the body over a halo that spins and breathes.
@@ -360,30 +379,144 @@ export class MainScreen {
         for (const e of this.game.drainEvents()) this.onEvent(e);
         this.heritage.update();
         this.refreshTabs();
+        this.refreshGuide();
 
         if (this.toastTimer > 0) this.toastTimer -= dt;
         this.newsTimer += dt;
         if (this.toastTimer <= 0) {
             const next = this.toastQueue.shift();
             if (next !== undefined) this.showToast(next);
-            else if (this.newsTimer >= NEWS_ROTATE_SEC) this.showNews(this.rotatingNews());
+            else if (this.newsTimer >= NEWS_ROTATE_SEC) this.showNews(this.guideText ?? this.rotatingNews());
         }
         this.refresh(now);
     }
 
     showOfflineReport(r: OfflineReport): void {
         // A reload or a quick app switch is not "being away".
-        if (r.seconds >= OFFLINE_REPORT_MIN_SEC && r.coins > 0) {
-            this.toast(NEWS_EVENTS.offline(formatDuration(r.seconds), formatNumber(r.coins)), 'front');
+        if (r.seconds < OFFLINE_REPORT_MIN_SEC || r.coins <= 0) return;
+        const T = OFFLINE_TEXT;
+        let body = T.body(formatDuration(r.seconds), colored(formatNumber(r.coins), EFFECT_COLORS.next));
+        if (r.capped) body += `\n${T.capped(Math.round(r.seconds / 3600))}`;
+        const collect = { text: T.collect, primary: !Platform.rewardedAdAvailable(), onTap: () => this.afterOffline() };
+        const buttons = [collect];
+        if (Platform.rewardedAdAvailable()) {
+            buttons.push({
+                text: T.watchAd, primary: true, onTap: () => {
+                    Platform.showRewardedAd().then(ok => {
+                        if (ok) this.toast(T.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
+                        this.save();
+                    });
+                },
+            });
         }
+        this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
+    }
+
+    // Back from offline: point at something worth buying now (gameplay.md 11.1).
+    private afterOffline(): void {
+        const goal = currentGoal(this.game.state);
+        if (goal && levelCost(this.game.state, goal.target) <= this.game.state.run.coins) this.toast(OFFLINE_TEXT.canAfford(goal.text), 'now');
     }
 
     private onEvent(e: GameEvent): void {
         if (e.type === 'rankUp') this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name));
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit));
-        else if (e.type === 'tycoon') this.toast(NEWS_EVENTS.tycoon);
+        else if (e.type === 'tycoon') this.showTycoon();
         else if (e.type === 'goldenSpawn') this.spawnGolden();
         else if (e.type === 'goldenMissed') this.hideGolden();
+        else if (e.type === 'achievement') {
+            const a = ACHIEVEMENTS.find(x => x.id === e.id);
+            if (a) this.toast(ACHIEVEMENT_TEXT.unlocked(a.name, a.desc));
+        } else if (e.type === 'choice') this.showChoice(e.choice);
+        else if (e.type === 'buffEnded') this.onBuffEnded(e.buff);
+    }
+
+    private showTycoon(): void {
+        const T = TYCOON_TEXT;
+        const pct = Math.round((TYCOON_REWARD.globalMult - 1) * 100);
+        const body = `${T.body}\n\n${colored(T.rewards(pct), EFFECT_COLORS.next)}\n\n${T.next}`;
+        this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.tycoon, buttons: [{ text: T.ok, primary: true }] });
+        this.flashSparks();
+        Platform.vibrateShort();
+        // The post-tycoon item joins the list.
+        this.rowsKey = '';
+    }
+
+    private showChoice(choice: ChoiceId): void {
+        const now = Platform.now();
+        const answer = (a: 'accept' | 'decline') => () => {
+            const out = this.game.answerChoice(Platform.now(), a);
+            if (!out) return true;
+            const I = CHOICE_TEXT.influencer;
+            const P = CHOICE_TEXT.poach;
+            if (out.kind === 'cannotAfford') {
+                this.toast(P.cannotAfford(formatNumber(out.cost)), 'now');
+                return false;
+            }
+            if (out.kind === 'shoot') this.toast(I.shooting(out.seconds), 'now');
+            else if (out.kind === 'declined') this.toast(I.declined, 'now');
+            else if (out.kind === 'kept') this.toast(P.kept, 'now');
+            else this.toast(P.letGo(formatNumber(out.refund), out.seconds), 'now');
+            this.save();
+            return true;
+        };
+        if (choice === 'influencer') {
+            const T = CHOICE_TEXT.influencer;
+            this.dialogs.show({
+                title: T.title, body: T.body(CHOICE.influencer.pauseSec), bodyHeight: DIALOG_FRAME.bodyHeights.influencer,
+                buttons: [{ text: T.decline, onTap: answer('decline') }, { text: T.accept, primary: true, onTap: answer('accept') }],
+            });
+        } else {
+            const T = CHOICE_TEXT.poach;
+            const cost = formatNumber(this.game.poachKeepCost(now));
+            this.dialogs.show({
+                title: T.title, body: T.body(cost, CHOICE.poach.cutSec), bodyHeight: DIALOG_FRAME.bodyHeights.poach,
+                buttons: [{ text: T.decline, onTap: answer('decline') }, { text: T.accept(cost), primary: true, onTap: answer('accept') }],
+            });
+        }
+    }
+
+    private onBuffEnded(b: Buff): void {
+        if (b.kind === 'paused') {
+            const I = CHOICE_TEXT.influencer;
+            this.toast(b.then ? I.boom(b.then.mult, b.then.seconds) : I.flop, 'now');
+        } else if (b.kind === 'staffCut') this.toast(CHOICE_TEXT.poach.cutEnded);
+    }
+
+    // ---- First-session guide ----
+
+    private guideFor(step: TutorialStep): { text: string; node: Node | null } {
+        if (step.kind === 'tap') return { text: TUTORIAL_TEXT.tap, node: this.shaobing };
+        const target = step.target;
+        const tab = target === 'tap' ? 0 : PANEL_TABS.indexOf(itemDef(target).line === 'tool' ? 'tools' : 'staff');
+        const text = target === 'tap' ? TUTORIAL_TEXT.upgrade : TUTORIAL_TEXT.hire(itemDef(target).name);
+        if (this.heritage.isOpen || tab !== this.tab) return { text, node: this.tabButtons[tab].node.parent };
+        const row = this.rows.find(r => r.target === step.target);
+        return { text, node: row ? row.button.node.parent : null };
+    }
+
+    // Shows the step's hint once in the news bar (and instead of rotating
+    // news while it lasts), and pulses what to tap next.
+    private refreshGuide(): void {
+        const step = tutorialStep(this.game.state);
+        const guide = step ? this.guideFor(step) : null;
+        // Rows are rebuilt when the list changes, so key on the node itself.
+        const key = step ? `${step.kind}|${guide!.node?.uuid ?? ''}` : '';
+        if (key === this.guideKey) return;
+        this.guideKey = key;
+        if (this.guideNode?.isValid) {
+            Tween.stopAllByTarget(this.guideNode);
+            this.guideNode.setScale(ONE);
+        }
+        this.guideNode = guide?.node ?? null;
+        const changedText = (guide?.text ?? null) !== this.guideText;
+        this.guideText = guide?.text ?? null;
+        if (guide && changedText && step!.kind !== 'tap') this.toast(guide.text, 'now');
+        if (this.guideNode) {
+            const up = new Vec3(1.06, 1.06, 1);
+            tween(this.guideNode).to(0.45, { scale: up }, { easing: 'sineInOut' }).to(0.45, { scale: ONE }, { easing: 'sineInOut' })
+                .union().repeatForever().start();
+        }
     }
 
     private spawnGolden(): void {

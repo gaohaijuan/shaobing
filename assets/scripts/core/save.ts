@@ -1,7 +1,7 @@
 import { ITEMS } from '../config/items';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
-import { GameState, newGame, SAVE_VERSION } from './state';
+import { BUFF_KINDS, GameState, newGame, SAVE_VERSION } from './state';
 
 // Serialization with defensive loading: a corrupted or partial save must
 // never crash the game or produce NaN balances.
@@ -58,9 +58,10 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
 
     if (Array.isArray(data.buffs)) {
         s.buffs = data.buffs.filter((b: any) =>
-            b && (b.kind === 'frenzy' || b.kind === 'livestream') && typeof b.mult === 'number' && typeof b.endsAt === 'number');
+            b && BUFF_KINDS.includes(b.kind) && typeof b.mult === 'number' && typeof b.endsAt === 'number');
     }
     s.goldenNextAt = num(data.goldenNextAt, s.goldenNextAt);
+    s.choiceInSec = num(data.choiceInSec, s.choiceInSec);
     // A save from the future (clock moved back) must not create negative gaps
     // later, but it also must not grant time: clamp to now.
     s.lastActiveAt = Math.min(num(data.lastActiveAt, now), now);

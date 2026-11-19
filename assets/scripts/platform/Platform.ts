@@ -1,4 +1,5 @@
 import { game, Game as CCGame, sys, view } from 'cc';
+import { ADS } from '../config/ads';
 import { MOCKUP } from '../config/mainLayout';
 import { computeSafeInsets, previewInsets, SafeInsets } from '../core/safeArea';
 
@@ -12,8 +13,35 @@ function isWeChat(): boolean {
     return sys.platform === sys.Platform.WECHAT_GAME && typeof wx !== 'undefined';
 }
 
+let rewardedAd: any = null;
+
 export const Platform = {
     isWeChat,
+
+    rewardedAdAvailable(): boolean {
+        return isWeChat() && ADS.rewardedUnitId !== '' && typeof wx.createRewardedVideoAd === 'function';
+    },
+
+    // Resolves true only when the player watched the ad to the end.
+    showRewardedAd(): Promise<boolean> {
+        if (!Platform.rewardedAdAvailable()) return Promise.resolve(false);
+        return new Promise(resolve => {
+            try {
+                rewardedAd = rewardedAd ?? wx.createRewardedVideoAd({ adUnitId: ADS.rewardedUnitId });
+                const onClose = (res: { isEnded?: boolean } | undefined) => {
+                    rewardedAd.offClose(onClose);
+                    resolve(!res || res.isEnded === true);
+                };
+                rewardedAd.onClose(onClose);
+                rewardedAd.show().catch(() => rewardedAd.load().then(() => rewardedAd.show()).catch(() => {
+                    rewardedAd.offClose(onClose);
+                    resolve(false);
+                }));
+            } catch {
+                resolve(false);
+            }
+        });
+    },
 
     now(): number {
         return Date.now();

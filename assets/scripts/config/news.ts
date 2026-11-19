@@ -56,4 +56,60 @@ export const HERITAGE_TEXT = {
     done: (n: number, pct: number) => `重新开张！带着${n}点秘方从头再来，全部产量+${pct}%`,
 };
 
+// First-session guidance (core/tutorial).
+export const TUTORIAL_TEXT = {
+    intro: '你有一口炉子，和一个不太现实的目标。',
+    tap: '点一下大烧饼，先卖出第一个烧饼。',
+    upgrade: '金币够了！点「升级」，让老板的手艺更熟练。',
+    hire: (name: string) => `钱够请人了！去「员工」请个${name}，松手也能卖饼。`,
+};
+
+export const ACHIEVEMENT_TEXT = {
+    unlocked: (name: string, desc: string) => `解锁成就「${name}」：${desc}`,
+};
+
+// Return-from-offline dialog (gameplay.md 11.1).
+export const OFFLINE_TEXT = {
+    title: '欢迎回来',
+    body: (duration: string, amount: string) => `你离开的${duration}里，\n店里卖出了 ${amount} 个烧饼。`,
+    capped: (hours: number) => `（离线最多按 ${hours} 小时结算）`,
+    collect: '收下',
+    watchAd: '看广告再领一份',
+    adBonus: (amount: string) => `广告看完了，又多卖出 ${amount} 个烧饼！`,
+    canAfford: (goal: string) => `钱够了：${goal}`,
+};
+
+// Choice events (decisions.md 8).
+export const CHOICE_TEXT = {
+    influencer: {
+        title: '网红探店',
+        body: (seconds: number) => `一位美食网红想来拍你的烧饼摊。\n拍摄时炉子要停 ${seconds} 秒，\n拍得好的话，顾客会排起长队。`,
+        accept: '欢迎来拍',
+        decline: '婉拒',
+        shooting: (seconds: number) => `网红开拍！炉子先停 ${seconds} 秒……`,
+        boom: (mult: number, seconds: number) => `视频爆了！顾客排起长队，全部产量×${mult}，持续 ${seconds} 秒！`,
+        flop: '视频没火。好在只耽误了半分钟。',
+        declined: '你婉拒了网红，继续安心烤饼。',
+    },
+    poach: {
+        title: '竞争对手挖师傅',
+        body: (cost: string, seconds: number) => `隔壁烧饼王想高薪挖走你的员工。\n花 ${cost} 金币可以留住他们；\n放人走的话，员工产量减半 ${Math.round(seconds / 60)} 分钟，对方会赔你一笔钱。`,
+        accept: (cost: string) => `加薪留人（${cost}）`,
+        decline: '放人走',
+        kept: '你给员工涨了工资，大家干劲十足。',
+        letGo: (refund: string, seconds: number) => `员工被挖走了一批，对方赔了 ${refund} 金币。${Math.round(seconds / 60)} 分钟后会招到新人。`,
+        cannotAfford: (cost: string) => `金币不够 ${cost}，留不住人。`,
+        cutEnded: '新员工到岗，员工产量恢复了。',
+    },
+};
+
+// Becoming world-richest (gameplay.md 10.2).
+export const TYCOON_TEXT = {
+    title: '世界首富',
+    body: '你成为了世界首富。\n记者问你有什么秘诀。\n你说：“趁热卖。”',
+    rewards: (pct: number) => `获得：金烧饼奖杯 · 称号「世界首富」 · 全部产量永久 +${pct}%`,
+    next: '地球的早餐市场，已经装不下你了。\n轨道烤炉已开放。',
+    ok: '继续经营',
+};
+
 export const NEWS_ROTATE_SEC = 8;

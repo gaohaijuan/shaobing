@@ -1,8 +1,8 @@
 import { BOND_MULT, BOND_TIERS, BONDS, BondDef, BREAKTHROUGH, ITEMS, ItemDef, ItemId, itemDef, LEVEL_GROWTH, STAFF, TAP, TOOLS } from '../config/items';
-import { HEAT, MORNING_RUSH, OFFLINE, PRESTIGE, RANKS } from '../config/balance';
+import { HEAT, MORNING_RUSH, OFFLINE, PRESTIGE, RANKS, TYCOON_REWARD } from '../config/balance';
 import { perkDef, PerkEffect } from '../config/perks';
 import { routeDef } from '../config/routes';
-import { GameState } from './state';
+import { Buff, GameState } from './state';
 
 // Pure production and price rules. Everything here derives from GameState;
 // nothing mutates it (previews mutate a copy of one field and restore it).
@@ -129,6 +129,7 @@ function modifiers(state: GameState): Mods {
         if (e.kind === 'global') mods.global *= e.mult;
         else if (e.kind === 'tap') mods.tap *= e.mult;
     }
+    if (state.perm.tycoonAt !== null) mods.global *= TYCOON_REWARD.globalMult;
     return mods;
 }
 
@@ -147,8 +148,15 @@ export function itemOutput(state: GameState, def: ItemDef, mods: Mods): number {
     return def.baseOut * level * breakthroughMult(level) * bondMult(state, def.id) * lineMult * mods.global;
 }
 
+function activeBuffMult(state: GameState, kind: Buff['kind'], now: number): number {
+    let m = 1;
+    for (const b of state.buffs) if (b.kind === kind && b.endsAt > now) m *= b.mult;
+    return m;
+}
+
 export function computeRates(state: GameState, ctx: RateContext): Rates {
     const mods = modifiers(state);
+    mods.staff *= activeBuffMult(state, 'staffCut', ctx.now);
     const perItem = {} as Record<ItemId, number>;
     let baseCps = 0;
     for (const def of ITEMS) {
@@ -157,16 +165,12 @@ export function computeRates(state: GameState, ctx: RateContext): Rates {
         baseCps += v;
     }
 
-    let online = 1;
-    let tapBuff = 1;
-    for (const buff of state.buffs) {
-        if (buff.endsAt <= ctx.now) continue;
-        if (buff.kind === 'frenzy') online *= buff.mult;
-        else if (buff.kind === 'livestream') tapBuff *= buff.mult;
-    }
+    let online = activeBuffMult(state, 'frenzy', ctx.now);
+    const tapBuff = activeBuffMult(state, 'livestream', ctx.now);
     const morningRush = isMorningRush(ctx.hour);
     if (morningRush) online *= MORNING_RUSH.mult;
-    const cps = baseCps * online;
+    // A paused shoot stops the ovens, not the owner's hands.
+    const cps = baseCps * online * activeBuffMult(state, 'paused', ctx.now);
 
     const L = state.run.tapLevel;
     const ownTap = TAP.basePerLevel * L * breakthroughMult(L) * mods.tap * mods.global;

@@ -1,3 +1,4 @@
+import { CHOICE } from '../config/balance';
 import { ITEMS, ItemId } from '../config/items';
 import { RouteId } from '../config/routes';
 
@@ -34,10 +35,17 @@ export interface PermanentState {
     lastRunEarned: number;
 }
 
+export type BuffKind = 'frenzy' | 'livestream' | 'paused' | 'staffCut';
+export const BUFF_KINDS: readonly BuffKind[] = ['frenzy', 'livestream', 'paused', 'staffCut'];
+
+// frenzy: all production x mult. livestream: taps x mult. paused: automatic
+// production x mult (0). staffCut: staff output x mult.
 export interface Buff {
-    kind: 'frenzy' | 'livestream';
+    kind: BuffKind;
     mult: number;
     endsAt: number;
+    // A paused shoot that ends in a rush (网红探店) starts a frenzy when it ends.
+    then?: { mult: number; seconds: number };
 }
 
 export interface GameState {
@@ -46,6 +54,8 @@ export interface GameState {
     perm: PermanentState;
     buffs: Buff[];
     goldenNextAt: number;
+    // Online time left before the next choice event, in seconds.
+    choiceInSec: number;
     // Time production was last credited, online or offline.
     lastActiveAt: number;
 }
@@ -83,6 +93,7 @@ export function newGame(now: number, firstGoldenAt: number): GameState {
         perm: newPermanent(),
         buffs: [],
         goldenNextAt: firstGoldenAt,
+        choiceInSec: CHOICE.firstSec,
         lastActiveAt: now,
     };
 }

@@ -60,3 +60,22 @@ export const RANKS: readonly { name: string; at: number }[] = [
     { name: '世界首富', at: 3e12 },
 ];
 export const TYCOON_AT = 3e12;
+
+// Reaching world-richest: a permanent production bonus players can feel.
+export const TYCOON_REWARD = { globalMult: 1.5 };
+
+// Choice events (抉择事件): an occasional news story the player must answer.
+// Timers count online play only; the first one waits for a little progress.
+export const CHOICE = {
+    firstSec: 600,
+    minIntervalSec: 600,
+    maxIntervalSec: 1200,
+    minRank: 1,
+    // 网红探店: automatic production stops for the shoot, then usually a big rush.
+    influencer: { pauseSec: 30, successChance: 0.8, rushMult: 7, rushSec: 45 },
+    // 竞争对手挖师傅: pay to keep the staff, or let them go for a while.
+    poach: { keepCostCpsSec: 120, cutMult: 0.5, cutSec: 300, refundCpsSec: 30 },
+};
+
+// Achievements are checked at most this often while playing.
+export const ACHIEVEMENT_CHECK_SEC = 1;
