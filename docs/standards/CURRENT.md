@@ -29,14 +29,14 @@
 | growth-art（新标签、16 个行图标、新行结构效果图） | Codex | 无（只出图） | 完成：选定 G2 + I1（用户授权 Claude 决定，2026-11-19） |
 | growth-slices（G2/I1 切图、版面测量） | Codex | growth-slices | 已合并（b7ad4ed）：19 张，142,539 字节；主包 3,586,076 字节 |
 | playtest-g2（G2/I1 接入验收） | Codex | qa-g2 | 已合并：25/25 行通过，主包 3,587,236 字节 |
-| heritage-art（传承界面、路线弹窗、金烧饼效果图） | Codex | 无（只出图） | 已派发 |
+| heritage-art（传承界面、路线弹窗、金烧饼效果图） | Codex | 无（只出图） | 完成：用户选 H3（秘方树列头改用 H1 的绿色）+ J2，R2 与列头颜色授权 Claude 决定（2026-11-19） |
+| heritage-slices（H3/R2/J2 切图、金色光圈、版面测量） | Codex | heritage-slices | 待派发 |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
 ## 待出图（现用占位代替）
-- 金烧饼（现用大烧饼缩小染金色）
 - 突破特效（现用光芒碎片代替）
-- 传承、图鉴界面
+- 图鉴界面
 
 ## 已知问题
 - 预览参数“刘海屏预留 + 16:9 矮屏”组合下新闻条会压住摊车顶篷；现实中无此机型，暂不处理。
@@ -52,3 +52,8 @@
 | 主界面（路边摊阶段），风格方向 B | art/approved/main-screen/M1.png（916×1717） | a501b52b2351affb17b38f18402a7d7403f82125e926a349a705e480005ae5b3 | 2026-11-18 |
 | 主界面 v1.2（新标签、新行结构、突破角标） | art/approved/growth/G2.png（Windows 原件 C:/work/evidence/growth-art-20261119-0432/） | eb6403899ac52d5fc0e0790c757f4db869e0a5fc6a4253f289ea040b6ecab601 | 2026-11-19（用户授权 Claude 选定） |
 | 行图标总览（老板、7 设备、8 员工） | art/approved/growth/I1.png | b272a45623f413a473153f78b7b57a4fa4ff614a42332fef6bbd8a720b3c3ada | 2026-11-19（用户授权 Claude 选定） |
+| 传承面板（秘方树列头颜色取 H1） | art/approved/heritage/H3.png | 8b46d453706fe499e11a78f2c3ec7cef892eb7d096540f245f7c139629abf52d | 2026-11-19（用户通过） |
+| 传承面板列头绿色参考（只取列头） | art/approved/heritage/H1.png | e0043f7c7342f3d5e0417a0a965154b3d755e4158ed7d375dec4cb9624da9b00 | 2026-11-19（用户指定） |
+| 重新开张路线弹窗 | art/approved/heritage/R2.png | c678f26c44b4fc9f16d6f80991c7393f07de4f5866b4a7e18cae08e2b01c788f | 2026-11-19（用户授权 Claude 选定） |
+| 金烧饼场景（需加金色光圈动画） | art/approved/heritage/J2.png | 0453ea49906a56f66889b06c365acc683a905c57f316607f51a09b608bdb841f | 2026-11-19（用户通过） |
+| 金烧饼独立素材 | art/approved/heritage/J2_sprite.png | b437c6e82a504da31d3e7cc39127718a48fc513b4def53be0c32501683b07b07 | 2026-11-19（用户通过） |
