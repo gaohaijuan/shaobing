@@ -110,6 +110,8 @@ export const Platform = {
             else if (typeof wx.vibrateShort === 'function') wx.vibrateShort({ type: kind === 'long' ? 'heavy' : kind });
             return;
         }
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(VIBRATION_MS[kind]);
+        // Browsers refuse (and log an error) until the page has been tapped.
+        const nav = typeof navigator !== 'undefined' ? navigator as Navigator & { userActivation?: { hasBeenActive: boolean } } : null;
+        if (nav && typeof nav.vibrate === 'function' && nav.userActivation?.hasBeenActive !== false) nav.vibrate(VIBRATION_MS[kind]);
     },
 };

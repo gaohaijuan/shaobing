@@ -7,7 +7,7 @@ import { DIALOG_FRAME, GOLDEN_FX, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '.
 import { itemDef, TAP } from '../config/items';
 import { BACKGROUND, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import {
-    ACHIEVEMENT_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
+    ACHIEVEMENT_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
 } from '../config/news';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
@@ -645,7 +645,7 @@ export class MainScreen {
             this.goalProgressLabel.string = '';
             return;
         }
-        this.goalText.string = `<b>${goal.text}</b>`;
+        this.goalText.string = `<b>${GOAL_LINE(goal.name, goal.atLevel, goal.mult)}</b>`;
         this.goalProgressLabel.string = goal.label;
         // The fill cannot be narrower than its rounded ends.
         const w = Math.round(track.w * goal.progress);

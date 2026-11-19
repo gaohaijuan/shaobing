@@ -123,6 +123,8 @@ export const ROW_TEXT = {
 
 export const GOAL_TITLE = '目标';
 export const GOAL_DONE = '生意越做越大，继续加油！';
+// The goal block is narrow: item name, then the breakthrough on its own line.
+export const GOAL_LINE = (name: string, level: number, mult: number) => `${name}\n升到Lv.${level} ×${mult}`;
 
 export const SETTINGS_TEXT = {
     title: '设置',
