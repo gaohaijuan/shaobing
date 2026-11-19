@@ -13,6 +13,9 @@ export const HERITAGE_SHEET = {
     // H3's gap from the news bar to the scroll, and from the panel to the tab bar.
     gapTop: 2.3,
     gapBottom: 5.5,
+    // On screens taller than the mock-up the panel and the tree grow by up
+    // to this much and the perk rows spread out, instead of leaving a gap.
+    maxStretch: 240,
     // Plate top to dialog bottom. Kept where R2 has it relative to the
     // screen centre, moved only as far as needed to stay inside the safe area.
     dialog: { x: 14.9, y: 330.1, w: 690.1, h: 696.4 },

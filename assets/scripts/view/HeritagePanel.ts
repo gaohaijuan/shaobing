@@ -113,10 +113,12 @@ export class HeritagePanel {
         const areaTop = top + HERITAGE_SHEET.gapTop;
         const area = bottom - HERITAGE_SHEET.gapBottom - areaTop;
         const scale = Math.min(1, area / box.h);
-        const sheet = addSheet(this.root, 'Sheet', box, box.x + box.w / 2, areaTop + area / 2, scale);
+        const extra = Math.min(HERITAGE_SHEET.maxStretch, Math.max(0, area - box.h));
+        const sheet = addSheet(this.root, 'Sheet', { ...box, h: box.h + extra }, box.x + box.w / 2, areaTop + area / 2, scale);
         const at = (r: LocalRect) => rel(r, box);
+        const grown = (r: LocalRect) => ({ ...at(r), h: r.h + extra });
 
-        addSprite(makeNode('Panel', sheet, at(L.panel)), S.panel);
+        addSprite(makeNode('Panel', sheet, grown(L.panel)), S.panel);
         addSprite(makeNode('Ribbon', sheet, at(L.ribbon)), S.ribbon);
         addSprite(makeNode('RibbonScroll', sheet, at(L.ribbonScroll)), S.scroll);
         addLabel(makeNode('Title', sheet, at(L.title)), HERITAGE_TEXT.title, T.title);
@@ -148,14 +150,16 @@ export class HeritagePanel {
         onTap(action, () => this.onAction());
 
         // Perk tree
-        addSprite(makeNode('Tree', sheet, at(L.tree)), S.tree);
-        L.treeDividers.forEach((r, i) => addSprite(makeNode(`TreeDivider${i}`, sheet, at(r)), S.divider));
+        addSprite(makeNode('Tree', sheet, grown(L.tree)), S.tree);
+        L.treeDividers.forEach((r, i) => addSprite(makeNode(`TreeDivider${i}`, sheet, grown(r)), S.divider));
         view.columns.forEach((col, i) => {
             const c = L.columns[i];
             addSprite(makeNode(`Chip${i}`, sheet, at(c.chip)), S.chip);
             addSprite(makeNode(`ChipIcon${i}`, sheet, at(c.icon)), S.columnIcons[i]);
             addLabel(makeNode(`ChipTitle${i}`, sheet, at(c.title)), col.title, T.column);
-            col.perks.forEach(p => this.addPerk(sheet, p, at));
+            // Extra height is shared by the gaps above each row and below the last.
+            const step = extra / (col.perks.length + 1);
+            col.perks.forEach((p, row) => this.addPerk(sheet, p, row, step, at));
         });
     }
 
@@ -168,10 +172,13 @@ export class HeritagePanel {
         lines.string = bold(`${items.slice(0, 2).join('、')}、\n${items.slice(2).join('、')}`);
     }
 
-    private addPerk(sheet: Node, p: PerkNode, at: (r: LocalRect) => Rect): void {
+    private addPerk(sheet: Node, p: PerkNode, row: number, step: number, place: (r: LocalRect) => Rect): void {
         const slot = PERK_SLOTS[p.id];
         if (!slot) return;
-        addSprite(makeNode(`Link_${p.id}`, sheet, at(slot.link)), HERITAGE_SPRITES.link);
+        const shift = step * (row + 1);
+        const at = (r: LocalRect) => ({ ...place(r), y: place(r).y + shift });
+        const link = place(slot.link);
+        addSprite(makeNode(`Link_${p.id}`, sheet, { ...link, y: link.y + shift - step, h: link.h + step }), HERITAGE_SPRITES.link);
         const node = makeNode(`Perk_${p.id}`, sheet, at(slot.node));
         const frame = addSprite(node, PERK_STATE_SPRITES.owned.node);
         const nodeRect = at(slot.node);
