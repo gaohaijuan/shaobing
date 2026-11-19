@@ -107,7 +107,7 @@ export const CHOICE_TEXT = {
 export const TYCOON_TEXT = {
     title: '世界首富',
     body: '你成为了世界首富。\n记者问你有什么秘诀。\n你说：“趁热卖。”',
-    rewards: (pct: number) => `获得：金烧饼奖杯 · 称号「世界首富」 · 全部产量永久 +${pct}%`,
+    rewards: (pct: number) => `获得：金烧饼奖杯 · 称号「世界首富」\n全部产量永久 +${pct}%`,
     next: '地球的早餐市场，已经装不下你了。\n轨道烤炉已开放。',
     ok: '继续经营',
 };
