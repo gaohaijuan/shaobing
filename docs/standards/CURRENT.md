@@ -39,12 +39,13 @@
 | v1.3 试玩反馈（去火候、手艺 5 技能、任务方块与加高升级行、待解锁剪影、网红改付费、经济公式重算、传承加强、传承面板重排） | Claude | master | 已完成（9f70537…）：68 项单测，含 balance.test.ts 自动检查经济与节奏目标（docs/design/economy.md）；Windows 构建与无头浏览器截图 0 报错。视觉、手感 NOT_RUN（待用户） |
 | street-scene（摊位居中、左侧设备、柜台后员工、右侧排队随产量增长、顾客买完离开的循环动画） | Claude | master | 已完成（6a78162、67525ec），74 项单测（含 scene.test.ts：摊位居中、队伍不被目标方块挡住）；Windows 构建与无头浏览器截图 0 报错。顾客与员工是占位图（剪影、行图标），背景仍是旧图（带烘焙的两个剪影和隔离墩），等 scene-art 通过后替换 |
 | craft-v1.4（长按降速并随手艺突破提速、主动技能火力全开含视频试用、新技能金牌一铲 / 饼香四溢 / 一气呵成） | Claude | master | 已完成（048ffb0…e1a35aa），84 项单测（craft.test.ts）；节奏：首次传承 43 分、首富第 5 天（目标 5–7）。Windows 实测：长按 Lv.60 四秒 6 下、火力全开自动连点、冷却弹窗与看视频试用正常，0 报错。浏览器版视频为模拟（config/ads.ts simulateInBrowser）。按钮与新技能图标是占位图；手感 NOT_RUN（待用户） |
-| scene-art（路边摊位新构图 S1–S3、后续阶段 T1 小店 / T2 酒楼 / T3 集团总部效果图） | Codex | 无（只出图） | Codex 额度用尽中断，未自检、未回报；Claude 取回最后一轮候选到 /tmp/scene-art_partial/（Windows 原件 C:/work/evidence/scene-art-20261120-023515/），待用户选定 |
+| scene-art（路边摊位新构图 S1–S3、后续阶段 T1 小店 / T2 酒楼 / T3 集团总部效果图） | Codex | 无（只出图） | 完成：用户 2026-11-20 按 Claude 推荐选 S3；T1–T3 只作后续阶段方向参考，未通过 |
+| scene-slices（S3 分层素材：无人背景、隔离墩、6 款顾客站立与走路、员工制作与打包、设备场景版、版面测量） | Codex | scene-slices | 已派单 2026-11-20 |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
 ## 待出图（现用占位代替）
-- 街景分层素材：无人背景、隔离墩前景、顾客（多款，站立与行走）、柜台后员工（制作、打包）、左侧设备场景版（等 scene-art 选定后切图）
+- 街景分层素材：无人背景、隔离墩前景、顾客（多款，站立与行走）、柜台后员工（制作、打包）、左侧设备场景版（S3 已选定，scene-slices 进行中）
 - 后续阶段场景：小店、酒楼、集团总部（放各自分包）
 - 突破特效（现用光芒碎片代替）
 - 图鉴界面
@@ -67,6 +68,7 @@
 | 范围 | 文件 | SHA256 | 通过日期 |
 |---|---|---|---|
 | 主界面（路边摊阶段），风格方向 B | art/approved/main-screen/M1.png（916×1717） | a501b52b2351affb17b38f18402a7d7403f82125e926a349a705e480005ae5b3 | 2026-11-18 |
+| 街景新构图（路边、摊位居中、左设备、右排队在隔离墩后、柜台后员工打包） | art/approved/scene/S3.png（941×1672，Windows 原件 C:/work/evidence/scene-art-20261120-023515/） | 2407175597f341bef2d970a659e37531a9e8a1c52f116c94935eb1632f03af2f | 2026-11-20（用户按 Claude 推荐选定） |
 | 主界面 v1.2（新标签、新行结构、突破角标） | art/approved/growth/G2.png（Windows 原件 C:/work/evidence/growth-art-20261119-0432/） | eb6403899ac52d5fc0e0790c757f4db869e0a5fc6a4253f289ea040b6ecab601 | 2026-11-19（用户授权 Claude 选定） |
 | 行图标总览（老板、7 设备、8 员工） | art/approved/growth/I1.png | b272a45623f413a473153f78b7b57a4fa4ff614a42332fef6bbd8a720b3c3ada | 2026-11-19（用户授权 Claude 选定） |
 | 传承面板（秘方树列头颜色取 H1） | art/approved/heritage/H3.png | 8b46d453706fe499e11a78f2c3ec7cef892eb7d096540f245f7c139629abf52d | 2026-11-19（用户通过） |
