@@ -83,7 +83,7 @@ function nextText(before: number, after: number, level: number): { text: string;
 // "now -> next" wording per skill, in the 12-character column.
 function skillTexts(def: SkillDef, value: number, next: number): { now: string; next: string } {
     const pct = (v: number) => `${+(v * 100).toFixed(2)}%`;
-    const num = (v: number) => `${+v.toFixed(4)}`;
+    const num = (v: number) => `${+v.toPrecision(3)}`;
     switch (def.id) {
         case 'double': return { now: `双饼几率 ${pct(value)}`, next: `升级后 ${pct(next)}` };
         case 'blaze': return { now: '', next: '' };

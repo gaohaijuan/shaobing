@@ -129,6 +129,7 @@ describe('new craft skills', () => {
         expect(blaze.now).toBe('连点19.5秒 5次/秒');
         expect(blaze.next).toBe('突破！6次/秒');
         expect(blaze.breakthrough).toBe(true);
+        expect(p.rows[9].next).toBe('学会后 0.00625秒产');
         for (const r of p.rows) expect(r.now.length + r.next.length).toBeLessThanOrEqual(26);
     });
 });
