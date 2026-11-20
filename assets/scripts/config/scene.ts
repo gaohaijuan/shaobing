@@ -1,12 +1,11 @@
 // Street scene between the news bar and the big shaobing (producer feedback,
-// 2026-11-20): the stall stands in the middle of the pavement, equipment on
-// its left so the scene is never empty, the queue on its right behind the
-// rope barrier, longer as the business grows. Customers buy and walk off,
-// staff work behind the stall.
+// 2026-11-20; approved art S3): the stall stands in the middle of the
+// pavement, equipment on its left so the scene is never empty, the queue on
+// its right behind the rope barrier, longer as the business grows. Customers
+// buy and walk off behind the stall, staff work at the counter.
 //
 // Positions are M1 design pixels, anchored to the bottom like the rest of the
-// scene (config/mainLayout). The sprites are placeholders until the scene art
-// (task scene-art) is approved.
+// scene (config/mainLayout), measured in docs/work-log/scene-slices/layout.json.
 import { ItemId } from './items';
 import { LayoutRect } from './mainLayout';
 
@@ -14,42 +13,71 @@ const B = (x: number, y: number, w: number, h: number): LayoutRect => ({ x, y, w
 
 export interface SceneProp {
     id: ItemId;
-    sprite: string;
+    // Frames played in turn; equipment has one.
+    sprites: string[];
     rect: LayoutRect;
 }
 
+export interface CustomerKind {
+    stand: string;
+    walk: string;
+    // Full sprite size, transparent margin included.
+    w: number;
+    h: number;
+}
+
+const customer = (kind: string, w: number, h: number): CustomerKind =>
+    ({ stand: `stage-stall/customer_${kind}_stand`, walk: `stage-stall/customer_${kind}_walk`, w, h });
+
 export const SCENE_LAYOUT = {
-    // Centred: (720 - 294) / 2.
-    stallCart: B(213, 279, 294, 227.9),
-    // Shown once owned, back row first so the front ones overlap them.
+    // Centred: 239 + 242 / 2 = 360.
+    stallCart: B(239, 318.4, 242, 187.6735),
+    // Rows of the cart texture (of its full height) drawn again in front of
+    // the staff: the awning, and the counter that hides them below the chest.
+    // Their hands work in front of the tray in between.
+    cartFront: [[0, 103], [196, 342]],
+    cartTextureH: 342,
+    // Shown once owned, back first so the front ones overlap them.
     tools: [
-        { id: 'mixer', sprite: 'icons/mixer', rect: B(112, 318, 92, 92) },
-        { id: 'doubleOven', sprite: 'icons/doubleOven', rect: B(6, 322, 104, 88) },
-        { id: 'oven', sprite: 'stage-stall/oven_small', rect: B(40, 380, 140, 124) },
+        { id: 'mixer', sprites: ['stage-stall/tool_mixer'], rect: B(-1.1667, 411.3333, 81.3333, 82) },
+        { id: 'doubleOven', sprites: ['stage-stall/tool_double_oven'], rect: B(136.1667, 389, 100.6667, 117.3333) },
+        { id: 'oven', sprites: ['stage-stall/oven_small'], rect: B(38, 423, 90, 79.6789) },
     ] as SceneProp[],
-    // Behind the stall's counter, which hides everything below the chest.
     staff: [
-        { id: 'apprentice', sprite: 'icons/apprentice', rect: B(262, 352, 78, 64) },
-        { id: 'master', sprite: 'icons/master', rect: B(380, 348, 82, 68) },
+        { id: 'apprentice', sprites: ['stage-stall/staff_apprentice_1', 'stage-stall/staff_apprentice_2'], rect: B(296.3333, 363.6667, 52, 68) },
+        { id: 'master', sprites: ['stage-stall/staff_master_1', 'stage-stall/staff_master_2'], rect: B(375.3333, 363.6667, 54.6667, 68) },
     ] as SceneProp[],
-    // Where a customer's feet are, front of the queue first: a row to the
-    // right of the stall, then a second row just behind it. Low enough that
-    // heads stay under the goal block on a 16:9 phone (tools/test/scene).
+    // In front of the whole queue.
+    rope: B(477.3, 492, 246, 59.3333),
+    // Where a customer's feet are, front of the queue first: a row behind the
+    // rope, then a second row behind that one. Low enough that heads stay
+    // under the goal block on a 16:9 phone (tools/test/scene).
     queue: [
-        { x: 546, y: 540 }, { x: 588, y: 540 }, { x: 630, y: 540 }, { x: 672, y: 540 },
-        { x: 567, y: 520 }, { x: 609, y: 520 }, { x: 651, y: 520 }, { x: 693, y: 520 },
+        { x: 503, y: 541 }, { x: 562, y: 541 }, { x: 621, y: 541 }, { x: 681, y: 541 },
+        { x: 529, y: 523 }, { x: 588, y: 523 }, { x: 648, y: 523 }, { x: 698, y: 523 },
     ],
-    // Queue slots from this one on are the deeper row.
+    // Queue slots from this one on are the deeper row, drawn smaller.
     farFrom: 4,
+    farScale: 0.82,
     // Customers walk in from beyond the right edge.
-    enter: { x: 780, y: 540 },
+    enter: { x: 774, y: 541 },
     // The counter where the front customer pays.
-    counter: { x: 500, y: 534 },
-    // Served customers walk off behind the stall towards the left.
-    exit: { x: 150, y: 432 },
-    person: { w: 54, h: 64 },
-    // The deeper queue row and the walk-off path look further away.
-    farScale: 0.9,
+    counter: { x: 487, y: 539 },
+    // Served customers step back behind the stall, then walk off to the left
+    // getting smaller.
+    leave: [{ x: 505, y: 503, scale: 0.7 }, { x: 184, y: 503, scale: 0.6 }],
+    customers: [
+        customer('office', 42, 96.6667),
+        customer('student', 40.6667, 96.6667),
+        customer('auntie', 45.3333, 96.6667),
+        customer('rider', 49.3333, 96.6667),
+        customer('granny', 46.6667, 96.6667),
+        customer('kid', 42, 76.6667),
+    ],
+    // Transparent margin under a customer's feet.
+    feetMargin: 3.3333,
+    // Tallest visible customer, for the layout check.
+    personMaxH: 90,
 };
 
 export const QUEUE = {
@@ -68,10 +96,17 @@ export const QUEUE = {
     paySec: 0.5,
     // A new customer joins at most this often.
     joinGapSec: 0.9,
-    // Little hop while walking.
+    // Walking: a little hop, and the stand / step frames swap every half hop.
     stepSec: 0.16,
     stepHeight: 3,
+    // Staff swap their two work frames this often.
+    staffFrameSec: 0.45,
 };
 
-// Staff and customers are drawn in this tint until they have their own art.
-export const PLACEHOLDER_PERSON = { sprite: 'ui/silhouette_master', tints: ['#5B4636', '#6B4F3A', '#4E3B30', '#7A5A44'] };
+// The scene's sprites besides the M1 ones, for preloading (config/slices).
+export const SCENE_FRAMES: readonly string[] = [
+    'stage-stall/scene_rope',
+    'stage-stall/tool_double_oven', 'stage-stall/tool_mixer',
+    ...SCENE_LAYOUT.staff.flatMap(p => p.sprites),
+    ...SCENE_LAYOUT.customers.flatMap(c => [c.stand, c.walk]),
+];

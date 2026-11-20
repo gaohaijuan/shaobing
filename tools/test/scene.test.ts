@@ -15,7 +15,13 @@ describe('street scene', () => {
     it('puts equipment left of the stall and the queue right of it', () => {
         const c = SCENE_LAYOUT.stallCart;
         for (const t of SCENE_LAYOUT.tools) expect(t.rect.x + t.rect.w / 2).toBeLessThan(c.x);
-        for (const q of SCENE_LAYOUT.queue) expect(q.x - SCENE_LAYOUT.person.w / 2).toBeGreaterThan(c.x + c.w - SCENE_LAYOUT.person.w);
+        for (const q of SCENE_LAYOUT.queue) expect(q.x).toBeGreaterThan(c.x + c.w);
+        // The rope runs in front of the whole queue.
+        const r = SCENE_LAYOUT.rope;
+        for (const q of SCENE_LAYOUT.queue) {
+            expect(q.x).toBeGreaterThan(r.x);
+            expect(q.x).toBeLessThan(r.x + r.w);
+        }
     });
 
     it('keeps the queue between the goal block and the big shaobing on real phone shapes', () => {
@@ -29,7 +35,7 @@ describe('street scene', () => {
             SCENE_LAYOUT.queue.forEach((q, i) => {
                 const feet = resolveRect({ x: q.x, y: q.y, w: 0, h: 0, anchor: 'bottom' }, m);
                 const scale = i >= SCENE_LAYOUT.farFrom ? SCENE_LAYOUT.farScale : 1;
-                expect(feet.y - SCENE_LAYOUT.person.h * scale).toBeGreaterThanOrEqual(goal.y + goal.h);
+                expect(feet.y - (SCENE_LAYOUT.personMaxH * scale + QUEUE.stepHeight)).toBeGreaterThanOrEqual(goal.y + goal.h);
                 expect(feet.y).toBeLessThan(shaobing.y + shaobing.h / 2);
             });
         }

@@ -2,6 +2,8 @@
 // TEXTURE_SCALE x their design size; borders are in texture pixels, taken
 // from docs/work-log/main-screen-slices/slices.md.
 
+import { SCENE_FRAMES } from './scene';
+
 export const TEXTURE_SCALE = 1.5;
 
 export interface SliceBorder {
@@ -72,6 +74,8 @@ export const FRAMES: readonly string[] = [
     'perks/ven_open', 'perks/ven_regulars', 'perks/ven_manual', 'perks/ven_reopen',
     'routes/takeout', 'routes/heritage', 'routes/export',
     'fx/golden', 'fx/golden_halo',
+    // Street scene (approved S3).
+    ...SCENE_FRAMES,
 ];
 
 // Row icons (approved I1); the oven keeps its M1 icon. Anything unmapped

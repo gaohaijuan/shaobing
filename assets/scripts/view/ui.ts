@@ -1,4 +1,4 @@
-import { Color, Label, LabelOutline, Node, resources, RichText, Sprite, SpriteFrame, UITransform, Vec3 } from 'cc';
+import { Color, Label, LabelOutline, Node, Rect as TextureRect, resources, RichText, Size, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
 import { SLICED, TEXTURE_SCALE } from '../config/slices';
 
 // Small helpers for building UI from code. Rectangles are top-left based in
@@ -49,6 +49,23 @@ export function loadFrames(paths: readonly string[]): Promise<string[]> {
 
 export function frame(path: string): SpriteFrame | null {
     return frames.get(path) ?? null;
+}
+
+// Texture pixel rows top..bottom of a loaded sprite, so a band of an image
+// can be drawn again in front of other nodes.
+export function bandFrame(path: string, top: number, bottom: number): SpriteFrame | null {
+    const base = frame(path);
+    if (!base) return null;
+    const r = base.rect;
+    const band = new SpriteFrame();
+    band.reset({
+        texture: base.texture,
+        rect: new TextureRect(r.x, r.y + top, r.width, bottom - top),
+        originalSize: new Size(r.width, bottom - top),
+        offset: new Vec2(0, 0),
+        isRotate: false,
+    });
+    return band;
 }
 
 export function makeNode(name: string, parent: Node, rect: Rect): Node {
