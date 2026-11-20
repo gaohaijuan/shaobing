@@ -40,7 +40,7 @@ export const BLAZE_TEXT = {
     trialStarted: (min: number) => `满级火力全开${min}分钟，开烤！`,
     ended: '火力全开结束，炉子歇一歇。',
     title: '火力全开',
-    learn: '在「手艺」里学会火力全开，就能自动连点一阵。',
+    learn: '在「手艺」里学会它，就能自动连点一阵。',
     cooling: (time: string) => `炉子还在降温，${time}后可以再开。`,
     trialOffer: (min: number) => `看一段视频，立刻体验${min}分钟满级火力全开。`,
     trialWait: (time: string) => `视频体验${time}后可以再看。`,
