@@ -21,9 +21,9 @@ export function serveInterval(cps: number, busy: boolean): number {
     return Math.max(QUEUE.serveSecMin, QUEUE.serveSecMax - QUEUE.serveSecPerDecade * decades(cps));
 }
 
-// Golden frenzy and a livestream rush draw a crowd.
+// Golden frenzy, a livestream rush and 火力全开 draw a crowd.
 export function sceneBusy(s: GameState, now: number): boolean {
-    return s.buffs.some(b => (b.kind === 'frenzy' || b.kind === 'livestream') && b.endsAt > now);
+    return s.buffs.some(b => (b.kind === 'frenzy' || b.kind === 'livestream' || b.kind === 'blaze') && b.endsAt > now);
 }
 
 // Equipment and staff the player owns, in drawing order.

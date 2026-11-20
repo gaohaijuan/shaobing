@@ -20,12 +20,14 @@ export const Platform = {
     isWeChat,
 
     rewardedAdAvailable(): boolean {
-        return isWeChat() && ADS.rewardedUnitId !== '' && typeof wx.createRewardedVideoAd === 'function';
+        if (!isWeChat()) return ADS.simulateInBrowser;
+        return ADS.rewardedUnitId !== '' && typeof wx.createRewardedVideoAd === 'function';
     },
 
     // Resolves true only when the player watched the ad to the end.
     showRewardedAd(): Promise<boolean> {
         if (!Platform.rewardedAdAvailable()) return Promise.resolve(false);
+        if (!isWeChat()) return new Promise(resolve => setTimeout(() => resolve(true), ADS.simulatedAdMs));
         return new Promise(resolve => {
             try {
                 rewardedAd = rewardedAd ?? wx.createRewardedVideoAd({ adUnitId: ADS.rewardedUnitId });

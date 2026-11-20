@@ -2,18 +2,18 @@ import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacit
 import { ADS } from '../config/ads';
 import { ACHIEVEMENTS } from '../config/achievements';
 import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
-import { isSkillId, skillDef, SKILL_ICON } from '../config/craft';
+import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { DIALOG_FRAME, GOLDEN_FX, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
-import { BACKGROUND, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BACKGROUND, BLAZE_DIM, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import {
-    ACHIEVEMENT_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
+    ACHIEVEMENT_TEXT, BLAZE_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
 } from '../config/news';
 import { SCENE_LAYOUT } from '../config/scene';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
-import { formatDuration, formatNumber } from '../core/format';
-import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport } from '../core/game';
+import { formatClock, formatDuration, formatNumber } from '../core/format';
+import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { currentGoal } from '../core/goal';
 import { resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab } from '../core/panel';
@@ -70,6 +70,10 @@ export class MainScreen {
     private rankLabel!: Label;
     private newsLabel!: Label;
     private scene!: StallScene;
+    private blazeButton!: Node;
+    private blazeHalo!: Node;
+    private blazeLabel!: Label;
+    private blazeShown = '';
     private frameDt = 0;
     private shaobing!: Node;
     private goalText!: RichText;
@@ -152,6 +156,7 @@ export class MainScreen {
         this.shaobing.on(Node.EventType.TOUCH_START, () => this.onPress());
         this.shaobing.on(Node.EventType.TOUCH_END, () => this.onRelease());
         this.shaobing.on(Node.EventType.TOUCH_CANCEL, () => this.onRelease());
+        this.buildBlaze();
 
         // HUD
         addSprite(makeNode('PillCoin', this.root, this.at(L.pillCoin)), 'ui/pill_coin');
@@ -273,17 +278,96 @@ export class MainScreen {
     private onRelease(): void {
         this.pressAt = null;
         this.holding = false;
+        this.game.endHold();
     }
 
     private doTap(now: number): void {
-        const r = this.game.tap(now);
+        this.showTap(this.game.tap(now), false);
+    }
+
+    // Float, sound and squish for a tap; automatic taps (holding, 火力全开)
+    // squish the shaobing themselves.
+    private showTap(r: TapResult, auto: boolean): void {
         const combo = r.combo >= COMBO_SHOWN_FROM ? ` ${NEWS_EVENTS.combo(r.combo)}` : '';
-        this.spawnFloat(`+${formatNumber(r.gain)}${r.double ? ' ×2' : ''}${combo}`, r.double);
-        if (r.double) {
+        const lucky = r.crit ? ` ×${r.double ? 20 : 10}` : r.double ? ' ×2' : '';
+        this.spawnFloat(`+${formatNumber(r.gain - r.burst)}${lucky}${combo}`, r.double || r.crit);
+        if (r.burst > 0) this.spawnFloat(NEWS_EVENTS.burst(formatNumber(r.burst)), true);
+        // Automatic taps stay quiet: no vibration or sparks several times a second.
+        if (!auto && (r.double || r.crit || r.burst > 0)) {
             this.fx.on('double');
             this.flashSparks();
         } else this.fx.on('tap');
         if (r.calledGolden) this.toast(NEWS_EVENTS.goldenCalled, 'now');
+        if (auto) {
+            Tween.stopAllByTarget(this.shaobing);
+            this.shaobing.setScale(ONE);
+            tween(this.shaobing).to(0.04, { scale: new Vec3(0.96, 0.93, 1) }).to(0.06, { scale: ONE }).start();
+        }
+    }
+
+    // ---- 火力全开 ----
+
+    private buildBlaze(): void {
+        const L = MAIN_LAYOUT;
+        this.blazeHalo = makeNode('BlazeHalo', this.root, this.at(L.blazeHalo));
+        addSprite(this.blazeHalo, 'fx/golden_halo');
+        tween(this.blazeHalo).by(4, { angle: -360 }).repeatForever().start();
+        this.blazeButton = makeNode('BlazeButton', this.root, this.at(L.blazeButton));
+        addSprite(this.blazeButton, 'ui/node_buyable');
+        addSprite(makeNode('BlazeIcon', this.root, this.at(L.blazeIcon)), 'icons/tap');
+        this.blazeLabel = addLabel(makeNode('BlazeLabel', this.root, this.at(L.blazeLabel)), '', TEXT_STYLE.blaze);
+        onTap(this.blazeButton, () => this.onBlazeTap());
+    }
+
+    private refreshBlaze(now: number): void {
+        const st = this.game.blazeStatus(now);
+        const ready = st.level > 0 && st.runningSec === 0 && st.cooldownSec === 0;
+        const label = st.runningSec > 0 ? BLAZE_TEXT.running(Math.ceil(st.runningSec))
+            : st.level > 0 && st.cooldownSec > 0 ? formatClock(st.cooldownSec) : BLAZE_TEXT.name;
+        const key = `${st.visible}|${ready}|${st.runningSec > 0}|${label}`;
+        if (key === this.blazeShown) return;
+        this.blazeShown = key;
+        const icon = this.root.getChildByName('BlazeIcon')!;
+        for (const n of [this.blazeButton, icon, this.blazeLabel.node]) n.active = st.visible;
+        this.blazeHalo.active = st.visible && (ready || st.runningSec > 0);
+        const tint = hex(ready || st.runningSec > 0 ? '#FFFFFF' : BLAZE_DIM);
+        for (const n of [this.blazeButton, icon]) n.getComponentInChildren(Sprite)!.color = tint;
+        this.blazeLabel.string = label;
+    }
+
+    private onBlazeTap(): void {
+        const now = Platform.now();
+        const st = this.game.blazeStatus(now);
+        if (st.runningSec > 0) return;
+        if (this.game.castBlaze(now)) {
+            this.toast(BLAZE_TEXT.started, 'now');
+            this.fx.on('rush');
+            this.save();
+            return;
+        }
+        const T = BLAZE_TEXT;
+        const lines = [st.level > 0 ? T.cooling(formatClock(st.cooldownSec)) : T.learn];
+        const canTrial = Platform.rewardedAdAvailable() && st.trialCooldownSec === 0;
+        if (Platform.rewardedAdAvailable()) {
+            lines.push(canTrial ? T.trialOffer(BLAZE.trialSec / 60) : T.trialWait(formatClock(st.trialCooldownSec)));
+        }
+        const buttons = [{ text: T.ok, primary: !canTrial }];
+        if (canTrial) buttons.push({ text: T.watch, primary: true, onTap: () => this.watchBlazeTrial() } as typeof buttons[0]);
+        this.dialogs.show({ title: T.title, body: lines.join('\n\n'), bodyHeight: DIALOG_FRAME.bodyHeights.blaze, buttons });
+    }
+
+    private watchBlazeTrial(): void {
+        Platform.showRewardedAd().then(ok => {
+            if (!ok) {
+                this.toast(BLAZE_TEXT.adFailed, 'now');
+                return;
+            }
+            if (this.game.startBlazeTrial(Platform.now())) {
+                this.toast(BLAZE_TEXT.trialStarted(BLAZE.trialSec / 60), 'now');
+                this.fx.on('rush');
+                this.save();
+            }
+        });
     }
 
     private selectTab(i: number): void {
@@ -379,7 +463,7 @@ export class MainScreen {
         const now = Platform.now();
         this.frameDt = dt;
         if (this.pressAt !== null && !this.holding && now - this.pressAt >= HOLD_AFTER_MS) this.holding = true;
-        if (this.holding) this.game.hold(now, dt);
+        if (this.holding) for (const r of this.game.hold(now, dt)) this.showTap(r, true);
         if (this.repeatTarget !== null && now >= this.repeatAt) {
             if (this.dragged || this.upgrade(this.repeatTarget, 1) === 0) this.repeatTarget = null;
             this.repeatAt = now + REPEAT_EVERY_MS;
@@ -398,6 +482,7 @@ export class MainScreen {
             else if (this.newsTimer >= NEWS_ROTATE_SEC) this.showNews(this.guideText ?? this.rotatingNews());
         }
         this.refresh(now);
+        this.refreshBlaze(now);
     }
 
     showOfflineReport(r: OfflineReport): void {
@@ -445,6 +530,7 @@ export class MainScreen {
             this.fx.on('achievement');
         } else if (e.type === 'choice') this.showChoice(e.choice);
         else if (e.type === 'buffEnded') this.onBuffEnded(e.buff);
+        else if (e.type === 'autoTap') this.showTap(e.tap, true);
     }
 
     private showTycoon(): void {
@@ -499,6 +585,7 @@ export class MainScreen {
             this.toast(b.then ? I.boom(b.then.mult, b.then.seconds) : I.flop, 'now');
             if (b.then) this.fx.on('rush');
         } else if (b.kind === 'staffCut') this.toast(CHOICE_TEXT.poach.cutEnded);
+        else if (b.kind === 'blaze') this.toast(BLAZE_TEXT.ended);
     }
 
     // ---- Settings ----

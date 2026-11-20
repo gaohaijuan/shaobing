@@ -1,14 +1,14 @@
 import { ItemId } from '../config/items';
-import { ACHIEVEMENT_CHECK_SEC, CHOICE, GOLDEN, HOLD, TYCOON_AT } from '../config/balance';
-import { COMBO, isSkillId } from '../config/craft';
+import { ACHIEVEMENT_CHECK_SEC, CHOICE, GOLDEN, TYCOON_AT } from '../config/balance';
+import { AROMA, BLAZE, COMBO, CRIT, isSkillId, skillDef } from '../config/craft';
 import { STAFF } from '../config/items';
 import { perkDef } from '../config/perks';
 import { RouteId } from '../config/routes';
 import { newlyReached } from './achievements';
 import { unitOf } from './format';
 import {
-    computeRates, goldenDurationMult, goldenIntervalMult, levelCost, offlineTerms, tapTraits,
-    perkEffectsOf, prestigeOwed, rankIndex, Rates, Target,
+    blazeRate, blazeSeconds, computeRates, goldenDurationMult, goldenIntervalMult, holdTapsPerSec, isSkillVisible, levelCost,
+    offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, rankIndex, Rates, Target,
 } from './rules';
 import { Buff, GameState, newGame, newRun } from './state';
 
@@ -26,7 +26,9 @@ export type GameEvent =
     | { type: 'goldenMissed' }
     | { type: 'buffEnded'; buff: Buff }
     | { type: 'achievement'; id: string }
-    | { type: 'choice'; choice: ChoiceId };
+    | { type: 'choice'; choice: ChoiceId }
+    // 火力全开 tapped the shaobing.
+    | { type: 'autoTap'; tap: TapResult };
 
 export type ChoiceId = 'influencer' | 'poach';
 export type ChoiceAnswer = 'accept' | 'decline';
@@ -47,10 +49,27 @@ export interface TapResult {
     gain: number;
     // A lucky double tap (一铲双饼).
     double: boolean;
-    // Current combo steps (手速连击); 0 without the skill.
+    // A ten-fold tap (金牌一铲).
+    crit: boolean;
+    // Current combo steps (手速连击); 0 without the skill or for automatic taps.
     combo: number;
+    // Production paid by a combo that filled up (一气呵成), included in gain.
+    burst: number;
     // The tap called the golden shaobing (金手指).
     calledGolden: boolean;
+}
+
+// 火力全开 as the button shows it.
+export interface BlazeStatus {
+    // Craft is high enough to show the skill.
+    visible: boolean;
+    level: number;
+    // Seconds left while running, else 0.
+    runningSec: number;
+    // Seconds until it can be cast again (0 = ready, if learned).
+    cooldownSec: number;
+    // Seconds until the next video trial is allowed (0 = allowed).
+    trialCooldownSec: number;
 }
 
 export interface OfflineReport {
@@ -76,6 +95,9 @@ export class Game {
     private offlineBonusAvailable = 0;
     private achievementsAt = 0;
     private pendingChoice: ChoiceId | null = null;
+    // Fractions of a tap carried between frames, for holding and 火力全开.
+    private holdCarry = 0;
+    private blazeCarry = 0;
 
     constructor(opts: { state?: GameState; now: number; rng?: Rng; hourOf?: (now: number) => number }) {
         this.rng = opts.rng ?? mathRng;
@@ -124,6 +146,7 @@ export class Game {
             this.earn((r.cps + r.click * autoTaps) * dt / 1000);
         }
         this.state.lastActiveAt = now;
+        this.tickBlaze(now, dt / 1000);
 
         const kept: Buff[] = [];
         const ended: Buff[] = [];
@@ -239,25 +262,102 @@ export class Game {
         const t = tapTraits(this.state);
         this.combo = now - this.lastTapAt <= COMBO.windowMs ? Math.min(this.combo + 1, t.comboCap) : 0;
         this.lastTapAt = now;
+        const r = this.tapOnce(now, 1 + this.combo * COMBO.perStep);
+        r.combo = this.combo;
+        // 一气呵成: a full combo pays out and starts again.
+        if (t.burstPerStep > 0 && t.comboCap > 0 && this.combo >= t.comboCap) {
+            r.burst = this.rates(now).cps * t.burstPerStep * t.comboCap;
+            r.gain += r.burst;
+            this.earn(r.burst);
+            this.combo = 0;
+        }
+        return r;
+    }
+
+    // Long-press: taps at holdTapsPerSec, without combo (a combo needs rhythm).
+    hold(now: number, dtSec: number): TapResult[] {
+        this.holdCarry += holdTapsPerSec(this.state) * dtSec;
+        const out: TapResult[] = [];
+        while (this.holdCarry >= 1) {
+            this.holdCarry--;
+            out.push(this.tapOnce(now, 1));
+        }
+        return out;
+    }
+
+    endHold(): void {
+        this.holdCarry = 0;
+    }
+
+    // One tap worth `comboMult` x the click value, with lucky doubles and
+    // ten-fold taps, the golden call and 饼香四溢.
+    private tapOnce(now: number, comboMult: number): TapResult {
+        const t = tapTraits(this.state);
         const double = this.rng.next() < t.doubleChance;
-        const gain = this.rates(now).click * (1 + this.combo * COMBO.perStep) * (double ? 2 : 1);
+        const crit = t.critChance > 0 && this.rng.next() < t.critChance;
+        const gain = this.rates(now).click * comboMult * (double ? 2 : 1) * (crit ? CRIT.mult : 1);
         let calledGolden = false;
         if (this.goldenVisibleUntil === null && t.goldenCallChance > 0 && this.rng.next() < t.goldenCallChance) {
             this.state.goldenNextAt = Math.min(this.state.goldenNextAt, now);
             calledGolden = true;
         }
+        if (t.aromaSec > 0) {
+            for (const b of this.state.buffs) {
+                if ((b.kind !== 'frenzy' && b.kind !== 'livestream') || b.endsAt <= now) continue;
+                const add = Math.min(t.aromaSec, AROMA.maxExtendSec - (b.ext ?? 0));
+                if (add <= 0) continue;
+                b.endsAt += add * 1000;
+                b.ext = (b.ext ?? 0) + add;
+            }
+        }
         this.state.run.clicks++;
         this.state.perm.lifetimeClicks++;
         this.earn(gain);
-        return { gain, double, combo: this.combo, calledGolden };
+        return { gain, double, crit, combo: 0, burst: 0, calledGolden };
     }
 
-    // Long-press: steady taps at HOLD.tapsPerSec, lucky doubles on average,
-    // no combo (a combo needs rhythm).
-    hold(now: number, dtSec: number): number {
-        const gain = this.rates(now).click * HOLD.tapsPerSec * (1 + tapTraits(this.state).doubleChance) * dtSec;
-        this.earn(gain);
-        return gain;
+    // ---- 火力全开 ----
+
+    blazeStatus(now: number): BlazeStatus {
+        const buff = this.state.buffs.find(b => b.kind === 'blaze' && b.endsAt > now);
+        const sec = (t: number) => Math.max(0, (t - now) / 1000);
+        return {
+            visible: isSkillVisible(this.state, skillDef('blaze')),
+            level: this.state.run.skills.blaze,
+            runningSec: buff ? sec(buff.endsAt) : 0,
+            cooldownSec: sec(this.state.blaze.readyAt),
+            trialCooldownSec: sec(this.state.blaze.trialReadyAt),
+        };
+    }
+
+    castBlaze(now: number): boolean {
+        const st = this.blazeStatus(now);
+        if (st.level < 1 || st.runningSec > 0 || st.cooldownSec > 0) return false;
+        this.addBuff({ kind: 'blaze', mult: blazeRate(st.level), endsAt: now + blazeSeconds(st.level) * 1000 });
+        this.state.blaze.readyAt = now + BLAZE.cooldownSec * 1000;
+        return true;
+    }
+
+    // After a watched video: the top level for BLAZE.trialSec.
+    startBlazeTrial(now: number): boolean {
+        const st = this.blazeStatus(now);
+        if (!st.visible || st.runningSec > 0 || st.trialCooldownSec > 0) return false;
+        this.addBuff({ kind: 'blaze', mult: blazeRate(skillDef('blaze').maxLevel), endsAt: now + BLAZE.trialSec * 1000 });
+        this.state.blaze.trialReadyAt = now + BLAZE.trialCooldownSec * 1000;
+        return true;
+    }
+
+    private tickBlaze(now: number, dtSec: number): void {
+        const buff = this.state.buffs.find(b => b.kind === 'blaze' && b.endsAt > now);
+        if (!buff) {
+            this.blazeCarry = 0;
+            return;
+        }
+        this.blazeCarry += buff.mult * dtSec;
+        while (this.blazeCarry >= 1) {
+            this.blazeCarry--;
+            this.events.push({ type: 'autoTap', tap: this.tapOnce(now, 1) });
+        }
     }
 
     // ---- Purchases ----

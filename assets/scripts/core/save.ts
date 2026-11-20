@@ -64,6 +64,8 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     }
     s.goldenNextAt = num(data.goldenNextAt, s.goldenNextAt);
     s.choiceInSec = num(data.choiceInSec, s.choiceInSec);
+    s.blaze.readyAt = num(data.blaze?.readyAt, 0);
+    s.blaze.trialReadyAt = num(data.blaze?.trialReadyAt, 0);
     // A save from the future (clock moved back) must not create negative gaps
     // later, but it also must not grant time: clamp to now.
     s.lastActiveAt = Math.min(num(data.lastActiveAt, now), now);

@@ -2,7 +2,13 @@
 // Values are prototype targets checked by tools/sim; see docs/design/decisions.md.
 
 // Long-press: steady taps without lifting the finger.
-export const HOLD = { tapsPerSec: 3 };
+export const HOLD = {
+    // Holding the shaobing taps this often, faster with every craft
+    // breakthrough (producer feedback 2026-11-20: 3 per second was too fast).
+    baseTapsPerSec: 1,
+    perBreakthrough: 0.2,
+    maxTapsPerSec: 3,
+};
 
 export const GOLDEN = {
     firstSpawnSec: 200,

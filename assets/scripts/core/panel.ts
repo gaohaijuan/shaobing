@@ -1,9 +1,9 @@
-import { SKILLS, SkillDef } from '../config/craft';
+import { BLAZE, SKILLS, SkillDef } from '../config/craft';
 import { BONDS, BOND_TIERS, ItemDef, ItemId, STAFF, TAP, TOOLS } from '../config/items';
 import { formatNumber } from './format';
 import {
-    affordableLevels, bondTier, breakthroughCount, isItemVisible, isSkillVisible, levelCost, nextBreakthrough, previewRates,
-    RateContext, skillEffect, staffSteps, Target,
+    affordableLevels, blazeRate, blazeSeconds, bondTier, breakthroughCount, holdTapsPerSec, isItemVisible, isSkillVisible, levelCost,
+    nextBreakthrough, previewRates, RateContext, skillEffect, staffSteps, Target,
 } from './rules';
 import { GameState } from './state';
 
@@ -83,24 +83,47 @@ function nextText(before: number, after: number, level: number): { text: string;
 // "now -> next" wording per skill, in the 12-character column.
 function skillTexts(def: SkillDef, value: number, next: number): { now: string; next: string } {
     const pct = (v: number) => `${+(v * 100).toFixed(2)}%`;
+    const num = (v: number) => `${+v.toFixed(4)}`;
     switch (def.id) {
         case 'double': return { now: `双饼几率 ${pct(value)}`, next: `升级后 ${pct(next)}` };
+        case 'blaze': return { now: '', next: '' };
         case 'shout': return { now: `点击加秒产 ${pct(value)}`, next: `升级后 ${pct(next)}` };
+        case 'crit': return { now: `十倍几率 ${pct(value)}`, next: `升级后 ${pct(next)}` };
         case 'combo': return { now: `连击上限 ${value}段`, next: `升级后 ${next}段` };
         case 'helper': return { now: `每秒代点 ${value}次`, next: `升级后 ${next}次` };
         case 'lucky': return { now: `引金饼 ${pct(value)}`, next: `升级后 ${pct(next)}` };
+        case 'aroma': return { now: `每点续爆发${num(value)}秒`, next: `升级后 ${num(next)}秒` };
+        case 'burst': return { now: `满连每段${num(value)}秒产`, next: `升级后 ${num(next)}秒产` };
     }
+}
+
+// 火力全开: duration and rate now; the next level's duration, or its rate
+// breakthrough.
+function blazeTexts(level: number): { now: string; next: string; breakthrough: boolean } {
+    const now = level > 0 ? `连点${blazeSeconds(level)}秒 ${blazeRate(level)}次/秒` : `连点 ${blazeRate(1)}次/秒`;
+    const up = blazeRate(level + 1) > blazeRate(level) && level > 0;
+    if (up) return { now, next: `突破！${blazeRate(level + 1)}次/秒`, breakthrough: true };
+    return { now, next: `${level > 0 ? '升级后' : '学会后'} ${blazeSeconds(level + 1)}秒`, breakthrough: false };
+}
+
+// Craft's third line: the next production share, else the hold rate the
+// next breakthrough brings, else the next breakthrough.
+function craftExtra(state: GameState): string {
+    const level = state.run.tapLevel;
+    const nb = nextBreakthrough(level);
+    const share = TAP.cpsShareAt.find(s => s.level > level);
+    if (share && share.level <= nb.level + 25) return `Lv.${share.level}：点击加${Math.round(share.share * 100)}%秒产`;
+    const hold = holdTapsPerSec(state);
+    const next = holdTapsPerSec({ ...state, run: { ...state.run, tapLevel: nb.level } });
+    if (next > hold) return `Lv.${nb.level}长按${+next.toFixed(1)}下/秒`;
+    return `下次突破Lv.${nb.level} ×${nb.mult}`;
 }
 
 function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
     const level = state.run.tapLevel;
     const after = previewRates(state, ctx, 'tap', 1).click;
     const n = nextText(click, after, level);
-    const nb = nextBreakthrough(level);
-    const share = TAP.cpsShareAt.find(s => s.level > level);
-    const extra = share && share.level <= nb.level + 25
-        ? `Lv.${share.level}：点击加${Math.round(share.share * 100)}%秒产`
-        : `下次突破Lv.${nb.level} ×${nb.mult}`;
+    const extra = craftExtra(state);
     const cost = levelCost(state, 'tap', 1);
     const rows: PanelRow[] = [{
         target: 'tap', name: TAP.name, level,
@@ -115,12 +138,13 @@ function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
         }
         const lv = state.run.skills[def.id];
         const maxed = lv >= def.maxLevel;
-        const t = skillTexts(def, skillEffect(state, def.id), skillEffect(state, def.id, 1));
+        const t = def.id === 'blaze' ? blazeTexts(lv) : { ...skillTexts(def, skillEffect(state, def.id), skillEffect(state, def.id, 1)), breakthrough: false };
         const skillCost = levelCost(state, def.id, 1);
         rows.push({
             target: def.id, name: def.name, level: lv,
             now: t.now, next: maxed ? '已满级' : lv === 0 ? t.next.replace('升级后', '学会后') : t.next,
-            breakthrough: false, extra: def.desc, cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed,
+            breakthrough: t.breakthrough && !maxed, extra: def.id === 'blaze' ? `冷却${BLAZE.cooldownSec / 60}分钟 可看视频试用` : def.desc,
+            cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed,
         });
     }
     return { rows, locked };

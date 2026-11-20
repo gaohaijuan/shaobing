@@ -1,10 +1,12 @@
 // The owner's craft line (手艺): besides the craft level itself (config/items
 // TAP), skills unlock at craft levels and are levelled separately. They give
-// tapping its variety: lucky double taps, a share of shop production per tap,
-// rhythm combos, an apprentice who taps while you rest, and taps that call the
-// golden shaobing. Reset with the run like every other level.
+// tapping its variety: lucky double and ten-fold taps, an active burst of
+// automatic taps, a share of shop production per tap, rhythm combos that pay
+// out when full, an apprentice who taps while you rest, taps that call the
+// golden shaobing or keep its frenzy going. Reset with the run like every
+// other level.
 
-export type SkillId = 'double' | 'shout' | 'combo' | 'helper' | 'lucky';
+export type SkillId = 'double' | 'blaze' | 'shout' | 'crit' | 'combo' | 'helper' | 'lucky' | 'aroma' | 'burst';
 
 export interface SkillDef {
     id: SkillId;
@@ -22,15 +24,47 @@ export interface SkillDef {
 export const SKILLS: readonly SkillDef[] = [
     // Chance per tap that the tap pays twice.
     { id: 'double', name: '一铲双饼', desc: '运气好一铲出两张', unlockAt: 10, baseCost: 300, growth: 1.3, maxLevel: 20, per: 0.025 },
+    // Active: automatic taps for a while, then a cooldown (BLAZE below). Each
+    // level adds `per` seconds; rate breakthroughs at BLAZE.rates.
+    { id: 'blaze', name: '火力全开', desc: '点按钮自动连点一阵', unlockAt: 15, baseCost: 1000, growth: 1.3, maxLevel: 20, per: 1.5 },
     // Each tap also earns this share of per-second production.
     { id: 'shout', name: '招牌吆喝', desc: '每次点击多卖份秒产', unlockAt: 25, baseCost: 5000, growth: 1.3, maxLevel: 20, per: 0.005 },
+    // Chance per tap that the tap pays CRIT.mult times.
+    { id: 'crit', name: '金牌一铲', desc: '偶尔一铲顶十铲', unlockAt: 35, baseCost: 2e4, growth: 1.3, maxLevel: 20, per: 0.0025 },
     // Rhythm taps build a combo; this many more combo steps per level.
     { id: 'combo', name: '手速连击', desc: '连着快点越点越值', unlockAt: 50, baseCost: 1.5e5, growth: 1.32, maxLevel: 20, per: 2 },
     // Taps per second the apprentice makes while the game is open.
     { id: 'helper', name: '学徒代点', desc: '你歇着学徒替你点', unlockAt: 75, baseCost: 3e6, growth: 1.32, maxLevel: 20, per: 0.5 },
     // Chance per tap to call the golden shaobing early.
     { id: 'lucky', name: '金手指', desc: '点着点着金饼就来', unlockAt: 100, baseCost: 8e7, growth: 1.4, maxLevel: 10, per: 0.0006 },
+    // During a golden frenzy or a livestream, each tap adds this many seconds
+    // to it (at most AROMA.maxExtendSec per buff).
+    { id: 'aroma', name: '饼香四溢', desc: '爆发时点击能续时间', unlockAt: 125, baseCost: 4e9, growth: 1.4, maxLevel: 10, per: 0.005 },
+    // When a combo fills up it pays this many seconds of production per combo
+    // step, then starts again.
+    { id: 'burst', name: '一气呵成', desc: '连击打满爆一大笔', unlockAt: 150, baseCost: 1.5e11, growth: 1.4, maxLevel: 20, per: 0.00625 },
 ];
+
+// 火力全开: lasts baseSec at level 1 plus SkillDef.per per further level.
+// Its tap rate rises at the listed skill levels (breakthroughs). Watching a
+// video starts it at the top level for trialSec, at most every trialCooldownSec.
+export const BLAZE = {
+    baseSec: 15,
+    cooldownSec: 180,
+    rates: [
+        { level: 1, tapsPerSec: 5 },
+        { level: 5, tapsPerSec: 6 },
+        { level: 10, tapsPerSec: 7.5 },
+        { level: 15, tapsPerSec: 9 },
+        { level: 20, tapsPerSec: 10 },
+    ],
+    trialSec: 300,
+    trialCooldownSec: 1800,
+};
+
+export const CRIT = { mult: 10 };
+
+export const AROMA = { maxExtendSec: 30 };
 
 export const COMBO = {
     // Taps closer together than this keep the combo going.
@@ -42,10 +76,14 @@ export const COMBO = {
 // Icons until the craft skills get their own art (existing approved sprites).
 export const SKILL_ICON: Record<SkillId, string> = {
     double: 'perks/craft_hands',
+    blaze: 'icons/tap',
     shout: 'ui/icon_megaphone',
+    crit: 'perks/craft_luck',
     combo: 'perks/craft_zone',
     helper: 'icons/apprentice',
     lucky: 'perks/craft_long',
+    aroma: 'fx/steam',
+    burst: 'fx/spark',
 };
 
 const BY_ID = new Map(SKILLS.map(s => [s.id, s]));

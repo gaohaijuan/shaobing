@@ -1,6 +1,6 @@
 import { BOND_MULT, BOND_TIERS, BONDS, BondDef, BREAKTHROUGH, ECONOMY, ITEMS, ItemDef, ItemId, itemDef, STAFF, TAP, TOOLS } from '../config/items';
-import { MORNING_RUSH, OFFLINE, PRESTIGE, RANKS, TYCOON_REWARD } from '../config/balance';
-import { COMBO, isSkillId, SkillDef, skillDef, SkillId } from '../config/craft';
+import { HOLD, MORNING_RUSH, OFFLINE, PRESTIGE, RANKS, TYCOON_REWARD } from '../config/balance';
+import { BLAZE, COMBO, CRIT, isSkillId, SkillDef, skillDef, SkillId } from '../config/craft';
 import { perkDef, PerkEffect } from '../config/perks';
 import { routeDef } from '../config/routes';
 import { Buff, GameState } from './state';
@@ -235,27 +235,63 @@ export function skillEffect(state: GameState, id: SkillId, extraLevels = 0): num
 
 export interface TapTraits {
     doubleChance: number;
+    critChance: number;
     comboCap: number;
+    // Seconds of production paid per combo step when a combo fills (一气呵成).
+    burstPerStep: number;
     autoTapsPerSec: number;
     goldenCallChance: number;
+    // Seconds each tap adds to a running frenzy or livestream (饼香四溢).
+    aromaSec: number;
 }
 
 export function tapTraits(state: GameState): TapTraits {
     return {
         doubleChance: Math.min(1, skillEffect(state, 'double')),
+        critChance: Math.min(1, skillEffect(state, 'crit')),
         comboCap: skillEffect(state, 'combo'),
+        burstPerStep: skillEffect(state, 'burst'),
         autoTapsPerSec: skillEffect(state, 'helper'),
         goldenCallChance: skillEffect(state, 'lucky'),
+        aromaSec: skillEffect(state, 'aroma'),
     };
 }
 
+// Average value of one tap relative to the plain click value: lucky doubles
+// and ten-fold taps.
+export function luckFactor(t: TapTraits): number {
+    return (1 + t.doubleChance) * (1 + t.critChance * (CRIT.mult - 1));
+}
+
+// Holding the shaobing: taps per second, faster with each craft breakthrough.
+export function holdTapsPerSec(state: GameState): number {
+    return Math.min(HOLD.maxTapsPerSec, HOLD.baseTapsPerSec + HOLD.perBreakthrough * breakthroughCount(state.run.tapLevel));
+}
+
+// 火力全开 at a skill level: how long it lasts and how fast it taps.
+export function blazeSeconds(level: number): number {
+    return BLAZE.baseSec + skillDef('blaze').per * Math.max(0, level - 1);
+}
+
+export function blazeRate(level: number): number {
+    let rate = BLAZE.rates[0].tapsPerSec;
+    for (const r of BLAZE.rates) if (level >= r.level) rate = r.tapsPerSec;
+    return rate;
+}
+
 // Average income per second from tapping at a steady rhythm, including lucky
-// doubles, a held combo (rhythm players keep it near the cap) and the
-// apprentice's taps. Used by the simulator and the goal advisor.
+// taps, a held combo (rhythm players keep it near the cap) and its payout,
+// the apprentice's taps and 火力全开 cast whenever ready. Used by the
+// simulator and the goal advisor.
 export function tapIncomePerSec(state: GameState, rates: Rates, tapsPerSec: number): number {
     const t = tapTraits(state);
-    const combo = 1 + t.comboCap * COMBO.perStep;
-    return rates.click * ((tapsPerSec * combo + t.autoTapsPerSec) * (1 + t.doubleChance));
+    // With 一气呵成 the combo empties when it pays out, so it averages half full.
+    const combo = 1 + (t.burstPerStep > 0 ? t.comboCap / 2 : t.comboCap) * COMBO.perStep;
+    const blazeLevel = state.run.skills.blaze;
+    const blazeTaps = blazeLevel > 0 ? blazeRate(blazeLevel) * blazeSeconds(blazeLevel) / BLAZE.cooldownSec : 0;
+    // A full combo pays cap x burstPerStep seconds once every cap + 1 taps.
+    const burst = t.comboCap > 0 ? tapsPerSec * t.burstPerStep * t.comboCap / (t.comboCap + 1) * rates.cps : 0;
+    return rates.click * (tapsPerSec * combo + t.autoTapsPerSec + blazeTaps) * luckFactor(t) + burst;
 }
 
 // ---- Visibility ----

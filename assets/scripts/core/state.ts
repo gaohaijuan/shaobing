@@ -38,17 +38,20 @@ export interface PermanentState {
     lastRunEarned: number;
 }
 
-export type BuffKind = 'frenzy' | 'livestream' | 'shoot' | 'staffCut';
-export const BUFF_KINDS: readonly BuffKind[] = ['frenzy', 'livestream', 'shoot', 'staffCut'];
+export type BuffKind = 'frenzy' | 'livestream' | 'shoot' | 'staffCut' | 'blaze';
+export const BUFF_KINDS: readonly BuffKind[] = ['frenzy', 'livestream', 'shoot', 'staffCut', 'blaze'];
 
 // frenzy: all production x mult. livestream: taps x mult. shoot: an
 // influencer filming (no effect until it ends). staffCut: staff output x mult.
+// blaze: 火力全开, `mult` automatic taps per second.
 export interface Buff {
     kind: BuffKind;
     mult: number;
     endsAt: number;
     // A shoot that goes viral (网红探店) starts a frenzy when it ends.
     then?: { mult: number; seconds: number };
+    // Seconds added by 饼香四溢 so far.
+    ext?: number;
 }
 
 export interface GameState {
@@ -59,6 +62,9 @@ export interface GameState {
     goldenNextAt: number;
     // Online time left before the next choice event, in seconds.
     choiceInSec: number;
+    // 火力全开 cooldowns: when it can be cast again, and when the next video
+    // trial is allowed. Kept across restarts.
+    blaze: { readyAt: number; trialReadyAt: number };
     // Time production was last credited, online or offline.
     lastActiveAt: number;
 }
@@ -103,6 +109,7 @@ export function newGame(now: number, firstGoldenAt: number): GameState {
         buffs: [],
         goldenNextAt: firstGoldenAt,
         choiceInSec: CHOICE.firstSec,
+        blaze: { readyAt: 0, trialReadyAt: 0 },
         lastActiveAt: now,
     };
 }

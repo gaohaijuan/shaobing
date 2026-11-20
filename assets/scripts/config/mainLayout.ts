@@ -68,6 +68,13 @@ export const MAIN_LAYOUT = {
     goalFill: T(549, 406, 140, 22),
     goalLabel: T(548, 402, 142, 30),
 
+    // 火力全开 button on the left corner of the counter (placeholder art: a
+    // perk node frame and the craft icon).
+    blazeHalo: B(-24, 610, 168, 168),
+    blazeButton: B(12, 646, 96, 82),
+    blazeIcon: B(22, 652, 76, 66),
+    blazeLabel: B(0, 728, 120, 40),
+
     // Upgrade list viewport, from below the big shaobing to the tab bar;
     // rows are stacked inside it and scroll.
     list: B(11.8, 782, 696.4, 352.8),
@@ -124,7 +131,11 @@ export const TEXT_STYLE = {
     tab: { size: 30, color: '#552705', bold: true },
     float: { size: 60, color: '#FEE427', bold: true, outline: '#673000', outlineWidth: 4 },
     floatCrit: { size: 76, color: '#FFB300', bold: true, outline: '#673000', outlineWidth: 5 },
+    blaze: { size: 23, color: '#FFFFFF', bold: true, outline: '#673000', outlineWidth: 2.5 },
 };
+
+// 火力全开 button tint while it cannot be cast.
+export const BLAZE_DIM = '#8C8C8C';
 
 // Bottom tabs (growth system v1.2, approved G2).
 export const TABS = ['手艺', '设备', '员工', '传承'] as const;
