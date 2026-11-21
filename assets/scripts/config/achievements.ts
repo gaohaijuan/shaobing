@@ -48,7 +48,9 @@ export const ACHIEVEMENT_LIST_LAYOUT = {
     name: { x: 72, y: 4, w: 540, h: 30 },
     desc: { x: 72, y: 34, w: 540, h: 24 },
     bodyHeight: 590,
-    lockedTint: '#9A9A9A',
+    // Not reached yet: a greyed card with readable grey text.
+    lockedCard: '#CFC7BF',
+    lockedText: '#8C7B6B',
 };
 
 export const ACHIEVEMENT_LIST_STYLE = {

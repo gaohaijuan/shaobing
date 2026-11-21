@@ -709,9 +709,9 @@ export class MainScreen {
                     const name = addLabel(makeNode('Name', row, L.name), def.name, S.name, 'left');
                     const desc = addLabel(makeNode('Desc', row, L.desc), def.desc, S.desc, 'left');
                                     if (!done) {
-                        card.color = hex(L.lockedTint);
-                        name.color = hex(L.lockedTint);
-                        desc.color = hex(L.lockedTint);
+                        card.color = hex(L.lockedCard);
+                        name.color = hex(L.lockedText);
+                        desc.color = hex(L.lockedText);
                     }
                 });
             },
