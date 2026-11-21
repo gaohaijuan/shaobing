@@ -1,10 +1,12 @@
 import { ItemId } from '../config/items';
 import { ACHIEVEMENT_CHECK_SEC, CHOICE, GOLDEN, TYCOON_AT } from '../config/balance';
+import { SHAOBING_KINDS } from '../config/collection';
 import { AROMA, BLAZE, COMBO, CRIT, isSkillId, skillDef } from '../config/craft';
 import { STAFF } from '../config/items';
 import { perkDef } from '../config/perks';
 import { RouteId } from '../config/routes';
 import { newlyReached } from './achievements';
+import { kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
     blazeRate, blazeSeconds, computeRates, goldenDurationMult, goldenIntervalMult, holdTapsPerSec, isSkillVisible, levelCost,
@@ -22,6 +24,7 @@ export type GameEvent =
     | { type: 'rankUp'; rank: number }
     | { type: 'newUnit'; unit: string }
     | { type: 'tycoon' }
+    | { type: 'collected'; kind: string }
     | { type: 'goldenSpawn'; until: number }
     | { type: 'goldenMissed' }
     | { type: 'buffEnded'; buff: Buff }
@@ -132,6 +135,19 @@ export class Game {
             perm.tycoonAt = this.state.lastActiveAt;
             this.events.push({ type: 'tycoon' });
         }
+        for (const k of SHAOBING_KINDS) {
+            if (perm.collection.includes(k.id) || !kindUnlocked(k, perm)) continue;
+            perm.collection.push(k.id);
+            this.events.push({ type: 'collected', kind: k.id });
+        }
+    }
+
+    // Puts an unlocked kind on the big shaobing; looks only.
+    wear(kind: string): boolean {
+        const perm = this.state.perm;
+        if (!perm.collection.includes(kind) || perm.skin === kind) return false;
+        perm.skin = kind;
+        return true;
     }
 
     tick(now: number): void {

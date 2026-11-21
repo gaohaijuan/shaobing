@@ -2,6 +2,7 @@ import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacit
 import { ADS } from '../config/ads';
 import { ACHIEVEMENTS } from '../config/achievements';
 import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
+import { COLLECTION_LAYOUT, COLLECTION_STYLE, COLLECTION_TEXT } from '../config/collection';
 import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { DIALOG_FRAME, GOLDEN_FX, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
@@ -12,6 +13,7 @@ import {
 } from '../config/news';
 import { SCENE_LAYOUT } from '../config/scene';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
+import { collectionCards, kindById } from '../core/collection';
 import { formatClock, formatDuration, formatNumber } from '../core/format';
 import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { currentGoal } from '../core/goal';
@@ -76,6 +78,7 @@ export class MainScreen {
     private blazeShown = '';
     private frameDt = 0;
     private shaobing!: Node;
+    private shaobingSprite!: Sprite;
     private goalText!: RichText;
     private goalProgressLabel!: Label;
     private goalFill!: Node;
@@ -145,7 +148,8 @@ export class MainScreen {
         // Steam rises from behind the shaobing, so it is added first.
         L.steams.forEach((r, i) => this.addSteam(this.at(r), i));
         this.shaobing = makeNode('Shaobing', this.root, this.at(L.shaobing));
-        addSprite(this.shaobing, 'stage-stall/shaobing_main');
+        this.shaobingSprite = addSprite(this.shaobing, 'stage-stall/shaobing_main');
+        this.showKind();
         this.sparks = [L.sparkLeft, L.sparkRight].map((r, i) => {
             const n = makeNode(`Spark${i}`, this.root, this.at(r));
             addSprite(n, 'fx/spark');
@@ -166,8 +170,8 @@ export class MainScreen {
         this.rateLabel = addLabel(makeNode('Rate', this.root, this.at(L.rateText)), '', TEXT_STYLE.hud);
         const badge = makeNode('BadgeRank', this.root, this.at(L.badgeRank));
         addSprite(badge, 'ui/badge_rank');
-        // Settings open from the title badge until they get their own button art.
-        onTap(badge, () => this.openSettings());
+        // The title badge opens the collection, which also leads to the settings.
+        onTap(badge, () => this.openCollection());
         this.rankLabel = addLabel(makeNode('Rank', this.root, this.at(L.rankText)), '', TEXT_STYLE.rank);
 
         addSprite(makeNode('BarNews', this.root, this.at(L.barNews)), 'ui/bar_news');
@@ -519,6 +523,11 @@ export class MainScreen {
         }
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit));
         else if (e.type === 'tycoon') this.showTycoon();
+        else if (e.type === 'collected') {
+            const k = kindById(e.kind);
+            this.toast(COLLECTION_TEXT.unlocked(k.name, k.intro));
+            this.fx.on('achievement');
+        }
         else if (e.type === 'goldenSpawn') {
             this.spawnGolden();
             this.fx.on('goldenSpawn');
@@ -586,6 +595,53 @@ export class MainScreen {
             if (b.then) this.fx.on('rush');
         } else if (b.kind === 'staffCut') this.toast(CHOICE_TEXT.poach.cutEnded);
         else if (b.kind === 'blaze') this.toast(BLAZE_TEXT.ended);
+    }
+
+    // ---- Collection ----
+
+    private showKind(): void {
+        const k = kindById(this.game.state.perm.skin);
+        setSprite(this.shaobingSprite, k.sprite);
+        this.shaobingSprite.color = hex(k.tint);
+    }
+
+    private openCollection(): void {
+        const T = COLLECTION_TEXT;
+        const L = COLLECTION_LAYOUT;
+        const S = COLLECTION_STYLE;
+        const cards = collectionCards(this.game.state);
+        const owned = cards.filter(c => c.status !== 'locked').length;
+        this.dialogs.show({
+            title: T.title,
+            bodyHeight: L.bodyHeight,
+            content: (sheet, at) => {
+                addLabel(makeNode('Progress', sheet, at(L.progress)), T.progress(owned, cards.length), S.progress);
+                cards.forEach((c, i) => {
+                    const col = i % L.columns;
+                    const row = Math.floor(i / L.columns);
+                    const r = at({ ...L.card, x: L.card.x + col * (L.card.w + L.gapX), y: L.card.y + row * (L.card.h + L.gapY) });
+                    const card = makeNode(`Kind_${c.kind.id}`, sheet, r);
+                    addSprite(card, c.status === 'inUse' ? 'ui/card_route_selected' : 'ui/card_route');
+                    const img = addSprite(makeNode('Image', card, L.image), c.kind.sprite);
+                    img.color = hex(c.status === 'locked' ? L.lockedTint : c.kind.tint);
+                    addLabel(makeNode('Name', card, L.name), c.kind.name, S.name);
+                    addLabel(makeNode('Status', card, L.status), c.text, S[c.status]);
+                    if (c.status === 'wear') onTap(card, () => this.wearKind(c.kind.id));
+                });
+                addLabel(makeNode('Note', sheet, at(L.note)), T.note, S.note);
+            },
+            buttons: [{ text: T.settings, onTap: () => this.openSettings() }, { text: T.close, primary: true }],
+        });
+    }
+
+    private wearKind(id: string): void {
+        if (!this.game.wear(id)) return;
+        this.fx.on('buy');
+        this.showKind();
+        this.toast(COLLECTION_TEXT.worn(kindById(id).name), 'now');
+        // Rebuild the open dialog so the cards show the new state.
+        this.dialogs.close();
+        this.openCollection();
     }
 
     // ---- Settings ----
