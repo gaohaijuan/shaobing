@@ -48,6 +48,7 @@
 | street-row-art（临街商铺街景：摊位 R0-A/B、小店 R1、酒楼 R2、总部 R3 效果图） | Codex | 无（只出图） | 完成：Claude 选定 R0-A + R1–R3（老城骑楼） |
 | street-row-slices（四阶段背景、小店窗台、新版面测量） | Codex | street-row-slices | 已合并（65e0aa1）：bg_street 199,570 字节（主包 4,157,711），stage-shop 446,738，stage-global 231,790；木台以下差异 0 |
 | stage-view（按身价切换场景：路边小摊 / 隔壁烧饼王 = 摊位，早餐街大老板 = 小店，连锁餐饮大亨 = 酒楼，全球食品巨头及以上 = 总部） | Claude | master | 已完成（0e54f20、3897ec9）：背景走分包按需加载，小店员工在外卖窗口，付完钱的顾客走进店门；91 项单测；Windows 两种屏幕四阶段截图 0 报错。视觉 NOT_RUN（待用户） |
+| popup-fx-art（欢迎回来、抉择事件、世界首富、成就列表弹窗，突破特效 F1/F2，设置齿轮位置，效果图） | Codex | 无（只出图） | 已派单 2026-11-22 |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
