@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ACHIEVEMENT_LIST_LAYOUT, ACHIEVEMENTS } from '../../assets/scripts/config/achievements';
+import { achievementList } from '../../assets/scripts/core/achievements';
 import { CHOICE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../../assets/scripts/config/balance';
 import { Game, Rng } from '../../assets/scripts/core/game';
 import { tutorialStep } from '../../assets/scripts/core/tutorial';
@@ -192,5 +194,20 @@ describe('audio wiring', () => {
         const dir = resolve(__dirname, '../../assets/bundles/audio');
         const sounds = new Set([AUDIO.music, ...Object.values(FEEDBACK).flatMap(f => (f.sound ? [f.sound] : []))]);
         for (const s of sounds) expect(existsSync(`${dir}/${s}.mp3`), s).toBe(true);
+    });
+});
+
+describe('achievement list', () => {
+    it('lists every achievement in order with its state', () => {
+        const g = game();
+        g.state.perm.achievements = ['firstSale', 'heritage'];
+        const list = achievementList(g.state);
+        expect(list.map(a => a.def.id)).toEqual(ACHIEVEMENTS.map(a => a.id));
+        expect(list.filter(a => a.done).map(a => a.def.id)).toEqual(['firstSale', 'heritage']);
+    });
+
+    it('fits all rows in the dialog body', () => {
+        const L = ACHIEVEMENT_LIST_LAYOUT;
+        expect(L.row.y + (ACHIEVEMENTS.length - 1) * L.rowStep + L.row.h).toBeLessThanOrEqual(445.8 + L.bodyHeight);
     });
 });

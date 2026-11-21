@@ -1,7 +1,7 @@
 // 地方烧饼图鉴 (decisions.md §6): local shaobing kinds unlock as the business
 // grows (lifetime sales, like the ranks) and stay for good. A kind only
 // changes how the big shaobing looks, never production. Opened from the rank
-// badge (decisions.md v1.2); the dialog also leads to the settings.
+// badge (decisions.md v1.2); the dialog also leads to the achievements.
 //
 // Art: approved B2. The kinds live in the `collection` bundle (a WeChat
 // subpackage), loaded when first needed; the plain one is the big shaobing.
@@ -44,7 +44,6 @@ export const COLLECTION_TEXT = {
     note: '生意越做越大，就能解锁各地烧饼。换上后只改样子，不改产量。',
     unlocked: (name: string, intro: string) => `解锁图鉴「${name}」：${intro}`,
     worn: (name: string) => `大烧饼换成了${name}。`,
-    settings: '设置',
     close: '知道了',
 };
 

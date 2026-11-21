@@ -28,3 +28,31 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     { id: 'heritage', name: '祖传的是方法', desc: '完成第一次传承', check: { kind: 'prestigeCount', at: 1 } },
     { id: 'tycoon', name: '财经记者不敢相信', desc: '成为世界首富', check: { kind: 'tycoon' } },
 ];
+
+// Achievement list, opened from the collection dialog (placeholder look until
+// popup-fx-art is approved). Mock-up coordinates in the R2 dialog body.
+export const ACHIEVEMENT_LIST_TEXT = {
+    title: '成就',
+    progress: (done: number, total: number) => `已达成 ${done}/${total}`,
+    open: '成就',
+    ok: '知道了',
+};
+
+export const ACHIEVEMENT_LIST_LAYOUT = {
+    progress: { x: 45, y: 448, w: 630, h: 34 },
+    // First row; the rest follow every rowStep.
+    row: { x: 45, y: 488, w: 630, h: 62 },
+    rowStep: 68,
+    // Inside a row, relative to its top-left.
+    badge: { x: 14, y: 9, w: 44, h: 44 },
+    name: { x: 72, y: 4, w: 540, h: 30 },
+    desc: { x: 72, y: 34, w: 540, h: 24 },
+    bodyHeight: 590,
+    lockedTint: '#9A9A9A',
+};
+
+export const ACHIEVEMENT_LIST_STYLE = {
+    progress: { size: 24, color: '#552306', bold: true },
+    name: { size: 23, color: '#552306', bold: true },
+    desc: { size: 18, color: '#7A5A3A', bold: true },
+};
