@@ -11,12 +11,13 @@ import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
 } from '../config/news';
-import { SCENE_LAYOUT } from '../config/scene';
+import { SCENE_LAYOUT, SceneStage, STAGES } from '../config/scene';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
 import { collectionCards, kindById } from '../core/collection';
 import { formatClock, formatDuration, formatNumber } from '../core/format';
 import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { currentGoal } from '../core/goal';
+import { sceneStage, stageSprite } from '../core/scene';
 import { resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab } from '../core/panel';
 import { affordableLevels, currentLevel, levelCost, nextBreakthrough, rankIndex, Target, tapTraits } from '../core/rules';
@@ -78,6 +79,8 @@ export class MainScreen {
     private frameDt = 0;
     private shaobing!: Node;
     private shaobingSprite!: Sprite;
+    private background!: Sprite;
+    private stageWanted: SceneStage | null = null;
     private collectionLoad: Promise<void> | null = null;
     private goalText!: RichText;
     private goalProgressLabel!: Label;
@@ -140,10 +143,11 @@ export class MainScreen {
     private build(): void {
         const L = MAIN_LAYOUT;
         const bg = makeNode('Background', this.root, resolveRect({ x: 0, y: -BACKGROUND.mockupOffsetY, w: BACKGROUND.w, h: BACKGROUND.h, anchor: 'bottom' }, this.m));
-        addSprite(bg, 'stage-stall/bg_street');
+        this.background = addSprite(bg, STAGES[0].background);
 
         this.scene = new StallScene(this.root, this.m);
         this.scene.sync(this.game.state, false);
+        this.applyStage();
 
         // Steam rises from behind the shaobing, so it is added first.
         L.steams.forEach((r, i) => this.addSteam(this.at(r), i));
@@ -436,6 +440,7 @@ export class MainScreen {
 
     private onRestarted(): void {
         this.scene.sync(this.game.state, false);
+        this.applyStage();
         this.listOffset = 0;
         this.rowsKey = '';
     }
@@ -514,6 +519,7 @@ export class MainScreen {
         if (e.type === 'rankUp') {
             this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name));
             this.fx.on('rankUp');
+            this.applyStage();
         }
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit));
         else if (e.type === 'tycoon') this.showTycoon();
@@ -589,6 +595,36 @@ export class MainScreen {
             if (b.then) this.fx.on('rush');
         } else if (b.kind === 'staffCut') this.toast(CHOICE_TEXT.poach.cutEnded);
         else if (b.kind === 'blaze') this.toast(BLAZE_TEXT.ended);
+    }
+
+    // ---- Stage ----
+
+    // Moves the business into the building its sales have reached. A later
+    // stage's art is fetched from its subpackage first; the street stays if
+    // that fails.
+    private applyStage(): void {
+        const stage = sceneStage(this.game.state);
+        if (stage === this.stageWanted) return;
+        this.stageWanted = stage;
+        const show = () => {
+            if (this.stageWanted !== stage) return;
+            setSprite(this.background, stageSprite(stage, stage.background));
+            this.scene.setStage(stage);
+        };
+        if (!stage.bundle) {
+            show();
+            return;
+        }
+        const paths = [stage.background, ...(stage.window ? [stage.window.sill] : [])];
+        void loadBundleFrames(stage.bundle, paths).then(missing => {
+            if (missing.length === 0) {
+                show();
+                return;
+            }
+            console.warn(`MISSING_FRAMES ${missing.join(',')}`);
+            // Try again on the next rank-up or restart.
+            if (this.stageWanted === stage) this.stageWanted = null;
+        });
     }
 
     // ---- Collection ----
