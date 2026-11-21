@@ -1,7 +1,8 @@
-import { BlockInputEvents, Node, tween, UIOpacity } from 'cc';
+import { BlockInputEvents, Label, Node, Sprite, tween, UIOpacity } from 'cc';
 import { DIALOG_CONFIRM_SCALE, DIALOG_FRAME, DIALOG_LAYOUT, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE } from '../config/heritageLayout';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
+import { PageElement } from '../config/popupPages';
 import { ScreenMetrics } from '../core/layout';
 import { addLabel, addRichText, addSprite, hex, makeNode, ONE, onTap, Rect } from './ui';
 
@@ -51,10 +52,29 @@ export interface DialogSpec {
     buttons: DialogButton[];
 }
 
+// A popup drawn from measured art (config/popupPages): sprites and Label
+// slots at fixed mock-up positions, the whole page scaled down to fit.
+export interface PageSpec {
+    elements: readonly PageElement[];
+    texts: Record<string, string>;
+    // Element ids left out.
+    hide?: readonly string[];
+    // Moves an element by this much, in mock-up pixels.
+    shift?: Record<string, { x: number; y: number }>;
+    tint?: Record<string, string>;
+    // Tapping one of these sprites runs its handler, then closes the page
+    // unless the handler returns false.
+    taps: Record<string, () => boolean | void>;
+    // Animation once built, given the nodes by element id.
+    decorate?: (nodes: Map<string, Node>) => void;
+}
+
+type Spec = DialogSpec | PageSpec;
+
 export class Dialogs {
     private readonly root: Node;
     private current: Node | null = null;
-    private queue: DialogSpec[] = [];
+    private queue: Spec[] = [];
 
     constructor(parent: Node, private readonly m: ScreenMetrics, private readonly feedback: (id: FeedbackId) => void) {
         this.root = makeNode('Dialogs', parent, { x: 0, y: 0, w: 720, h: m.visibleHeight });
@@ -64,8 +84,13 @@ export class Dialogs {
         return this.current !== null;
     }
 
-    show(spec: DialogSpec): void {
+    show(spec: Spec): void {
         if (this.current) this.queue.push(spec);
+        else this.open(spec);
+    }
+
+    private open(spec: Spec): void {
+        if ('elements' in spec) this.buildPage(spec);
         else this.build(spec);
     }
 
@@ -73,7 +98,7 @@ export class Dialogs {
         this.current?.destroy();
         this.current = null;
         const next = this.queue.shift();
-        if (next) this.build(next);
+        if (next) this.open(next);
     }
 
     private build(spec: DialogSpec): void {
@@ -130,6 +155,63 @@ export class Dialogs {
                 this.close();
             });
         });
+
+        this.feedback('dialog');
+        overlay.setScale(0.9, 0.9, 1);
+        tween(overlay).to(0.12, { scale: ONE }).start();
+    }
+
+    private buildPage(spec: PageSpec): void {
+        const hidden = new Set(spec.hide ?? []);
+        const shown = spec.elements.filter(e => !hidden.has(e.id)).map(e => {
+            const d = spec.shift?.[e.id];
+            return d ? { ...e, rect: { ...e.rect, x: e.rect.x + d.x, y: e.rect.y + d.y } } : e;
+        });
+        const top = Math.min(...shown.map(e => e.rect.y));
+        const bottom = Math.max(...shown.map(e => e.rect.y + e.rect.h));
+        // The sheet spans the screen width, so art wider than the screen
+        // (the tycoon glow) keeps its place and just runs off the sides.
+        const box = { x: 0, y: top, w: 720, h: bottom - top };
+
+        const overlay = makeNode('Dialog', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        this.current = overlay;
+        addDim(overlay, { x: 0, y: -DIM.overscan, w: 720, h: this.m.visibleHeight + 2 * DIM.overscan });
+        const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
+        const scale = Math.min(1, usable / box.h);
+        const half = box.h * scale / 2;
+        const cy = Math.min(this.m.visibleHeight - this.m.safeBottom - half, Math.max(this.m.safeTop + half, this.m.visibleHeight / 2));
+        const sheet = addSheet(overlay, 'Sheet', box, 360, cy, scale);
+
+        const nodes = new Map<string, Node>();
+        for (const e of shown) {
+            const node = makeNode(e.id, sheet, rel(e.rect, box));
+            nodes.set(e.id, node);
+            const text = spec.texts[e.id];
+            if (e.kind === 'text') {
+                if (e.rich) addRichText(node, e.style, e.align).string = bold(text ?? '');
+                else addLabel(node, text ?? '', e.style, e.align);
+                continue;
+            }
+            const sprite = addSprite(node, e.sprite);
+            if (e.sliced) sprite.type = Sprite.Type.SLICED;
+            node.setScale(e.mirrorX ? -1 : 1, e.mirrorY ? -1 : 1, 1);
+            const tint = spec.tint?.[e.id];
+            if (tint) sprite.color = hex(tint);
+            const tap = spec.taps[e.id];
+            if (tap) onTap(node, () => {
+                if (overlay !== this.current) return;
+                this.feedback('button');
+                if (tap() === false) return;
+                this.close();
+            });
+        }
+        // Text tints, for greyed-out rows.
+        for (const [id, color] of Object.entries(spec.tint ?? {})) {
+            const n = nodes.get(id);
+            const label = n?.getComponent(Label);
+            if (label) label.color = hex(color);
+        }
+        spec.decorate?.(nodes);
 
         this.feedback('dialog');
         overlay.setScale(0.9, 0.9, 1);

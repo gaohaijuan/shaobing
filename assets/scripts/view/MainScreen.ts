@@ -1,6 +1,7 @@
 import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { ADS } from '../config/ads';
 import { ACHIEVEMENT_LIST_LAYOUT, ACHIEVEMENT_LIST_STYLE, ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
+import { POPUP_FX, POPUP_STYLE } from '../config/popups';
 import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
 import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_LAYOUT, COLLECTION_STYLE, COLLECTION_TEXT, LOCK_ICON, SHAOBING_KINDS } from '../config/collection';
 import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
@@ -11,6 +12,7 @@ import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
 } from '../config/news';
+import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES } from '../config/popupPages';
 import { SCENE_LAYOUT, SceneStage, STAGES } from '../config/scene';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
 import { achievementList } from '../core/achievements';
@@ -54,6 +56,7 @@ const BADGE_TEXT_ANGLE = 10;
 
 interface Row {
     target: Target;
+    node: Node;
     level: Label;
     badge: Node;
     effect: RichText;
@@ -82,6 +85,9 @@ export class MainScreen {
     private shaobingSprite!: Sprite;
     private background!: Sprite;
     private stageWanted: SceneStage | null = null;
+    // Popup art (a subpackage); until it is in, popups use the R2 frame.
+    private popupsLoad!: Promise<boolean>;
+    private popupsReady = false;
     private collectionLoad: Promise<void> | null = null;
     private goalText!: RichText;
     private goalProgressLabel!: Label;
@@ -145,6 +151,12 @@ export class MainScreen {
         const L = MAIN_LAYOUT;
         const bg = makeNode('Background', this.root, resolveRect({ x: 0, y: -BACKGROUND.mockupOffsetY, w: BACKGROUND.w, h: BACKGROUND.h, anchor: 'bottom' }, this.m));
         this.background = addSprite(bg, STAGES[0].background);
+
+        this.popupsLoad = loadBundleFrames(POPUP_BUNDLE, POPUP_FRAMES).then(missing => {
+            if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
+            this.popupsReady = missing.length === 0;
+            return this.popupsReady;
+        });
 
         this.scene = new StallScene(this.root, this.m);
         this.scene.sync(this.game.state, false);
@@ -414,6 +426,7 @@ export class MainScreen {
             const what = target === 'tap' ? '点击产量' : '产量';
             this.toast(`${name}突破到Lv.${before + n}！${what}×${mult}`, 'now');
             this.flashSparks();
+            this.showBreakthrough(target);
             this.fx.on('breakthrough');
         }
         return n;
@@ -498,20 +511,46 @@ export class MainScreen {
     showOfflineReport(r: OfflineReport): void {
         // A reload or a quick app switch is not "being away".
         if (r.seconds < OFFLINE_REPORT_MIN_SEC || r.coins <= 0) return;
+        // Wait for the popup art, which loads at start.
+        void this.popupsLoad.then(ready => (ready ? this.showWelcome(r) : this.showOfflineFallback(r)));
+    }
+
+    private watchOfflineAd(): void {
+        Platform.showRewardedAd().then(ok => {
+            if (ok) this.toast(OFFLINE_TEXT.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
+            this.save();
+        });
+    }
+
+    // Approved P1.
+    private showWelcome(r: OfflineReport): void {
+        const T = OFFLINE_TEXT;
+        const [away, sold] = T.body(formatDuration(r.seconds), formatNumber(r.coins)).split('\n');
+        const ad = Platform.rewardedAdAvailable();
+        // Without an ad the one button moves to the middle.
+        const button = POPUP_PAGES.welcome.find(e => e.id === 'button_welcome_collect')!.rect;
+        const centre = { x: 360 - (button.x + button.w / 2), y: 0 };
+        this.dialogs.show({
+            elements: POPUP_PAGES.welcome,
+            texts: { title: T.title, offlineDuration: away, offlineSales: sold, collect: T.collect, adCopy: T.watchAd },
+            hide: ad ? [] : ['button_welcome_ad', 'icon_ad', 'adCopy'],
+            shift: ad ? {} : { button_welcome_collect: centre, collect: centre },
+            taps: {
+                button_welcome_collect: () => this.afterOffline(),
+                button_welcome_ad: () => this.watchOfflineAd(),
+            },
+        });
+        if (r.capped) this.toast(T.capped(Math.round(r.seconds / 3600)));
+    }
+
+    private showOfflineFallback(r: OfflineReport): void {
         const T = OFFLINE_TEXT;
         let body = T.body(formatDuration(r.seconds), colored(formatNumber(r.coins), EFFECT_COLORS.next));
         if (r.capped) body += `\n${T.capped(Math.round(r.seconds / 3600))}`;
         const collect = { text: T.collect, primary: !Platform.rewardedAdAvailable(), onTap: () => this.afterOffline() };
         const buttons = [collect];
         if (Platform.rewardedAdAvailable()) {
-            buttons.push({
-                text: T.watchAd, primary: true, onTap: () => {
-                    Platform.showRewardedAd().then(ok => {
-                        if (ok) this.toast(T.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
-                        this.save();
-                    });
-                },
-            });
+            buttons.push({ text: T.watchAd, primary: true, onTap: () => this.watchOfflineAd() });
         }
         this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
     }
@@ -552,8 +591,19 @@ export class MainScreen {
     private showTycoon(): void {
         const T = TYCOON_TEXT;
         const pct = Math.round((TYCOON_REWARD.globalMult - 1) * 100);
-        const body = `${T.body}\n\n${colored(T.rewards(pct), EFFECT_COLORS.next)}\n\n${T.next}`;
-        this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.tycoon, buttons: [{ text: T.ok, primary: true }] });
+        if (this.popupsReady) {
+            const [n1, n2, n3] = T.body.split('\n');
+            const [reward, bonus] = T.rewards(pct).split('\n');
+            this.dialogs.show({
+                elements: POPUP_PAGES.tycoon,
+                texts: { title: T.title, narrative1: n1, narrative2: n2, narrative3: n3, reward, bonus, continue: T.ok },
+                taps: { button_tycoon: () => this.toast(T.next.replace('\n', ''), 'now') },
+                decorate: nodes => this.celebrate(nodes),
+            });
+        } else {
+            const body = `${T.body}\n\n${colored(T.rewards(pct), EFFECT_COLORS.next)}\n\n${T.next}`;
+            this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.tycoon, buttons: [{ text: T.ok, primary: true }] });
+        }
         this.flashSparks();
         this.fx.on('tycoon');
         // The post-tycoon item joins the list.
@@ -578,6 +628,20 @@ export class MainScreen {
             this.save();
             return true;
         };
+        if (this.popupsReady) {
+            const influencer = choice === 'influencer';
+            const T = influencer ? CHOICE_TEXT.influencer : CHOICE_TEXT.poach;
+            const price = formatNumber(influencer ? this.game.influencerFee(now) : this.game.poachKeepCost(now));
+            const sec = influencer ? CHOICE.influencer.shootSec : CHOICE.poach.cutSec;
+            const [intro, fee, consequence] = T.body(colored(price, POPUP_STYLE.price), sec).split('\n');
+            this.dialogs.show({
+                elements: POPUP_PAGES.news,
+                texts: { title: T.title, intro, fee, consequence, accept: T.accept(price), decline: T.decline },
+                hide: [influencer ? 'art_poach' : 'art_influencer'],
+                taps: { button_news_accept: answer('accept'), button_news_decline: answer('decline') },
+            });
+            return;
+        }
         if (choice === 'influencer') {
             const T = CHOICE_TEXT.influencer;
             const fee = formatNumber(this.game.influencerFee(now));
@@ -693,6 +757,33 @@ export class MainScreen {
     }
 
     private openAchievements(): void {
+        if (this.popupsReady) this.showAchievementsPage();
+        else this.showAchievementsFallback();
+    }
+
+    // Approved P4: reached ones keep their colour and get a tick.
+    private showAchievementsPage(): void {
+        const T = ACHIEVEMENT_LIST_TEXT;
+        const list = achievementList(this.game.state);
+        const texts: Record<string, string> = {
+            title: T.title, progress: T.progress(list.filter(a => a.done).length, list.length), confirm: T.ok,
+        };
+        const hide: string[] = [];
+        const tint: Record<string, string> = {};
+        for (const { def, done } of list) {
+            texts[`name_${def.id}`] = def.name;
+            texts[`desc_${def.id}`] = def.desc;
+            if (done) continue;
+            hide.push(`done_${def.id}`);
+            tint[`badge_${def.id}`] = POPUP_STYLE.lockedBadge;
+            tint[`row_${def.id}`] = POPUP_STYLE.lockedRow;
+            tint[`name_${def.id}`] = POPUP_STYLE.lockedText;
+            tint[`desc_${def.id}`] = POPUP_STYLE.lockedText;
+        }
+        this.dialogs.show({ elements: POPUP_PAGES.achievements, texts, hide, tint, taps: { button_achievements: () => undefined } });
+    }
+
+    private showAchievementsFallback(): void {
         const T = ACHIEVEMENT_LIST_TEXT;
         const L = ACHIEVEMENT_LIST_LAYOUT;
         const S = ACHIEVEMENT_LIST_STYLE;
@@ -958,7 +1049,7 @@ export class MainScreen {
             // G2 tilts the word 10 degrees counter-clockwise with the badge.
             badgeText.angle = BADGE_TEXT_ANGLE;
             badge.active = false;
-            this.rows.push({ target: r.target, level, badge, effect, cost, title, coin, button });
+            this.rows.push({ target: r.target, node, level, badge, effect, cost, title, coin, button });
         });
         if (panel.locked) {
             const node = makeNode('Row_locked', this.listContent, rowRect(panel.rows.length));
@@ -1014,6 +1105,81 @@ export class MainScreen {
     private showToast(text: string): void {
         this.showNews(text);
         this.toastTimer = TOAST_SEC;
+    }
+
+    // ---- Popup animation (approved P3, F1) ----
+
+    // Rays turn slowly, coins drop into place and bob, confetti keeps falling.
+    private celebrate(nodes: Map<string, Node>): void {
+        const rays = nodes.get('rays_tycoon');
+        if (rays) tween(rays).by(POPUP_FX.raysTurnSec, { angle: -360 }).repeatForever().start();
+        for (const [id, n] of nodes) {
+            if (!id.startsWith('fallCoin')) continue;
+            const at = n.position.clone();
+            n.setPosition(at.x, at.y + POPUP_FX.coinDrop);
+            tween(n).delay(Math.random() * 0.4).to(0.6, { position: at }, { easing: 'bounceOut' })
+                .call(() => tween(n).by(0.8, { position: new Vec3(0, 6, 0) }, { easing: 'sineInOut' }).by(0.8, { position: new Vec3(0, -6, 0) }, { easing: 'sineInOut' }).union().repeatForever().start())
+                .start();
+        }
+        const sheet = rays?.parent;
+        if (!sheet) return;
+        const w = sheet.getComponent(UITransform)!;
+        for (let i = 0; i < POPUP_FX.confetti; i++) {
+            const piece = makeNode('Confetti', sheet, { x: 0, y: 0, w: 22, h: 16 });
+            addSprite(piece, i % 2 ? 'popups/confetti_a' : 'popups/confetti_b');
+            const fall = () => {
+                const x = (Math.random() - 0.5) * w.width;
+                piece.setPosition(x, w.height / 2 + 20);
+                piece.angle = Math.random() * 360;
+                tween(piece).delay(Math.random() * 1.5)
+                    .to(POPUP_FX.confettiSec * (0.8 + Math.random() * 0.4), { position: new Vec3(x + (Math.random() - 0.5) * 120, -w.height / 2 - 20, 0), angle: piece.angle + 540 })
+                    .call(fall).start();
+            };
+            fall();
+        }
+    }
+
+    // Glow round the row that broke through, rays behind the big shaobing.
+    private showBreakthrough(target: Target): void {
+        if (!this.popupsReady) return;
+        const row = this.rows.find(r => r.target === target);
+        const layer = makeNode('Breakthrough', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        const fade = layer.addComponent(UIOpacity);
+        const place = (e: PageElement, ox: number, oy: number, parent: Node) => {
+            const n = makeNode(e.id, parent, { x: ox + e.rect.x, y: oy + e.rect.y, w: e.rect.w, h: e.rect.h });
+            if (e.kind === 'text') {
+                addLabel(n, POPUP_FX.breakthroughText, e.style, e.align);
+                return n;
+            }
+            const sprite = addSprite(n, e.sprite);
+            if (e.sliced) sprite.type = Sprite.Type.SLICED;
+            n.setScale(e.mirrorX ? -1 : 1, e.mirrorY ? -1 : 1, 1);
+            return n;
+        };
+        // Behind the big shaobing: square textures turned inside a squashed parent.
+        const bread = this.at(MAIN_LAYOUT.shaobing);
+        const back = makeNode('BreakthroughBack', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        back.setSiblingIndex(this.shaobing.getSiblingIndex());
+        const backFade = back.addComponent(UIOpacity);
+        BREAKTHROUGH_FX.bread.forEach((e, i) => {
+            const holder = makeNode(e.id, back, { x: bread.x + e.rect.x, y: bread.y + e.rect.y, w: e.rect.w, h: e.rect.h });
+            holder.setScale(1, e.rect.h / e.rect.w, 1);
+            const spin = makeNode('Spin', holder, { x: 0, y: (e.rect.h - e.rect.w) / 2, w: e.rect.w, h: e.rect.w });
+            if (e.kind === 'sprite') addSprite(spin, e.sprite);
+            tween(spin).by(POPUP_FX.breakthroughSec, { angle: i ? 90 : -90 }).start();
+        });
+        if (row) {
+            const card = row.node.getComponent(UITransform)!;
+            const p = this.root.getComponent(UITransform)!.convertToNodeSpaceAR(row.node.worldPosition);
+            const x = p.x + 360 - card.width / 2;
+            const y = this.m.visibleHeight / 2 - p.y - card.height / 2;
+            BREAKTHROUGH_FX.row.forEach(e => place(e, x, y, layer));
+        }
+        for (const f of [fade, backFade]) {
+            f.opacity = 0;
+            tween(f).to(0.15, { opacity: 255 }).delay(POPUP_FX.breakthroughSec).to(0.4, { opacity: 0 })
+                .call(() => f.node.destroy()).start();
+        }
     }
 
     private flashSparks(): void {

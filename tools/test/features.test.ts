@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync } from 'fs';
+import { BREAKTHROUGH_FX, POPUP_FRAMES, POPUP_PAGES } from '../../assets/scripts/config/popupPages';
 import { ACHIEVEMENT_LIST_LAYOUT, ACHIEVEMENTS } from '../../assets/scripts/config/achievements';
 import { achievementList } from '../../assets/scripts/core/achievements';
 import { CHOICE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../../assets/scripts/config/balance';
@@ -209,5 +211,22 @@ describe('achievement list', () => {
     it('fits all rows in the dialog body', () => {
         const L = ACHIEVEMENT_LIST_LAYOUT;
         expect(L.row.y + (ACHIEVEMENTS.length - 1) * L.rowStep + L.row.h).toBeLessThanOrEqual(445.8 + L.bodyHeight);
+    });
+});
+
+describe('popup art wiring', () => {
+    it('draws only sprites that exist in the popups bundle', () => {
+        const all = [...Object.values(POPUP_PAGES).flat(), ...BREAKTHROUGH_FX.row, ...BREAKTHROUGH_FX.bread];
+        for (const e of all) {
+            if (e.kind !== 'sprite') continue;
+            const name = e.sprite.replace(/^popups\//, '');
+            expect(POPUP_FRAMES).toContain(name);
+            expect(existsSync(`../../assets/bundles/popups/${name}.png`)).toBe(true);
+        }
+    });
+
+    it('has a name, line, badge, row and tick for every achievement', () => {
+        const ids = new Set(POPUP_PAGES.achievements.map(e => e.id));
+        for (const a of ACHIEVEMENTS) for (const k of ['name', 'desc', 'badge', 'row', 'done']) expect(ids.has(`${k}_${a.id}`)).toBe(true);
     });
 });
