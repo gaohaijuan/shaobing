@@ -45,7 +45,7 @@
 | craft-collection-art（9 个手艺图标、火力全开按钮三态、设置图标 A1/A2；图鉴面板 B1/B2） | Codex | 无（只出图） | 完成：用户授权 Claude 选定 A1 + B2（2026-11-21） |
 | craft-collection-slices（A1 图标与按钮切图进主包；6 种地方烧饼大图进新分包 collection） | Codex | craft-collection-slices | 已合并（efb5a1a）：主包 4,139,669 字节（+89,613），collection 分包 920,758 字节。Claude 接入（3b368b9）：9 个技能图标、火力全开按钮按状态换图、图鉴烧饼从分包按需加载、锁定卡加锁；Windows 两种屏幕实测 0 报错。设置齿轮图标已入库，暂未使用。视觉 NOT_RUN（待用户） |
 | stage-slices（T1–T3 阶段背景） | Codex | 无 | 已叫停（2026-11-21）：制作人要求背景改为临街商铺一排、我们是其中一间，摊位阶段也一样；T1–T3 只保留门面造型参考 |
-| street-row-art（临街商铺街景：摊位 R0-A/B、小店 R1、酒楼 R2、总部 R3 效果图） | Codex | 无（只出图） | 完成：Claude 选定 R0-A + R1–R3（老城骑楼）
+| street-row-art（临街商铺街景：摊位 R0-A/B、小店 R1、酒楼 R2、总部 R3 效果图） | Codex | 无（只出图） | 完成：Claude 选定 R0-A + R1–R3（老城骑楼） |
 | street-row-slices（四阶段背景、小店窗台、新版面测量） | Codex | street-row-slices | 已派单 2026-11-21 |
 | stage-view（按身价切换场景：摊位 → 小店 → 酒楼 → 总部，背景走分包） | Claude | stage-view | 代码完成（897cb62），91 项单测；门口、窗口坐标待新街景测量后填，未合并 |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
