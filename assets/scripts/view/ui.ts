@@ -1,4 +1,4 @@
-import { Color, Label, LabelOutline, Node, Rect as TextureRect, resources, RichText, Size, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
+import { assetManager, Color, Label, LabelOutline, Node, Rect as TextureRect, resources, RichText, Size, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
 import { SLICED, TEXTURE_SCALE } from '../config/slices';
 
 // Small helpers for building UI from code. Rectangles are top-left based in
@@ -45,6 +45,30 @@ export function loadFrames(paths: readonly string[]): Promise<string[]> {
             resolve(null);
         });
     }))).then(r => r.filter((p): p is string => p !== null));
+}
+
+// Sprites in an Asset Bundle (a WeChat subpackage), loaded on first use and
+// then looked up as `<bundle>/<path>`. Resolves with the ones that failed.
+export function loadBundleFrames(name: string, paths: readonly string[]): Promise<string[]> {
+    const keys = paths.map(p => `${name}/${p}`);
+    return new Promise(resolve => {
+        assetManager.loadBundle(name, (err, bundle) => {
+            if (err || !bundle) {
+                resolve(keys);
+                return;
+            }
+            Promise.all(paths.map((p, i) => new Promise<string | null>(done => {
+                bundle.load(`${p}/spriteFrame`, SpriteFrame, (e, sf) => {
+                    if (e || !sf) {
+                        done(keys[i]);
+                        return;
+                    }
+                    frames.set(keys[i], sf);
+                    done(null);
+                });
+            }))).then(r => resolve(r.filter((k): k is string => k !== null)));
+        });
+    });
 }
 
 export function frame(path: string): SpriteFrame | null {

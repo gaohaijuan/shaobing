@@ -2,11 +2,11 @@ import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacit
 import { ADS } from '../config/ads';
 import { ACHIEVEMENTS } from '../config/achievements';
 import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
-import { COLLECTION_LAYOUT, COLLECTION_STYLE, COLLECTION_TEXT } from '../config/collection';
-import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
+import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_LAYOUT, COLLECTION_STYLE, COLLECTION_TEXT, LOCK_ICON, SHAOBING_KINDS } from '../config/collection';
+import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { DIALOG_FRAME, GOLDEN_FX, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
-import { BACKGROUND, BLAZE_DIM, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BACKGROUND, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
@@ -26,7 +26,7 @@ import { Dialogs } from './Dialog';
 import { Feedback } from './Feedback';
 import { HeritagePanel } from './HeritagePanel';
 import { StallScene } from './StallScene';
-import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
+import { addLabel, addRichText, addSprite, colored, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
 
 // Taps shorter than this are single taps; longer presses start "hold to bake".
@@ -73,12 +73,12 @@ export class MainScreen {
     private newsLabel!: Label;
     private scene!: StallScene;
     private blazeButton!: Node;
-    private blazeHalo!: Node;
     private blazeLabel!: Label;
     private blazeShown = '';
     private frameDt = 0;
     private shaobing!: Node;
     private shaobingSprite!: Sprite;
+    private collectionLoad: Promise<void> | null = null;
     private goalText!: RichText;
     private goalProgressLabel!: Label;
     private goalFill!: Node;
@@ -313,12 +313,8 @@ export class MainScreen {
 
     private buildBlaze(): void {
         const L = MAIN_LAYOUT;
-        this.blazeHalo = makeNode('BlazeHalo', this.root, this.at(L.blazeHalo));
-        addSprite(this.blazeHalo, 'fx/golden_halo');
-        tween(this.blazeHalo).by(4, { angle: -360 }).repeatForever().start();
         this.blazeButton = makeNode('BlazeButton', this.root, this.at(L.blazeButton));
-        addSprite(this.blazeButton, 'ui/node_buyable');
-        addSprite(makeNode('BlazeIcon', this.root, this.at(L.blazeIcon)), 'icons/tap');
+        addSprite(this.blazeButton, BLAZE_BUTTON.cooldown);
         this.blazeLabel = addLabel(makeNode('BlazeLabel', this.root, this.at(L.blazeLabel)), '', TEXT_STYLE.blaze);
         onTap(this.blazeButton, () => this.onBlazeTap());
     }
@@ -331,11 +327,9 @@ export class MainScreen {
         const key = `${st.visible}|${ready}|${st.runningSec > 0}|${label}`;
         if (key === this.blazeShown) return;
         this.blazeShown = key;
-        const icon = this.root.getChildByName('BlazeIcon')!;
-        for (const n of [this.blazeButton, icon, this.blazeLabel.node]) n.active = st.visible;
-        this.blazeHalo.active = st.visible && (ready || st.runningSec > 0);
-        const tint = hex(ready || st.runningSec > 0 ? '#FFFFFF' : BLAZE_DIM);
-        for (const n of [this.blazeButton, icon]) n.getComponentInChildren(Sprite)!.color = tint;
+        for (const n of [this.blazeButton, this.blazeLabel.node]) n.active = st.visible;
+        const look = st.runningSec > 0 ? BLAZE_BUTTON.running : ready ? BLAZE_BUTTON.ready : BLAZE_BUTTON.cooldown;
+        setSprite(this.blazeButton.getComponentInChildren(Sprite)!, look);
         this.blazeLabel.string = label;
     }
 
@@ -599,13 +593,31 @@ export class MainScreen {
 
     // ---- Collection ----
 
+    // The kinds' art is in a subpackage, fetched the first time it is needed.
+    private loadCollection(): Promise<void> {
+        this.collectionLoad ??= loadBundleFrames(COLLECTION_BUNDLE, COLLECTION_FRAMES).then(missing => {
+            if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
+        });
+        return this.collectionLoad;
+    }
+
+    // A kind's picture, or the plain shaobing while (or if) it cannot load.
+    private kindSprite(id: string): string {
+        const k = kindById(id);
+        return frame(k.sprite) ? k.sprite : SHAOBING_KINDS[0].sprite;
+    }
+
     private showKind(): void {
-        const k = kindById(this.game.state.perm.skin);
-        setSprite(this.shaobingSprite, k.sprite);
-        this.shaobingSprite.color = hex(k.tint);
+        const skin = this.game.state.perm.skin;
+        setSprite(this.shaobingSprite, this.kindSprite(skin));
+        if (!frame(kindById(skin).sprite)) void this.loadCollection().then(() => setSprite(this.shaobingSprite, this.kindSprite(this.game.state.perm.skin)));
     }
 
     private openCollection(): void {
+        void this.loadCollection().then(() => this.showCollection());
+    }
+
+    private showCollection(): void {
         const T = COLLECTION_TEXT;
         const L = COLLECTION_LAYOUT;
         const S = COLLECTION_STYLE;
@@ -622,8 +634,11 @@ export class MainScreen {
                     const r = at({ ...L.card, x: L.card.x + col * (L.card.w + L.gapX), y: L.card.y + row * (L.card.h + L.gapY) });
                     const card = makeNode(`Kind_${c.kind.id}`, sheet, r);
                     addSprite(card, c.status === 'inUse' ? 'ui/card_route_selected' : 'ui/card_route');
-                    const img = addSprite(makeNode('Image', card, L.image), c.kind.sprite);
-                    img.color = hex(c.status === 'locked' ? L.lockedTint : c.kind.tint);
+                    const img = addSprite(makeNode('Image', card, L.image), this.kindSprite(c.kind.id));
+                    if (c.status === 'locked') {
+                        img.color = hex(L.lockedTint);
+                        addSprite(makeNode('Lock', card, L.lock), LOCK_ICON);
+                    }
                     addLabel(makeNode('Name', card, L.name), c.kind.name, S.name);
                     addLabel(makeNode('Status', card, L.status), c.text, S[c.status]);
                     if (c.status === 'wear') onTap(card, () => this.wearKind(c.kind.id));
@@ -641,7 +656,7 @@ export class MainScreen {
         this.toast(COLLECTION_TEXT.worn(kindById(id).name), 'now');
         // Rebuild the open dialog so the cards show the new state.
         this.dialogs.close();
-        this.openCollection();
+        this.showCollection();
     }
 
     // ---- Settings ----

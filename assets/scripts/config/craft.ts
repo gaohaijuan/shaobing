@@ -75,16 +75,20 @@ export const COMBO = {
 
 // Icons until the craft skills get their own art (existing approved sprites).
 export const SKILL_ICON: Record<SkillId, string> = {
-    double: 'perks/craft_hands',
-    blaze: 'icons/tap',
-    shout: 'ui/icon_megaphone',
-    crit: 'perks/craft_luck',
-    combo: 'perks/craft_zone',
-    helper: 'icons/apprentice',
-    lucky: 'perks/craft_long',
-    aroma: 'fx/steam',
-    burst: 'fx/spark',
+    double: 'craft/skill_double',
+    blaze: 'craft/skill_blaze',
+    shout: 'craft/skill_shout',
+    crit: 'craft/skill_crit',
+    combo: 'craft/skill_combo',
+    helper: 'craft/skill_helper',
+    lucky: 'craft/skill_lucky',
+    aroma: 'craft/skill_aroma',
+    burst: 'craft/skill_burst',
 };
+
+// 火力全开 button, one picture per state (approved A1); not learned yet
+// looks like cooling down.
+export const BLAZE_BUTTON = { ready: 'craft/blaze_ready', running: 'craft/blaze_running', cooldown: 'craft/blaze_cooldown' };
 
 const BY_ID = new Map(SKILLS.map(s => [s.id, s]));
 export function skillDef(id: SkillId): SkillDef {
