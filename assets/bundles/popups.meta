@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "7adb776f-76f3-4030-8737-3aa4dbe49a57",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "popups",
+    "priority": 1,
+    "bundleConfigID": "wechat-subpackage"
+  }
+}
