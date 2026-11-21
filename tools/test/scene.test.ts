@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { QUEUE, SCENE_LAYOUT } from '../../assets/scripts/config/scene';
+import { QUEUE, SCENE_LAYOUT, STAGES } from '../../assets/scripts/config/scene';
 import { MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
 import { resolveRect } from '../../assets/scripts/core/layout';
 import { previewInsets } from '../../assets/scripts/core/safeArea';
-import { queueTarget, sceneBusy, sceneProps, serveInterval } from '../../assets/scripts/core/scene';
+import { queueTarget, sceneBusy, sceneProps, sceneStage, serveInterval } from '../../assets/scripts/core/scene';
 import { Game } from '../../assets/scripts/core/game';
 
 describe('street scene', () => {
@@ -66,5 +66,21 @@ describe('street scene', () => {
         g.state.buffs.push({ kind: 'frenzy', mult: 7, endsAt: 1000 });
         expect(sceneBusy(g.state, 500)).toBe(true);
         expect(sceneBusy(g.state, 1500)).toBe(false);
+    });
+
+    it('moves into bigger buildings as lifetime sales grow, and keeps them after a restart', () => {
+        const g = new Game({ now: 0, hourOf: () => 12 });
+        const at = (earned: number) => {
+            g.state.perm.lifetimeEarned = earned;
+            return sceneStage(g.state).id;
+        };
+        expect([0, 5e3, 5e5, 5e7, 5e10, 3e12].map(at)).toEqual(['stall', 'stall', 'shop', 'restaurant', 'hq', 'hq']);
+        g.state.run.earned = 0;
+        expect(at(6e5)).toBe('shop');
+    });
+
+    it('has a window spot for every staff member in stages that show staff', () => {
+        for (const st of STAGES) if (st.window) expect(st.window.staff).toHaveLength(SCENE_LAYOUT.staff.length);
+        expect(STAGES.filter(st => st.cart).map(st => st.id)).toEqual(['stall']);
     });
 });

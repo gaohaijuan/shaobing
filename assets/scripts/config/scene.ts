@@ -103,6 +103,40 @@ export const QUEUE = {
     staffFrameSec: 0.45,
 };
 
+// The business moves as it grows (producer feedback 2026-11-20; approved
+// T1-T3): from the stall to a shop, a restaurant and a headquarters, each a
+// whole background in its own subpackage. Equipment, rope and queue stay where
+// they are; the building replaces the cart, and customers who have paid walk
+// in through its door. Positions from docs/work-log/stage-slices/layout.json.
+export interface SceneStage {
+    id: string;
+    // First rank (config/balance RANKS) that shows this stage.
+    fromRank: number;
+    // Subpackage holding the background, or null for the main package.
+    bundle: string | null;
+    background: string;
+    // The stall cart and its staff are only on the street.
+    cart: boolean;
+    // Where paid customers walk to and fade out; null walks off behind the cart.
+    door: { x: number; y: number; scale: number } | null;
+    // Staff at a serving window with a sill in front, or not shown.
+    window: { staff: LayoutRect[]; sill: string; sillRect: LayoutRect } | null;
+}
+
+export const STAGES: readonly SceneStage[] = [
+    { id: 'stall', fromRank: 0, bundle: null, background: 'stage-stall/bg_street', cart: true, door: null, window: null },
+    {
+        id: 'shop', fromRank: 2, bundle: 'stage-shop', background: 'bg_shop', cart: false,
+        door: { x: 300, y: 500, scale: 0.8 },
+        window: {
+            staff: [B(296.3333, 380, 52, 68), B(375.3333, 380, 54.6667, 68)],
+            sill: 'shop_sill', sillRect: B(280, 420, 170, 40),
+        },
+    },
+    { id: 'restaurant', fromRank: 3, bundle: 'stage-shop', background: 'bg_restaurant', cart: false, door: { x: 360, y: 500, scale: 0.8 }, window: null },
+    { id: 'hq', fromRank: 4, bundle: 'stage-global', background: 'bg_hq', cart: false, door: { x: 360, y: 500, scale: 0.7 }, window: null },
+];
+
 // The scene's sprites besides the M1 ones, for preloading (config/slices).
 export const SCENE_FRAMES: readonly string[] = [
     'stage-stall/scene_rope',

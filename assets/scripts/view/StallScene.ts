@@ -1,11 +1,11 @@
 import { Node, Sprite, Tween, tween, UIOpacity, Vec3 } from 'cc';
 import { ItemId } from '../config/items';
-import { CustomerKind, QUEUE, SCENE_LAYOUT, SceneProp } from '../config/scene';
+import { CustomerKind, QUEUE, SCENE_LAYOUT, SceneProp, SceneStage, STAGES } from '../config/scene';
 import { LayoutRect } from '../config/mainLayout';
 import { resolveRect, ScreenMetrics } from '../core/layout';
-import { queueTarget, sceneBusy, sceneProps, serveInterval } from '../core/scene';
+import { queueTarget, sceneBusy, sceneProps, serveInterval, stageSprite } from '../core/scene';
 import { GameState } from '../core/state';
-import { addSprite, bandFrame, makeNode, ONE, setSprite } from './ui';
+import { addSprite, bandFrame, makeNode, ONE, placeNode, resizeSprite, setSprite } from './ui';
 
 interface Point {
     x: number;
@@ -32,6 +32,11 @@ export class StallScene {
     // awning and counter again, equipment, the queue, the rope.
     private readonly back: Node;
     private readonly queueLayer: Node;
+    // The cart and the bands of it drawn over the staff.
+    private readonly cart: Node[] = [];
+    private readonly staffLayer: Node;
+    private readonly sill: Node;
+    private stage: SceneStage = STAGES[0];
     private readonly props = new Map<ItemId, { node: Node; prop: SceneProp }>();
     private queue: Customer[] = [];
     private serveTimer = 0;
@@ -42,10 +47,15 @@ export class StallScene {
         const L = SCENE_LAYOUT;
         const full = { x: 0, y: 0, w: 720, h: m.visibleHeight };
         this.back = makeNode('SceneBack', parent, full);
-        addSprite(makeNode('StallCart', parent, resolveRect(L.stallCart, m)), CART);
-        const staff = makeNode('SceneStaff', parent, full);
-        L.staff.forEach(p => this.addProp(staff, p));
+        const cart = makeNode('StallCart', parent, resolveRect(L.stallCart, m));
+        addSprite(cart, CART);
+        this.cart.push(cart);
+        this.staffLayer = makeNode('SceneStaff', parent, full);
+        L.staff.forEach(p => this.addProp(this.staffLayer, p));
         L.cartFront.forEach(([top, bottom], i) => this.addCartBand(parent, i, top, bottom));
+        this.sill = makeNode('SceneSill', parent, full);
+        addSprite(this.sill, CART);
+        this.sill.active = false;
         const tools = makeNode('SceneTools', parent, full);
         L.tools.forEach(p => this.addProp(tools, p));
         this.queueLayer = makeNode('SceneQueue', parent, full);
@@ -66,6 +76,25 @@ export class StallScene {
                 tween(node).to(0.25, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: ONE }).start();
             }
             if (prop.sprites.length > 1) this.work(node, prop);
+        }
+    }
+
+    // Switches between the stall and the later buildings (config/scene
+    // STAGES); the stage's sprites must already be loaded.
+    setStage(stage: SceneStage): void {
+        this.stage = stage;
+        for (const n of this.cart) n.active = stage.cart;
+        const w = stage.window;
+        this.staffLayer.active = stage.cart || w !== null;
+        SCENE_LAYOUT.staff.forEach((p, i) => {
+            const n = this.props.get(p.id)!.node;
+            placeNode(n, resolveRect(stage.cart || !w ? p.rect : w.staff[i], this.m));
+        });
+        this.sill.active = w !== null;
+        if (w) {
+            placeNode(this.sill, resolveRect(w.sillRect, this.m));
+            resizeSprite(this.sill, w.sillRect.w, w.sillRect.h);
+            setSprite(this.sill.getComponentInChildren(Sprite)!, stageSprite(stage, w.sill));
         }
     }
 
@@ -97,6 +126,7 @@ export class StallScene {
         const rect: LayoutRect = { ...c, y: c.y + top * k, h: (bottom - top) * k };
         const s = addSprite(makeNode(`StallCartFront${i}`, parent, resolveRect(rect, this.m)), CART);
         s.spriteFrame = bandFrame(CART, top, bottom);
+        this.cart.push(s.node.parent!);
     }
 
     // Staff loop their two work frames.
@@ -130,17 +160,21 @@ export class StallScene {
         this.queue.forEach((q, i) => this.walkToSlot(q, i));
     }
 
-    // Steps back behind the stall and walks off to the left, fading out.
+    // Steps back behind the stall and walks off to the left, or into the
+    // building's door, fading out.
     private leave(c: Customer): void {
         const [behind, away] = SCENE_LAYOUT.leave;
         const at = c.node.position.clone();
         c.node.parent = this.back;
         c.node.setPosition(at);
-        this.walk(c, behind, behind.scale, () => {
+        const fadeOut = (to: { x: number; y: number; scale: number }) => {
             const fade = c.node.addComponent(UIOpacity);
-            const sec = this.walk(c, away, away.scale, () => c.node.destroy());
+            const sec = this.walk(c, to, to.scale, () => c.node.destroy());
             tween(fade).delay(sec * 0.6).to(sec * 0.4, { opacity: 0 }).start();
-        });
+        };
+        const door = this.stage.door;
+        if (door) fadeOut(door);
+        else this.walk(c, behind, behind.scale, () => fadeOut(away));
     }
 
     private walkToSlot(c: Customer, i: number): void {
