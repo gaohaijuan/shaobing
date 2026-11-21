@@ -88,7 +88,9 @@ export class StallScene {
         this.staffLayer.active = stage.cart || w !== null;
         SCENE_LAYOUT.staff.forEach((p, i) => {
             const n = this.props.get(p.id)!.node;
-            placeNode(n, resolveRect(stage.cart || !w ? p.rect : w.staff[i], this.m));
+            const r = stage.cart || !w ? p.rect : w.staff[i];
+            placeNode(n, resolveRect(r, this.m));
+            resizeSprite(n, r.w, r.h);
         });
         this.sill.active = w !== null;
         if (w) {

@@ -5,7 +5,8 @@
 // buy and walk off behind the stall, staff work at the counter.
 //
 // Positions are M1 design pixels, anchored to the bottom like the rest of the
-// scene (config/mainLayout), measured in docs/work-log/scene-slices/layout.json.
+// scene (config/mainLayout), measured in docs/work-log/street-row-slices/layout.json
+// (the street-row redo of approved S3: R0-A and R1-R3).
 import { ItemId } from './items';
 import { LayoutRect } from './mainLayout';
 
@@ -30,8 +31,8 @@ const customer = (kind: string, w: number, h: number): CustomerKind =>
     ({ stand: `stage-stall/customer_${kind}_stand`, walk: `stage-stall/customer_${kind}_walk`, w, h });
 
 export const SCENE_LAYOUT = {
-    // Centred: 239 + 242 / 2 = 360.
-    stallCart: B(239, 318.4, 242, 187.6735),
+    // Centred: 240.25 + 239.5 / 2 = 360.
+    stallCart: B(240.25, 318.0653, 239.5, 185.7347),
     // Rows of the cart texture (of its full height) drawn again in front of
     // the staff: the awning, and the counter that hides them below the chest.
     // Their hands work in front of the tray in between.
@@ -39,45 +40,45 @@ export const SCENE_LAYOUT = {
     cartTextureH: 342,
     // Shown once owned, back first so the front ones overlap them.
     tools: [
-        { id: 'mixer', sprites: ['stage-stall/tool_mixer'], rect: B(-1.1667, 411.3333, 81.3333, 82) },
-        { id: 'doubleOven', sprites: ['stage-stall/tool_double_oven'], rect: B(136.1667, 389, 100.6667, 117.3333) },
-        { id: 'oven', sprites: ['stage-stall/oven_small'], rect: B(38, 423, 90, 79.6789) },
+        { id: 'mixer', sprites: ['stage-stall/tool_mixer'], rect: B(0.6339, 437.9607, 57.7321, 58.2054) },
+        { id: 'doubleOven', sprites: ['stage-stall/tool_double_oven'], rect: B(129.6241, 419.2447, 71.7518, 83.6312) },
+        { id: 'oven', sprites: ['stage-stall/oven_small'], rect: B(61, 443.4541, 65, 57.5459) },
     ] as SceneProp[],
     staff: [
-        { id: 'apprentice', sprites: ['stage-stall/staff_apprentice_1', 'stage-stall/staff_apprentice_2'], rect: B(296.3333, 363.6667, 52, 68) },
-        { id: 'master', sprites: ['stage-stall/staff_master_1', 'stage-stall/staff_master_2'], rect: B(375.3333, 363.6667, 54.6667, 68) },
+        { id: 'apprentice', sprites: ['stage-stall/staff_apprentice_1', 'stage-stall/staff_apprentice_2'], rect: B(296.991, 362.8644, 51.4628, 67.2975) },
+        { id: 'master', sprites: ['stage-stall/staff_master_1', 'stage-stall/staff_master_2'], rect: B(375.1749, 362.8644, 54.102, 67.2975) },
     ] as SceneProp[],
     // In front of the whole queue.
-    rope: B(477.3, 492, 246, 59.3333),
+    rope: B(479.5613, 455.9295, 216.8774, 52.3092),
     // Where a customer's feet are, front of the queue first: a row behind the
     // rope, then a second row behind that one. Low enough that heads stay
     // under the goal block on a 16:9 phone (tools/test/scene).
     queue: [
-        { x: 503, y: 541 }, { x: 562, y: 541 }, { x: 621, y: 541 }, { x: 681, y: 541 },
-        { x: 529, y: 523 }, { x: 588, y: 523 }, { x: 648, y: 523 }, { x: 698, y: 523 },
+        { x: 531, y: 503.7 }, { x: 564, y: 503.7 }, { x: 625, y: 503.7 }, { x: 657, y: 503.7 },
+        { x: 510, y: 493.8 }, { x: 548, y: 493.8 }, { x: 607, y: 493.8 }, { x: 676, y: 493.8 },
     ],
     // Queue slots from this one on are the deeper row, drawn smaller.
     farFrom: 4,
-    farScale: 0.82,
+    farScale: 0.8,
     // Customers walk in from beyond the right edge.
-    enter: { x: 774, y: 541 },
+    enter: { x: 754, y: 503.7 },
     // The counter where the front customer pays.
-    counter: { x: 487, y: 539 },
+    counter: { x: 481, y: 503.7 },
     // Served customers step back behind the stall, then walk off to the left
     // getting smaller.
-    leave: [{ x: 505, y: 503, scale: 0.7 }, { x: 184, y: 503, scale: 0.6 }],
+    leave: [{ x: 459, y: 483, scale: 0.76 }, { x: 367, y: 459, scale: 0.58 }],
     customers: [
-        customer('office', 42, 96.6667),
-        customer('student', 40.6667, 96.6667),
-        customer('auntie', 45.3333, 96.6667),
-        customer('rider', 49.3333, 96.6667),
-        customer('granny', 46.6667, 96.6667),
-        customer('kid', 42, 76.6667),
+        customer('office', 26.04, 59.9333),
+        customer('student', 25.2133, 59.9333),
+        customer('auntie', 28.1067, 59.9333),
+        customer('rider', 30.5867, 59.9333),
+        customer('granny', 28.9333, 59.9333),
+        customer('kid', 26.04, 47.5333),
     ],
     // Transparent margin under a customer's feet.
-    feetMargin: 3.3333,
+    feetMargin: 2.0667,
     // Tallest visible customer, for the layout check.
-    personMaxH: 90,
+    personMaxH: 55.8,
 };
 
 export const QUEUE = {
@@ -107,7 +108,7 @@ export const QUEUE = {
 // T1-T3): from the stall to a shop, a restaurant and a headquarters, each a
 // whole background in its own subpackage. Equipment, rope and queue stay where
 // they are; the building replaces the cart, and customers who have paid walk
-// in through its door. Positions from docs/work-log/stage-slices/layout.json.
+// in through its door. Positions from docs/work-log/street-row-slices/layout.json.
 export interface SceneStage {
     id: string;
     // First rank (config/balance RANKS) that shows this stage.
@@ -127,14 +128,14 @@ export const STAGES: readonly SceneStage[] = [
     { id: 'stall', fromRank: 0, bundle: null, background: 'stage-stall/bg_street', cart: true, door: null, window: null },
     {
         id: 'shop', fromRank: 2, bundle: 'stage-shop', background: 'bg_shop', cart: false,
-        door: { x: 300, y: 500, scale: 0.8 },
+        door: { x: 299.3, y: 477.6, scale: 0.68 },
         window: {
-            staff: [B(296.3333, 380, 52, 68), B(375.3333, 380, 54.6667, 68)],
-            sill: 'shop_sill', sillRect: B(280, 420, 170, 40),
+            staff: [B(332, 386.8, 40.56, 53.04), B(390, 386.8, 42.64, 53.04)],
+            sill: 'shop_sill', sillRect: B(320.6667, 425.6, 126.6667, 58),
         },
     },
-    { id: 'restaurant', fromRank: 3, bundle: 'stage-shop', background: 'bg_restaurant', cart: false, door: { x: 360, y: 500, scale: 0.8 }, window: null },
-    { id: 'hq', fromRank: 4, bundle: 'stage-global', background: 'bg_hq', cart: false, door: { x: 360, y: 500, scale: 0.7 }, window: null },
+    { id: 'restaurant', fromRank: 3, bundle: 'stage-shop', background: 'bg_restaurant', cart: false, door: { x: 365.3, y: 455.6, scale: 0.63 }, window: null },
+    { id: 'hq', fromRank: 4, bundle: 'stage-global', background: 'bg_hq', cart: false, door: { x: 361.3, y: 467.6, scale: 0.6 }, window: null },
 ];
 
 // The scene's sprites besides the M1 ones, for preloading (config/slices).
