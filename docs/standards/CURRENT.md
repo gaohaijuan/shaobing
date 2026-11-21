@@ -42,7 +42,7 @@
 | scene-art（路边摊位新构图 S1–S3、后续阶段 T1 小店 / T2 酒楼 / T3 集团总部效果图） | Codex | 无（只出图） | 完成：用户 2026-11-20 按 Claude 推荐选 S3；T1–T3 只作后续阶段方向参考，未通过 |
 | scene-slices（S3 分层素材：无人背景、隔离墩、6 款顾客站立与迈步、员工制作与打包、设备场景版、版面测量） | Codex | scene-slices | 已合并（56e46c8）：19 张新 PNG + 新背景，净增 55,050 字节；主包 4,043,475 字节。Claude 接入（8585b92）：顾客换帧走路、员工两帧循环、红绳前景、摊车篷顶与台沿盖在员工前；Windows 构建与两种屏幕截图 0 报错。视觉、手感 NOT_RUN（待用户） |
 | collection-v1（地方烧饼图鉴：7 种按累计销量解锁、解锁播新闻、换上只改大烧饼外观；称号牌进图鉴，图鉴里有“设置”） | Claude | master | 已完成（51810dc），89 项单测（collection.test.ts）；Windows 两种屏幕实测解锁、换上、存档、进设置 0 报错。烧饼图是大烧饼染色占位 |
-| craft-collection-art（9 个手艺图标、火力全开按钮三态、设置图标 A1/A2；图鉴面板 B1/B2） | Codex | 无（只出图） | 已派单 2026-11-21，待交付后给用户选 |
+| craft-collection-art（9 个手艺图标、火力全开按钮三态、设置图标 A1/A2；图鉴面板 B1/B2） | Codex | 无（只出图） | 已交付（/tmp/craft-collection-art_20261121-081204/，Windows 原件 C:/work/evidence/craft-collection-art-20261121-081204/），待用户选；Claude 推荐 A1 + B2 |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
