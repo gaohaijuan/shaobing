@@ -44,12 +44,13 @@
 | collection-v1（地方烧饼图鉴：7 种按累计销量解锁、解锁播新闻、换上只改大烧饼外观；称号牌进图鉴，图鉴里有“设置”） | Claude | master | 已完成（51810dc），89 项单测（collection.test.ts）；Windows 两种屏幕实测解锁、换上、存档、进设置 0 报错。烧饼图是大烧饼染色占位 |
 | craft-collection-art（9 个手艺图标、火力全开按钮三态、设置图标 A1/A2；图鉴面板 B1/B2） | Codex | 无（只出图） | 完成：用户授权 Claude 选定 A1 + B2（2026-11-21） |
 | craft-collection-slices（A1 图标与按钮切图进主包；6 种地方烧饼大图进新分包 collection） | Codex | craft-collection-slices | 已合并（efb5a1a）：主包 4,139,669 字节（+89,613），collection 分包 920,758 字节。Claude 接入（3b368b9）：9 个技能图标、火力全开按钮按状态换图、图鉴烧饼从分包按需加载、锁定卡加锁；Windows 两种屏幕实测 0 报错。设置齿轮图标已入库，暂未使用。视觉 NOT_RUN（待用户） |
+| stage-slices（小店、酒楼、总部三张阶段背景进 stage-shop / stage-global 分包，小店窗台前景，版面测量） | Codex | stage-slices | 已派单 2026-11-21 |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
 ## 待出图（现用占位代替）
 - 街景：顾客离场时会从摊车车轮之间露出腿（走在车后），如需改再调离场路线
-- 后续阶段场景：小店、酒楼、集团总部（放各自分包）
+- 后续阶段场景：T1–T3 已选定，stage-slices 进行中
 - 突破特效（现用光芒碎片代替）
 - 成就列表、抉择事件、离线回来、登顶庆祝的弹窗（现借用 R2 弹窗外框）
 - 设置按钮位置（齿轮图标已有；现在从称号牌 → 图鉴 → “设置”进入）
@@ -71,6 +72,9 @@
 | 街景新构图（路边、摊位居中、左设备、右排队在隔离墩后、柜台后员工打包） | art/approved/scene/S3.png（941×1672，Windows 原件 C:/work/evidence/scene-art-20261120-023515/） | 2407175597f341bef2d970a659e37531a9e8a1c52f116c94935eb1632f03af2f | 2026-11-20（用户按 Claude 推荐选定） |
 | 手艺技能图标、火力全开按钮三态、设置图标 | art/approved/craft/A1.png（941×1671） | e9ce1a8ccf6aa0990ab1affb6286acdf24ad251d509f7e03f9280963b44abaee | 2026-11-21（用户授权 Claude 选定） |
 | 地方烧饼图鉴面板（三列） | art/approved/collection/B2.png（941×1672） | c10c4a0af0fb945a36902fd84014318a2e27b9db25114049112b9b77d6a2feba | 2026-11-21（用户授权 Claude 选定） |
+| 后续阶段场景方向：小店（早餐街大老板） | art/approved/stages/T1.png（941×1671） | a5aea7e0d219e587f4473bbe02556eefb958592dc35e49b9918476d814542102 | 2026-11-21（用户授权 Claude 选定） |
+| 后续阶段场景方向：酒楼（连锁餐饮大亨） | art/approved/stages/T2.png（941×1671） | 3beb0a6fac35c0a3d08728c246bd356dc73fad9f822fae856c4dabf1a57e666f | 2026-11-21（用户授权 Claude 选定） |
+| 后续阶段场景方向：集团总部（全球食品巨头、世界首富） | art/approved/stages/T3.png（941×1672） | b812ed17696c4d34d207a5b453359bd23d82b534e915aa726d11f44471067e16 | 2026-11-21（用户授权 Claude 选定） |
 | 主界面 v1.2（新标签、新行结构、突破角标） | art/approved/growth/G2.png（Windows 原件 C:/work/evidence/growth-art-20261119-0432/） | eb6403899ac52d5fc0e0790c757f4db869e0a5fc6a4253f289ea040b6ecab601 | 2026-11-19（用户授权 Claude 选定） |
 | 行图标总览（老板、7 设备、8 员工） | art/approved/growth/I1.png | b272a45623f413a473153f78b7b57a4fa4ff614a42332fef6bbd8a720b3c3ada | 2026-11-19（用户授权 Claude 选定） |
 | 传承面板（秘方树列头颜色取 H1） | art/approved/heritage/H3.png | 8b46d453706fe499e11a78f2c3ec7cef892eb7d096540f245f7c139629abf52d | 2026-11-19（用户通过） |
