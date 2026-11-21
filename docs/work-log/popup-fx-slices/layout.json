@@ -1,0 +1,2811 @@
+{
+  "designWidth": 720,
+  "designHeight": 1280,
+  "units": "设计像素",
+  "coordinates": "页面左上原点，向右、向下为正。sourceLTRB 为 941×1672 正本左闭右开像素框。",
+  "measurement": "rect 为目标可见轮廓或 Label 排版区域；spriteRect 含透明余边。发光范围取可辨识渐隐的估值。原图与模拟 Label 的字面宽可不同。",
+  "pages": {
+    "P1": {
+      "reference": "art/approved/popups/P1.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "panel_welcome",
+          "rect": {
+            "x": 73.454,
+            "y": 268.708,
+            "width": 562.38,
+            "height": 680.574
+          },
+          "sourceLTRB": [
+            96,
+            351,
+            831,
+            1240
+          ],
+          "asset": "panel_welcome",
+          "spriteRect": {
+            "x": 72.0,
+            "y": 266.667,
+            "width": 565.333,
+            "height": 684.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "plate_welcome",
+          "rect": {
+            "x": 195.112,
+            "y": 334.545,
+            "width": 325.186,
+            "height": 94.163
+          },
+          "sourceLTRB": [
+            255,
+            437,
+            680,
+            560
+          ],
+          "asset": "plate_welcome",
+          "spriteRect": {
+            "x": 194.0,
+            "y": 333.333,
+            "width": 328.0,
+            "height": 97.333
+          }
+        },
+        {
+          "id": "title",
+          "rect": {
+            "x": 247.141,
+            "y": 353.684,
+            "width": 224.187,
+            "height": 55.885
+          },
+          "sourceLTRB": [
+            323,
+            462,
+            616,
+            535
+          ],
+          "text": "欢迎回来",
+          "style": {
+            "fontSizeEstimate": 55.89,
+            "fillHex": "#FFF0B8",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#8D2C0E",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "art_welcome",
+          "rect": {
+            "x": 133.135,
+            "y": 431.005,
+            "width": 443.783,
+            "height": 287.081
+          },
+          "sourceLTRB": [
+            174,
+            563,
+            754,
+            938
+          ],
+          "asset": "art_welcome",
+          "spriteRect": {
+            "x": 130.667,
+            "y": 428.667,
+            "width": 450.0,
+            "height": 293.333
+          }
+        },
+        {
+          "id": "welcomeCopyBacking",
+          "rect": {
+            "x": 133.9,
+            "y": 722.679,
+            "width": 444.548,
+            "height": 113.301
+          },
+          "sourceLTRB": [
+            175,
+            944,
+            756,
+            1092
+          ],
+          "asset": "row_achievement",
+          "spriteRect": {
+            "x": 132.667,
+            "y": 721.333,
+            "width": 447.333,
+            "height": 116.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "body",
+          "rect": {
+            "x": 153.029,
+            "y": 730.335,
+            "width": 412.412,
+            "height": 93.397
+          },
+          "sourceLTRB": [
+            200,
+            954,
+            739,
+            1076
+          ],
+          "role": "layoutRegion"
+        },
+        {
+          "id": "offlineDuration",
+          "rect": {
+            "x": 169.097,
+            "y": 737.225,
+            "width": 377.216,
+            "height": 37.512
+          },
+          "sourceLTRB": [
+            221,
+            963,
+            714,
+            1012
+          ],
+          "text": "你离开的 3小时12分 里，",
+          "style": {
+            "fontSizeEstimate": 32.92,
+            "fillHex": "#52290F",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "offlineSales",
+          "rect": {
+            "x": 159.15,
+            "y": 783.158,
+            "width": 397.109,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            208,
+            1023,
+            727,
+            1071
+          ],
+          "text": "店里卖出了 8.6万 个烧饼。",
+          "style": {
+            "fontSizeEstimate": 32.92,
+            "fillHex": "#49230D",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "button_welcome_collect",
+          "rect": {
+            "x": 121.658,
+            "y": 845.933,
+            "width": 179.809,
+            "height": 73.493
+          },
+          "sourceLTRB": [
+            159,
+            1105,
+            394,
+            1201
+          ],
+          "asset": "button_welcome_collect",
+          "spriteRect": {
+            "x": 120.0,
+            "y": 844.0,
+            "width": 183.333,
+            "height": 77.333
+          }
+        },
+        {
+          "id": "collect",
+          "rect": {
+            "x": 173.688,
+            "y": 862.01,
+            "width": 76.514,
+            "height": 39.043
+          },
+          "sourceLTRB": [
+            227,
+            1126,
+            327,
+            1177
+          ],
+          "text": "收下",
+          "style": {
+            "fontSizeEstimate": 39.04,
+            "fillHex": "#FFF9ED",
+            "outlineWidthEstimate": 1.53,
+            "outlineHex": "#AC2208",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "button_welcome_ad",
+          "rect": {
+            "x": 309.118,
+            "y": 845.167,
+            "width": 276.982,
+            "height": 72.727
+          },
+          "sourceLTRB": [
+            404,
+            1104,
+            766,
+            1199
+          ],
+          "asset": "button_welcome_ad",
+          "spriteRect": {
+            "x": 308.0,
+            "y": 844.0,
+            "width": 280.0,
+            "height": 76.0
+          }
+        },
+        {
+          "id": "icon_ad",
+          "rect": {
+            "x": 326.716,
+            "y": 847.464,
+            "width": 54.325,
+            "height": 56.651
+          },
+          "sourceLTRB": [
+            427,
+            1107,
+            498,
+            1181
+          ],
+          "asset": "icon_ad",
+          "spriteRect": {
+            "x": 324.667,
+            "y": 845.333,
+            "width": 58.0,
+            "height": 60.667
+          }
+        },
+        {
+          "id": "adCopy",
+          "rect": {
+            "x": 387.163,
+            "y": 865.837,
+            "width": 185.93,
+            "height": 30.622
+          },
+          "sourceLTRB": [
+            506,
+            1131,
+            749,
+            1171
+          ],
+          "text": "看广告再领一份",
+          "style": {
+            "fontSizeEstimate": 28.33,
+            "fillHex": "#4C250E",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        }
+      ]
+    },
+    "P2": {
+      "reference": "art/approved/popups/P2.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "panel_news",
+          "rect": {
+            "x": 68.863,
+            "y": 243.445,
+            "width": 563.911,
+            "height": 617.033
+          },
+          "sourceLTRB": [
+            90,
+            318,
+            827,
+            1124
+          ],
+          "asset": "panel_news",
+          "spriteRect": {
+            "x": 67.333,
+            "y": 242.0,
+            "width": 566.667,
+            "height": 620.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "plate_news",
+          "rect": {
+            "x": 107.885,
+            "y": 303.158,
+            "width": 482.806,
+            "height": 75.789
+          },
+          "sourceLTRB": [
+            141,
+            396,
+            772,
+            495
+          ],
+          "asset": "plate_news",
+          "spriteRect": {
+            "x": 106.667,
+            "y": 302.0,
+            "width": 485.333,
+            "height": 78.667
+          }
+        },
+        {
+          "id": "title",
+          "rect": {
+            "x": 247.141,
+            "y": 312.344,
+            "width": 224.952,
+            "height": 52.057
+          },
+          "sourceLTRB": [
+            323,
+            408,
+            617,
+            476
+          ],
+          "text": "网红探店",
+          "style": {
+            "fontSizeEstimate": 52.82,
+            "fillHex": "#FFF9D8",
+            "outlineWidthEstimate": 1.53,
+            "outlineHex": "#A72E12",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "art_influencer",
+          "rect": {
+            "x": 107.885,
+            "y": 394.258,
+            "width": 481.275,
+            "height": 221.244
+          },
+          "sourceLTRB": [
+            141,
+            515,
+            770,
+            804
+          ],
+          "asset": "art_influencer",
+          "variant": "influencer",
+          "spriteRect": {
+            "x": 105.333,
+            "y": 391.333,
+            "width": 487.333,
+            "height": 227.333
+          }
+        },
+        {
+          "id": "art_poach",
+          "rect": {
+            "x": 107.885,
+            "y": 394.258,
+            "width": 481.275,
+            "height": 221.244
+          },
+          "sourceLTRB": [
+            141,
+            515,
+            770,
+            804
+          ],
+          "asset": "art_poach",
+          "variant": "poach",
+          "spriteRect": {
+            "x": 106.667,
+            "y": 392.667,
+            "width": 484.0,
+            "height": 224.0
+          }
+        },
+        {
+          "id": "body",
+          "rect": {
+            "x": 120.128,
+            "y": 626.22,
+            "width": 479.745,
+            "height": 114.833
+          },
+          "sourceLTRB": [
+            157,
+            818,
+            784,
+            968
+          ],
+          "role": "layoutRegion"
+        },
+        {
+          "id": "intro",
+          "rect": {
+            "x": 122.423,
+            "y": 630.813,
+            "width": 422.359,
+            "height": 32.153
+          },
+          "sourceLTRB": [
+            160,
+            824,
+            712,
+            866
+          ],
+          "text": "一位美食网红想来拍你的烧饼摊，",
+          "style": {
+            "fontSizeEstimate": 27.56,
+            "fillHex": "#50250F",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "fee",
+          "rect": {
+            "x": 122.423,
+            "y": 668.325,
+            "width": 257.088,
+            "height": 32.919
+          },
+          "sourceLTRB": [
+            160,
+            873,
+            496,
+            916
+          ],
+          "text": "招待费 2.5万 金币。",
+          "style": {
+            "fontSizeEstimate": 27.56,
+            "fillHex": "#53280E",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          },
+          "runs": [
+            {
+              "text": "招待费 ",
+              "color": "#53280E"
+            },
+            {
+              "text": "2.5万",
+              "color": "#E21C0F"
+            },
+            {
+              "text": " 金币。",
+              "color": "#53280E"
+            }
+          ]
+        },
+        {
+          "id": "consequence",
+          "rect": {
+            "x": 122.423,
+            "y": 708.9,
+            "width": 461.382,
+            "height": 31.388
+          },
+          "sourceLTRB": [
+            160,
+            926,
+            763,
+            967
+          ],
+          "text": "视频 30 秒后上线，火了顾客会排长队。",
+          "style": {
+            "fontSizeEstimate": 26.79,
+            "fillHex": "#52280F",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "rule_news",
+          "rect": {
+            "x": 101.764,
+            "y": 748.708,
+            "width": 498.108,
+            "height": 3.062
+          },
+          "sourceLTRB": [
+            133,
+            978,
+            784,
+            982
+          ],
+          "asset": "rule_news",
+          "spriteRect": {
+            "x": 100.667,
+            "y": 747.333,
+            "width": 500.667,
+            "height": 6.0
+          }
+        },
+        {
+          "id": "button_news_accept",
+          "rect": {
+            "x": 98.704,
+            "y": 760.191,
+            "width": 323.656,
+            "height": 73.493
+          },
+          "sourceLTRB": [
+            129,
+            993,
+            552,
+            1089
+          ],
+          "asset": "button_news_accept",
+          "spriteRect": {
+            "x": 97.333,
+            "y": 758.667,
+            "width": 326.0,
+            "height": 76.0
+          }
+        },
+        {
+          "id": "accept",
+          "rect": {
+            "x": 136.961,
+            "y": 776.268,
+            "width": 254.028,
+            "height": 39.043
+          },
+          "sourceLTRB": [
+            179,
+            1014,
+            511,
+            1065
+          ],
+          "text": "欢迎来拍（2.5万）",
+          "style": {
+            "fontSizeEstimate": 31.39,
+            "fillHex": "#FFF8E8",
+            "outlineWidthEstimate": 0.92,
+            "outlineHex": "#B02D12",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "button_news_decline",
+          "rect": {
+            "x": 436.132,
+            "y": 764.019,
+            "width": 169.862,
+            "height": 65.837
+          },
+          "sourceLTRB": [
+            570,
+            998,
+            792,
+            1084
+          ],
+          "asset": "button_news_decline",
+          "spriteRect": {
+            "x": 434.667,
+            "y": 762.667,
+            "width": 172.667,
+            "height": 68.667
+          }
+        },
+        {
+          "id": "decline",
+          "rect": {
+            "x": 487.396,
+            "y": 777.799,
+            "width": 69.628,
+            "height": 33.684
+          },
+          "sourceLTRB": [
+            637,
+            1016,
+            728,
+            1060
+          ],
+          "text": "婉拒",
+          "style": {
+            "fontSizeEstimate": 32.92,
+            "fillHex": "#52260E",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        }
+      ],
+      "referenceThumbnail": {
+        "role": "正本右下的挖师傅示意缩略图，仅用于对比；游戏内两版本共用上方整张卡。",
+        "elements": {
+          "panel_news": {
+            "x": 452.965,
+            "y": 907.943,
+            "width": 228.778,
+            "height": 221.244
+          },
+          "plate_news": {
+            "x": 464.442,
+            "y": 933.206,
+            "width": 206.589,
+            "height": 30.622
+          },
+          "art_poach": {
+            "x": 466.738,
+            "y": 969.187,
+            "width": 201.998,
+            "height": 101.818
+          },
+          "button_news_accept": {
+            "x": 466.738,
+            "y": 1078.66,
+            "width": 109.416,
+            "height": 34.45
+          },
+          "button_news_decline": {
+            "x": 585.335,
+            "y": 1078.66,
+            "width": 84.166,
+            "height": 34.45
+          }
+        },
+        "instances": [
+          {
+            "id": "mini_panel_news",
+            "rect": {
+              "x": 452.965,
+              "y": 907.943,
+              "width": 228.778,
+              "height": 221.244
+            },
+            "asset": "panel_news",
+            "spriteRect": {
+              "x": 452.0,
+              "y": 907.333,
+              "width": 230.0,
+              "height": 222.667
+            },
+            "sliced": true
+          },
+          {
+            "id": "mini_plate_news",
+            "rect": {
+              "x": 464.442,
+              "y": 933.206,
+              "width": 206.589,
+              "height": 30.622
+            },
+            "asset": "plate_news",
+            "spriteRect": {
+              "x": 464.0,
+              "y": 932.667,
+              "width": 208.0,
+              "height": 32.0
+            }
+          },
+          {
+            "id": "mini_art_poach",
+            "rect": {
+              "x": 466.738,
+              "y": 969.187,
+              "width": 201.998,
+              "height": 101.818
+            },
+            "asset": "art_poach",
+            "spriteRect": {
+              "x": 466.0,
+              "y": 968.667,
+              "width": 203.333,
+              "height": 103.333
+            }
+          },
+          {
+            "id": "mini_button_news_accept",
+            "rect": {
+              "x": 466.738,
+              "y": 1078.66,
+              "width": 109.416,
+              "height": 34.45
+            },
+            "asset": "button_news_accept",
+            "spriteRect": {
+              "x": 466.0,
+              "y": 1078.0,
+              "width": 110.0,
+              "height": 36.0
+            }
+          },
+          {
+            "id": "mini_button_news_decline",
+            "rect": {
+              "x": 585.335,
+              "y": 1078.66,
+              "width": 84.166,
+              "height": 34.45
+            },
+            "asset": "button_news_decline",
+            "spriteRect": {
+              "x": 584.667,
+              "y": 1078.0,
+              "width": 85.333,
+              "height": 36.0
+            }
+          }
+        ]
+      }
+    },
+    "P3": {
+      "reference": "art/approved/popups/P3.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "fullscreen",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": 720.0,
+            "height": 1280.0
+          },
+          "sourceLTRB": [
+            0,
+            0,
+            941,
+            1672
+          ],
+          "role": "layoutRegion"
+        },
+        {
+          "id": "veil_tycoon",
+          "rect": {
+            "x": -72.689,
+            "y": 225.837,
+            "width": 866.142,
+            "height": 958.469
+          },
+          "sourceLTRB": [
+            -95,
+            295,
+            1037,
+            1547
+          ],
+          "asset": "veil_tycoon",
+          "spriteRect": {
+            "x": -74.0,
+            "y": 222.0,
+            "width": 868.667,
+            "height": 964.0
+          }
+        },
+        {
+          "id": "rays_tycoon",
+          "rect": {
+            "x": -31.371,
+            "y": 233.493,
+            "width": 774.325,
+            "height": 774.737
+          },
+          "sourceLTRB": [
+            -41,
+            305,
+            971,
+            1317
+          ],
+          "asset": "rays_tycoon",
+          "spriteRect": {
+            "x": -38.0,
+            "y": 229.333,
+            "width": 785.333,
+            "height": 783.333
+          }
+        },
+        {
+          "id": "ribbon_tycoon_left",
+          "rect": {
+            "x": 10.712,
+            "y": 477.703,
+            "width": 161.445,
+            "height": 391.196
+          },
+          "sourceLTRB": [
+            14,
+            624,
+            225,
+            1135
+          ],
+          "asset": "ribbon_tycoon_left",
+          "spriteRect": {
+            "x": 8.667,
+            "y": 476.667,
+            "width": 164.667,
+            "height": 394.667
+          }
+        },
+        {
+          "id": "ribbon_tycoon_right",
+          "rect": {
+            "x": 537.896,
+            "y": 477.703,
+            "width": 182.104,
+            "height": 397.321
+          },
+          "sourceLTRB": [
+            703,
+            624,
+            941,
+            1143
+          ],
+          "asset": "ribbon_tycoon_right",
+          "spriteRect": {
+            "x": 536.0,
+            "y": 476.0,
+            "width": 186.0,
+            "height": 401.333
+          }
+        },
+        {
+          "id": "trophy_tycoon",
+          "rect": {
+            "x": 130.074,
+            "y": 440.957,
+            "width": 444.548,
+            "height": 365.933
+          },
+          "sourceLTRB": [
+            170,
+            576,
+            751,
+            1054
+          ],
+          "asset": "trophy_tycoon",
+          "spriteRect": {
+            "x": 128.667,
+            "y": 439.333,
+            "width": 447.333,
+            "height": 368.667
+          }
+        },
+        {
+          "id": "plate_tycoon",
+          "rect": {
+            "x": 0.0,
+            "y": 298.565,
+            "width": 720.0,
+            "height": 192.919
+          },
+          "sourceLTRB": [
+            0,
+            390,
+            941,
+            642
+          ],
+          "asset": "plate_tycoon",
+          "spriteRect": {
+            "x": -1.333,
+            "y": 297.333,
+            "width": 722.667,
+            "height": 195.333
+          }
+        },
+        {
+          "id": "title",
+          "rect": {
+            "x": 201.233,
+            "y": 310.048,
+            "width": 316.769,
+            "height": 96.459
+          },
+          "sourceLTRB": [
+            263,
+            405,
+            677,
+            531
+          ],
+          "text": "世界首富",
+          "style": {
+            "fontSizeEstimate": 79.62,
+            "fillHex": "#FFE882",
+            "outlineWidthEstimate": 3.06,
+            "outlineHex": "#922808",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "fallCoin1",
+          "rect": {
+            "x": 130.074,
+            "y": 481.531,
+            "width": 36.727,
+            "height": 35.981
+          },
+          "sourceLTRB": [
+            170,
+            629,
+            218,
+            676
+          ],
+          "asset": "coin_fall",
+          "mirrorX": false,
+          "spriteRect": {
+            "x": 128.667,
+            "y": 479.333,
+            "width": 40.0,
+            "height": 39.333
+          }
+        },
+        {
+          "id": "fallCoin2",
+          "rect": {
+            "x": 549.373,
+            "y": 478.469,
+            "width": 42.848,
+            "height": 41.34
+          },
+          "sourceLTRB": [
+            718,
+            625,
+            774,
+            679
+          ],
+          "asset": "coin_fall",
+          "mirrorX": true,
+          "spriteRect": {
+            "x": 547.333,
+            "y": 476.667,
+            "width": 46.667,
+            "height": 45.333
+          }
+        },
+        {
+          "id": "fallCoin3",
+          "rect": {
+            "x": 120.128,
+            "y": 661.435,
+            "width": 54.325,
+            "height": 48.23
+          },
+          "sourceLTRB": [
+            157,
+            864,
+            228,
+            927
+          ],
+          "asset": "coin_fall",
+          "mirrorX": true,
+          "spriteRect": {
+            "x": 117.333,
+            "y": 659.333,
+            "width": 58.667,
+            "height": 52.667
+          }
+        },
+        {
+          "id": "fallCoin4",
+          "rect": {
+            "x": 182.104,
+            "y": 726.507,
+            "width": 35.197,
+            "height": 32.153
+          },
+          "sourceLTRB": [
+            238,
+            949,
+            284,
+            991
+          ],
+          "asset": "coin_fall",
+          "mirrorX": true,
+          "spriteRect": {
+            "x": 180.667,
+            "y": 725.333,
+            "width": 38.667,
+            "height": 34.667
+          }
+        },
+        {
+          "id": "fallCoin5",
+          "rect": {
+            "x": 518.002,
+            "y": 702.01,
+            "width": 63.507,
+            "height": 59.713
+          },
+          "sourceLTRB": [
+            677,
+            917,
+            760,
+            995
+          ],
+          "asset": "coin_fall",
+          "mirrorX": false,
+          "spriteRect": {
+            "x": 515.333,
+            "y": 699.333,
+            "width": 68.667,
+            "height": 65.333
+          }
+        },
+        {
+          "id": "fallCoin6",
+          "rect": {
+            "x": 507.29,
+            "y": 679.809,
+            "width": 29.841,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            663,
+            888,
+            702,
+            924
+          ],
+          "asset": "coin_fall",
+          "mirrorX": false,
+          "spriteRect": {
+            "x": 506.0,
+            "y": 678.667,
+            "width": 32.667,
+            "height": 30.0
+          }
+        },
+        {
+          "id": "fallCoin7",
+          "rect": {
+            "x": 93.348,
+            "y": 801.531,
+            "width": 45.909,
+            "height": 39.809
+          },
+          "sourceLTRB": [
+            122,
+            1047,
+            182,
+            1099
+          ],
+          "asset": "coin_fall",
+          "mirrorX": false,
+          "spriteRect": {
+            "x": 91.333,
+            "y": 799.333,
+            "width": 50.0,
+            "height": 44.0
+          }
+        },
+        {
+          "id": "body",
+          "rect": {
+            "x": 198.937,
+            "y": 818.373,
+            "width": 322.125,
+            "height": 110.239
+          },
+          "sourceLTRB": [
+            260,
+            1069,
+            681,
+            1213
+          ],
+          "role": "layoutRegion"
+        },
+        {
+          "id": "narrative1",
+          "rect": {
+            "x": 212.71,
+            "y": 819.904,
+            "width": 290.755,
+            "height": 33.684
+          },
+          "sourceLTRB": [
+            278,
+            1071,
+            658,
+            1115
+          ],
+          "text": "你成为了世界首富。",
+          "style": {
+            "fontSizeEstimate": 30.62,
+            "fillHex": "#FFF0BF",
+            "outlineWidthEstimate": 1.0,
+            "outlineHex": "#74360B",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "narrative2",
+          "rect": {
+            "x": 203.528,
+            "y": 858.947,
+            "width": 313.709,
+            "height": 32.153
+          },
+          "sourceLTRB": [
+            266,
+            1122,
+            676,
+            1164
+          ],
+          "text": "记者问你有什么秘诀。",
+          "style": {
+            "fontSizeEstimate": 30.62,
+            "fillHex": "#FFF0BF",
+            "outlineWidthEstimate": 1.0,
+            "outlineHex": "#74360B",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "narrative3",
+          "rect": {
+            "x": 233.369,
+            "y": 895.694,
+            "width": 262.444,
+            "height": 31.388
+          },
+          "sourceLTRB": [
+            305,
+            1170,
+            648,
+            1211
+          ],
+          "text": "你说：“趁热卖。”",
+          "style": {
+            "fontSizeEstimate": 30.62,
+            "fillHex": "#FFF0BF",
+            "outlineWidthEstimate": 1.0,
+            "outlineHex": "#74360B",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "plate_tycoon_reward",
+          "rect": {
+            "x": 110.946,
+            "y": 959.234,
+            "width": 497.343,
+            "height": 101.818
+          },
+          "sourceLTRB": [
+            145,
+            1253,
+            795,
+            1386
+          ],
+          "asset": "plate_tycoon_reward",
+          "spriteRect": {
+            "x": 109.333,
+            "y": 958.0,
+            "width": 500.667,
+            "height": 104.667
+          }
+        },
+        {
+          "id": "reward",
+          "rect": {
+            "x": 161.445,
+            "y": 976.842,
+            "width": 398.64,
+            "height": 26.794
+          },
+          "sourceLTRB": [
+            211,
+            1276,
+            732,
+            1311
+          ],
+          "text": "获得：金烧饼奖杯 · 称号「世界首富」",
+          "style": {
+            "fontSizeEstimate": 23.73,
+            "fillHex": "#4E2716",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "bonus",
+          "rect": {
+            "x": 210.414,
+            "y": 1013.589,
+            "width": 302.232,
+            "height": 33.684
+          },
+          "sourceLTRB": [
+            275,
+            1324,
+            670,
+            1368
+          ],
+          "text": "全部产量永久 +50%",
+          "style": {
+            "fontSizeEstimate": 32.92,
+            "fillHex": "#B4150C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "button_tycoon",
+          "rect": {
+            "x": 176.748,
+            "y": 1088.612,
+            "width": 365.739,
+            "height": 101.053
+          },
+          "sourceLTRB": [
+            231,
+            1422,
+            709,
+            1554
+          ],
+          "asset": "button_tycoon",
+          "spriteRect": {
+            "x": 174.667,
+            "y": 1087.333,
+            "width": 369.333,
+            "height": 104.667
+          }
+        },
+        {
+          "id": "continue",
+          "rect": {
+            "x": 258.618,
+            "y": 1109.282,
+            "width": 205.058,
+            "height": 51.292
+          },
+          "sourceLTRB": [
+            338,
+            1449,
+            606,
+            1516
+          ],
+          "text": "继续经营",
+          "style": {
+            "fontSizeEstimate": 49.76,
+            "fillHex": "#FFF0A8",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#A53110",
+            "align": "center",
+            "weight": "bold"
+          }
+        }
+      ],
+      "rotation": {
+        "asset": "rays_tycoon",
+        "center": {
+          "x": 355.792,
+          "y": 620.861
+        },
+        "radius": 387.163,
+        "unit": "设计像素；外缘为渐隐范围估值",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "particles": {
+        "coins": "位置为正本静帧；运行时可飘落。",
+        "confetti": [
+          {
+            "asset": "confetti_a",
+            "designSize": [
+              22.95,
+              16.84
+            ]
+          },
+          {
+            "asset": "confetti_b",
+            "designSize": [
+              19.89,
+              13.78
+            ]
+          }
+        ],
+        "note": "正本静帧展示金币与整根绸带；两种碎片供运行时另行发射。"
+      }
+    },
+    "P4": {
+      "reference": "art/approved/popups/P4.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "panel_achievements",
+          "rect": {
+            "x": 92.582,
+            "y": 281.722,
+            "width": 512.646,
+            "height": 880.383
+          },
+          "sourceLTRB": [
+            121,
+            368,
+            791,
+            1518
+          ],
+          "asset": "panel_achievements",
+          "spriteRect": {
+            "x": 91.333,
+            "y": 280.667,
+            "width": 515.333,
+            "height": 883.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "plate_achievements",
+          "rect": {
+            "x": 188.225,
+            "y": 245.742,
+            "width": 327.481,
+            "height": 71.962
+          },
+          "sourceLTRB": [
+            246,
+            321,
+            674,
+            415
+          ],
+          "asset": "plate_achievements",
+          "spriteRect": {
+            "x": 186.667,
+            "y": 244.667,
+            "width": 330.0,
+            "height": 74.667
+          }
+        },
+        {
+          "id": "title",
+          "rect": {
+            "x": 304.527,
+            "y": 256.459,
+            "width": 105.59,
+            "height": 46.699
+          },
+          "sourceLTRB": [
+            398,
+            335,
+            536,
+            396
+          ],
+          "text": "成就",
+          "style": {
+            "fontSizeEstimate": 46.7,
+            "fillHex": "#FFF1BE",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#322611",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "pill_achievement_progress",
+          "rect": {
+            "x": 236.429,
+            "y": 326.124,
+            "width": 234.134,
+            "height": 39.043
+          },
+          "sourceLTRB": [
+            309,
+            426,
+            615,
+            477
+          ],
+          "asset": "pill_achievement_progress",
+          "spriteRect": {
+            "x": 235.333,
+            "y": 324.667,
+            "width": 236.667,
+            "height": 42.0
+          }
+        },
+        {
+          "id": "progress",
+          "rect": {
+            "x": 286.929,
+            "y": 331.483,
+            "width": 136.961,
+            "height": 26.794
+          },
+          "sourceLTRB": [
+            375,
+            433,
+            554,
+            468
+          ],
+          "text": "已达成 4/8",
+          "style": {
+            "fontSizeEstimate": 28.33,
+            "fillHex": "#4E280E",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "list",
+          "rect": {
+            "x": 130.074,
+            "y": 372.057,
+            "width": 440.723,
+            "height": 662.967
+          },
+          "sourceLTRB": [
+            170,
+            486,
+            746,
+            1352
+          ],
+          "role": "layoutRegion"
+        },
+        {
+          "id": "row_firstSale",
+          "rect": {
+            "x": 130.074,
+            "y": 375.12,
+            "width": 440.723,
+            "height": 81.148
+          },
+          "sourceLTRB": [
+            170,
+            490,
+            746,
+            596
+          ],
+          "asset": "row_achievement",
+          "spriteRect": {
+            "x": 128.667,
+            "y": 374.0,
+            "width": 443.333,
+            "height": 84.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "badge_firstSale",
+          "rect": {
+            "x": 143.847,
+            "y": 372.057,
+            "width": 109.416,
+            "height": 81.148
+          },
+          "sourceLTRB": [
+            188,
+            486,
+            331,
+            592
+          ],
+          "asset": "badge_firstSale",
+          "grayPreview": false,
+          "spriteRect": {
+            "x": 141.333,
+            "y": 369.333,
+            "width": 115.333,
+            "height": 86.667
+          }
+        },
+        {
+          "id": "name_firstSale",
+          "rect": {
+            "x": 268.565,
+            "y": 385.837,
+            "width": 240.255,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            351,
+            504,
+            665,
+            540
+          ],
+          "text": "今天的早饭钱",
+          "style": {
+            "fontSizeEstimate": 26.03,
+            "fillHex": "#512A15",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "desc_firstSale",
+          "rect": {
+            "x": 268.565,
+            "y": 417.99,
+            "width": 243.316,
+            "height": 23.732
+          },
+          "sourceLTRB": [
+            351,
+            546,
+            669,
+            577
+          ],
+          "text": "卖出第一个烧饼",
+          "style": {
+            "fontSizeEstimate": 21.44,
+            "fillHex": "#824414",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "regular"
+          }
+        },
+        {
+          "id": "done_firstSale",
+          "rect": {
+            "x": 518.002,
+            "y": 398.086,
+            "width": 43.613,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            677,
+            520,
+            734,
+            568
+          ],
+          "asset": "check_achievement",
+          "spriteRect": {
+            "x": 515.333,
+            "y": 396.0,
+            "width": 49.333,
+            "height": 41.333
+          }
+        },
+        {
+          "id": "row_clicks",
+          "rect": {
+            "x": 130.074,
+            "y": 461.627,
+            "width": 440.723,
+            "height": 80.383
+          },
+          "sourceLTRB": [
+            170,
+            603,
+            746,
+            708
+          ],
+          "asset": "row_achievement",
+          "spriteRect": {
+            "x": 128.667,
+            "y": 460.0,
+            "width": 443.333,
+            "height": 83.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "badge_clicks",
+          "rect": {
+            "x": 143.847,
+            "y": 459.33,
+            "width": 109.416,
+            "height": 79.617
+          },
+          "sourceLTRB": [
+            188,
+            600,
+            331,
+            704
+          ],
+          "asset": "badge_clicks",
+          "grayPreview": false,
+          "spriteRect": {
+            "x": 141.333,
+            "y": 456.667,
+            "width": 115.333,
+            "height": 84.667
+          }
+        },
+        {
+          "id": "name_clicks",
+          "rect": {
+            "x": 268.565,
+            "y": 472.344,
+            "width": 240.255,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            351,
+            617,
+            665,
+            653
+          ],
+          "text": "铲子还没热",
+          "style": {
+            "fontSizeEstimate": 26.03,
+            "fillHex": "#512A15",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "desc_clicks",
+          "rect": {
+            "x": 268.565,
+            "y": 504.498,
+            "width": 243.316,
+            "height": 23.732
+          },
+          "sourceLTRB": [
+            351,
+            659,
+            669,
+            690
+          ],
+          "text": "亲手卖出 100 次",
+          "style": {
+            "fontSizeEstimate": 21.44,
+            "fillHex": "#824414",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "regular"
+          }
+        },
+        {
+          "id": "done_clicks",
+          "rect": {
+            "x": 518.002,
+            "y": 483.828,
+            "width": 43.613,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            677,
+            632,
+            734,
+            680
+          ],
+          "asset": "check_achievement",
+          "spriteRect": {
+            "x": 515.333,
+            "y": 482.0,
+            "width": 49.333,
+            "height": 41.333
+          }
+        },
+        {
+          "id": "row_firstAuto",
+          "rect": {
+            "x": 130.074,
+            "y": 548.134,
+            "width": 440.723,
+            "height": 81.148
+          },
+          "sourceLTRB": [
+            170,
+            716,
+            746,
+            822
+          ],
+          "asset": "row_achievement",
+          "spriteRect": {
+            "x": 128.667,
+            "y": 546.667,
+            "width": 443.333,
+            "height": 84.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "badge_firstAuto",
+          "rect": {
+            "x": 143.847,
+            "y": 544.306,
+            "width": 109.416,
+            "height": 82.679
+          },
+          "sourceLTRB": [
+            188,
+            711,
+            331,
+            819
+          ],
+          "asset": "badge_firstAuto",
+          "grayPreview": false,
+          "spriteRect": {
+            "x": 141.333,
+            "y": 541.333,
+            "width": 115.333,
+            "height": 88.0
+          }
+        },
+        {
+          "id": "name_firstAuto",
+          "rect": {
+            "x": 268.565,
+            "y": 558.852,
+            "width": 240.255,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            351,
+            730,
+            665,
+            766
+          ],
+          "text": "老板终于坐下了",
+          "style": {
+            "fontSizeEstimate": 26.03,
+            "fillHex": "#512A15",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "desc_firstAuto",
+          "rect": {
+            "x": 268.565,
+            "y": 591.005,
+            "width": 243.316,
+            "height": 23.732
+          },
+          "sourceLTRB": [
+            351,
+            772,
+            669,
+            803
+          ],
+          "text": "第一次有了自动收入",
+          "style": {
+            "fontSizeEstimate": 21.44,
+            "fillHex": "#824414",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "regular"
+          }
+        },
+        {
+          "id": "done_firstAuto",
+          "rect": {
+            "x": 518.002,
+            "y": 570.335,
+            "width": 43.613,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            677,
+            745,
+            734,
+            793
+          ],
+          "asset": "check_achievement",
+          "spriteRect": {
+            "x": 515.333,
+            "y": 568.667,
+            "width": 49.333,
+            "height": 41.333
+          }
+        },
+        {
+          "id": "row_autoCps",
+          "rect": {
+            "x": 130.074,
+            "y": 635.407,
+            "width": 440.723,
+            "height": 80.383
+          },
+          "sourceLTRB": [
+            170,
+            830,
+            746,
+            935
+          ],
+          "asset": "row_achievement",
+          "spriteRect": {
+            "x": 128.667,
+            "y": 634.0,
+            "width": 443.333,
+            "height": 83.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "badge_autoCps",
+          "rect": {
+            "x": 143.847,
+            "y": 635.407,
+            "width": 109.416,
+            "height": 76.555
+          },
+          "sourceLTRB": [
+            188,
+            830,
+            331,
+            930
+          ],
+          "asset": "badge_autoCps",
+          "grayPreview": false,
+          "spriteRect": {
+            "x": 141.333,
+            "y": 632.667,
+            "width": 115.333,
+            "height": 82.0
+          }
+        },
+        {
+          "id": "name_autoCps",
+          "rect": {
+            "x": 268.565,
+            "y": 646.124,
+            "width": 240.255,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            351,
+            844,
+            665,
+            880
+          ],
+          "text": "隔壁已经闻到了",
+          "style": {
+            "fontSizeEstimate": 26.03,
+            "fillHex": "#512A15",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "desc_autoCps",
+          "rect": {
+            "x": 268.565,
+            "y": 678.278,
+            "width": 243.316,
+            "height": 23.732
+          },
+          "sourceLTRB": [
+            351,
+            886,
+            669,
+            917
+          ],
+          "text": "自动产量达到每秒 1000",
+          "style": {
+            "fontSizeEstimate": 21.44,
+            "fillHex": "#824414",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "regular"
+          }
+        },
+        {
+          "id": "done_autoCps",
+          "rect": {
+            "x": 518.002,
+            "y": 656.842,
+            "width": 43.613,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            677,
+            858,
+            734,
+            906
+          ],
+          "asset": "check_achievement",
+          "spriteRect": {
+            "x": 515.333,
+            "y": 654.667,
+            "width": 49.333,
+            "height": 41.333
+          }
+        },
+        {
+          "id": "row_lifetime",
+          "rect": {
+            "x": 130.074,
+            "y": 721.914,
+            "width": 440.723,
+            "height": 73.493
+          },
+          "sourceLTRB": [
+            170,
+            943,
+            746,
+            1039
+          ],
+          "asset": "row_achievement",
+          "spriteRect": {
+            "x": 128.667,
+            "y": 720.667,
+            "width": 443.333,
+            "height": 76.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "badge_lifetime",
+          "rect": {
+            "x": 143.847,
+            "y": 720.383,
+            "width": 109.416,
+            "height": 71.962
+          },
+          "sourceLTRB": [
+            188,
+            941,
+            331,
+            1035
+          ],
+          "asset": "badge_lifetime",
+          "grayPreview": true,
+          "spriteRect": {
+            "x": 142.667,
+            "y": 719.333,
+            "width": 112.667,
+            "height": 74.667
+          }
+        },
+        {
+          "id": "name_lifetime",
+          "rect": {
+            "x": 268.565,
+            "y": 728.804,
+            "width": 240.255,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            351,
+            952,
+            665,
+            988
+          ],
+          "text": "我真的只卖烧饼",
+          "style": {
+            "fontSizeEstimate": 26.03,
+            "fillHex": "#494540",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "desc_lifetime",
+          "rect": {
+            "x": 268.565,
+            "y": 760.957,
+            "width": 243.316,
+            "height": 23.732
+          },
+          "sourceLTRB": [
+            351,
+            994,
+            669,
+            1025
+          ],
+          "text": "生涯经营额达到 1 亿",
+          "style": {
+            "fontSizeEstimate": 21.44,
+            "fillHex": "#5D564A",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "regular"
+          }
+        },
+        {
+          "id": "row_global",
+          "rect": {
+            "x": 130.074,
+            "y": 800.0,
+            "width": 440.723,
+            "height": 73.493
+          },
+          "sourceLTRB": [
+            170,
+            1045,
+            746,
+            1141
+          ],
+          "asset": "row_achievement",
+          "spriteRect": {
+            "x": 128.667,
+            "y": 798.667,
+            "width": 443.333,
+            "height": 76.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "badge_global",
+          "rect": {
+            "x": 143.847,
+            "y": 798.469,
+            "width": 109.416,
+            "height": 72.727
+          },
+          "sourceLTRB": [
+            188,
+            1043,
+            331,
+            1138
+          ],
+          "asset": "badge_global",
+          "grayPreview": true,
+          "spriteRect": {
+            "x": 142.0,
+            "y": 797.333,
+            "width": 113.333,
+            "height": 76.0
+          }
+        },
+        {
+          "id": "name_global",
+          "rect": {
+            "x": 268.565,
+            "y": 806.89,
+            "width": 240.255,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            351,
+            1054,
+            665,
+            1090
+          ],
+          "text": "这饼有点全球化",
+          "style": {
+            "fontSizeEstimate": 26.03,
+            "fillHex": "#494540",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "desc_global",
+          "rect": {
+            "x": 268.565,
+            "y": 839.043,
+            "width": 243.316,
+            "height": 23.732
+          },
+          "sourceLTRB": [
+            351,
+            1096,
+            669,
+            1127
+          ],
+          "text": "拥有一台全球级设备",
+          "style": {
+            "fontSizeEstimate": 21.44,
+            "fillHex": "#5D564A",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "regular"
+          }
+        },
+        {
+          "id": "row_heritage",
+          "rect": {
+            "x": 130.074,
+            "y": 879.617,
+            "width": 440.723,
+            "height": 74.258
+          },
+          "sourceLTRB": [
+            170,
+            1149,
+            746,
+            1246
+          ],
+          "asset": "row_achievement",
+          "spriteRect": {
+            "x": 128.667,
+            "y": 878.0,
+            "width": 443.333,
+            "height": 76.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "badge_heritage",
+          "rect": {
+            "x": 143.847,
+            "y": 878.852,
+            "width": 109.416,
+            "height": 73.493
+          },
+          "sourceLTRB": [
+            188,
+            1148,
+            331,
+            1244
+          ],
+          "asset": "badge_heritage",
+          "grayPreview": true,
+          "spriteRect": {
+            "x": 142.667,
+            "y": 877.333,
+            "width": 112.0,
+            "height": 76.667
+          }
+        },
+        {
+          "id": "name_heritage",
+          "rect": {
+            "x": 268.565,
+            "y": 886.507,
+            "width": 240.255,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            351,
+            1158,
+            665,
+            1194
+          ],
+          "text": "祖传的是方法",
+          "style": {
+            "fontSizeEstimate": 26.03,
+            "fillHex": "#494540",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "desc_heritage",
+          "rect": {
+            "x": 268.565,
+            "y": 918.66,
+            "width": 243.316,
+            "height": 23.732
+          },
+          "sourceLTRB": [
+            351,
+            1200,
+            669,
+            1231
+          ],
+          "text": "完成第一次传承",
+          "style": {
+            "fontSizeEstimate": 21.44,
+            "fillHex": "#5D564A",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "regular"
+          }
+        },
+        {
+          "id": "row_tycoon",
+          "rect": {
+            "x": 130.074,
+            "y": 960.0,
+            "width": 440.723,
+            "height": 74.258
+          },
+          "sourceLTRB": [
+            170,
+            1254,
+            746,
+            1351
+          ],
+          "asset": "row_achievement",
+          "spriteRect": {
+            "x": 128.667,
+            "y": 958.667,
+            "width": 443.333,
+            "height": 76.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "badge_tycoon",
+          "rect": {
+            "x": 143.847,
+            "y": 959.234,
+            "width": 109.416,
+            "height": 74.258
+          },
+          "sourceLTRB": [
+            188,
+            1253,
+            331,
+            1350
+          ],
+          "asset": "badge_tycoon",
+          "grayPreview": true,
+          "spriteRect": {
+            "x": 142.0,
+            "y": 958.0,
+            "width": 113.333,
+            "height": 77.333
+          }
+        },
+        {
+          "id": "name_tycoon",
+          "rect": {
+            "x": 268.565,
+            "y": 966.89,
+            "width": 240.255,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            351,
+            1263,
+            665,
+            1299
+          ],
+          "text": "财经记者不敢相信",
+          "style": {
+            "fontSizeEstimate": 26.03,
+            "fillHex": "#494540",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "desc_tycoon",
+          "rect": {
+            "x": 268.565,
+            "y": 999.043,
+            "width": 243.316,
+            "height": 23.732
+          },
+          "sourceLTRB": [
+            351,
+            1305,
+            669,
+            1336
+          ],
+          "text": "成为世界首富",
+          "style": {
+            "fontSizeEstimate": 21.44,
+            "fillHex": "#5D564A",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "regular"
+          }
+        },
+        {
+          "id": "button_achievements",
+          "rect": {
+            "x": 217.301,
+            "y": 1051.1,
+            "width": 270.096,
+            "height": 78.852
+          },
+          "sourceLTRB": [
+            284,
+            1373,
+            637,
+            1476
+          ],
+          "asset": "button_achievements",
+          "spriteRect": {
+            "x": 216.0,
+            "y": 1050.0,
+            "width": 272.667,
+            "height": 81.333
+          }
+        },
+        {
+          "id": "confirm",
+          "rect": {
+            "x": 290.755,
+            "y": 1067.943,
+            "width": 132.37,
+            "height": 42.105
+          },
+          "sourceLTRB": [
+            380,
+            1395,
+            553,
+            1450
+          ],
+          "text": "知道了",
+          "style": {
+            "fontSizeEstimate": 42.11,
+            "fillHex": "#FFFAEA",
+            "outlineWidthEstimate": 2.45,
+            "outlineHex": "#334213",
+            "align": "center",
+            "weight": "bold"
+          }
+        }
+      ]
+    },
+    "F1": {
+      "reference": "art/approved/popups/F1.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "rays_breakthrough",
+          "rect": {
+            "x": 110.946,
+            "y": 523.636,
+            "width": 487.396,
+            "height": 251.866
+          },
+          "sourceLTRB": [
+            145,
+            684,
+            782,
+            1013
+          ],
+          "asset": "rays_breakthrough",
+          "breadRelativeRect": {
+            "x": -14.453,
+            "y": -114.145,
+            "width": 657.596,
+            "height": 357.655
+          },
+          "spriteRect": {
+            "x": 106.667,
+            "y": 521.333,
+            "width": 496.0,
+            "height": 256.0
+          },
+          "rotationNote": "正方形纹理，中心锚点；子节点旋转，父节点按 spriteRect 的宽高比缩放。",
+          "breadLocalSpriteRect": {
+            "x": -20.226,
+            "y": -117.416,
+            "width": 669.204,
+            "height": 363.526
+          }
+        },
+        {
+          "id": "ring_breakthrough",
+          "rect": {
+            "x": 81.87,
+            "y": 600.191,
+            "width": 541.722,
+            "height": 104.88
+          },
+          "sourceLTRB": [
+            107,
+            784,
+            815,
+            921
+          ],
+          "asset": "ring_breakthrough",
+          "breadRelativeRect": {
+            "x": -53.681,
+            "y": -5.435,
+            "width": 730.892,
+            "height": 148.932
+          },
+          "spriteRect": {
+            "x": 78.667,
+            "y": 599.333,
+            "width": 548.0,
+            "height": 106.0
+          },
+          "rotationNote": "正方形纹理，中心锚点；子节点旋转，父节点按 spriteRect 的宽高比缩放。",
+          "breadLocalSpriteRect": {
+            "x": -58.004,
+            "y": -6.654,
+            "width": 739.363,
+            "height": 150.523
+          }
+        },
+        {
+          "id": "breadOccluder",
+          "rect": {
+            "x": 121.658,
+            "y": 604.019,
+            "width": 459.086,
+            "height": 189.856
+          },
+          "sourceLTRB": [
+            159,
+            789,
+            759,
+            1037
+          ],
+          "role": "layoutRegion"
+        },
+        {
+          "id": "glow_row",
+          "rect": {
+            "x": 9.947,
+            "y": 841.34,
+            "width": 700.106,
+            "height": 92.632
+          },
+          "sourceLTRB": [
+            13,
+            1099,
+            928,
+            1220
+          ],
+          "asset": "glow_row",
+          "rowLocalRect": {
+            "x": -2.298,
+            "y": -5.679,
+            "width": 700.997,
+            "height": 114.518
+          },
+          "spriteRect": {
+            "x": 1.333,
+            "y": 832.0,
+            "width": 718.0,
+            "height": 112.667
+          },
+          "sliced": true,
+          "rowLocalSpriteRect": {
+            "x": -10.923,
+            "y": -17.225,
+            "width": 718.914,
+            "height": 139.286
+          }
+        },
+        {
+          "id": "corner_tl",
+          "rect": {
+            "x": 6.121,
+            "y": 826.794,
+            "width": 57.386,
+            "height": 40.574
+          },
+          "sourceLTRB": [
+            8,
+            1080,
+            83,
+            1133
+          ],
+          "asset": "halo_corner",
+          "mirrorX": false,
+          "mirrorY": false,
+          "rowLocalRect": {
+            "x": -6.129,
+            "y": -23.661,
+            "width": 57.459,
+            "height": 50.161
+          },
+          "spriteRect": {
+            "x": 4.0,
+            "y": 824.667,
+            "width": 61.333,
+            "height": 44.667
+          },
+          "rowLocalSpriteRect": {
+            "x": -8.252,
+            "y": -26.29,
+            "width": 61.411,
+            "height": 55.22
+          }
+        },
+        {
+          "id": "corner_tr",
+          "rect": {
+            "x": 651.902,
+            "y": 826.794,
+            "width": 61.211,
+            "height": 42.105
+          },
+          "sourceLTRB": [
+            852,
+            1080,
+            932,
+            1135
+          ],
+          "asset": "halo_corner",
+          "mirrorX": true,
+          "mirrorY": false,
+          "rowLocalRect": {
+            "x": 640.473,
+            "y": -23.661,
+            "width": 61.289,
+            "height": 52.054
+          },
+          "spriteRect": {
+            "x": 650.0,
+            "y": 824.667,
+            "width": 66.0,
+            "height": 46.0
+          },
+          "rowLocalSpriteRect": {
+            "x": 638.57,
+            "y": -26.29,
+            "width": 66.084,
+            "height": 56.868
+          }
+        },
+        {
+          "id": "corner_bl",
+          "rect": {
+            "x": 6.121,
+            "y": 906.411,
+            "width": 58.916,
+            "height": 42.105
+          },
+          "sourceLTRB": [
+            8,
+            1184,
+            85,
+            1239
+          ],
+          "asset": "halo_corner",
+          "mirrorX": false,
+          "mirrorY": true,
+          "rowLocalRect": {
+            "x": -6.129,
+            "y": 74.768,
+            "width": 58.991,
+            "height": 52.054
+          },
+          "spriteRect": {
+            "x": 4.0,
+            "y": 904.667,
+            "width": 62.667,
+            "height": 46.0
+          },
+          "rowLocalSpriteRect": {
+            "x": -8.252,
+            "y": 72.611,
+            "width": 62.747,
+            "height": 56.868
+          }
+        },
+        {
+          "id": "corner_br",
+          "rect": {
+            "x": 651.137,
+            "y": 905.646,
+            "width": 64.272,
+            "height": 41.34
+          },
+          "sourceLTRB": [
+            851,
+            1183,
+            935,
+            1237
+          ],
+          "asset": "halo_corner",
+          "mirrorX": true,
+          "mirrorY": true,
+          "rowLocalRect": {
+            "x": 639.707,
+            "y": 73.821,
+            "width": 64.354,
+            "height": 51.107
+          },
+          "spriteRect": {
+            "x": 649.333,
+            "y": 903.333,
+            "width": 68.667,
+            "height": 45.333
+          },
+          "rowLocalSpriteRect": {
+            "x": 637.902,
+            "y": 70.962,
+            "width": 68.754,
+            "height": 56.044
+          }
+        },
+        {
+          "id": "ticks_left",
+          "rect": {
+            "x": 131.605,
+            "y": 821.435,
+            "width": 41.318,
+            "height": 22.201
+          },
+          "sourceLTRB": [
+            172,
+            1073,
+            226,
+            1102
+          ],
+          "asset": "ticks_breakthrough",
+          "rowLocalRect": {
+            "x": 119.514,
+            "y": -30.286,
+            "width": 41.37,
+            "height": 27.446
+          },
+          "spriteRect": {
+            "x": 128.667,
+            "y": 818.667,
+            "width": 47.333,
+            "height": 26.0
+          },
+          "rowLocalSpriteRect": {
+            "x": 116.573,
+            "y": -33.708,
+            "width": 47.393,
+            "height": 32.143
+          }
+        },
+        {
+          "id": "ticks_right",
+          "rect": {
+            "x": 522.593,
+            "y": 821.435,
+            "width": 42.083,
+            "height": 22.201
+          },
+          "sourceLTRB": [
+            683,
+            1073,
+            738,
+            1102
+          ],
+          "asset": "ticks_breakthrough",
+          "mirrorX": true,
+          "rowLocalRect": {
+            "x": 511.0,
+            "y": -30.286,
+            "width": 42.136,
+            "height": 27.446
+          },
+          "spriteRect": {
+            "x": 520.0,
+            "y": 818.667,
+            "width": 48.0,
+            "height": 26.0
+          },
+          "rowLocalSpriteRect": {
+            "x": 508.404,
+            "y": -33.708,
+            "width": 48.061,
+            "height": 32.143
+          }
+        },
+        {
+          "id": "emblem_breakthrough",
+          "rect": {
+            "x": 241.785,
+            "y": 770.909,
+            "width": 90.287,
+            "height": 71.962
+          },
+          "sourceLTRB": [
+            316,
+            1007,
+            434,
+            1101
+          ],
+          "asset": "emblem_breakthrough",
+          "rowLocalRect": {
+            "x": 229.835,
+            "y": -92.75,
+            "width": 90.402,
+            "height": 88.964
+          },
+          "spriteRect": {
+            "x": 240.667,
+            "y": 769.333,
+            "width": 92.667,
+            "height": 74.667
+          },
+          "rowLocalSpriteRect": {
+            "x": 228.716,
+            "y": -94.698,
+            "width": 92.785,
+            "height": 92.308
+          }
+        },
+        {
+          "id": "breakthrough",
+          "rect": {
+            "x": 348.14,
+            "y": 783.923,
+            "width": 133.9,
+            "height": 48.995
+          },
+          "sourceLTRB": [
+            455,
+            1024,
+            630,
+            1088
+          ],
+          "text": "突破！",
+          "style": {
+            "fontSizeEstimate": 47.46,
+            "fillHex": "#FFE898",
+            "outlineWidthEstimate": 3.06,
+            "outlineHex": "#873600",
+            "align": "center",
+            "weight": "bold"
+          },
+          "rowLocalRect": {
+            "x": 336.325,
+            "y": -76.661,
+            "width": 134.07,
+            "height": 60.571
+          }
+        }
+      ],
+      "rowRegistration": {
+        "referenceSourceLTRB": [
+          16,
+          1105,
+          925,
+          1217
+        ],
+        "referenceRect": {
+          "x": 12.242,
+          "y": 845.933,
+          "width": 695.515,
+          "height": 85.742
+        },
+        "runtimeConfig": "assets/scripts/config/mainLayout.ts → MAIN_LAYOUT.list、rowHeight、rowGap",
+        "runtimeFirstRowInMockup": {
+          "x": 11.8,
+          "y": 782,
+          "width": 696.4,
+          "height": 106
+        },
+        "anchor": "bottom",
+        "rowPitch": 112,
+        "runtimeFormula": "第 i 行沿用列表实际左上角，加 i × 112 减滚动偏移；坐标系随 MAIN_LAYOUT.list 底部安全区适配。下列 localRect 为相对该行左上角的设计像素。",
+        "bread": "MAIN_LAYOUT.shaobing 以底部锚定；光圈独立于列表滚动。",
+        "breadReferenceRect": {
+          "x": 121.658,
+          "y": 604.019,
+          "width": 459.086,
+          "height": 189.856
+        }
+      }
+    }
+  }
+}
