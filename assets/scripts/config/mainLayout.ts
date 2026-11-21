@@ -61,6 +61,8 @@ export const MAIN_LAYOUT = {
     // 2026-11-19: the heat bar is gone and the goal no longer spans the
     // screen, so the upgrade list gets the room).
     goalCard: T(536, 286, 166, 158),
+    // Settings, under the news bar on the left (until popup-fx-art places it).
+    settingsButton: T(24, 290, 60, 60),
     goalIcon: T(544, 290, 46, 44),
     goalTitle: T(590, 293, 104, 38),
     goalText: T(542, 334, 154, 64),

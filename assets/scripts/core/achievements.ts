@@ -21,3 +21,8 @@ function reached(state: GameState, rates: Rates, def: AchievementDef): boolean {
 export function newlyReached(state: GameState, rates: Rates): AchievementDef[] {
     return ACHIEVEMENTS.filter(a => !state.perm.achievements.includes(a.id) && reached(state, rates, a));
 }
+
+// Every achievement in order, and whether it is reached.
+export function achievementList(state: GameState): { def: AchievementDef; done: boolean }[] {
+    return ACHIEVEMENTS.map(def => ({ def, done: state.perm.achievements.includes(def.id) }));
+}

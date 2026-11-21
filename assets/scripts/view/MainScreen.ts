@@ -1,6 +1,6 @@
 import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { ADS } from '../config/ads';
-import { ACHIEVEMENTS } from '../config/achievements';
+import { ACHIEVEMENT_LIST_LAYOUT, ACHIEVEMENT_LIST_STYLE, ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
 import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
 import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_LAYOUT, COLLECTION_STYLE, COLLECTION_TEXT, LOCK_ICON, SHAOBING_KINDS } from '../config/collection';
 import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
@@ -13,6 +13,7 @@ import {
 } from '../config/news';
 import { SCENE_LAYOUT, SceneStage, STAGES } from '../config/scene';
 import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
+import { achievementList } from '../core/achievements';
 import { collectionCards, kindById } from '../core/collection';
 import { formatClock, formatDuration, formatNumber } from '../core/format';
 import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
@@ -174,8 +175,14 @@ export class MainScreen {
         this.rateLabel = addLabel(makeNode('Rate', this.root, this.at(L.rateText)), '', TEXT_STYLE.hud);
         const badge = makeNode('BadgeRank', this.root, this.at(L.badgeRank));
         addSprite(badge, 'ui/badge_rank');
-        // The title badge opens the collection, which also leads to the settings.
+        // The title badge opens the collection, which leads on to the achievements.
         onTap(badge, () => this.openCollection());
+        const settings = makeNode('SettingsButton', this.root, this.at(L.settingsButton));
+        addSprite(settings, 'craft/button_settings');
+        onTap(settings, () => {
+            this.fx.on('button');
+            this.openSettings();
+        });
         this.rankLabel = addLabel(makeNode('Rank', this.root, this.at(L.rankText)), '', TEXT_STYLE.rank);
 
         addSprite(makeNode('BarNews', this.root, this.at(L.barNews)), 'ui/bar_news');
@@ -681,7 +688,34 @@ export class MainScreen {
                 });
                 addLabel(makeNode('Note', sheet, at(L.note)), T.note, S.note);
             },
-            buttons: [{ text: T.settings, onTap: () => this.openSettings() }, { text: T.close, primary: true }],
+            buttons: [{ text: ACHIEVEMENT_LIST_TEXT.open, onTap: () => this.openAchievements() }, { text: T.close, primary: true }],
+        });
+    }
+
+    private openAchievements(): void {
+        const T = ACHIEVEMENT_LIST_TEXT;
+        const L = ACHIEVEMENT_LIST_LAYOUT;
+        const S = ACHIEVEMENT_LIST_STYLE;
+        const list = achievementList(this.game.state);
+        this.dialogs.show({
+            title: T.title,
+            bodyHeight: L.bodyHeight,
+            content: (sheet, at) => {
+                addLabel(makeNode('Progress', sheet, at(L.progress)), T.progress(list.filter(a => a.done).length, list.length), S.progress);
+                list.forEach(({ def, done }, i) => {
+                    const row = makeNode(`Achievement_${def.id}`, sheet, at({ ...L.row, y: L.row.y + i * L.rowStep }));
+                    const card = addSprite(row, 'ui/card_route');
+                    addSprite(makeNode('Badge', row, L.badge), done ? 'ui/badge_check' : 'ui/badge_lock');
+                    const name = addLabel(makeNode('Name', row, L.name), def.name, S.name, 'left');
+                    const desc = addLabel(makeNode('Desc', row, L.desc), def.desc, S.desc, 'left');
+                                    if (!done) {
+                        card.color = hex(L.lockedTint);
+                        name.color = hex(L.lockedTint);
+                        desc.color = hex(L.lockedTint);
+                    }
+                });
+            },
+            buttons: [{ text: T.ok, primary: true }],
         });
     }
 
