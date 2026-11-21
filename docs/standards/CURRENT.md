@@ -45,7 +45,8 @@
 | craft-collection-art（9 个手艺图标、火力全开按钮三态、设置图标 A1/A2；图鉴面板 B1/B2） | Codex | 无（只出图） | 完成：用户授权 Claude 选定 A1 + B2（2026-11-21） |
 | craft-collection-slices（A1 图标与按钮切图进主包；6 种地方烧饼大图进新分包 collection） | Codex | craft-collection-slices | 已合并（efb5a1a）：主包 4,139,669 字节（+89,613），collection 分包 920,758 字节。Claude 接入（3b368b9）：9 个技能图标、火力全开按钮按状态换图、图鉴烧饼从分包按需加载、锁定卡加锁；Windows 两种屏幕实测 0 报错。设置齿轮图标已入库，暂未使用。视觉 NOT_RUN（待用户） |
 | stage-slices（T1–T3 阶段背景） | Codex | 无 | 已叫停（2026-11-21）：制作人要求背景改为临街商铺一排、我们是其中一间，摊位阶段也一样；T1–T3 只保留门面造型参考 |
-| street-row-art（临街商铺街景：摊位 R0-A/B、小店 R1、酒楼 R2、总部 R3 效果图） | Codex | 无（只出图） | 已派单 2026-11-21 |
+| street-row-art（临街商铺街景：摊位 R0-A/B、小店 R1、酒楼 R2、总部 R3 效果图） | Codex | 无（只出图） | 完成：Claude 选定 R0-A + R1–R3（老城骑楼）
+| street-row-slices（四阶段背景、小店窗台、新版面测量） | Codex | street-row-slices | 已派单 2026-11-21 |
 | stage-view（按身价切换场景：摊位 → 小店 → 酒楼 → 总部，背景走分包） | Claude | stage-view | 代码完成（897cb62），91 项单测；门口、窗口坐标待新街景测量后填，未合并 |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
@@ -77,6 +78,10 @@
 | 后续阶段场景方向：小店（早餐街大老板） | art/approved/stages/T1.png（941×1671） | a5aea7e0d219e587f4473bbe02556eefb958592dc35e49b9918476d814542102 | 2026-11-21（用户授权 Claude 选定） |
 | 后续阶段场景方向：酒楼（连锁餐饮大亨） | art/approved/stages/T2.png（941×1671） | 3beb0a6fac35c0a3d08728c246bd356dc73fad9f822fae856c4dabf1a57e666f | 2026-11-21（用户授权 Claude 选定） |
 | 后续阶段场景方向：集团总部（全球食品巨头、世界首富） | art/approved/stages/T3.png（941×1672） | b812ed17696c4d34d207a5b453359bd23d82b534e915aa726d11f44471067e16 | 2026-11-21（用户授权 Claude 选定） |
+| 临街商铺街景·摊位阶段（老城骑楼，取代 S3 的马路背景） | art/approved/street/R0-A.png（941×1672） | b258700471beb75cd533ce82150289eb4f373bf687f22e6cb9512b6ffc22e464 | 2026-11-21（用户授权 Claude 选定） |
+| 临街商铺街景·小店阶段 | art/approved/street/R1.png（941×1672） | 00cb660b9b2d807c80a36aecae735d0dc4af9d3429c235ada83d704f66f86070 | 2026-11-21（用户授权 Claude 选定） |
+| 临街商铺街景·酒楼阶段 | art/approved/street/R2.png（941×1672） | abf1b7420e52e7ded4e04e75f84c4d33d21b1f731ece241e777c2d5f61334326 | 2026-11-21（用户授权 Claude 选定） |
+| 临街商铺街景·总部阶段 | art/approved/street/R3.png（941×1672） | 96a85238654cc08c5b794e7b8e495c9f679bb4d1447cb601f6be5aa359ae3b1f | 2026-11-21（用户授权 Claude 选定） |
 | 主界面 v1.2（新标签、新行结构、突破角标） | art/approved/growth/G2.png（Windows 原件 C:/work/evidence/growth-art-20261119-0432/） | eb6403899ac52d5fc0e0790c757f4db869e0a5fc6a4253f289ea040b6ecab601 | 2026-11-19（用户授权 Claude 选定） |
 | 行图标总览（老板、7 设备、8 员工） | art/approved/growth/I1.png | b272a45623f413a473153f78b7b57a4fa4ff614a42332fef6bbd8a720b3c3ada | 2026-11-19（用户授权 Claude 选定） |
 | 传承面板（秘方树列头颜色取 H1） | art/approved/heritage/H3.png | 8b46d453706fe499e11a78f2c3ec7cef892eb7d096540f245f7c139629abf52d | 2026-11-19（用户通过） |
