@@ -49,7 +49,8 @@
 | street-row-slices（四阶段背景、小店窗台、新版面测量） | Codex | street-row-slices | 已合并（65e0aa1）：bg_street 199,570 字节（主包 4,157,711），stage-shop 446,738，stage-global 231,790；木台以下差异 0 |
 | stage-view（按身价切换场景：路边小摊 / 隔壁烧饼王 = 摊位，早餐街大老板 = 小店，连锁餐饮大亨 = 酒楼，全球食品巨头及以上 = 总部） | Claude | master | 已完成（0e54f20、3897ec9）：背景走分包按需加载，小店员工在外卖窗口，付完钱的顾客走进店门；91 项单测；Windows 两种屏幕四阶段截图 0 报错。视觉 NOT_RUN（待用户） |
 | achievements-view（成就列表：称号牌 → 图鉴 → “成就”；设置改为新闻条左下的齿轮按钮） | Claude | master | 已完成（2bea625），93 项单测；Windows 两种屏幕实测 0 报错。外观为占位（R2 外框 + 路线卡），等 popup-fx-art |
-| popup-fx-art（欢迎回来、抉择事件、世界首富、成就列表弹窗，突破特效 F1/F2，设置齿轮位置，效果图） | Codex | 无（只出图） | 已派单 2026-11-22 |
+| popup-fx-art（欢迎回来、抉择事件、世界首富、成就列表弹窗，突破特效 F1/F2，设置齿轮位置，效果图） | Codex | 无（只出图） | 完成：Claude 选定 P1–P4 + F1；S1 的齿轮位置在刘海屏状态栏内，不采用，齿轮保持新闻条左下 |
+| popup-fx-slices（P1–P4、F1 切图进新分包 popups，版面测量） | Codex | popup-fx-slices | 已派单 2026-11-22 |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
@@ -81,6 +82,11 @@
 | 临街商铺街景·小店阶段 | art/approved/street/R1.png（941×1672） | 00cb660b9b2d807c80a36aecae735d0dc4af9d3429c235ada83d704f66f86070 | 2026-11-21（用户授权 Claude 选定） |
 | 临街商铺街景·酒楼阶段 | art/approved/street/R2.png（941×1672） | abf1b7420e52e7ded4e04e75f84c4d33d21b1f731ece241e777c2d5f61334326 | 2026-11-21（用户授权 Claude 选定） |
 | 临街商铺街景·总部阶段 | art/approved/street/R3.png（941×1672） | 96a85238654cc08c5b794e7b8e495c9f679bb4d1447cb601f6be5aa359ae3b1f | 2026-11-21（用户授权 Claude 选定） |
+| 欢迎回来弹窗 | art/approved/popups/P1.png（941×1672） | 0f38f40cfb9b5db4be7689e9d6867a35900ba3cee50ffff8f10cad0ffe10ecfb | 2026-11-22（用户授权 Claude 选定） |
+| 抉择事件弹窗（网红探店；挖师傅同框换插画） | art/approved/popups/P2.png（941×1672） | dbde08036aa75947a77050314ad447d8fd8a5fdf33294ec403db495774edd457 | 2026-11-22（用户授权 Claude 选定） |
+| 世界首富庆祝 | art/approved/popups/P3.png（941×1672） | 966826d633d410c938d5a08872461402686b6fc74ba6d83ef957c37e5fec872f | 2026-11-22（用户授权 Claude 选定） |
+| 成就列表 | art/approved/popups/P4.png（941×1672） | d8475b794f97ee8dbcd63cfb571837de4d2ecc5b5cf1aa85f01f7ce2d611ae86 | 2026-11-22（用户授权 Claude 选定） |
+| 突破特效（光环与射线） | art/approved/popups/F1.png（941×1672） | f27a59568be94b734f483ddb9c9bac35616e6d71365318933521b50e70ad0a8a | 2026-11-22（用户授权 Claude 选定） |
 | 主界面 v1.2（新标签、新行结构、突破角标） | art/approved/growth/G2.png（Windows 原件 C:/work/evidence/growth-art-20261119-0432/） | eb6403899ac52d5fc0e0790c757f4db869e0a5fc6a4253f289ea040b6ecab601 | 2026-11-19（用户授权 Claude 选定） |
 | 行图标总览（老板、7 设备、8 员工） | art/approved/growth/I1.png | b272a45623f413a473153f78b7b57a4fa4ff614a42332fef6bbd8a720b3c3ada | 2026-11-19（用户授权 Claude 选定） |
 | 传承面板（秘方树列头颜色取 H1） | art/approved/heritage/H3.png | 8b46d453706fe499e11a78f2c3ec7cef892eb7d096540f245f7c139629abf52d | 2026-11-19（用户通过） |
