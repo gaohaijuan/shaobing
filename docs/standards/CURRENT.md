@@ -57,7 +57,7 @@
 | theme-v2（披萨主题、海外平台：设计文档与规则改写） | Claude | master | 已完成：docs/design/theme.md，CLAUDE.md / AGENTS.md、ART.md、VERIFICATION.md 同步 |
 | pizza-main-art（披萨主界面摊位阶段效果图，定调） | Codex | 无（只出图） | 完成：Claude 选定 W2 欧洲老城（W1 美式小镇、W3 现代城市落选） |
 | gameplay-v3-design（参照 Cookie Clicker 重整：四条花钱路线与升级卡、设备 16 档、员工 10 人与形象多样化、成就与好评、无人机少而重、午市晚市、研发厨房、立方根传承与分步生效、全球化检查） | Claude | master | 制作人 2026-11-22 同意按方案调整，进行中 |
-| v3-art（升级卡条、成就与好评页、16 档设备图标、10 名员工与 6 款老板头像、礼物无人机，效果图） | Codex | 无（只出图） | 已派单 2026-11-22 |
+| v3-art（升级卡条、成就与好评页、16 档设备图标、10 名员工与 6 款老板头像、礼物无人机，效果图） | Codex | 无（只出图） | 完成：Claude 选定 U1、U2（备选版，文字准确）、I2、I3、D1 |
 | longterm-design（节奏拉长到首富第 35–45 天；全球分店、秘制配料、任务与季票、周末美食节、太空篇、王朝传承、锦标赛；钻石护栏） | Claude | master | 草案：docs/design/longterm.md，待制作人确认第 5 节 |
 | monetization-design（礼物无人机替代金饼、激励广告位置、钻石与内购） | Claude | master | 草案：docs/design/monetization.md，待制作人确认第 5 节 |
 | pizza-stall-slices（W2 摊位阶段：街景背景、披萨车、员工与 6 种顾客、烤炉、大披萨、两个底栏图标，原名替换，版面测量；金披萨已随金饼取消） | Codex | pizza-stall-slices | 已合并（87e0f65）：23 张 575,883 字节，木台以下差异 0。Claude 接入（99ba05c）：摊车居中、左右两段红绳、顾客放大到 W2 比例、大披萨上移 7px；Windows 两种屏幕实测 0 报错，试玩包已更新。小店及以后阶段、欢迎回来插画仍是旧图。视觉 NOT_RUN（待用户） |
@@ -82,6 +82,11 @@
 2026-11-22 主题改为披萨：下表 v2.0 之前的正本里，UI 外框、按钮、面板、弹窗外框、突破特效仍是有效参考；烧饼、中国街景、地方烧饼等食物与地域内容作废，按 docs/design/theme.md 第 5 节重画。
 | 范围 | 文件 | SHA256 | 通过日期 |
 |---|---|---|---|
+| 玩法 v3·升级卡条（设备页） | art/approved/v3/U1.png（941×1671） | 9c404d821ab7abacadca42f137dcd66d6e4ef11a96f81e7710c0f33fc9db74a8 | 2026-11-23（用户授权 Claude 选定） |
+| 玩法 v3·成就与顾客好评页 | art/approved/v3/U2.png（941×1671） | 9e8b21944f1a1b048eef1b909b2e6b448f18027ec2334830d5f8a52fc5d86b50 | 2026-11-23（用户授权 Claude 选定） |
+| 玩法 v3·16 档设备图标（披萨版） | art/approved/v3/I2.png（941×1672） | 14d37ff0517d6bb1f62cc734cb53cc80827c5a8d84c34484c0968e334c1ae3e7 | 2026-11-23（用户授权 Claude 选定） |
+| 玩法 v3·10 名员工、6 款老板头像、6 个升级类别图标 | art/approved/v3/I3.png（941×1672） | 170b62a0e9572b56f0ed3d8c520dfc5fc065b675c08c14b67c269c1cfba6aff4 | 2026-11-23（用户授权 Claude 选定） |
+| 礼物无人机与两种礼盒 | art/approved/v3/D1.png（941×1672） | 6e9b58a055d24116aae5c342bde69371d3d562315b0dec74c81f13d2f5001e93 | 2026-11-23（用户授权 Claude 选定） |
 | 披萨主题主界面·摊位阶段（欧洲老城临街商铺、披萨车、多样顾客、玛格丽特大披萨、英文 UI） | art/approved/pizza/W2.png（941×1672） | 526ec9f3283a750ea572b97c543e0d744c87002cfd440349d10fcf71a127d837 | 2026-11-22（用户授权 Claude 选定） |
 | 主界面（路边摊阶段），风格方向 B | art/approved/main-screen/M1.png（916×1717） | a501b52b2351affb17b38f18402a7d7403f82125e926a349a705e480005ae5b3 | 2026-11-18 |
 | 街景新构图（路边、摊位居中、左设备、右排队在隔离墩后、柜台后员工打包） | art/approved/scene/S3.png（941×1672，Windows 原件 C:/work/evidence/scene-art-20261120-023515/） | 2407175597f341bef2d970a659e37531a9e8a1c52f116c94935eb1632f03af2f | 2026-11-20（用户按 Claude 推荐选定） |
