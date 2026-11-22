@@ -1,16 +1,15 @@
 # 当前状态（Claude 维护）
 
-更新：2026-11-20
+更新：2026-11-22
 
 ## 当前焦点
-传承（祖传秘方、重新开张、经营路线）与金烧饼正式美术已接入代码，等待试玩验收；之后是突破特效与图鉴界面。
+主题改为披萨、只上海外（Google Play + App Store，不做微信版），见 docs/design/theme.md。先出主界面摊位阶段效果图定调；同时把文案改成文案表（英文为主）、数字格式改英文。
 
 ## 环境
 | 项 | 值 |
 |---|---|
 | 引擎 | Cocos Creator 3.8.8（Dashboard 2.2.2，C:/ProgramData/cocos/editors/Creator/3.8.8） |
-| 微信开发者工具 | 2.02.2609250 |
-| 微信 AppID | 暂无（用户 2026-11-18 确认暂时无法提供）；试玩先用 Windows 本地 Cocos 编辑器预览，不走微信开发者工具 |
+| 发布平台 | Google Play（AAB）、Apple App Store（需 Mac 打包，暂无）；微信版已取消（2026-11-22） |
 | 本地试玩包 | Windows 桌面“卖烧饼成为世界首富-试玩”快捷方式 → C:/work/shaobing-play（web-mobile 构建 + 本地服务 127.0.0.1:8765 + Edge 手机窗口）。更新：Claude 通过 Orca 运行 C:/work/shaobing-play/更新试玩包.ps1（拉 origin/master、构建、保留旧版）；当前 最新 master（每次改完由 Claude 更新） |
 | 空工程主包 | 1,907,848 字节（引擎裁剪后），首包预算余量约 2.1MB |
 | Windows 机器 | win-orca（Orca 环境名） |
@@ -54,14 +53,16 @@
 | popup-fx-view（欢迎回来、抉择事件、世界首富、成就列表按 P1–P4 拼装；突破时行发光 + 大烧饼后光圈射线；分包未就绪时退回 R2 外框） | Claude | master | 已完成（45be8a2、08aa32a）：tools/popups/gen_pages.py 由 layout.json 生成 config/popupPages；95 项单测；Windows 两种屏幕实测四种弹窗与突破特效 0 报错。视觉、手感 NOT_RUN（待用户） |
 | v1.5 试玩反馈（满级按钮居中；手艺 9 技能核查，学徒代点补算十倍；传承点改平方根、第二次传承“值得”时身价约为第一次的 2–3 倍；场景改为随设备变化） | Claude | master | 已完成（01d92ef、b8b50d0 及之后），96 项单测。场景：摊位（小烤炉→双层烤箱）→ 小店（和面机→隧道烤炉→流水线，店内可见）→ 智能烧饼工厂 → 沙漠太阳烤场 → 轨道烤炉；工厂、太阳烤场、轨道暂用总部背景占位，隧道烤炉 / 流水线暂用行图标 |
 | equipment-stage-art（小店内景 K1–K3、工厂 K4、太阳烤场 K5、轨道 K6，效果图） | Codex | 无（只出图） | 完成：Claude 选定 K1–K6 |
-| equipment-stage-slices（小店空店背景 + 店内三种设备 + 柜台前景，工厂 / 太阳烤场 / 轨道背景，版面测量） | Codex | equipment-stage-slices | 已派单 2026-11-22 |
+| equipment-stage-slices（小店空店背景 + 店内三种设备 + 柜台前景，工厂 / 太阳烤场 / 轨道背景，版面测量） | Codex | equipment-stage-slices | 已叫停（2026-11-22）：主题改为披萨，烧饼街景作废 |
+| theme-v2（披萨主题、海外平台：设计文档与规则改写） | Claude | master | 已完成：docs/design/theme.md，CLAUDE.md / AGENTS.md、ART.md、VERIFICATION.md 同步 |
+| pizza-main-art（披萨主界面摊位阶段效果图，定调） | Codex | 无（只出图） | 已派单 2026-11-22 |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
 ## 待出图（现用占位代替）
 
 ## 已知问题
-- 主包 4,157,711 字节（street-row-slices 后），距 4MB 红线（4,194,304）约 36KB；之后所有新美术必须进分包。
+- 主包 4,157,711 字节（street-row-slices 后）。4MB 是微信限制，已随微信版取消；资源仍按阶段拆 Bundle。
 - 360×640 矮屏上传承面板与新闻条、底栏只余 2–3px，属设计内，但不再有余量。
 - 预览参数“刘海屏预留 + 16:9 矮屏”组合下新闻条会压住摊车顶篷；现实中无此机型，暂不处理。
 
@@ -71,6 +72,8 @@
 
 ## 已批准资产
 （用户每通过一张效果图，在此登记路径、SHA256、日期、范围。）
+
+2026-11-22 主题改为披萨：下表 v2.0 之前的正本里，UI 外框、按钮、面板、弹窗外框、突破特效仍是有效参考；烧饼、中国街景、地方烧饼等食物与地域内容作废，按 docs/design/theme.md 第 5 节重画。
 | 范围 | 文件 | SHA256 | 通过日期 |
 |---|---|---|---|
 | 主界面（路边摊阶段），风格方向 B | art/approved/main-screen/M1.png（916×1717） | a501b52b2351affb17b38f18402a7d7403f82125e926a349a705e480005ae5b3 | 2026-11-18 |

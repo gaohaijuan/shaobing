@@ -2,9 +2,9 @@
 
 ## 1. 检查
 - 逻辑单测（Claude 机器，Node）：`cd tools/test && npm test`。core/ 的每个规则都要有测试。
-- 编辑器与构建（Codex，Windows）：Cocos Creator 打开工程无报错；构建 web-mobile 与 wechatgame 两个平台成功。
+- 编辑器与构建（Codex，Windows）：Cocos Creator 打开工程无报错；构建 web-mobile 成功；进入上架阶段后加 Android（AAB）与 iOS 构建。
 - 运行取证（Codex）：用 MCP 浏览器工具打开 web-mobile 构建，按任务单的操作脚本点击并截图；读取控制台错误数。
-- 包体（Codex）：wechatgame 构建后报告主包与各分包大小（字节）。
+- 包体（Codex）：构建后报告主包与各 Bundle 大小（字节）。
 
 ## 2. 截图
 - 用 MCP 浏览器工具在 720×1280（或 360×640 逻辑视口、DPR 2）截图，不抢用户前台。
