@@ -58,7 +58,7 @@
 | pizza-main-art（披萨主界面摊位阶段效果图，定调） | Codex | 无（只出图） | 完成：Claude 选定 W2 欧洲老城（W1 美式小镇、W3 现代城市落选） |
 | longterm-design（节奏拉长到首富第 35–45 天；全球分店、秘制配料、任务与季票、周末美食节、太空篇、王朝传承、锦标赛；钻石护栏） | Claude | master | 草案：docs/design/longterm.md，待制作人确认第 5 节 |
 | monetization-design（礼物无人机替代金饼、激励广告位置、钻石与内购） | Claude | master | 草案：docs/design/monetization.md，待制作人确认第 5 节 |
-| pizza-stall-slices（W2 摊位阶段：街景背景、披萨车、员工与 6 种顾客、烤炉、大披萨、两个底栏图标，原名替换，版面测量；金披萨已随金饼取消） | Codex | pizza-stall-slices | 已派单 2026-11-22 |
+| pizza-stall-slices（W2 摊位阶段：街景背景、披萨车、员工与 6 种顾客、烤炉、大披萨、两个底栏图标，原名替换，版面测量；金披萨已随金饼取消） | Codex | pizza-stall-slices | 已合并（87e0f65）：23 张 575,883 字节，木台以下差异 0。Claude 接入（99ba05c）：摊车居中、左右两段红绳、顾客放大到 W2 比例、大披萨上移 7px；Windows 两种屏幕实测 0 报错，试玩包已更新。小店及以后阶段、欢迎回来插画仍是旧图。视觉 NOT_RUN（待用户） |
 | i18n-v2（全部文案中英双语、英文为主，披萨文案，英文数字单位，设置里切换语言） | Claude | master | 已完成（acdfbcc 及之后），96 项单测；Windows 两种屏幕英文与切换中文实测 0 报错。主界面、手艺、传承、图鉴、设置、欢迎回来截图核对英文不出框。视觉 NOT_RUN（待用户） |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
