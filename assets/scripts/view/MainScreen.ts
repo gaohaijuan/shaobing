@@ -589,6 +589,15 @@ export class MainScreen {
     }
 
     private showTycoon(): void {
+        // Wait for the popup art, which may still be loading this early.
+        void this.popupsLoad.then(() => this.showTycoonDialog());
+        this.flashSparks();
+        this.fx.on('tycoon');
+        // The post-tycoon item joins the list.
+        this.rowsKey = '';
+    }
+
+    private showTycoonDialog(): void {
         const T = TYCOON_TEXT;
         const pct = Math.round((TYCOON_REWARD.globalMult - 1) * 100);
         if (this.popupsReady) {
@@ -604,13 +613,13 @@ export class MainScreen {
             const body = `${T.body}\n\n${colored(T.rewards(pct), EFFECT_COLORS.next)}\n\n${T.next}`;
             this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.tycoon, buttons: [{ text: T.ok, primary: true }] });
         }
-        this.flashSparks();
-        this.fx.on('tycoon');
-        // The post-tycoon item joins the list.
-        this.rowsKey = '';
     }
 
     private showChoice(choice: ChoiceId): void {
+        void this.popupsLoad.then(() => this.showChoiceDialog(choice));
+    }
+
+    private showChoiceDialog(choice: ChoiceId): void {
         const now = Platform.now();
         const answer = (a: 'accept' | 'decline') => () => {
             const out = this.game.answerChoice(Platform.now(), a);
