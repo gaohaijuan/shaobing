@@ -34,8 +34,13 @@ export const OFFLINE = {
 };
 
 export const PRESTIGE = {
-    // Total points owed for a lifetime of sales: floor(cbrt(lifetime / divisor)).
-    divisor: 5e8,
+    // Total points owed for a lifetime of sales: floor((lifetime / divisor) ^ exponent).
+    divisor: 1.5e9,
+    exponent: 0.5,
+    // The heritage panel calls a restart worth it from this many points on
+    // the first time, then once it adds this share of the points claimed.
+    advisedFirst: 3,
+    worthwhileShare: 0.5,
     // Every point ever claimed adds this much global production, spent or not.
     cpsPerPoint: 0.1,
 };

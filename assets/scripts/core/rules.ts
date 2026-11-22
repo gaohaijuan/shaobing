@@ -369,11 +369,19 @@ export function rankIndex(lifetimeEarned: number): number {
 }
 
 export function prestigeOwed(lifetimeEarned: number): number {
-    return Math.floor(Math.cbrt(lifetimeEarned / PRESTIGE.divisor));
+    // The epsilon keeps exact powers (e.g. 27 x divisor) from rounding down.
+    return Math.floor(Math.pow(lifetimeEarned / PRESTIGE.divisor, PRESTIGE.exponent) + 1e-9);
+}
+
+// Whether restarting now is worth it (the heritage panel's advice): a few
+// points the first time, then once it adds a good share of those claimed.
+export function prestigeWorthwhile(gain: number, claimed: number): boolean {
+    if (gain < 1) return false;
+    return claimed === 0 ? gain >= PRESTIGE.advisedFirst : gain >= claimed * PRESTIGE.worthwhileShare;
 }
 
 // Lifetime earnings needed before the next recipe point is owed.
 export function nextPrestigeAt(lifetimeEarned: number): number {
     const next = prestigeOwed(lifetimeEarned) + 1;
-    return Math.pow(next, 3) * PRESTIGE.divisor;
+    return Math.pow(next, 1 / PRESTIGE.exponent) * PRESTIGE.divisor;
 }

@@ -10,6 +10,9 @@ import { PERKS } from '../../assets/scripts/config/perks';
 import { ROUTES } from '../../assets/scripts/config/routes';
 import { FRAMES, perkIcon, routeIcon } from '../../assets/scripts/config/slices';
 
+// Lifetime earnings that owe exactly n recipe points.
+const pointsAt = (n: number) => PRESTIGE.divisor * Math.pow(n, 1 / PRESTIGE.exponent);
+
 const T0 = 0;
 const game = () => new Game({ now: T0, hourOf: () => 12 });
 
@@ -48,7 +51,7 @@ describe('heritage panel', () => {
 
     it('asks for a route from the second start-over on', () => {
         const g = game();
-        g.state.perm.lifetimeEarned = PRESTIGE.divisor * 8;
+        g.state.perm.lifetimeEarned = pointsAt(2);
         expect(heritageView(g.state).choosesRoute).toBe(false);
         g.prestige(T0, null);
         expect(heritageView(g.state).choosesRoute).toBe(true);
@@ -58,12 +61,12 @@ describe('heritage panel', () => {
     it('advises when starting over is worth it', () => {
         const g = game();
         expect(heritageView(g.state).advice).toBe(`再赚${formatNumber(PRESTIGE.divisor)}经营额，就能领到第一点秘方`);
-        g.state.perm.lifetimeEarned = PRESTIGE.divisor * 8;
+        g.state.perm.lifetimeEarned = pointsAt(2);
         expect(heritageView(g.state).advice).toBe('建议攒到3点再传承，开局更快');
-        g.state.perm.lifetimeEarned = PRESTIGE.divisor * 27;
+        g.state.perm.lifetimeEarned = pointsAt(3);
         expect(heritageView(g.state).advice).toBe('现在传承很划算！');
         g.state.perm.prestigeClaimed = 10;
-        g.state.perm.lifetimeEarned = PRESTIGE.divisor * Math.pow(12, 3);
+        g.state.perm.lifetimeEarned = pointsAt(12);
         expect(heritageView(g.state).advice).toBe('收获还不多，再经营一会儿更划算');
     });
 });

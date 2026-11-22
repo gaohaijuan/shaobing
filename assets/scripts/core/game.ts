@@ -10,7 +10,7 @@ import { kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
     blazeRate, blazeSeconds, computeRates, goldenDurationMult, goldenIntervalMult, holdTapsPerSec, isSkillVisible, levelCost,
-    offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, rankIndex, Rates, Target,
+    offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, Target,
 } from './rules';
 import { Buff, GameState, newGame, newRun } from './state';
 
@@ -463,9 +463,10 @@ export class Game {
 
     // ---- Prestige ----
 
-    prestigePreview(): { gain: number; owed: number } {
+    prestigePreview(): { gain: number; owed: number; worthwhile: boolean } {
         const owed = prestigeOwed(this.state.perm.lifetimeEarned);
-        return { gain: owed - this.state.perm.prestigeClaimed, owed };
+        const gain = owed - this.state.perm.prestigeClaimed;
+        return { gain, owed, worthwhile: prestigeWorthwhile(gain, this.state.perm.prestigeClaimed) };
     }
 
     prestige(now: number, route: RouteId | null): boolean {

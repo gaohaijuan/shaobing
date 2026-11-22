@@ -76,6 +76,8 @@ export interface Pacing {
     tycoonDay: number | null;
     // Online minutes each run needed to earn SPEED_MARK.
     runSpeedMin: number[];
+    // Lifetime earnings and online minutes at each restart.
+    prestigeAt: { lifetime: number; onlineMin: number }[];
     log: string[];
 }
 
@@ -84,7 +86,7 @@ export function simulate(p: Profile): Pacing {
     const rng = { next: () => ((rngState = (rngState * 1103515245 + 12345) % 2147483648) / 2147483648) };
     const firstStart = START + p.day0[0][0] * HOUR;
     const g = new Game({ now: firstStart, rng, hourOf: t => Math.floor(((t - START) % (24 * HOUR)) / HOUR) });
-    const out: Pacing = { firstAutoSec: null, firstPrestigeMin: null, tycoonDay: null, runSpeedMin: [], log: [] };
+    const out: Pacing = { firstAutoSec: null, firstPrestigeMin: null, tycoonDay: null, runSpeedMin: [], prestigeAt: [], log: [] };
     let online = 0;
     let runStartOnline = 0;
     const mark = (now: number, what: string) =>
@@ -125,8 +127,9 @@ export function simulate(p: Profile): Pacing {
                     out.runSpeedMin.push((online - runStartOnline) / 60_000);
                 }
                 const prev = g.prestigePreview();
-                // Prestige when it at least doubles claimed points and gives >= 3.
-                if (prev.gain >= Math.max(3, g.state.perm.prestigeClaimed)) {
+                // Restart when the heritage panel says it is worth it.
+                if (prev.worthwhile) {
+                    out.prestigeAt.push({ lifetime: g.state.perm.lifetimeEarned, onlineMin: online / 60_000 });
                     g.prestige(now, g.state.perm.prestigeCount === 0 ? null : 'heritage');
                     for (let k = 0; k < 2; k++) for (const perk of PERKS) g.buyPerk(perk.id);
                     if (out.firstPrestigeMin === null) out.firstPrestigeMin = online / 60_000;
@@ -147,7 +150,9 @@ export function simulate(p: Profile): Pacing {
 
 export function summary(p: Profile, r: Pacing): string {
     const speed = r.runSpeedMin.map(m => m.toFixed(0)).join(' → ');
-    return `${p.name}：首个自动 ${r.firstAutoSec?.toFixed(0) ?? '-'}秒 | 首次传承 在线${r.firstPrestigeMin?.toFixed(0) ?? '-'}分 | 首富 第${r.tycoonDay ?? '-'}天 | 每轮到${formatNumber(SPEED_MARK)}用时(分) ${speed}`;
+    const [a, b] = r.prestigeAt;
+    const second = a && b ? ` | 第二次传承：身价×${(b.lifetime / a.lifetime).toFixed(1)}，在线 +${(b.onlineMin - a.onlineMin).toFixed(0)}分` : '';
+    return `${p.name}：首个自动 ${r.firstAutoSec?.toFixed(0) ?? '-'}秒 | 首次传承 在线${r.firstPrestigeMin?.toFixed(0) ?? '-'}分 | 首富 第${r.tycoonDay ?? '-'}天 | 每轮到${formatNumber(SPEED_MARK)}用时(分) ${speed}${second}`;
 }
 
 // Library use (balance experiments) sets SIM_LIB before importing.

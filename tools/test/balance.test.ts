@@ -25,5 +25,10 @@ describe('economy', () => {
         expect(p.tycoonDay!).toBeLessThanOrEqual(7);
         // The second run reaches the same earnings at least twice as fast.
         expect(p.runSpeedMin[1]).toBeLessThanOrEqual(p.runSpeedMin[0] * 0.5);
+        // The second restart asks a little more than the first, not a leap
+        // (producer feedback 2026-11-22): 1.5-3.5x the lifetime earnings.
+        const [first, second] = p.prestigeAt;
+        expect(second.lifetime / first.lifetime).toBeGreaterThanOrEqual(1.5);
+        expect(second.lifetime / first.lifetime).toBeLessThanOrEqual(3.5);
     });
 }, 120_000);

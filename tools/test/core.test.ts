@@ -7,6 +7,9 @@ import { GOLDEN, OFFLINE, PRESTIGE, TYCOON_AT } from '../../assets/scripts/confi
 import { COMBO, skillDef } from '../../assets/scripts/config/craft';
 import { BONDS, BREAKTHROUGH, ITEMS, TAP, TOOLS } from '../../assets/scripts/config/items';
 
+// Lifetime earnings that owe exactly n recipe points.
+const pointsAt = (n: number) => PRESTIGE.divisor * Math.pow(n, 1 / PRESTIGE.exponent);
+
 const T0 = Date.UTC(2026, 10, 18, 4, 0, 0);
 
 function fixedRng(values: number[]): Rng {
@@ -214,7 +217,7 @@ describe('craft skills', () => {
     it('reset with the run', () => {
         const g = game();
         g.state.run.skills.shout = 3;
-        g.state.perm.lifetimeEarned = PRESTIGE.divisor * 8;
+        g.state.perm.lifetimeEarned = pointsAt(2);
         g.prestige(T0, null);
         expect(g.state.run.skills.shout).toBe(0);
     });
@@ -306,8 +309,8 @@ describe('prestige', () => {
     it('owes points by lifetime earnings and never pays twice', () => {
         const g = game();
         expect(prestigeOwed(PRESTIGE.divisor * 8)).toBe(2);
-        g.state.perm.lifetimeEarned = PRESTIGE.divisor * 8;
-        g.state.run.earned = PRESTIGE.divisor * 8;
+        g.state.perm.lifetimeEarned = pointsAt(2);
+        g.state.run.earned = pointsAt(2);
         expect(g.prestigePreview().gain).toBe(2);
         expect(g.prestige(T0, null)).toBe(true);
         expect(g.state.perm.prestigePoints).toBe(2);
@@ -320,7 +323,7 @@ describe('prestige', () => {
 
     it('resets the run and keeps permanent progress', () => {
         const g = game();
-        g.state.perm.lifetimeEarned = PRESTIGE.divisor * 27;
+        g.state.perm.lifetimeEarned = pointsAt(3);
         g.state.run.earned = 5e6;
         g.state.run.coins = 1e6;
         g.state.run.levels.oven = 50;
@@ -338,7 +341,7 @@ describe('prestige', () => {
         // ven_open starts craft at 25; ven_manual keeps half of 61.
         expect(s.run.tapLevel).toBe(30);
         expect(s.run.route).toBe('heritage');
-        expect(s.perm.lifetimeEarned).toBe(PRESTIGE.divisor * 27);
+        expect(s.perm.lifetimeEarned).toBe(pointsAt(3));
         expect(s.perm.achievements).toEqual(['first_sale']);
         expect(s.perm.prestigeClaimed).toBe(3);
         expect(computeRates(s, { now: T0, hour: 12 }).baseCps).toBeGreaterThan(0);

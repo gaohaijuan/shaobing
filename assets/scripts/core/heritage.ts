@@ -2,7 +2,7 @@ import { PRESTIGE } from '../config/balance';
 import { PERKS, PerkBranch, perkDef } from '../config/perks';
 import { ROUTES, RouteId } from '../config/routes';
 import { formatNumber } from './format';
-import { prestigeOwed } from './rules';
+import { prestigeOwed, prestigeWorthwhile } from './rules';
 import { GameState } from './state';
 
 // What the heritage (传承) panel shows. Pure so it can be tested without the
@@ -46,16 +46,12 @@ export interface HeritageView {
     advice: string;
 }
 
-// A start-over pays off once it at least adds half of what is already
-// claimed; the very first one needs a few points to buy a starter perk set.
-const FIRST_PRESTIGE_ADVISED = 3;
-const WORTHWHILE_SHARE = 0.5;
 
 function advice(gain: number, claimed: number, need: string): string {
-    if (gain < 1) return `再赚${need}经营额，就能领到第一点秘方`;
-    if (claimed === 0 && gain < FIRST_PRESTIGE_ADVISED) return `建议攒到${FIRST_PRESTIGE_ADVISED}点再传承，开局更快`;
-    if (claimed > 0 && gain < claimed * WORTHWHILE_SHARE) return '收获还不多，再经营一会儿更划算';
-    return '现在传承很划算！';
+    if (gain < 1) return claimed === 0 ? `再赚${need}经营额，就能领到第一点秘方` : `再赚${need}经营额，就能多领一点秘方`;
+    if (prestigeWorthwhile(gain, claimed)) return '现在传承很划算！';
+    if (claimed === 0) return `建议攒到${PRESTIGE.advisedFirst}点再传承，开局更快`;
+    return '收获还不多，再经营一会儿更划算';
 }
 
 const BRANCH_TITLES: Record<PerkBranch, string> = { craft: '手艺', industry: '实业', venture: '创业' };
