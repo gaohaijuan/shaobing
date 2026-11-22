@@ -53,7 +53,8 @@
 | popup-fx-slices（P1–P4、F1 切图进新分包 popups，版面测量） | Codex | popup-fx-slices | 已合并（c228d87）：44 张，popups 分包 1,188,637 字节，主包不变 |
 | popup-fx-view（欢迎回来、抉择事件、世界首富、成就列表按 P1–P4 拼装；突破时行发光 + 大烧饼后光圈射线；分包未就绪时退回 R2 外框） | Claude | master | 已完成（45be8a2、08aa32a）：tools/popups/gen_pages.py 由 layout.json 生成 config/popupPages；95 项单测；Windows 两种屏幕实测四种弹窗与突破特效 0 报错。视觉、手感 NOT_RUN（待用户） |
 | v1.5 试玩反馈（满级按钮居中；手艺 9 技能核查，学徒代点补算十倍；传承点改平方根、第二次传承“值得”时身价约为第一次的 2–3 倍；场景改为随设备变化） | Claude | master | 已完成（01d92ef、b8b50d0 及之后），96 项单测。场景：摊位（小烤炉→双层烤箱）→ 小店（和面机→隧道烤炉→流水线，店内可见）→ 智能烧饼工厂 → 沙漠太阳烤场 → 轨道烤炉；工厂、太阳烤场、轨道暂用总部背景占位，隧道烤炉 / 流水线暂用行图标 |
-| equipment-stage-art（小店内景 K1–K3、工厂 K4、太阳烤场 K5、轨道 K6，效果图） | Codex | 无（只出图） | 已派单 2026-11-22 |
+| equipment-stage-art（小店内景 K1–K3、工厂 K4、太阳烤场 K5、轨道 K6，效果图） | Codex | 无（只出图） | 完成：Claude 选定 K1–K6 |
+| equipment-stage-slices（小店空店背景 + 店内三种设备 + 柜台前景，工厂 / 太阳烤场 / 轨道背景，版面测量） | Codex | equipment-stage-slices | 已派单 2026-11-22 |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
@@ -88,6 +89,12 @@
 | 世界首富庆祝 | art/approved/popups/P3.png（941×1672） | 966826d633d410c938d5a08872461402686b6fc74ba6d83ef957c37e5fec872f | 2026-11-22（用户授权 Claude 选定） |
 | 成就列表 | art/approved/popups/P4.png（941×1672） | d8475b794f97ee8dbcd63cfb571837de4d2ecc5b5cf1aa85f01f7ce2d611ae86 | 2026-11-22（用户授权 Claude 选定） |
 | 突破特效（光环与射线） | art/approved/popups/F1.png（941×1672） | f27a59568be94b734f483ddb9c9bac35616e6d71365318933521b50e70ad0a8a | 2026-11-22（用户授权 Claude 选定） |
+| 小店·和面机（店内可见设备） | art/approved/equipment/K1.png | 569b50ba0663d2b41fd401f2fd7e22ca9fd64d02ee4d4361bf422ce5e7747828 | 2026-11-22（用户授权 Claude 选定） |
+| 小店·隧道烤炉 | art/approved/equipment/K2.png | 93537e634073c9e4ae4d791ca6b247ed4a167b41efcdec0d6b2fdb31e3953411 | 2026-11-22（用户授权 Claude 选定） |
+| 小店·烤饼流水线 | art/approved/equipment/K3.png | eb696dfde3f68f2a52e258bd4ec84ea6d97eb039d08960a6b14cde321660abe9 | 2026-11-22（用户授权 Claude 选定） |
+| 智能烧饼工厂场景 | art/approved/equipment/K4.png | 07a2594c4258f872518dcfd1fa1a905ab849f41e50695e8228d41744eda4e5c1 | 2026-11-22（用户授权 Claude 选定） |
+| 沙漠太阳烤场场景 | art/approved/equipment/K5.png | a056abd89874ad899b14c9e88631d52cd0ccf5196d8cb3ded68e34526320f9c0 | 2026-11-22（用户授权 Claude 选定） |
+| 轨道烤炉（地面接收站）场景 | art/approved/equipment/K6.png | b2587456f6a5187bae481edb6b9e56ec40e42e0fe5de8079587ee0aac1d2d206 | 2026-11-22（用户授权 Claude 选定） |
 | 主界面 v1.2（新标签、新行结构、突破角标） | art/approved/growth/G2.png（Windows 原件 C:/work/evidence/growth-art-20261119-0432/） | eb6403899ac52d5fc0e0790c757f4db869e0a5fc6a4253f289ea040b6ecab601 | 2026-11-19（用户授权 Claude 选定） |
 | 行图标总览（老板、7 设备、8 员工） | art/approved/growth/I1.png | b272a45623f413a473153f78b7b57a4fa4ff614a42332fef6bbd8a720b3c3ada | 2026-11-19（用户授权 Claude 选定） |
 | 传承面板（秘方树列头颜色取 H1） | art/approved/heritage/H3.png | 8b46d453706fe499e11a78f2c3ec7cef892eb7d096540f245f7c139629abf52d | 2026-11-19（用户通过） |
