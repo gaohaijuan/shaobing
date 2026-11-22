@@ -35,6 +35,8 @@ export class StallScene {
     private readonly queueLayer: Node;
     // The cart and the bands of it drawn over the staff.
     private readonly cart: Node[] = [];
+    // The rope in front of the equipment, at the stall only.
+    private readonly ropeLeft: Node;
     private readonly staffLayer: Node;
     private readonly sill: Node;
     private stage: SceneStage = STAGES[0];
@@ -63,6 +65,8 @@ export class StallScene {
         this.tool = makeNode('SceneTool', parent, full);
         addSprite(this.tool, CART);
         this.tool.active = false;
+        this.ropeLeft = makeNode('SceneRopeLeft', parent, resolveRect(L.ropeLeft, m));
+        addSprite(this.ropeLeft, 'stage-stall/scene_rope');
         this.queueLayer = makeNode('SceneQueue', parent, full);
         addSprite(makeNode('SceneRope', parent, resolveRect(L.rope, m)), 'stage-stall/scene_rope');
     }
@@ -107,6 +111,7 @@ export class StallScene {
         this.stage = stage;
         this.showTool(sceneTool(s, stage), false);
         for (const n of this.cart) n.active = stage.cart;
+        this.ropeLeft.active = stage.cart;
         const w = stage.window;
         this.staffLayer.active = stage.cart || w !== null;
         SCENE_LAYOUT.staff.forEach((p, i) => {

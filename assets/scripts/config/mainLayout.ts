@@ -52,11 +52,12 @@ export const MAIN_LAYOUT = {
     newsText: T(158, 223.2, 519.6, 48.7),
 
     // The stall, equipment, staff and queue are laid out in config/scene.
-    shaobing: B(37.7, 506.2, 619.4, 269.6),
-    steams: [B(236.6, 444.9, 59, 83.3), B(332.5, 481.8, 56.6, 40.1), B(452, 490.5, 42.4, 49.5)],
-    sparkLeft: B(70, 522.7, 56.6, 59),
-    sparkRight: B(674.4, 486.6, 25.2, 40.9),
-    gainText: B(539.2, 492.1, 134.4, 73.9),
+    // The W2 pizza, lifted 7 px so the list does not cover its crust.
+    shaobing: B(129.6, 591.6, 443.3333, 192),
+    steams: [B(236.6, 537.3, 59, 83.3), B(332.5, 574.2, 56.6, 40.1), B(452, 582.9, 42.4, 49.5)],
+    sparkLeft: B(110, 615.1, 56.6, 59),
+    sparkRight: B(560, 579, 25.2, 40.9),
+    gainText: B(539.2, 584.5, 134.4, 73.9),
 
     // Goal block under the right end of the news bar (producer layout,
     // 2026-11-19: the heat bar is gone and the goal no longer spans the
@@ -87,7 +88,7 @@ export const MAIN_LAYOUT = {
         { button: B(26.7, 1146.8, 170.6, 128.1), icon: B(56.5, 1157.8, 110, 74), text: B(60, 1228, 105, 34) },
         { button: B(202.8, 1149.2, 158, 124.2), icon: B(235, 1157, 93.5, 73.1), text: B(230, 1227, 105, 34) },
         { button: B(363.9, 1149.2, 161.9, 124.2), icon: B(396.5, 1151.5, 103, 88), text: B(393, 1227, 105, 34) },
-        { button: B(529, 1149.2, 169, 124.2), icon: B(566.7, 1154.7, 90.4, 71.5), text: B(561, 1227, 105, 34) },
+        { button: B(529, 1149.2, 169, 124.2), icon: B(560.2, 1154.7, 103.4, 71.5), text: B(561, 1227, 105, 34) },
     ],
 };
 

@@ -5,8 +5,9 @@
 // buy and walk off behind the stall, staff work at the counter.
 //
 // Positions are M1 design pixels, anchored to the bottom like the rest of the
-// scene (config/mainLayout), measured in docs/work-log/street-row-slices/layout.json
-// (the street-row redo of approved S3: R0-A and R1-R3).
+// scene (config/mainLayout). The stall is measured in
+// docs/work-log/pizza-stall-slices/layout.json (approved W2); the later stages
+// in docs/work-log/street-row-slices/layout.json.
 import { ItemId, ToolId } from './items';
 import { LayoutRect } from './mainLayout';
 
@@ -31,48 +32,50 @@ const customer = (kind: string, w: number, h: number): CustomerKind =>
     ({ stand: `stage-stall/customer_${kind}_stand`, walk: `stage-stall/customer_${kind}_walk`, w, h });
 
 export const SCENE_LAYOUT = {
-    // Centred: 240.25 + 239.5 / 2 = 360.
-    stallCart: B(240.25, 318.0653, 239.5, 185.7347),
+    // Centred (W2 has it 2.7 px left of centre; the staff move with it).
+    // The cart texture keeps 30 transparent rows above and below.
+    stallCart: B(238.6667, 390.1169, 242.6667, 228),
     // Rows of the cart texture (of its full height) drawn again in front of
     // the staff: the awning, and the counter that hides them below the chest.
     // Their hands work in front of the tray in between.
-    cartFront: [[0, 103], [196, 342]],
+    cartFront: [[0, 103], [212, 342]],
     cartTextureH: 342,
     staff: [
-        { id: 'apprentice', sprites: ['stage-stall/staff_apprentice_1', 'stage-stall/staff_apprentice_2'], rect: B(296.991, 362.8644, 51.4628, 67.2975) },
-        { id: 'master', sprites: ['stage-stall/staff_master_1', 'stage-stall/staff_master_2'], rect: B(375.1749, 362.8644, 54.102, 67.2975) },
+        { id: 'apprentice', sprites: ['stage-stall/staff_apprentice_1', 'stage-stall/staff_apprentice_2'], rect: B(358.0291, 460.1467, 78, 90) },
+        { id: 'master', sprites: ['stage-stall/staff_master_1', 'stage-stall/staff_master_2'], rect: B(264.6816, 454.0255, 107.3333, 94) },
     ] as SceneProp[],
-    // In front of the whole queue.
-    rope: B(479.5613, 455.9295, 216.8774, 52.3092),
+    // In front of the whole queue, and in front of the equipment at the stall.
+    rope: B(459.8076, 540.6271, 247.9937, 60.3398),
+    ropeLeft: B(16.823, 545.2664, 239.5102, 59.4778),
     // Where a customer's feet are, front of the queue first: a row behind the
     // rope, then a second row behind that one. Low enough that heads stay
     // under the goal block on a 16:9 phone (tools/test/scene).
     queue: [
-        { x: 531, y: 503.7 }, { x: 564, y: 503.7 }, { x: 625, y: 503.7 }, { x: 657, y: 503.7 },
-        { x: 510, y: 493.8 }, { x: 548, y: 493.8 }, { x: 607, y: 493.8 }, { x: 676, y: 493.8 },
+        { x: 494.67, y: 581.51 }, { x: 581.89, y: 581.51 }, { x: 630.48, y: 581.51 }, { x: 674.86, y: 581.51 },
+        { x: 539.04, y: 573.86 }, { x: 517.24, y: 564.68 }, { x: 606.76, y: 573.09 }, { x: 651.9, y: 572.33 },
     ],
     // Queue slots from this one on are the deeper row, drawn smaller.
     farFrom: 4,
-    farScale: 0.8,
+    farScale: 0.95,
     // Customers walk in from beyond the right edge.
-    enter: { x: 754, y: 503.7 },
+    enter: { x: 759.79, y: 581.51 },
     // The counter where the front customer pays.
-    counter: { x: 481, y: 503.7 },
+    counter: { x: 480.51, y: 581.51 },
     // Served customers step back behind the stall, then walk off to the left
     // getting smaller.
-    leave: [{ x: 459, y: 483, scale: 0.76 }, { x: 367, y: 459, scale: 0.58 }],
+    leave: [{ x: 456.03, y: 573.86, scale: 0.76 }, { x: 384.1, y: 563.91, scale: 0.58 }],
     customers: [
-        customer('office', 26.04, 59.9333),
-        customer('student', 25.2133, 59.9333),
-        customer('auntie', 28.1067, 59.9333),
-        customer('rider', 30.5867, 59.9333),
-        customer('granny', 28.9333, 59.9333),
-        customer('kid', 26.04, 47.5333),
+        customer('office', 64.6667, 97.3333),
+        customer('student', 56.6667, 93.3333),
+        customer('auntie', 60.6667, 108.6667),
+        customer('rider', 68, 108.6667),
+        customer('granny', 50.6667, 94.6667),
+        customer('kid', 41.3333, 74),
     ],
     // Transparent margin under a customer's feet.
-    feetMargin: 2.0667,
+    feetMargin: 2.6667,
     // Tallest visible customer, for the layout check.
-    personMaxH: 55.8,
+    personMaxH: 103.3333,
 };
 
 export const QUEUE = {
@@ -101,8 +104,9 @@ export const QUEUE = {
 // Equipment as drawn in the scene. One piece shows at a time: the best one
 // owned among the stage's `tools`, so a new machine replaces the old one.
 export const SCENE_TOOLS: Partial<Record<ToolId, { sprite: string; rect: LayoutRect }>> = {
-    oven: { sprite: 'stage-stall/oven_small', rect: B(84, 440.4541, 70, 61.97) },
-    doubleOven: { sprite: 'stage-stall/tool_double_oven', rect: B(82.6241, 419.2447, 71.7518, 83.6312) },
+    // Centred behind the left rope (W2 shows both side by side).
+    oven: { sprite: 'stage-stall/oven_small', rect: B(89.6, 503.76, 94, 95.3333) },
+    doubleOven: { sprite: 'stage-stall/tool_double_oven', rect: B(86.9, 489.2221, 99.3333, 108) },
     mixer: { sprite: 'stage-stall/tool_mixer', rect: B(78, 431.9607, 72, 72.6) },
     // Placeholders (the row icons) until the shop art draws them.
     tunnel: { sprite: 'icons/tunnel', rect: B(66, 428, 110, 88) },
