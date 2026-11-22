@@ -9,7 +9,7 @@ import { newlyReached } from './achievements';
 import { kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
-    blazeRate, blazeSeconds, computeRates, goldenDurationMult, goldenIntervalMult, holdTapsPerSec, isSkillVisible, levelCost,
+    blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, holdTapsPerSec, isSkillVisible, levelCost,
     offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, Target,
 } from './rules';
 import { Buff, GameState, newGame, newRun } from './state';
@@ -157,8 +157,9 @@ export class Game {
         if (dt > 0) {
             const r = this.rates(this.state.lastActiveAt);
             const t = tapTraits(this.state);
-            // The apprentice taps while the game is open (学徒代点), with lucky doubles on average.
-            const autoTaps = t.autoTapsPerSec * (1 + t.doubleChance);
+            // The apprentice taps while the game is open (学徒代点), with lucky
+            // doubles and ten-fold taps on average.
+            const autoTaps = t.autoTapsPerSec * luckFactor(t);
             this.earn((r.cps + r.click * autoTaps) * dt / 1000);
         }
         this.state.lastActiveAt = now;

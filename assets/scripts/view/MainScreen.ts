@@ -996,6 +996,7 @@ export class MainScreen {
             row.level.string = this.levelText(r);
             row.title.string = r.maxed ? ROW_TEXT.maxed : r.level > 0 ? ROW_TEXT.upgrade : isSkillId(r.target) ? ROW_TEXT.learn : ROW_TEXT.acquire;
             row.coin.active = !r.maxed;
+            placeNode(row.title.node, r.maxed ? ROW_LAYOUT.buttonTitleMaxed : ROW_LAYOUT.buttonTitle);
             row.cost.string = r.maxed ? '' : formatNumber(r.cost);
             row.badge.active = r.breakthrough;
             const text = this.effectText(r);

@@ -104,6 +104,8 @@ export const ROW_LAYOUT = {
     effect: { x: 306, y: 6, w: 240, h: 94 },
     button: { x: 550, y: 15, w: 138, h: 76 },
     buttonTitle: { x: 0, y: 4, w: 138, h: 36 },
+    // A maxed-out button shows its title alone, centred.
+    buttonTitleMaxed: { x: 0, y: 2, w: 138, h: 68 },
     buttonCoin: { x: 18, y: 42, w: 28, h: 26 },
     buttonCost: { x: 48, y: 40, w: 86, h: 30 },
     badge: { x: 636, y: 0, w: 58, h: 34 },

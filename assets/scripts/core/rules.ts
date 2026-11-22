@@ -380,6 +380,14 @@ export function prestigeWorthwhile(gain: number, claimed: number): boolean {
     return claimed === 0 ? gain >= PRESTIGE.advisedFirst : gain >= claimed * PRESTIGE.worthwhileShare;
 }
 
+// Lifetime earnings at which a restart becomes worth it, with `claimed`
+// points already claimed.
+export function nextWorthwhileAt(claimed: number): number {
+    let points = claimed + 1;
+    while (!prestigeWorthwhile(points - claimed, claimed)) points++;
+    return Math.pow(points, 1 / PRESTIGE.exponent) * PRESTIGE.divisor;
+}
+
 // Lifetime earnings needed before the next recipe point is owed.
 export function nextPrestigeAt(lifetimeEarned: number): number {
     const next = prestigeOwed(lifetimeEarned) + 1;

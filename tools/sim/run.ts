@@ -6,7 +6,7 @@ import { ITEMS, STAFF, TOOLS } from '../../assets/scripts/config/items';
 import { SKILLS } from '../../assets/scripts/config/craft';
 import { PERKS } from '../../assets/scripts/config/perks';
 import { RANKS } from '../../assets/scripts/config/balance';
-import { currentLevel, isItemVisible, isSkillVisible, levelCost, previewRates, Target, tapIncomePerSec } from '../../assets/scripts/core/rules';
+import { currentLevel, isItemVisible, isSkillVisible, levelCost, nextWorthwhileAt, previewRates, Target, tapIncomePerSec } from '../../assets/scripts/core/rules';
 import { formatNumber } from '../../assets/scripts/core/format';
 
 export interface Profile {
@@ -76,8 +76,9 @@ export interface Pacing {
     tycoonDay: number | null;
     // Online minutes each run needed to earn SPEED_MARK.
     runSpeedMin: number[];
-    // Lifetime earnings and online minutes at each restart.
-    prestigeAt: { lifetime: number; onlineMin: number }[];
+    // Lifetime earnings and online minutes at each restart, and the lifetime
+    // earnings at which the next restart becomes worth it.
+    prestigeAt: { lifetime: number; onlineMin: number; nextWorthAt: number }[];
     log: string[];
 }
 
@@ -129,8 +130,9 @@ export function simulate(p: Profile): Pacing {
                 const prev = g.prestigePreview();
                 // Restart when the heritage panel says it is worth it.
                 if (prev.worthwhile) {
-                    out.prestigeAt.push({ lifetime: g.state.perm.lifetimeEarned, onlineMin: online / 60_000 });
+                    const lifetime = g.state.perm.lifetimeEarned;
                     g.prestige(now, g.state.perm.prestigeCount === 0 ? null : 'heritage');
+                    out.prestigeAt.push({ lifetime, onlineMin: online / 60_000, nextWorthAt: nextWorthwhileAt(g.state.perm.prestigeClaimed) });
                     for (let k = 0; k < 2; k++) for (const perk of PERKS) g.buyPerk(perk.id);
                     if (out.firstPrestigeMin === null) out.firstPrestigeMin = online / 60_000;
                     runStartOnline = online;
@@ -151,7 +153,7 @@ export function simulate(p: Profile): Pacing {
 export function summary(p: Profile, r: Pacing): string {
     const speed = r.runSpeedMin.map(m => m.toFixed(0)).join(' → ');
     const [a, b] = r.prestigeAt;
-    const second = a && b ? ` | 第二次传承：身价×${(b.lifetime / a.lifetime).toFixed(1)}，在线 +${(b.onlineMin - a.onlineMin).toFixed(0)}分` : '';
+    const second = a && b ? ` | 第二次传承：值得时身价×${(a.nextWorthAt / a.lifetime).toFixed(1)}，实际×${(b.lifetime / a.lifetime).toFixed(1)}，在线 +${(b.onlineMin - a.onlineMin).toFixed(0)}分` : '';
     return `${p.name}：首个自动 ${r.firstAutoSec?.toFixed(0) ?? '-'}秒 | 首次传承 在线${r.firstPrestigeMin?.toFixed(0) ?? '-'}分 | 首富 第${r.tycoonDay ?? '-'}天 | 每轮到${formatNumber(SPEED_MARK)}用时(分) ${speed}${second}`;
 }
 

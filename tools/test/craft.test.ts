@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { HOLD } from '../../assets/scripts/config/balance';
-import { AROMA, BLAZE, CRIT, skillDef } from '../../assets/scripts/config/craft';
+import { AROMA, BLAZE, CRIT, skillDef, SKILLS, SkillId } from '../../assets/scripts/config/craft';
 import { Game, Rng } from '../../assets/scripts/core/game';
-import { blazeRate, blazeSeconds, holdTapsPerSec } from '../../assets/scripts/core/rules';
+import { blazeRate, blazeSeconds, holdTapsPerSec, tapTraits } from '../../assets/scripts/core/rules';
 import { buildPanel } from '../../assets/scripts/core/panel';
 import { deserialize, serialize } from '../../assets/scripts/core/save';
 
@@ -131,5 +131,24 @@ describe('new craft skills', () => {
         expect(blaze.breakthrough).toBe(true);
         expect(p.rows[9].next).toBe('学会后 0.00625秒产');
         for (const r of p.rows) expect(r.now.length + r.next.length).toBeLessThanOrEqual(26);
+    });
+});
+
+describe('every craft skill', () => {
+    it('changes what the player gets once learned', () => {
+        const probe = (id: SkillId) => {
+            const g = new Game({ now: 0, hourOf: () => 12 });
+            g.state.run.tapLevel = 200;
+            g.state.run.levels.oven = 50;
+            const before = { traits: tapTraits(g.state), click: g.rates(0).click };
+            g.state.run.skills[id] = 1;
+            const after = { traits: tapTraits(g.state), click: g.rates(0).click, blaze: g.blazeStatus(0).level > 0 };
+            return { before, after };
+        };
+        for (const s of SKILLS) {
+            const { before, after } = probe(s.id);
+            const changed = JSON.stringify(before.traits) !== JSON.stringify(after.traits) || after.click > before.click || after.blaze;
+            expect(changed, s.name).toBe(true);
+        }
     });
 });

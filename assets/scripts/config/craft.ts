@@ -34,7 +34,7 @@ export const SKILLS: readonly SkillDef[] = [
     // Rhythm taps build a combo; this many more combo steps per level.
     { id: 'combo', name: '手速连击', desc: '连着快点越点越值', unlockAt: 50, baseCost: 1.5e5, growth: 1.32, maxLevel: 20, per: 2 },
     // Taps per second the apprentice makes while the game is open.
-    { id: 'helper', name: '学徒代点', desc: '你歇着学徒替你点', unlockAt: 75, baseCost: 3e6, growth: 1.32, maxLevel: 20, per: 0.5 },
+    { id: 'helper', name: '学徒代点', desc: '学徒在旁边替你点', unlockAt: 75, baseCost: 3e6, growth: 1.32, maxLevel: 20, per: 0.5 },
     // Chance per tap to call the golden shaobing early.
     { id: 'lucky', name: '金手指', desc: '点着点着金饼就来', unlockAt: 100, baseCost: 8e7, growth: 1.4, maxLevel: 10, per: 0.0006 },
     // During a golden frenzy or a livestream, each tap adds this many seconds
