@@ -56,7 +56,8 @@
 | equipment-stage-slices（小店空店背景 + 店内三种设备 + 柜台前景，工厂 / 太阳烤场 / 轨道背景，版面测量） | Codex | equipment-stage-slices | 已叫停（2026-11-22）：主题改为披萨，烧饼街景作废 |
 | theme-v2（披萨主题、海外平台：设计文档与规则改写） | Claude | master | 已完成：docs/design/theme.md，CLAUDE.md / AGENTS.md、ART.md、VERIFICATION.md 同步 |
 | pizza-main-art（披萨主界面摊位阶段效果图，定调） | Codex | 无（只出图） | 完成：Claude 选定 W2 欧洲老城（W1 美式小镇、W3 现代城市落选） |
-| pizza-stall-slices（W2 摊位阶段：街景背景、披萨车、员工与 6 种顾客、烤炉、大披萨、金披萨、两个底栏图标，原名替换，版面测量） | Codex | pizza-stall-slices | 已派单 2026-11-22 |
+| monetization-design（礼物无人机替代金饼、激励广告位置、钻石与内购） | Claude | master | 草案：docs/design/monetization.md，待制作人确认第 5 节 |
+| pizza-stall-slices（W2 摊位阶段：街景背景、披萨车、员工与 6 种顾客、烤炉、大披萨、两个底栏图标，原名替换，版面测量；金披萨已随金饼取消） | Codex | pizza-stall-slices | 已派单 2026-11-22 |
 | i18n-v2（全部文案中英双语、英文为主，披萨文案，英文数字单位，设置里切换语言） | Claude | master | 已完成（acdfbcc 及之后），96 项单测；Windows 两种屏幕英文与切换中文实测 0 报错。主界面、手艺、传承、图鉴、设置、欢迎回来截图核对英文不出框。视觉 NOT_RUN（待用户） |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
