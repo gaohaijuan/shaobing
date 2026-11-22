@@ -5,11 +5,13 @@ import { AROMA, BLAZE, COMBO, CRIT, isSkillId, skillDef } from '../config/craft'
 import { STAFF } from '../config/items';
 import { perkDef } from '../config/perks';
 import { RouteId } from '../config/routes';
+import { cardDef } from '../config/upgrades';
+import { cardOwned, cardUnlocked } from './cards';
 import { newlyReached } from './achievements';
 import { kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
-    blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, holdTapsPerSec, isSkillVisible, levelCost,
+    blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
     offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, Target,
 } from './rules';
 import { Buff, GameState, newGame, newRun } from './state';
@@ -104,7 +106,10 @@ export class Game {
 
     constructor(opts: { state?: GameState; now: number; rng?: Rng; hourOf?: (now: number) => number }) {
         this.rng = opts.rng ?? mathRng;
-        this.hourOf = opts.hourOf ?? (t => new Date(t).getHours());
+        this.hourOf = opts.hourOf ?? (t => {
+            const d = new Date(t);
+            return d.getHours() + d.getMinutes() / 60;
+        });
         this.state = opts.state ?? newGame(opts.now, opts.now + GOLDEN.firstSpawnSec * 1000);
     }
 
@@ -185,7 +190,7 @@ export class Game {
             this.events.push({ type: 'goldenMissed' });
         }
         if (this.goldenVisibleUntil === null && now >= this.state.goldenNextAt) {
-            this.goldenVisibleUntil = now + GOLDEN.visibleSec * 1000;
+            this.goldenVisibleUntil = now + GOLDEN.visibleSec * goldenVisibleMult(this.state) * 1000;
             this.events.push({ type: 'goldenSpawn', until: this.goldenVisibleUntil });
         }
     }
@@ -285,6 +290,7 @@ export class Game {
         if (t.burstPerStep > 0 && t.comboCap > 0 && this.combo >= t.comboCap) {
             r.burst = this.rates(now).cps * t.burstPerStep * t.comboCap;
             r.gain += r.burst;
+            this.state.run.handmade += r.burst;
             this.earn(r.burst);
             this.combo = 0;
         }
@@ -329,6 +335,7 @@ export class Game {
         }
         this.state.run.clicks++;
         this.state.perm.lifetimeClicks++;
+        this.state.run.handmade += gain;
         this.earn(gain);
         return { gain, double, crit, combo: 0, burst: 0, calledGolden };
     }
@@ -389,15 +396,29 @@ export class Game {
         return true;
     }
 
+    // Upgrade cards (config/upgrades): once each per run.
+    buyCard(id: string): boolean {
+        const def = cardDef(id);
+        if (!def || cardOwned(this.state, id) || !cardUnlocked(this.state, def)) return false;
+        if (def.price > this.state.run.coins) return false;
+        this.state.run.coins -= def.price;
+        this.state.run.cards.push(id);
+        return true;
+    }
+
     // ---- Golden shaobing ----
 
     goldenVisible(): number | null {
         return this.goldenVisibleUntil;
     }
 
+    // Cookie Clicker's timing: never before the minimum, ever more likely
+    // after it, always by the maximum (config/balance GOLDEN).
     private scheduleGolden(now: number): void {
         const span = GOLDEN.maxIntervalSec - GOLDEN.minIntervalSec;
-        const sec = (GOLDEN.minIntervalSec + this.rng.next() * span) * goldenIntervalMult(this.state);
+        const u = Math.min(this.rng.next(), 1 - 1e-12);
+        const x = Math.min(1, Math.pow(-Math.log(1 - u) / GOLDEN.bunching, 1 / 6));
+        const sec = (GOLDEN.minIntervalSec + x * span) * goldenIntervalMult(this.state);
         this.state.goldenNextAt = now + sec * 1000;
     }
 
@@ -405,6 +426,7 @@ export class Game {
         if (this.goldenVisibleUntil === null || now > this.goldenVisibleUntil) return null;
         this.goldenVisibleUntil = null;
         this.scheduleGolden(now);
+        this.state.perm.dronesCaught++;
 
         const fx = GOLDEN.effects;
         const total = fx.frenzy.weight + fx.livestream.weight + fx.bulkOrder.weight;

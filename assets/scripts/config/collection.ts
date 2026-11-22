@@ -26,10 +26,10 @@ const kind = (id: string) => `${COLLECTION_BUNDLE}/kind_${id}`;
 export const SHAOBING_KINDS: readonly ShaobingKind[] = [
     { id: 'plain', name: t('玛格丽特', 'Margherita'), intro: t('番茄、芝士、罗勒，最经典的那一张。', 'Tomato, mozzarella, basil. The classic.'), at: 0, sprite: 'stage-stall/shaobing_main' },
     { id: 'pepperoni', name: t('意式辣香肠', 'Pepperoni'), intro: t('铺满辣香肠片，边缘烤得微微卷起。', 'Covered in pepperoni, edges curled and crisp.'), at: 1e5, sprite: kind('huangqiao') },
-    { id: 'hawaiian', name: t('夏威夷', 'Hawaiian'), intro: t('菠萝配火腿，争议很大，卖得很好。', 'Pineapple and ham. Controversial. Sells great.'), at: 1e7, sprite: kind('jinyun') },
-    { id: 'newyork', name: t('纽约大片', 'New York Slice'), intro: t('又大又薄，对折着边走边吃。', 'Big and thin. Fold it and eat on the go.'), at: 1e8, sprite: kind('meigancai') },
-    { id: 'chicago', name: t('芝加哥深盘', 'Chicago Deep-Dish'), intro: t('厚得像蛋糕，芝士在下、番茄酱在上。', 'Thick as a pie, cheese below, sauce on top.'), at: 1e10, sprite: kind('diaolu') },
-    { id: 'detroit', name: t('底特律方形', 'Detroit Square'), intro: t('方形厚底，四边烤出焦脆的芝士边。', 'Square and thick, with crispy caramelized cheese edges.'), at: 1e12, sprite: kind('zhimajiang') },
+    { id: 'hawaiian', name: t('夏威夷', 'Hawaiian'), intro: t('菠萝配火腿，争议很大，卖得很好。', 'Pineapple and ham. Controversial. Sells great.'), at: 1e8, sprite: kind('jinyun') },
+    { id: 'newyork', name: t('纽约大片', 'New York Slice'), intro: t('又大又薄，对折着边走边吃。', 'Big and thin. Fold it and eat on the go.'), at: 1e11, sprite: kind('meigancai') },
+    { id: 'chicago', name: t('芝加哥深盘', 'Chicago Deep-Dish'), intro: t('厚得像蛋糕，芝士在下、番茄酱在上。', 'Thick as a pie, cheese below, sauce on top.'), at: 1e15, sprite: kind('diaolu') },
+    { id: 'detroit', name: t('底特律方形', 'Detroit Square'), intro: t('方形厚底，四边烤出焦脆的芝士边。', 'Square and thick, with crispy caramelized cheese edges.'), at: 1e20, sprite: kind('zhimajiang') },
     { id: 'gold', name: t('首富金箔披萨', 'Gold-Leaf Pizza'), intro: t('盖着一层金箔。好不好吃不重要，重要的是贵。', 'Topped with gold leaf. Taste is optional. Price is not.'), at: 'tycoon', sprite: kind('niushe') },
 ];
 

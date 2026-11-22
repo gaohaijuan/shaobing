@@ -15,15 +15,16 @@ import {
 } from '../config/news';
 import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES } from '../config/popupPages';
 import { SCENE_LAYOUT, SceneStage, STAGES } from '../config/scene';
-import { ITEM_ICON, LOCKED_ICON } from '../config/slices';
+import { CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON } from '../config/slices';
 import { achievementList } from '../core/achievements';
+import { reviewStars } from '../core/cards';
 import { collectionCards, kindById } from '../core/collection';
 import { formatClock, formatDuration, formatNumber } from '../core/format';
 import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { currentGoal } from '../core/goal';
 import { sceneStage, stageSprite } from '../core/scene';
 import { resolveRect, ScreenMetrics } from '../core/layout';
-import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab } from '../core/panel';
+import { breakthroughsCrossed, buildPanel, Panel, PanelCard, PanelRow, PanelTab } from '../core/panel';
 import { affordableLevels, currentLevel, levelCost, nextBreakthrough, rankIndex, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
 import { tutorialStep, TutorialStep } from '../core/tutorial';
@@ -52,6 +53,15 @@ function iconOf(target: Target): string {
     if (isSkillId(target)) return SKILL_ICON[target];
     return ITEM_ICON[target] ?? LOCKED_ICON;
 }
+
+// The icon's own rect inside a row slot, keeping its proportions (ICON_FIT).
+function iconRect(slot: Rect, sprite: string): Rect {
+    const f = ICON_FIT[sprite];
+    if (!f) return slot;
+    const sx = slot.w / ICON_SLOT.w;
+    const sy = slot.h / ICON_SLOT.h;
+    return { x: slot.x + f.x * sx, y: slot.y + f.y * sy, w: f.w * sx, h: f.h * sy };
+}
 const HERITAGE_TAB = 3;
 const BADGE_TEXT_ANGLE = 10;
 
@@ -64,6 +74,15 @@ interface Row {
     cost: Label;
     title: Label;
     coin: Node;
+    button: Sprite;
+    affordable?: boolean;
+    shown?: string;
+}
+
+// An upgrade card row (gameplay-v3 §5) above the item rows.
+interface CardRow {
+    id: string;
+    effect: RichText;
     button: Sprite;
     affordable?: boolean;
     shown?: string;
@@ -96,6 +115,7 @@ export class MainScreen {
     private listContent!: Node;
     private listHeight = 0;
     private rows: Row[] = [];
+    private cardRows: CardRow[] = [];
     private rowsKey = '';
     private tab = 0;
     private tabButtons: Sprite[] = [];
@@ -776,7 +796,7 @@ export class MainScreen {
         const T = ACHIEVEMENT_LIST_TEXT;
         const list = achievementList(this.game.state);
         const texts: Record<string, string> = {
-            title: T.title, progress: T.progress(list.filter(a => a.done).length, list.length), confirm: T.ok,
+            title: T.title, progress: T.progress(reviewStars(this.game.state), ACHIEVEMENTS.length), confirm: T.ok,
         };
         const hide: string[] = [];
         const tint: Record<string, string> = {};
@@ -802,7 +822,7 @@ export class MainScreen {
             title: T.title,
             bodyHeight: L.bodyHeight,
             content: (sheet, at) => {
-                addLabel(makeNode('Progress', sheet, at(L.progress)), T.progress(list.filter(a => a.done).length, list.length), S.progress);
+                addLabel(makeNode('Progress', sheet, at(L.progress)), T.progress(reviewStars(this.game.state), ACHIEVEMENTS.length), S.progress);
                 list.forEach(({ def, done }, i) => {
                     const row = makeNode(`Achievement_${def.id}`, sheet, at({ ...L.row, y: L.row.y + i * L.rowStep }));
                     const card = addSprite(row, 'ui/card_route');
@@ -968,8 +988,8 @@ export class MainScreen {
         this.rateLabel.string = t(`每秒 ${perSec}`, `${perSec}/sec`);
         this.rankLabel.string = RANKS[rankIndex(s.perm.lifetimeEarned)].name;
         this.scene.update(this.frameDt, s, now, rates.cps);
-        if (rates.morningRush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
-        this.wasMorning = rates.morningRush;
+        if (rates.rush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
+        this.wasMorning = rates.rush;
 
         this.refreshGoal();
         this.refreshRows();
@@ -997,13 +1017,27 @@ export class MainScreen {
 
     private panel(): Panel {
         const now = Platform.now();
-        return buildPanel(this.game.state, { now, hour: new Date(now).getHours() }, PANEL_TABS[this.tab], this.game.rates(now));
+        const d = new Date(now);
+        return buildPanel(this.game.state, { now, hour: d.getHours() + d.getMinutes() / 60 }, PANEL_TABS[this.tab], this.game.rates(now));
     }
 
     private refreshRows(): void {
         const panel = this.panel();
-        const key = `${this.tab}|${panel.rows.map(r => r.target).join(',')}|${panel.locked?.hint ?? ''}`;
+        const key = `${this.tab}|${panel.cards.map(c => c.id).join(',')}|${panel.rows.map(r => r.target).join(',')}|${panel.locked?.hint ?? ''}`;
         if (key !== this.rowsKey) this.rebuildRows(panel, key);
+
+        panel.cards.forEach((c, i) => {
+            const row = this.cardRows[i];
+            const text = this.cardText(c);
+            if (text !== row.shown) {
+                row.shown = text;
+                row.effect.string = text;
+            }
+            if (c.affordable !== row.affordable) {
+                row.affordable = c.affordable;
+                setSprite(row.button, c.affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
+            }
+        });
 
         panel.rows.forEach((r, i) => {
             const row = this.rows[i];
@@ -1036,22 +1070,54 @@ export class MainScreen {
         return `${r.now}\n${next}${extra}`;
     }
 
+    private cardText(c: PanelCard): string {
+        const gain = c.gain ? `\n${colored(c.gain, EFFECT_COLORS.next)}` : '';
+        const payback = c.payback ? `\n${colored(c.payback, EFFECT_COLORS.extra)}` : '';
+        return `${c.desc}${gain}${payback}`;
+    }
+
+    private buyCard(id: string): void {
+        if (!this.game.buyCard(id)) return;
+        this.fx.on('buy');
+        this.rowsKey = '';
+    }
+
     private rebuildRows(panel: Panel, key: string): void {
         const grew = this.rowsKey.startsWith(`${this.tab}|`) && panel.rows.length > this.rows.length;
         this.listContent.removeAllChildren();
         this.rows = [];
+        this.cardRows = [];
         this.rowsKey = key;
         const L = MAIN_LAYOUT;
-        const count = panel.rows.length + (panel.locked ? 1 : 0);
+        const top = panel.cards.length;
+        const count = top + panel.rows.length + (panel.locked ? 1 : 0);
         const contentH = Math.max(this.listHeight, count * (L.rowHeight + L.rowGap));
         const listW = this.listContent.getComponent(UITransform)!.width;
         placeNode(this.listContent, { x: 0, y: 0, w: listW, h: contentH });
 
         const rowRect = (i: number): Rect => ({ x: 0, y: i * (L.rowHeight + L.rowGap), w: listW, h: L.rowHeight });
-        panel.rows.forEach((r, i) => {
-            const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(i));
+        // Placeholder look (the item row) until the U1 card strip is sliced.
+        panel.cards.forEach((c, i) => {
+            const node = makeNode(`Card_${c.id}`, this.listContent, rowRect(i));
             addSprite(node, 'ui/card_row');
-            addSprite(makeNode('Icon', node, ROW_LAYOUT.icon), iconOf(r.target));
+            const cardIcon = CARD_ICON[c.icon] ?? iconOf(c.icon as Target);
+            addSprite(makeNode('Icon', node, iconRect(ROW_LAYOUT.icon, cardIcon)), cardIcon);
+            addLabel(makeNode('Name', node, ROW_LAYOUT.name), c.name, TEXT_STYLE.rowName, 'left');
+            addLabel(makeNode('Level', node, ROW_LAYOUT.level), ROW_TEXT.card, TEXT_STYLE.rowLevel, 'left');
+            addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
+            const effect = addRichText(makeNode('Effect', node, ROW_LAYOUT.effect), TEXT_STYLE.effect);
+            const buttonNode = makeNode('Buy', node, ROW_LAYOUT.button);
+            const button = addSprite(buttonNode, 'ui/button_buy');
+            addLabel(makeNode('Title', buttonNode, ROW_LAYOUT.buttonTitle), ROW_TEXT.buy, TEXT_STYLE.buttonTitle);
+            addSprite(makeNode('Coin', buttonNode, ROW_LAYOUT.buttonCoin), 'ui/icon_coin');
+            addLabel(makeNode('Cost', buttonNode, ROW_LAYOUT.buttonCost), formatNumber(c.cost), TEXT_STYLE.buttonCost, 'left');
+            onTap(buttonNode, () => this.buyCard(c.id));
+            this.cardRows.push({ id: c.id, effect, button });
+        });
+        panel.rows.forEach((r, i) => {
+            const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(top + i));
+            addSprite(node, 'ui/card_row');
+            addSprite(makeNode('Icon', node, iconRect(ROW_LAYOUT.icon, iconOf(r.target))), iconOf(r.target));
             addLabel(makeNode('Name', node, ROW_LAYOUT.name), r.name, TEXT_STYLE.rowName, 'left');
             const level = addLabel(makeNode('Level', node, ROW_LAYOUT.level), '', TEXT_STYLE.rowLevel, 'left');
             addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
@@ -1076,10 +1142,11 @@ export class MainScreen {
             this.rows.push({ target: r.target, node, level, badge, effect, cost, title, coin, button });
         });
         if (panel.locked) {
-            const node = makeNode('Row_locked', this.listContent, rowRect(panel.rows.length));
+            const node = makeNode('Row_locked', this.listContent, rowRect(top + panel.rows.length));
             addSprite(node, 'ui/card_row_locked');
             // The next item's own picture as a dark silhouette.
-            addSprite(makeNode('Icon', node, ROW_LAYOUT.lockedIcon), iconOf(panel.locked.target)).color = hex(LOCKED_TINT);
+            const lockedIcon = iconOf(panel.locked.target);
+            addSprite(makeNode('Icon', node, iconRect(ROW_LAYOUT.lockedIcon, lockedIcon)), lockedIcon).color = hex(LOCKED_TINT);
             addLabel(makeNode('Name', node, { ...ROW_LAYOUT.name, h: 66 }), panel.locked.name, TEXT_STYLE.rowName);
             addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
             addLabel(makeNode('Hint', node, ROW_LAYOUT.lockedHint), panel.locked.hint, TEXT_STYLE.rowLocked, 'left');

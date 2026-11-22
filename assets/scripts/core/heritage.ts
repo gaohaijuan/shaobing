@@ -84,8 +84,8 @@ export function heritageView(state: GameState): HeritageView {
     const perm = state.perm;
     const owed = prestigeOwed(perm.lifetimeEarned);
     const gain = Math.max(0, owed - perm.prestigeClaimed);
-    const prevAt = Math.pow(owed, 3) * PRESTIGE.divisor;
-    const nextAt = Math.pow(owed + 1, 3) * PRESTIGE.divisor;
+    const prevAt = Math.pow(owed, 1 / PRESTIGE.exponent) * PRESTIGE.divisor;
+    const nextAt = Math.pow(owed + 1, 1 / PRESTIGE.exponent) * PRESTIGE.divisor;
     const pct = (points: number) => Math.round(points * PRESTIGE.cpsPerPoint * 100);
     return {
         points: perm.prestigePoints,

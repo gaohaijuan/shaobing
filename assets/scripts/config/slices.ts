@@ -63,6 +63,11 @@ export const FRAMES: readonly string[] = [
     'ui/tab_craft', 'ui/tab_staff', 'ui/badge_breakthrough',
     'icons/tap', 'icons/doubleOven', 'icons/mixer', 'icons/tunnel', 'icons/line', 'icons/factory', 'icons/solar', 'icons/orbital',
     'icons/apprentice', 'icons/master', 'icons/cashier', 'icons/pastry', 'icons/rider', 'icons/manager', 'icons/regional', 'icons/marketing',
+    // Gameplay v3 (approved I2 / I3 / D1 / U1 / U2, v3-slices).
+    'icons/stoneOven', 'icons/fleet', 'icons/kitchen', 'icons/farm', 'icons/airship', 'icons/moon', 'icons/mars', 'icons/portal',
+    'icons/scientist', 'icons/astronaut',
+    'icons/boss_1', 'icons/boss_2', 'icons/boss_3', 'icons/boss_4', 'icons/boss_5', 'icons/boss_6',
+    'cards/peel', 'cards/training', 'cards/recipe', 'cards/stars', 'cards/drone', 'cards/research',
     // Heritage panel, start-over dialog and golden shaobing (approved H3 / R2 / J2).
     'ui/panel_heritage', 'ui/ribbon_title', 'ui/icon_scroll', 'ui/button_close', 'ui/pill_points', 'ui/pill_bonus',
     'ui/card_restart', 'ui/box_keep', 'ui/box_reset', 'ui/button_primary', 'ui/button_secondary', 'ui/panel_tree',
@@ -91,7 +96,60 @@ export const ITEM_ICON: Record<string, string> = {
     factory: 'icons/factory', solar: 'icons/solar', orbital: 'icons/orbital',
     apprentice: 'icons/apprentice', master: 'icons/master', cashier: 'icons/cashier', pastry: 'icons/pastry',
     rider: 'icons/rider', manager: 'icons/manager', regional: 'icons/regional', marketing: 'icons/marketing',
+    stoneOven: 'icons/stoneOven', fleet: 'icons/fleet', kitchen: 'icons/kitchen', farm: 'icons/farm',
+    airship: 'icons/airship', moon: 'icons/moon', mars: 'icons/mars', portal: 'icons/portal',
+    scientist: 'icons/scientist', astronaut: 'icons/astronaut',
 };
+
+// Upgrade-card row icons: an item's own icon, or a category (approved I3;
+// the menu and family-recipe cards use the recipe book).
+export const CARD_ICON: Record<string, string> = {
+    peel: 'cards/peel', recipe: 'cards/recipe', menu: 'cards/recipe', stars: 'cards/stars',
+    drone: 'cards/drone', legacy: 'cards/recipe', training: 'cards/training', research: 'cards/research',
+};
+
+// Where each v3 icon sits in a 100 x 80 row slot (docs/work-log/v3-slices
+// layout.json rowSpriteRect). The textures are padded to one size, so narrow
+// portraits must be drawn narrower to keep their proportions.
+export const ICON_SLOT = { w: 100, h: 80 };
+export const ICON_FIT: Record<string, { x: number; y: number; w: number; h: number }> = {
+    'icons/stoneOven': { x: 10.2, y: 0.0, w: 79.61, h: 80.0 },
+    'icons/tunnel': { x: 7.88, y: 0.0, w: 84.23, h: 80.0 },
+    'icons/line': { x: 4.75, y: 0.0, w: 90.5, h: 80.0 },
+    'icons/fleet': { x: 3.96, y: 0.0, w: 92.08, h: 80.0 },
+    'icons/kitchen': { x: 12.15, y: 0.0, w: 75.7, h: 80.0 },
+    'icons/factory': { x: 13.38, y: 0.0, w: 73.25, h: 80.0 },
+    'icons/farm': { x: 8.33, y: 0.0, w: 83.34, h: 80.0 },
+    'icons/airship': { x: 5.13, y: 0.0, w: 89.74, h: 80.0 },
+    'icons/solar': { x: 3.34, y: 0.0, w: 93.33, h: 80.0 },
+    'icons/orbital': { x: 0.0, y: 2.61, w: 100.0, h: 74.78 },
+    'icons/moon': { x: 10.89, y: 0.0, w: 78.22, h: 80.0 },
+    'icons/mars': { x: 4.53, y: 0.0, w: 90.94, h: 80.0 },
+    'icons/portal': { x: 11.07, y: 0.0, w: 77.85, h: 80.0 },
+    'icons/apprentice': { x: 19.77, y: 0.0, w: 60.47, h: 80.0 },
+    'icons/master': { x: 13.63, y: 0.0, w: 72.74, h: 80.0 },
+    'icons/cashier': { x: 17.06, y: 0.0, w: 65.89, h: 80.0 },
+    'icons/pastry': { x: 18.01, y: 0.0, w: 63.98, h: 80.0 },
+    'icons/rider': { x: 13.27, y: 0.0, w: 73.46, h: 80.0 },
+    'icons/manager': { x: 17.84, y: 0.0, w: 64.32, h: 80.0 },
+    'icons/regional': { x: 15.6, y: 0.0, w: 68.8, h: 80.0 },
+    'icons/marketing': { x: 10.71, y: 0.0, w: 78.57, h: 80.0 },
+    'icons/scientist': { x: 11.32, y: 0.0, w: 77.36, h: 80.0 },
+    'icons/astronaut': { x: 17.74, y: 0.0, w: 64.52, h: 80.0 },
+    'icons/boss_1': { x: 15.19, y: 0.0, w: 69.62, h: 80.0 },
+    'icons/boss_2': { x: 13.06, y: 0.0, w: 73.87, h: 80.0 },
+    'icons/boss_3': { x: 10.88, y: 0.0, w: 78.24, h: 80.0 },
+    'icons/boss_4': { x: 15.34, y: 0.0, w: 69.33, h: 80.0 },
+    'icons/boss_5': { x: 14.21, y: 0.0, w: 71.58, h: 80.0 },
+    'icons/boss_6': { x: 13.2, y: 0.0, w: 73.6, h: 80.0 },
+    'cards/peel': { x: 0.0, y: 6.06, w: 100.0, h: 67.88 },
+    'cards/training': { x: 11.38, y: 0.0, w: 77.24, h: 80.0 },
+    'cards/recipe': { x: 0.0, y: 0.72, w: 100.0, h: 78.56 },
+    'cards/stars': { x: 4.36, y: 0.0, w: 91.28, h: 80.0 },
+    'cards/drone': { x: 0.0, y: 11.89, w: 100.0, h: 56.22 },
+    'cards/research': { x: 11.55, y: 0.0, w: 76.89, h: 80.0 },
+};
+
 export const LOCKED_ICON = 'ui/silhouette_master';
 
 // Perk and route icons are named by id.

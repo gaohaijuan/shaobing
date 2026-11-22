@@ -6,7 +6,8 @@ import { ITEMS, STAFF, TOOLS } from '../../assets/scripts/config/items';
 import { SKILLS } from '../../assets/scripts/config/craft';
 import { PERKS } from '../../assets/scripts/config/perks';
 import { RANKS } from '../../assets/scripts/config/balance';
-import { currentLevel, isItemVisible, isSkillVisible, levelCost, nextWorthwhileAt, previewRates, Target, tapIncomePerSec } from '../../assets/scripts/core/rules';
+import { currentLevel, isItemVisible, isSkillVisible, levelCost, nextWorthwhileAt, previewCard, previewRates, Target, tapIncomePerSec } from '../../assets/scripts/core/rules';
+import { availableCards, reviewStars } from '../../assets/scripts/core/cards';
 import { formatNumber } from '../../assets/scripts/core/format';
 
 export interface Profile {
@@ -20,9 +21,9 @@ export interface Profile {
 }
 
 export const PROFILES: Profile[] = [
-    { name: '普通玩家', day0: [[20, 25], [22, 8]], daily: [[8, 5], [12.5, 5], [21, 8]], tapsPerSec: 3, goldenCatchRate: 0.7, days: 10 },
-    { name: '轻度玩家', day0: [[20, 15]], daily: [[8, 3], [21, 5]], tapsPerSec: 2, goldenCatchRate: 0.5, days: 14 },
-    { name: '重度玩家', day0: [[19, 60], [22, 20]], daily: [[7.5, 15], [12.5, 10], [18, 15], [22, 15]], tapsPerSec: 4, goldenCatchRate: 0.9, days: 7 },
+    { name: '普通玩家', day0: [[20, 25], [22, 8]], daily: [[8, 5], [12.5, 5], [21, 8]], tapsPerSec: 3, goldenCatchRate: 0.7, days: 60 },
+    { name: '轻度玩家', day0: [[20, 15]], daily: [[8, 3], [21, 5]], tapsPerSec: 2, goldenCatchRate: 0.5, days: 100 },
+    { name: '重度玩家', day0: [[19, 60], [22, 20]], daily: [[7.5, 15], [12.5, 10], [18, 15], [22, 15]], tapsPerSec: 4, goldenCatchRate: 0.9, days: 50 },
 ];
 
 const HOUR = 3600_000;
@@ -39,12 +40,29 @@ function income(g: Game, now: number, taps: number): number {
     return r.cps + tapIncomePerSec(g.state, r, taps);
 }
 
-// Greedy: minimise time-to-afford + payback time, over one level of anything.
-function pickTarget(g: Game, now: number, taps: number): { target: Target; cost: number } | null {
+// Greedy: minimise time-to-afford + payback time, over one level of anything
+// or one upgrade card. Drone cards add no income; they are bought once they
+// cost under DRONE_CARD_SEC of income.
+const DRONE_CARD_SEC = 600;
+type Pick = { target: Target; cost: number } | { card: string; cost: number };
+function pickTarget(g: Game, now: number, taps: number): Pick | null {
     const s = g.state;
     const ctx = { now, hour: 12 };
     const base = income(g, now, taps);
-    let best: { target: Target; cost: number; score: number } | null = null;
+    let best: (Pick & { score: number }) | null = null;
+    for (const c of availableCards(s)) {
+        if (c.effect.kind === 'drone') {
+            if (c.price <= base * DRONE_CARD_SEC) return { card: c.id, cost: c.price };
+            continue;
+        }
+        const r = previewCard(s, ctx, c.id);
+        s.run.cards.push(c.id);
+        const gain = r.cps + tapIncomePerSec(s, r, taps) - base;
+        s.run.cards.pop();
+        if (gain <= 0) continue;
+        const score = Math.max(0, c.price - s.run.coins) / Math.max(base, 1e-9) + c.price / gain;
+        if (!best || score < best.score) best = { card: c.id, cost: c.price, score };
+    }
     const targets: Target[] = ['tap', ...ITEMS.filter(d => isItemVisible(s, d)).map(d => d.id), ...SKILLS.filter(d => isSkillVisible(s, d)).map(d => d.id)];
     for (const t of targets) {
         const cost = levelCost(s, t, 1);
@@ -86,7 +104,7 @@ export function simulate(p: Profile): Pacing {
     let rngState = 12345;
     const rng = { next: () => ((rngState = (rngState * 1103515245 + 12345) % 2147483648) / 2147483648) };
     const firstStart = START + p.day0[0][0] * HOUR;
-    const g = new Game({ now: firstStart, rng, hourOf: t => Math.floor(((t - START) % (24 * HOUR)) / HOUR) });
+    const g = new Game({ now: firstStart, rng, hourOf: t => ((t - START) % (24 * HOUR)) / HOUR });
     const out: Pacing = { firstAutoSec: null, firstPrestigeMin: null, tycoonDay: null, runSpeedMin: [], prestigeAt: [], log: [] };
     let online = 0;
     let runStartOnline = 0;
@@ -115,6 +133,10 @@ export function simulate(p: Profile): Pacing {
                 for (let i = 0; i < 60; i++) {
                     const pick = pickTarget(g, now, p.tapsPerSec);
                     if (!pick || pick.cost > g.state.run.coins) break;
+                    if ('card' in pick) {
+                        if (!g.buyCard(pick.card)) break;
+                        continue;
+                    }
                     const isItem = ITEMS.some(d => d.id === pick.target);
                     const before = currentLevel(g.state, pick.target);
                     if (!g.buyLevels(pick.target, 1)) break;
@@ -142,7 +164,9 @@ export function simulate(p: Profile): Pacing {
             }
         }
         const end = START + (day + 1) * 24 * HOUR;
-        out.log.push(`  -- 第${day + 1}天结束：生涯 ${formatNumber(g.state.perm.lifetimeEarned)}，每秒 ${formatNumber(g.rates(end).baseCps)}，在线 ${(online / 60_000).toFixed(0)} 分`);
+        const kinds = g.state.run.cards.map(id => id.split('_')[0]);
+        const cardCount = [...new Set(kinds)].map(k => `${k}${kinds.filter(x => x === k).length}`).join(' ');
+        out.log.push(`  -- 第${day + 1}天结束：生涯 ${formatNumber(g.state.perm.lifetimeEarned)}，每秒 ${formatNumber(g.rates(end).baseCps)}，在线 ${(online / 60_000).toFixed(0)} 分，秘方点 ${g.state.perm.prestigeClaimed}，好评星 ${reviewStars(g.state)}，卡 ${cardCount}`);
     }
     const levels = [...TOOLS, ...STAFF].filter(d => g.state.run.levels[d.id] > 0).map(d => `${d.name}${g.state.run.levels[d.id]}`);
     const skills = SKILLS.filter(d => g.state.run.skills[d.id] > 0).map(d => `${d.name}${g.state.run.skills[d.id]}`);

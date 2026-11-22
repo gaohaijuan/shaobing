@@ -14,7 +14,7 @@ import { FRAMES, perkIcon, routeIcon } from '../../assets/scripts/config/slices'
 const pointsAt = (n: number) => PRESTIGE.divisor * Math.pow(n, 1 / PRESTIGE.exponent);
 
 const T0 = 0;
-const game = () => new Game({ now: T0, hourOf: () => 12 });
+const game = () => new Game({ now: T0, hourOf: () => 10 });
 
 describe('heritage panel', () => {
     it('shows nothing to claim on a fresh game', () => {
@@ -27,20 +27,20 @@ describe('heritage panel', () => {
 
     it('previews the gain, the bonus change and progress to the next point', () => {
         const g = game();
-        g.state.perm.lifetimeEarned = PRESTIGE.divisor * 8 + 1;
+        g.state.perm.lifetimeEarned = pointsAt(2) + 1;
         const v = heritageView(g.state);
         expect(v.gain).toBe(2);
         expect(v.canPrestige).toBe(true);
         expect(v.bonusAfterPct).toBe(Math.round(2 * PRESTIGE.cpsPerPoint * 100));
-        // Next point at 27x the divisor; we are just past 8x.
-        expect(v.nextPointNeed).toBeCloseTo(PRESTIGE.divisor * 19 - 1);
+        // Next point at pointsAt(3); we are just past pointsAt(2).
+        expect(v.nextPointNeed).toBeCloseTo(pointsAt(3) - pointsAt(2) - 1);
         expect(v.nextPointProgress).toBeGreaterThan(0);
         expect(v.nextPointProgress).toBeLessThan(0.01);
     });
 
     it('marks perks owned, buyable, short of points or locked', () => {
         const g = game();
-        g.state.perm.prestigePoints = 2;
+        g.state.perm.prestigePoints = 10;
         g.state.perm.perks = ['craft_hands'];
         const craft = heritageView(g.state).columns[0].perks;
         expect(craft.map(p => p.state)).toEqual(['owned', 'short', 'locked', 'short']);
@@ -61,12 +61,13 @@ describe('heritage panel', () => {
     it('advises when starting over is worth it', () => {
         const g = game();
         expect(heritageView(g.state).advice).toBe(`Sell ${formatNumber(PRESTIGE.divisor)} more to earn your first recipe point`);
-        g.state.perm.lifetimeEarned = pointsAt(2);
-        expect(heritageView(g.state).advice).toBe('Wait for 3 points before passing on for a faster start');
-        g.state.perm.lifetimeEarned = pointsAt(3);
+        const first = PRESTIGE.advisedFirst;
+        g.state.perm.lifetimeEarned = pointsAt(first - 1);
+        expect(heritageView(g.state).advice).toBe(`Wait for ${first} points before passing on for a faster start`);
+        g.state.perm.lifetimeEarned = pointsAt(first);
         expect(heritageView(g.state).advice).toBe('Passing on now is a great deal!');
-        g.state.perm.prestigeClaimed = 10;
-        g.state.perm.lifetimeEarned = pointsAt(12);
+        g.state.perm.prestigeClaimed = 100;
+        g.state.perm.lifetimeEarned = pointsAt(110);
         expect(heritageView(g.state).advice).toBe('Not much to gain yet. Keep going a little longer');
     });
 });

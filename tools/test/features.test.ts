@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'fs';
 import { BREAKTHROUGH_FX, POPUP_FRAMES, POPUP_PAGES } from '../../assets/scripts/config/popupPages';
-import { ACHIEVEMENT_LIST_LAYOUT, ACHIEVEMENTS } from '../../assets/scripts/config/achievements';
+import { ACHIEVEMENTS, ACHIEVEMENT_LIST_LAYOUT, STORY_ACHIEVEMENTS } from '../../assets/scripts/config/achievements';
 import { achievementList } from '../../assets/scripts/core/achievements';
 import { CHOICE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../../assets/scripts/config/balance';
 import { Game, Rng } from '../../assets/scripts/core/game';
@@ -13,7 +13,7 @@ const seq = (...values: number[]): Rng => {
     let i = 0;
     return { next: () => values[Math.min(i++, values.length - 1)] };
 };
-const game = (rng: Rng = seq(0.5)) => new Game({ now: T0, rng, hourOf: () => 12 });
+const game = (rng: Rng = seq(0.5)) => new Game({ now: T0, rng, hourOf: () => 10 });
 // Ticks forward in steps short enough to be credited as online play.
 const play = (g: Game, fromMs: number, seconds: number) => {
     let t = fromMs;
@@ -28,16 +28,19 @@ const ids = (g: Game) => g.drainEvents().flatMap(e => (e.type === 'achievement' 
 describe('achievements', () => {
     it('records the first sale and first automation once each', () => {
         const g = game();
+        // Story achievements only; level milestones (lv_*) count as stars.
+        const story = (list: string[]) => list.filter(id => !id.startsWith('lv_'));
         g.tap(T0);
         g.tick(T0 + 1500);
-        expect(ids(g)).toEqual(['firstSale']);
+        expect(story(ids(g))).toEqual(['firstSale']);
         g.state.run.coins = 1e6;
         g.buyLevels('apprentice');
         g.tick(T0 + 3000);
-        expect(ids(g)).toEqual(['firstAuto']);
+        expect(story(ids(g))).toEqual(['firstAuto']);
         g.tick(T0 + 4500);
         expect(ids(g)).toEqual([]);
-        expect(g.state.perm.achievements).toEqual(['firstSale', 'firstAuto']);
+        expect(story(g.state.perm.achievements)).toEqual(['firstSale', 'firstAuto']);
+        expect(g.state.perm.achievements).toContain('lv_apprentice_1');
     });
 
     it('awards the heritage and tycoon achievements', () => {
@@ -204,13 +207,13 @@ describe('achievement list', () => {
         const g = game();
         g.state.perm.achievements = ['firstSale', 'heritage'];
         const list = achievementList(g.state);
-        expect(list.map(a => a.def.id)).toEqual(ACHIEVEMENTS.map(a => a.id));
+        expect(list.map(a => a.def.id)).toEqual(STORY_ACHIEVEMENTS.map(a => a.id));
         expect(list.filter(a => a.done).map(a => a.def.id)).toEqual(['firstSale', 'heritage']);
     });
 
     it('fits all rows in the dialog body', () => {
         const L = ACHIEVEMENT_LIST_LAYOUT;
-        expect(L.row.y + (ACHIEVEMENTS.length - 1) * L.rowStep + L.row.h).toBeLessThanOrEqual(445.8 + L.bodyHeight);
+        expect(L.row.y + (STORY_ACHIEVEMENTS.length - 1) * L.rowStep + L.row.h).toBeLessThanOrEqual(445.8 + L.bodyHeight);
     });
 });
 
@@ -227,6 +230,6 @@ describe('popup art wiring', () => {
 
     it('has a name, line, badge, row and tick for every achievement', () => {
         const ids = new Set(POPUP_PAGES.achievements.map(e => e.id));
-        for (const a of ACHIEVEMENTS) for (const k of ['name', 'desc', 'badge', 'row', 'done']) expect(ids.has(`${k}_${a.id}`)).toBe(true);
+        for (const a of STORY_ACHIEVEMENTS) for (const k of ['name', 'desc', 'badge', 'row', 'done']) expect(ids.has(`${k}_${a.id}`)).toBe(true);
     });
 });

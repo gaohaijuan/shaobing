@@ -21,6 +21,10 @@ export interface RunState {
     skills: Record<SkillId, number>;
     route: RouteId | null;
     startedAt: number;
+    // Upgrade cards bought this run (config/upgrades).
+    cards: string[];
+    // Sales made by tapping this run, for the peel cards.
+    handmade: number;
 }
 
 export interface PermanentState {
@@ -36,6 +40,8 @@ export interface PermanentState {
     skin: string;
     tycoonAt: number | null;
     lastRunEarned: number;
+    // Gift drones caught, ever, for the drone cards and achievements.
+    dronesCaught: number;
 }
 
 export type BuffKind = 'frenzy' | 'livestream' | 'shoot' | 'staffCut' | 'blaze';
@@ -82,7 +88,7 @@ export function emptySkills(): Record<SkillId, number> {
 }
 
 export function newRun(now: number, route: RouteId | null = null): RunState {
-    return { coins: 0, earned: 0, clicks: 0, tapLevel: 1, levels: emptyLevels(), skills: emptySkills(), route, startedAt: now };
+    return { coins: 0, earned: 0, clicks: 0, tapLevel: 1, levels: emptyLevels(), skills: emptySkills(), route, startedAt: now, cards: [], handmade: 0 };
 }
 
 export function newPermanent(): PermanentState {
@@ -98,6 +104,7 @@ export function newPermanent(): PermanentState {
         skin: 'plain',
         tycoonAt: null,
         lastRunEarned: 0,
+        dronesCaught: 0,
     };
 }
 

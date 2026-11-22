@@ -2,6 +2,7 @@ import { SKILLS } from '../config/craft';
 import { ITEMS } from '../config/items';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
+import { cardDef } from '../config/upgrades';
 import { BUFF_KINDS, GameState, newGame, SAVE_VERSION } from './state';
 
 // Serialization with defensive loading: a corrupted or partial save must
@@ -44,6 +45,8 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     for (const sk of SKILLS) s.run.skills[sk.id] = Math.min(sk.maxLevel, Math.floor(num(run.skills?.[sk.id], 0)));
     s.run.route = ROUTES.some(r => r.id === run.route) ? run.route : null;
     s.run.startedAt = num(run.startedAt, now);
+    s.run.cards = strArray(run.cards).filter(id => cardDef(id) !== undefined);
+    s.run.handmade = num(run.handmade, 0);
 
     s.perm.lifetimeEarned = Math.max(num(perm.lifetimeEarned, 0), s.run.earned);
     s.perm.lifetimeClicks = num(perm.lifetimeClicks, 0);
@@ -57,6 +60,7 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     if (typeof perm.skin === 'string') s.perm.skin = perm.skin;
     s.perm.tycoonAt = typeof perm.tycoonAt === 'number' ? perm.tycoonAt : null;
     s.perm.lastRunEarned = num(perm.lastRunEarned, 0);
+    s.perm.dronesCaught = Math.floor(num(perm.dronesCaught, 0));
 
     if (Array.isArray(data.buffs)) {
         s.buffs = data.buffs.filter((b: any) =>

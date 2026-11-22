@@ -57,7 +57,7 @@ describe('street scene', () => {
     });
 
     it('shows owned equipment and staff, and crowds during a frenzy', () => {
-        const g = new Game({ now: 0, hourOf: () => 12 });
+        const g = new Game({ now: 0, hourOf: () => 10 });
         expect(sceneTool(g.state, sceneStage(g.state))).toBe(null);
         g.state.run.levels.oven = 1;
         g.state.run.levels.apprentice = 2;
@@ -70,7 +70,7 @@ describe('street scene', () => {
     });
 
     it('moves with the equipment: stall, shop, factory, solar field, orbit', () => {
-        const g = new Game({ now: 0, hourOf: () => 12 });
+        const g = new Game({ now: 0, hourOf: () => 10 });
         const buy = (id: ToolId) => {
             g.state.run.levels[id] = 1;
             const stage = sceneStage(g.state);

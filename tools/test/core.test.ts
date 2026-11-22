@@ -18,7 +18,7 @@ function fixedRng(values: number[]): Rng {
 }
 
 function game(opts: { rng?: Rng; hour?: number } = {}) {
-    return new Game({ now: T0, rng: opts.rng, hourOf: () => opts.hour ?? 12 });
+    return new Game({ now: T0, rng: opts.rng, hourOf: () => opts.hour ?? 10 });
 }
 
 describe('formatNumber', () => {
@@ -116,7 +116,7 @@ describe('levels and breakthroughs', () => {
     it('previews the effect of the next level without changing state', () => {
         const g = game();
         g.state.run.levels.oven = 9;
-        const ctx = { now: T0, hour: 12 };
+        const ctx = { now: T0, hour: 10 };
         const after = previewRates(g.state, ctx, 'oven', 1);
         expect(after.perItem.oven).toBeCloseTo(0.2 * 10 * 2);
         expect(g.state.run.levels.oven).toBe(9);
@@ -247,12 +247,13 @@ describe('golden shaobing', () => {
         g.tick(spawnAt);
         const base = g.rates(spawnAt);
         expect(g.clickGolden(spawnAt)?.kind).toBe('frenzy');
-        expect(g.rates(spawnAt).cps).toBeCloseTo(base.cps * 5);
+        const fx = GOLDEN.effects;
+        expect(g.rates(spawnAt).cps).toBeCloseTo(base.cps * fx.frenzy.mult);
         g.state.goldenNextAt = spawnAt + 1000;
         g.tick(spawnAt + 1000);
         expect(g.clickGolden(spawnAt + 1000)?.kind).toBe('livestream');
-        expect(g.rates(spawnAt + 1000).click).toBeCloseTo(base.click * 100);
-        expect(g.rates(spawnAt + 31_000).cps).toBeCloseTo(base.cps);
+        expect(g.rates(spawnAt + 1000).click).toBeCloseTo(base.click * fx.frenzy.mult * fx.livestream.clickMult);
+        expect(g.rates(spawnAt + (fx.frenzy.durationSec + 1) * 1000).cps).toBeCloseTo(base.cps);
     });
 
     it('bulk order pays in proportion to the business', () => {
@@ -293,12 +294,12 @@ describe('offline', () => {
         expect(back.settleOffline(T0 - 3600_000).coins).toBe(0);
     });
 
-    it('excludes temporary buffs and the morning rush', () => {
-        const g = new Game({ now: T0, hourOf: () => 7 });
+    it('excludes temporary buffs and the rush hours', () => {
+        const g = new Game({ now: T0, hourOf: () => 12.5 });
         g.state.run.levels.master = 10;
         g.state.buffs.push({ kind: 'frenzy', mult: 5, endsAt: T0 + 30_000 });
         const r = g.rates(T0);
-        expect(r.morningRush).toBe(true);
+        expect(r.rush).toBe(true);
         expect(r.cps).toBeCloseTo(r.baseCps * 10);
         const report = g.settleOffline(T0 + 600_000);
         expect(report.coins).toBeCloseTo(r.baseCps * 600 * OFFLINE.baseRate);
@@ -308,12 +309,13 @@ describe('offline', () => {
 describe('prestige', () => {
     it('owes points by lifetime earnings and never pays twice', () => {
         const g = game();
-        expect(prestigeOwed(PRESTIGE.divisor * 8)).toBe(2);
+        expect(prestigeOwed(PRESTIGE.divisor * 16)).toBe(2);
         g.state.perm.lifetimeEarned = pointsAt(2);
         g.state.run.earned = pointsAt(2);
         expect(g.prestigePreview().gain).toBe(2);
         expect(g.prestige(T0, null)).toBe(true);
         expect(g.state.perm.prestigePoints).toBe(2);
+        g.state.perm.prestigePoints = 6;
         expect(g.buyPerk('craft_hands')).toBe(true);
         expect(g.state.perm.prestigePoints).toBe(1);
         // Spending does not make the same earnings claimable again.
@@ -329,7 +331,7 @@ describe('prestige', () => {
         g.state.run.levels.oven = 50;
         g.state.run.tapLevel = 61;
         g.state.perm.achievements = ['first_sale'];
-        g.state.perm.prestigePoints = 30;
+        g.state.perm.prestigePoints = 55;
         g.state.perm.prestigeClaimed = 0;
         g.buyPerk('ven_open');
         g.buyPerk('ven_manual');
@@ -344,7 +346,7 @@ describe('prestige', () => {
         expect(s.perm.lifetimeEarned).toBe(pointsAt(3));
         expect(s.perm.achievements).toEqual(['first_sale']);
         expect(s.perm.prestigeClaimed).toBe(3);
-        expect(computeRates(s, { now: T0, hour: 12 }).baseCps).toBeGreaterThan(0);
+        expect(computeRates(s, { now: T0, hour: 10 }).baseCps).toBeGreaterThan(0);
     });
 
     it('fires the tycoon event once at the fixed goal', () => {

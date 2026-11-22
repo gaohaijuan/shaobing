@@ -37,7 +37,7 @@ describe('layout', () => {
 
 describe('goal card', () => {
     it('points at the cheapest upcoming breakthrough', () => {
-        const g = new Game({ now: 0, hourOf: () => 12 });
+        const g = new Game({ now: 0, hourOf: () => 10 });
         const first = currentGoal(g.state)!;
         expect(first.target).toBe('tap');
         expect(first.text).toBe('Your Craft Lv.10 breakthrough: tap output ×2');
@@ -51,10 +51,10 @@ describe('goal card', () => {
 });
 
 describe('upgrade panels', () => {
-    const ctx = { now: 0, hour: 12 };
+    const ctx = { now: 0, hour: 10 };
 
     it('shows craft efficiency now and after the next level', () => {
-        const g = new Game({ now: 0, hourOf: () => 12 });
+        const g = new Game({ now: 0, hourOf: () => 10 });
         const p = buildPanel(g.state, ctx, 'craft', g.rates(0));
         expect(p.rows).toHaveLength(1);
         expect(p.rows[0]).toMatchObject({ target: 'tap', level: 1, now: 'Per tap 1', next: 'Next 2', breakthrough: false });
@@ -65,7 +65,7 @@ describe('upgrade panels', () => {
     });
 
     it('shows the gain when the rounded value would not change', () => {
-        const g = new Game({ now: 0, hourOf: () => 12 });
+        const g = new Game({ now: 0, hourOf: () => 10 });
         // The playtest save behind the "1076万 -> 1076万" screenshot.
         g.state.run.tapLevel = 30;
         for (const id of ['oven', 'doubleOven', 'mixer', 'tunnel', 'line', 'factory', 'solar', 'apprentice', 'master', 'cashier', 'pastry', 'rider', 'manager', 'regional', 'marketing'] as const) {
@@ -77,7 +77,7 @@ describe('upgrade panels', () => {
     });
 
     it('lists tools with a locked silhouette for the next one', () => {
-        const g = new Game({ now: 0, hourOf: () => 12 });
+        const g = new Game({ now: 0, hourOf: () => 10 });
         let p = buildPanel(g.state, ctx, 'tools', g.rates(0));
         expect(p.rows.map(r => r.target)).toEqual(['oven']);
         expect(p.rows[0].next).toBe('Get: 0.2');
@@ -94,7 +94,7 @@ describe('upgrade panels', () => {
         // The G2 efficiency column is ~228 px at 19 px: 12 CJK characters,
         // ASCII about 0.6 each. Keep a little margin.
         const width = (t: string) => [...t].reduce((w, c) => w + (c.charCodeAt(0) < 128 ? 0.6 : 1), 0);
-        const g = new Game({ now: 0, hourOf: () => 12 });
+        const g = new Game({ now: 0, hourOf: () => 10 });
         for (const lvl of [0, 1, 9, 10, 24, 25, 99, 100, 124, 499, 500, 999]) {
             for (const id of Object.keys(g.state.run.levels) as (keyof typeof g.state.run.levels)[]) g.state.run.levels[id] = lvl;
             g.state.run.tapLevel = Math.max(1, lvl);
@@ -108,7 +108,7 @@ describe('upgrade panels', () => {
     });
 
     it('shows how the staff bonus grows', () => {
-        const g = new Game({ now: 0, hourOf: () => 12 });
+        const g = new Game({ now: 0, hourOf: () => 10 });
         let row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
         expect(row.extra).toBe('Taps→×1.5');
         g.state.run.levels.apprentice = 5;

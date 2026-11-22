@@ -31,8 +31,8 @@ export const NEWS_EVENTS = t({
     rankUp: (name: string) => `恭喜晋升：${name}！`,
     offline: (duration: string, amount: string) => `你离开的${duration}里，店里卖出了${amount}张披萨。`,
     tycoon: '你成为了世界首富。记者问你有什么秘诀，你说：趁热卖。',
-    goldenSpawn: '金披萨出现了！快点它！',
-    goldenCalled: '金手指！金披萨被你点出来了！',
+    goldenSpawn: '礼物无人机来了！快点它！',
+    goldenCalled: '金手指！你把礼物无人机叫来了！',
     combo: (n: number) => `连击${n}`,
     burst: (amount: string) => `一气呵成！+${amount}`,
     frenzy: '大家突然决定，今天午饭只吃披萨。全部产量×5！',
@@ -45,8 +45,8 @@ export const NEWS_EVENTS = t({
     rankUp: (name: string) => `Promoted: ${name}!`,
     offline: (duration: string, amount: string) => `While you were away for ${duration}, the shop sold ${amount} pizzas.`,
     tycoon: 'You are the richest person in the world. Asked for your secret, you say: "Sell it hot."',
-    goldenSpawn: 'A Golden Pizza appeared! Tap it, quick!',
-    goldenCalled: 'Golden Touch! You tapped out a Golden Pizza!',
+    goldenSpawn: 'A gift drone is here! Tap it, quick!',
+    goldenCalled: 'Golden Touch! You called a gift drone!',
     combo: (n: number) => `Combo ${n}`,
     burst: (amount: string) => `In one breath! +${amount}`,
     frenzy: 'Everyone suddenly decides it is pizza for lunch today. All production ×5!',
@@ -239,6 +239,8 @@ export const ROW_TEXT = t({
     maxed: '满级',
     notOwned: '未获得',
     notLearned: '未学会',
+    card: '升级卡',
+    buy: '购买',
 }, {
     upgrade: 'Upgrade',
     acquire: 'Get',
@@ -246,6 +248,8 @@ export const ROW_TEXT = t({
     maxed: 'MAX',
     notOwned: 'Not owned',
     notLearned: 'Not learned',
+    card: 'Upgrade',
+    buy: 'Buy',
 });
 
 export const GOAL_TITLE = t('目标', 'Goal');
@@ -274,13 +278,13 @@ export const SETTINGS_TEXT = t({
 export const TYCOON_TEXT = t({
     title: '世界首富',
     body: '你成为了世界首富。\n记者问你有什么秘诀。\n你说：“趁热卖。”',
-    rewards: (pct: number) => `获得：金披萨奖杯 · 称号「世界首富」\n全部产量永久 +${pct}%`,
+    rewards: (pct: number) => `获得：首富奖杯 · 称号「世界首富」\n全部产量永久 +${pct}%`,
     next: '地球的披萨市场，已经装不下你了。\n轨道烤炉已开放。',
     ok: '继续经营',
 }, {
     title: "World's Richest",
     body: 'You are the richest person in the world.\nA reporter asks for your secret.\nYou say: "Sell it hot."',
-    rewards: (pct: number) => `Rewards: Golden Pizza trophy · title "World's Richest"\nAll production +${pct}% for good`,
+    rewards: (pct: number) => `Rewards: Billionaire trophy · title "World's Richest"\nAll production +${pct}% for good`,
     next: "Earth's pizza market can no longer hold you.\nThe Orbital Oven is now available.",
     ok: 'Keep going',
 });

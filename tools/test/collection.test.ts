@@ -9,25 +9,25 @@ const collected = (g: Game) => g.drainEvents().flatMap(e => (e.type === 'collect
 
 describe('pizza collection', () => {
     it('starts with the plain shaobing worn', () => {
-        const g = new Game({ now: T0, hourOf: () => 12 });
+        const g = new Game({ now: T0, hourOf: () => 10 });
         expect(g.state.perm.collection).toEqual(['plain']);
         expect(collectionCards(g.state).map(c => c.status)).toEqual(['inUse', 'locked', 'locked', 'locked', 'locked', 'locked', 'locked']);
     });
 
     it('unlocks kinds by lifetime sales, once, and keeps them', () => {
-        const g = new Game({ now: T0, hourOf: () => 12 });
-        g.state.perm.lifetimeEarned = 2e7;
+        const g = new Game({ now: T0, hourOf: () => 10 });
+        g.state.perm.lifetimeEarned = 2e8;
         g.tap(T0);
         expect(collected(g)).toEqual(['pepperoni', 'hawaiian']);
         g.tap(T0 + 100);
         expect(collected(g)).toEqual([]);
         const cards = collectionCards(g.state);
-        expect(cards[3].text).toBe('Unlocks at 100M');
+        expect(cards[3].text).toBe('Unlocks at 100B');
         expect(cards[6].text).toBe("At World's Richest");
     });
 
     it('unlocks the last kind on becoming world-richest', () => {
-        const g = new Game({ now: T0, hourOf: () => 12 });
+        const g = new Game({ now: T0, hourOf: () => 10 });
         g.state.perm.lifetimeEarned = TYCOON_AT - 1;
         g.tap(T0);
         expect(collected(g)).toContain('gold');
@@ -35,7 +35,7 @@ describe('pizza collection', () => {
     });
 
     it('wears only unlocked kinds', () => {
-        const g = new Game({ now: T0, hourOf: () => 12 });
+        const g = new Game({ now: T0, hourOf: () => 10 });
         expect(g.wear('pepperoni')).toBe(false);
         g.state.perm.lifetimeEarned = 2e5;
         g.tap(T0);

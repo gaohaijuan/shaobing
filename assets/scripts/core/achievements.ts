@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, AchievementDef } from '../config/achievements';
+import { ACHIEVEMENTS, AchievementDef, STORY_ACHIEVEMENTS } from '../config/achievements';
 import { TOOLS } from '../config/items';
 import { Rates } from './rules';
 import { GameState } from './state';
@@ -15,6 +15,9 @@ function reached(state: GameState, rates: Rates, def: AchievementDef): boolean {
         case 'toolTier': return TOOLS.some(t => t.tier === c.tier && state.run.levels[t.id] > 0);
         case 'prestigeCount': return perm.prestigeCount >= c.at;
         case 'tycoon': return perm.tycoonAt !== null;
+        case 'itemLevel': return state.run.levels[c.id] >= c.at;
+        case 'dronesCaught': return perm.dronesCaught >= c.at;
+        case 'collection': return perm.collection.length >= c.at;
     }
 }
 
@@ -22,7 +25,9 @@ export function newlyReached(state: GameState, rates: Rates): AchievementDef[] {
     return ACHIEVEMENTS.filter(a => !state.perm.achievements.includes(a.id) && reached(state, rates, a));
 }
 
-// Every achievement in order, and whether it is reached.
+// The story achievements in order, and whether each is reached; the
+// achievements page lists these (the milestones only count as stars until
+// the U2 grid is in).
 export function achievementList(state: GameState): { def: AchievementDef; done: boolean }[] {
-    return ACHIEVEMENTS.map(def => ({ def, done: state.perm.achievements.includes(def.id) }));
+    return STORY_ACHIEVEMENTS.map(def => ({ def, done: state.perm.achievements.includes(def.id) }));
 }

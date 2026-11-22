@@ -1,8 +1,10 @@
 import { BOND_MULT, BOND_TIERS, BONDS, BondDef, BREAKTHROUGH, ECONOMY, ITEMS, ItemDef, ItemId, itemDef, STAFF, TAP, TOOLS } from '../config/items';
-import { HOLD, MORNING_RUSH, OFFLINE, PRESTIGE, RANKS, TYCOON_REWARD } from '../config/balance';
+import { HOLD, OFFLINE, PRESTIGE, RANKS, RUSH_HOURS, TYCOON_REWARD } from '../config/balance';
 import { BLAZE, COMBO, CRIT, isSkillId, SkillDef, skillDef, SkillId } from '../config/craft';
 import { perkDef, PerkEffect } from '../config/perks';
 import { routeDef } from '../config/routes';
+import { LEGACY } from '../config/upgrades';
+import { ownedCardEffects, reviewStars } from './cards';
 import { Buff, GameState } from './state';
 
 // Pure production and price rules. Everything here derives from GameState;
@@ -12,7 +14,7 @@ export type Target = ItemId | 'tap' | SkillId;
 
 export interface RateContext {
     now: number;
-    // Local hour 0-23, for the morning rush.
+    // Local time of day in hours (0-24, fractional), for the rush hours.
     hour: number;
 }
 
@@ -20,12 +22,12 @@ export interface Rates {
     // Steady production per second from tools and staff, with every permanent
     // multiplier. Offline settlement uses only this.
     baseCps: number;
-    // What the player sees online: base plus buffs and the morning rush.
+    // What the player sees online: base plus buffs and the rush hours.
     cps: number;
     perItem: Record<ItemId, number>;
     // Value of one ordinary tap, before lucky doubles and combos.
     click: number;
-    morningRush: boolean;
+    rush: boolean;
 }
 
 // ---- Breakthroughs ----
@@ -82,10 +84,20 @@ export function bondTier(state: GameState, bond: BondDef): number {
 
 function bondMult(state: GameState, id: ItemId): number {
     let m = 1;
+    const recipes = ownedCardEffects(state, 'bond');
     for (const b of BONDS) {
-        if (b.staff === id || b.tool === id) m *= Math.pow(BOND_MULT, bondTier(state, b));
+        if (b.staff !== id && b.tool !== id) continue;
+        const tier = bondTier(state, b);
+        m *= Math.pow(BOND_MULT, tier);
+        if (tier > 0) for (const r of recipes) if (r.tool === b.tool) m *= r.mult;
     }
     return m;
+}
+
+// Share of the recipe points' potential working this run: LEGACY.base after
+// a restart, plus each family-recipe card bought.
+export function legacyShare(state: GameState): number {
+    return Math.min(1, LEGACY.base + ownedCardEffects(state, 'legacy').reduce((a, e) => a + e.share, 0));
 }
 
 interface Mods {
@@ -93,6 +105,8 @@ interface Mods {
     tap: number;
     staff: number;
     tool: Record<string, number>;
+    // Upgrade-card multipliers per item (mastery).
+    item: Record<string, number>;
     offlineAdd: number;
     golden: number;
 }
@@ -100,20 +114,27 @@ interface Mods {
 function modifiers(state: GameState): Mods {
     const route = routeDef(state.run.route);
     const mods: Mods = {
-        global: 1 + state.perm.prestigeClaimed * PRESTIGE.cpsPerPoint,
+        global: 1 + state.perm.prestigeClaimed * PRESTIGE.cpsPerPoint * legacyShare(state),
         tap: route?.tapMult ?? 1,
         staff: route?.staffMult ?? 1,
         tool: {},
+        item: {},
         offlineAdd: 0,
         golden: 1,
     };
     for (const t of TOOLS) mods.tool[t.id] = (t.tier && route?.tierMult[t.tier]) ?? 1;
+    for (const e of ownedCardEffects(state, 'item')) mods.item[e.id] = (mods.item[e.id] ?? 1) * e.mult;
+    const training: Record<string, number> = {};
+    for (const e of ownedCardEffects(state, 'training')) training[e.id] = (training[e.id] ?? 1) * e.mult;
+    for (const e of ownedCardEffects(state, 'global')) mods.global *= e.mult;
+    const stars = reviewStars(state);
+    for (const e of ownedCardEffects(state, 'reviews')) mods.global *= 1 + stars * e.perStar;
 
     for (const s of STAFF) {
         const steps = staffSteps(state.run.levels[s.id]);
         const b = s.bonus;
         if (!b || steps === 0) continue;
-        const m = 1 + b.per * steps;
+        const m = 1 + b.per * (training[s.id] ?? 1) * steps;
         if (b.kind === 'tap') mods.tap *= m;
         else if (b.kind === 'all') mods.global *= m;
         else if (b.kind === 'staff') mods.staff *= m;
@@ -132,8 +153,8 @@ function modifiers(state: GameState): Mods {
     return mods;
 }
 
-export function isMorningRush(hour: number): boolean {
-    return hour >= MORNING_RUSH.startHour && hour < MORNING_RUSH.endHour;
+export function isRushHour(hour: number): boolean {
+    return RUSH_HOURS.windows.some(w => hour >= w.start && hour < w.end);
 }
 
 export function tapCpsShare(tapLevel: number): number {
@@ -144,7 +165,7 @@ export function itemOutput(state: GameState, def: ItemDef, mods: Mods): number {
     const level = state.run.levels[def.id];
     if (level <= 0) return 0;
     const lineMult = def.line === 'tool' ? mods.tool[def.id] : mods.staff;
-    return def.baseOut * level * breakthroughMult(level) * bondMult(state, def.id) * lineMult * mods.global;
+    return def.baseOut * level * breakthroughMult(level) * bondMult(state, def.id) * lineMult * (mods.item[def.id] ?? 1) * mods.global;
 }
 
 function activeBuffMult(state: GameState, kind: Buff['kind'], now: number): number {
@@ -166,17 +187,19 @@ export function computeRates(state: GameState, ctx: RateContext): Rates {
 
     let online = activeBuffMult(state, 'frenzy', ctx.now);
     const tapBuff = activeBuffMult(state, 'livestream', ctx.now);
-    const morningRush = isMorningRush(ctx.hour);
-    if (morningRush) online *= MORNING_RUSH.mult;
+    const rush = isRushHour(ctx.hour);
+    if (rush) online *= RUSH_HOURS.mult;
     const cps = baseCps * online;
 
     const L = state.run.tapLevel;
     const ownTap = TAP.basePerLevel * L * breakthroughMult(L) * mods.tap * mods.global;
-    const share = tapCpsShare(L) + skillEffect(state, 'shout') + perkEffectsOf(state, 'tapCps').reduce((a, e) => a + e.share, 0);
-    // Frenzy and the morning rush scale taps too ("all production").
+    const share = tapCpsShare(L) + skillEffect(state, 'shout')
+        + perkEffectsOf(state, 'tapCps').reduce((a, e) => a + e.share, 0)
+        + ownedCardEffects(state, 'tapCps').reduce((a, e) => a + e.share, 0);
+    // Frenzy and the rush hours scale taps too ("all production").
     const click = (ownTap + baseCps * share) * tapBuff * online;
 
-    return { baseCps, cps, perItem, click, morningRush };
+    return { baseCps, cps, perItem, click, rush };
 }
 
 // ---- Prices ----
@@ -338,17 +361,33 @@ export function previewRates(state: GameState, ctx: RateContext, target: Target,
     }
 }
 
+// Rates as they would be with one more upgrade card.
+export function previewCard(state: GameState, ctx: RateContext, id: string): Rates {
+    state.run.cards.push(id);
+    try {
+        return computeRates(state, ctx);
+    } finally {
+        state.run.cards.pop();
+    }
+}
+
 // ---- Other derived values ----
 
 export function goldenIntervalMult(state: GameState): number {
     let mult = routeDef(state.run.route)?.goldenIntervalMult ?? 1;
     for (const e of perkEffectsOf(state, 'goldenInterval')) mult *= e.mult;
+    for (const e of ownedCardEffects(state, 'drone')) mult /= e.interval;
     return mult;
+}
+
+export function goldenVisibleMult(state: GameState): number {
+    return ownedCardEffects(state, 'drone').reduce((m, e) => m * e.visible, 1);
 }
 
 export function goldenDurationMult(state: GameState): number {
     let mult = modifiers(state).golden;
     for (const e of perkEffectsOf(state, 'goldenDuration')) mult *= e.mult;
+    for (const e of ownedCardEffects(state, 'drone')) mult *= e.duration;
     return mult;
 }
 

@@ -37,7 +37,7 @@ export const SKILLS: readonly SkillDef[] = [
     // Taps per second the apprentice makes while the game is open.
     { id: 'helper', name: t('学徒代点', 'Trainee Taps'), desc: t('学徒在旁边替你点', 'Trainee taps too'), unlockAt: 75, baseCost: 3e6, growth: 1.32, maxLevel: 20, per: 0.5 },
     // Chance per tap to call the golden shaobing early.
-    { id: 'lucky', name: t('金手指', 'Golden Touch'), desc: t('点着点着金饼就来', 'Taps lure Golden'), unlockAt: 100, baseCost: 8e7, growth: 1.4, maxLevel: 10, per: 0.0006 },
+    { id: 'lucky', name: t('金手指', 'Golden Touch'), desc: t('点着点着无人机就来', 'Taps call drones'), unlockAt: 100, baseCost: 8e7, growth: 1.4, maxLevel: 10, per: 0.0006 },
     // During a golden frenzy or a livestream, each tap adds this many seconds
     // to it (at most AROMA.maxExtendSec per buff).
     { id: 'aroma', name: t('饼香四溢', 'Sweet Aroma'), desc: t('爆发时点击能续时间', 'Taps extend frenzy'), unlockAt: 125, baseCost: 4e9, growth: 1.4, maxLevel: 10, per: 0.005 },

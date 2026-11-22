@@ -1,10 +1,12 @@
 import { BLAZE, SKILLS, SkillDef } from '../config/craft';
 import { BONDS, BOND_TIERS, ItemDef, ItemId, STAFF, TAP, TOOLS } from '../config/items';
 import { t } from '../config/locale';
-import { formatNumber } from './format';
+import { CARDS_SHOWN } from '../config/upgrades';
+import { availableCards } from './cards';
+import { formatDuration, formatNumber } from './format';
 import {
-    affordableLevels, blazeRate, blazeSeconds, bondTier, breakthroughCount, holdTapsPerSec, isItemVisible, isSkillVisible, levelCost,
-    nextBreakthrough, previewRates, RateContext, skillEffect, staffSteps, Target,
+    affordableLevels, blazeRate, blazeSeconds, bondTier, breakthroughCount, computeRates, holdTapsPerSec, isItemVisible, isSkillVisible, levelCost,
+    nextBreakthrough, previewCard, previewRates, RateContext, skillEffect, staffSteps, Target,
 } from './rules';
 import { GameState } from './state';
 
@@ -38,7 +40,21 @@ export interface LockedRow {
     hint: string;
 }
 
+// An upgrade card on offer (gameplay-v3 §5), shown above the rows.
+export interface PanelCard {
+    id: string;
+    icon: string;
+    name: string;
+    // What it does, the extra income it brings, and how soon it pays back.
+    desc: string;
+    gain: string;
+    payback: string;
+    cost: number;
+    affordable: boolean;
+}
+
 export interface Panel {
+    cards: PanelCard[];
     rows: PanelRow[];
     locked: LockedRow | null;
 }
@@ -161,7 +177,29 @@ function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
             cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed,
         });
     }
-    return { rows, locked };
+    return { cards: cardRows(state, ctx, 'craft'), rows, locked };
+}
+
+// The cheapest cards on offer for the tab, with what each would add now.
+function cardRows(state: GameState, ctx: RateContext, tab: PanelTab): PanelCard[] {
+    const before = computeRates(state, ctx);
+    return availableCards(state, tab).slice(0, CARDS_SHOWN).map(def => {
+        const after = previewCard(state, ctx, def.id);
+        const cps = after.baseCps - before.baseCps;
+        const click = after.click - before.click;
+        let gain = '';
+        let payback = '';
+        if (cps > 0) {
+            gain = t(`每秒 +${formatNumber(cps)}`, `+${formatNumber(cps)}/sec`);
+            payback = t(`约${formatDuration(def.price / cps)}回本`, `Payback ${formatDuration(def.price / cps)}`);
+        } else if (click > 0) {
+            gain = t(`每次点击 +${formatNumber(click)}`, `Per tap +${formatNumber(click)}`);
+        }
+        return {
+            id: def.id, icon: def.icon, name: def.name, desc: def.desc, gain, payback,
+            cost: def.price, affordable: def.price <= state.run.coins,
+        };
+    });
 }
 
 export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, now: { click: number; perItem: Record<ItemId, number> }): Panel {
@@ -189,7 +227,7 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
             extra, cost, affordable: affordableLevels(state, def.id, 1) > 0, maxed: false,
         });
     }
-    return { rows, locked };
+    return { cards: cardRows(state, ctx, tab), rows, locked };
 }
 
 // Breakthroughs passed when going from one level to another, for celebration.

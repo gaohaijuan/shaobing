@@ -11,7 +11,7 @@ const seq = (...values: number[]): Rng => {
     let i = 0;
     return { next: () => values[Math.min(i++, values.length - 1)] };
 };
-const game = (rng: Rng = seq(0.5)) => new Game({ now: T0, rng, hourOf: () => 12 });
+const game = (rng: Rng = seq(0.5)) => new Game({ now: T0, rng, hourOf: () => 10 });
 const autoTaps = (g: Game) => g.drainEvents().filter(e => e.type === 'autoTap').length;
 
 describe('holding the shaobing', () => {
@@ -123,7 +123,7 @@ describe('new craft skills', () => {
         const g = game();
         g.state.run.tapLevel = 200;
         g.state.run.skills.blaze = 4;
-        const p = buildPanel(g.state, { now: T0, hour: 12 }, 'craft', g.rates(T0));
+        const p = buildPanel(g.state, { now: T0, hour: 10 }, 'craft', g.rates(T0));
         expect(p.rows.map(r => r.name)).toEqual(['Your Craft', 'Double Peel', 'Full Blast', 'Street Call', 'Golden Peel', 'Quick Combo', 'Trainee Taps', 'Golden Touch', 'Sweet Aroma', 'In One Breath']);
         const blaze = p.rows[2];
         expect(blaze.now).toBe('19.5s at 5 taps/s');
@@ -139,7 +139,7 @@ describe('new craft skills', () => {
 describe('every craft skill', () => {
     it('changes what the player gets once learned', () => {
         const probe = (id: SkillId) => {
-            const g = new Game({ now: 0, hourOf: () => 12 });
+            const g = new Game({ now: 0, hourOf: () => 10 });
             g.state.run.tapLevel = 200;
             g.state.run.levels.oven = 50;
             const before = { traits: tapTraits(g.state), click: g.rates(0).click };
