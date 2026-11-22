@@ -120,8 +120,8 @@ export const HERITAGE_TEXT = t({
     points: (n: string) => `Recipe points ${n}`,
     bonus: (claimed: string, pct: string) => `${claimed} claimed · All production ${pct}`,
     restartTitle: 'Start Over',
-    gain: (n: string) => `Pass it on now for ${n} recipe points`,
-    nextPoint: (need: string) => `${need} more sales to the next point`,
+    gain: (n: string) => `Claim now: +${n} pts`,
+    nextPoint: (need: string) => `${need} more to next pt`,
     keepTitle: 'Keep:',
     resetTitle: 'Reset:',
     action: 'Pass On & Reopen',
@@ -162,7 +162,7 @@ export const TUTORIAL_TEXT = t({
 export const ACHIEVEMENT_TEXT = t({
     unlocked: (name: string, desc: string) => `解锁成就「${name}」：${desc}`,
 }, {
-    unlocked: (name: string, desc: string) => `Achievement unlocked: ${name}. ${desc}`,
+    unlocked: (name: string) => `Achievement: ${name}!`,
 });
 
 // Return-from-offline dialog (gameplay.md 11.1).

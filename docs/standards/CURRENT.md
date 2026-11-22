@@ -55,7 +55,8 @@
 | equipment-stage-art（小店内景 K1–K3、工厂 K4、太阳烤场 K5、轨道 K6，效果图） | Codex | 无（只出图） | 完成：Claude 选定 K1–K6 |
 | equipment-stage-slices（小店空店背景 + 店内三种设备 + 柜台前景，工厂 / 太阳烤场 / 轨道背景，版面测量） | Codex | equipment-stage-slices | 已叫停（2026-11-22）：主题改为披萨，烧饼街景作废 |
 | theme-v2（披萨主题、海外平台：设计文档与规则改写） | Claude | master | 已完成：docs/design/theme.md，CLAUDE.md / AGENTS.md、ART.md、VERIFICATION.md 同步 |
-| pizza-main-art（披萨主界面摊位阶段效果图，定调） | Codex | 无（只出图） | 已派单 2026-11-22 |
+| pizza-main-art（披萨主界面摊位阶段效果图，定调） | Codex | 无（只出图） | 完成：Claude 选定 W2 欧洲老城（W1 美式小镇、W3 现代城市落选） |
+| i18n-v2（全部文案中英双语、英文为主，披萨文案，英文数字单位，设置里切换语言） | Claude | master | 已完成（acdfbcc 及之后），96 项单测；Windows 两种屏幕英文与切换中文实测 0 报错。主界面、手艺、传承、图鉴、设置、欢迎回来截图核对英文不出框。视觉 NOT_RUN（待用户） |
 | heritage-logic（传承界面数据层与建议） | Claude | master | 已完成，46 项单测 |
 | core-logic（经济、传承、离线、格式化 + 单测 + 数值模拟） | Claude | master | 已完成；成长部分已被 v1.2 取代 |
 
@@ -76,6 +77,7 @@
 2026-11-22 主题改为披萨：下表 v2.0 之前的正本里，UI 外框、按钮、面板、弹窗外框、突破特效仍是有效参考；烧饼、中国街景、地方烧饼等食物与地域内容作废，按 docs/design/theme.md 第 5 节重画。
 | 范围 | 文件 | SHA256 | 通过日期 |
 |---|---|---|---|
+| 披萨主题主界面·摊位阶段（欧洲老城临街商铺、披萨车、多样顾客、玛格丽特大披萨、英文 UI） | art/approved/pizza/W2.png（941×1672） | 526ec9f3283a750ea572b97c543e0d744c87002cfd440349d10fcf71a127d837 | 2026-11-22（用户授权 Claude 选定） |
 | 主界面（路边摊阶段），风格方向 B | art/approved/main-screen/M1.png（916×1717） | a501b52b2351affb17b38f18402a7d7403f82125e926a349a705e480005ae5b3 | 2026-11-18 |
 | 街景新构图（路边、摊位居中、左设备、右排队在隔离墩后、柜台后员工打包） | art/approved/scene/S3.png（941×1672，Windows 原件 C:/work/evidence/scene-art-20261120-023515/） | 2407175597f341bef2d970a659e37531a9e8a1c52f116c94935eb1632f03af2f | 2026-11-20（用户按 Claude 推荐选定） |
 | 手艺技能图标、火力全开按钮三态、设置图标 | art/approved/craft/A1.png（941×1671） | e9ce1a8ccf6aa0990ab1affb6286acdf24ad251d509f7e03f9280963b44abaee | 2026-11-21（用户授权 Claude 选定） |

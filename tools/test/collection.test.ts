@@ -23,7 +23,7 @@ describe('pizza collection', () => {
         expect(collected(g)).toEqual([]);
         const cards = collectionCards(g.state);
         expect(cards[3].text).toBe('Unlocks at 100M');
-        expect(cards[6].text).toBe("Become the world's richest");
+        expect(cards[6].text).toBe("At World's Richest");
     });
 
     it('unlocks the last kind on becoming world-richest', () => {

@@ -36,9 +36,9 @@
 | 员工 | regional | 区域经理 | 区域经理 | Regional Manager |
 | 员工 | marketing | 营销总监 | 营销总监 | Marketing Director |
 | 称号 | — | 路边小摊 | 路边小摊 | Street Cart |
-| 称号 | — | 隔壁烧饼王 | 街区披萨王 | Neighborhood Pizza King |
+| 称号 | — | 隔壁烧饼王 | 街区披萨王 | Local Pizza King |
 | 称号 | — | 早餐街大老板 | 主街大老板 | Main Street Boss |
-| 称号 | — | 连锁餐饮大亨 | 连锁餐饮大亨 | Restaurant Chain Mogul |
+| 称号 | — | 连锁餐饮大亨 | 连锁餐饮大亨 | Chain Mogul |
 | 称号 | — | 全球食品巨头 | 全球食品巨头 | Global Food Giant |
 | 称号 | — | 世界首富 | 世界首富 | World's Richest |
 | 传承 | heritage | 祖传秘方 | 祖传秘方 | Family Recipe |
@@ -59,7 +59,7 @@
 | newyork | 纽约大片 | New York Slice | 1e8 |
 | chicago | 芝加哥深盘 | Chicago Deep-Dish | 1e10 |
 | detroit | 底特律方形 | Detroit Square | 1e12 |
-| gold | 首富金箔披萨 | Billionaire's Gold-Leaf | 成为世界首富 |
+| gold | 首富金箔披萨 | Gold-Leaf Pizza | 成为世界首富 |
 
 主图（大按钮）默认是玛格丽特：番茄、芝士、罗勒，素披萨，不碰宗教与饮食禁忌。
 

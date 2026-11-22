@@ -50,9 +50,9 @@ export const PRESTIGE = {
 // goal and must never move once players can reach it.
 export const RANKS: readonly { name: string; at: number }[] = [
     { name: t('路边小摊', 'Street Cart'), at: 0 },
-    { name: t('街区披萨王', 'Neighborhood Pizza King'), at: 5e3 },
+    { name: t('街区披萨王', 'Local Pizza King'), at: 5e3 },
     { name: t('主街大老板', 'Main Street Boss'), at: 5e5 },
-    { name: t('连锁餐饮大亨', 'Restaurant Chain Mogul'), at: 5e7 },
+    { name: t('连锁餐饮大亨', 'Chain Mogul'), at: 5e7 },
     { name: t('全球食品巨头', 'Global Food Giant'), at: 5e10 },
     { name: t('世界首富', "World's Richest"), at: 3e12 },
 ];

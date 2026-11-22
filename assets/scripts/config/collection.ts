@@ -30,7 +30,7 @@ export const SHAOBING_KINDS: readonly ShaobingKind[] = [
     { id: 'newyork', name: t('纽约大片', 'New York Slice'), intro: t('又大又薄，对折着边走边吃。', 'Big and thin. Fold it and eat on the go.'), at: 1e8, sprite: kind('meigancai') },
     { id: 'chicago', name: t('芝加哥深盘', 'Chicago Deep-Dish'), intro: t('厚得像蛋糕，芝士在下、番茄酱在上。', 'Thick as a pie, cheese below, sauce on top.'), at: 1e10, sprite: kind('diaolu') },
     { id: 'detroit', name: t('底特律方形', 'Detroit Square'), intro: t('方形厚底，四边烤出焦脆的芝士边。', 'Square and thick, with crispy caramelized cheese edges.'), at: 1e12, sprite: kind('zhimajiang') },
-    { id: 'gold', name: t('首富金箔披萨', "Billionaire's Gold-Leaf"), intro: t('盖着一层金箔。好不好吃不重要，重要的是贵。', 'Topped with gold leaf. Taste is optional. Price is not.'), at: 'tycoon', sprite: kind('niushe') },
+    { id: 'gold', name: t('首富金箔披萨', 'Gold-Leaf Pizza'), intro: t('盖着一层金箔。好不好吃不重要，重要的是贵。', 'Topped with gold leaf. Taste is optional. Price is not.'), at: 'tycoon', sprite: kind('niushe') },
 ];
 
 // Bundle contents, as paths inside it.
@@ -54,8 +54,8 @@ export const COLLECTION_TEXT = t({
     inUse: 'In use',
     wear: 'Tap to use',
     lockedAt: (amount: string) => `Unlocks at ${amount}`,
-    lockedTycoon: "Become the world's richest",
-    note: 'Grow your business to unlock pizzas from around the world. Looks only, no effect on output.',
+    lockedTycoon: "At World's Richest",
+    note: 'Grow to unlock pizzas from around the world. Looks only.',
     unlocked: (name: string, intro: string) => `New pizza: ${name}. ${intro}`,
     worn: (name: string) => `Your big pizza is now ${name}.`,
     close: 'OK',
