@@ -40,13 +40,13 @@ describe('goal card', () => {
         const g = new Game({ now: 0, hourOf: () => 12 });
         const first = currentGoal(g.state)!;
         expect(first.target).toBe('tap');
-        expect(first.text).toBe('老板手艺升到Lv.10突破：点击产量×2');
+        expect(first.text).toBe('Your Craft Lv.10 breakthrough: tap output ×2');
         g.state.run.levels.oven = 8;
         g.state.run.tapLevel = 20;
         const m = currentGoal(g.state)!;
         expect(m.target).toBe('oven');
         expect(m.label).toBe('Lv.8/10');
-        expect(m.text).toBe('小烤炉升到Lv.10突破：产量×2');
+        expect(m.text).toBe('Countertop Oven Lv.10 breakthrough: output ×2');
     });
 });
 
@@ -57,10 +57,10 @@ describe('upgrade panels', () => {
         const g = new Game({ now: 0, hourOf: () => 12 });
         const p = buildPanel(g.state, ctx, 'craft', g.rates(0));
         expect(p.rows).toHaveLength(1);
-        expect(p.rows[0]).toMatchObject({ target: 'tap', level: 1, now: '每次点击 1', next: '升级后 2', breakthrough: false });
+        expect(p.rows[0]).toMatchObject({ target: 'tap', level: 1, now: 'Per tap 1', next: 'Next 2', breakthrough: false });
         g.state.run.tapLevel = 9;
         const q = buildPanel(g.state, ctx, 'craft', g.rates(0)).rows[0];
-        expect(q.next).toBe('突破！20×2');
+        expect(q.next).toBe('Break! 20×2');
         expect(q.breakthrough).toBe(true);
     });
 
@@ -72,21 +72,21 @@ describe('upgrade panels', () => {
             g.state.run.levels[id] = 30;
         }
         const r = buildPanel(g.state, ctx, 'craft', g.rates(0)).rows[0];
-        expect(r.now.replace('每次点击 ', '')).not.toBe(r.next.replace('升级后 ', ''));
-        expect(r.next.startsWith('升级后 +')).toBe(true);
+        expect(r.now.replace('Per tap ', '')).not.toBe(r.next.replace('Next ', ''));
+        expect(r.next.startsWith('Next +')).toBe(true);
     });
 
     it('lists tools with a locked silhouette for the next one', () => {
         const g = new Game({ now: 0, hourOf: () => 12 });
         let p = buildPanel(g.state, ctx, 'tools', g.rates(0));
         expect(p.rows.map(r => r.target)).toEqual(['oven']);
-        expect(p.rows[0].next).toBe('获得后 0.2');
-        expect(p.locked?.hint).toBe('小烤炉升到Lv.1后出现');
+        expect(p.rows[0].next).toBe('Get: 0.2');
+        expect(p.locked?.hint).toBe('Appears after Countertop Oven Lv.1');
         g.state.run.levels.oven = 9;
         p = buildPanel(g.state, ctx, 'tools', g.rates(0));
-        expect(p.rows[0].now).toBe('每秒 1.8');
-        expect(p.rows[0].next).toBe('突破！4×2');
-        expect(p.rows[0].extra).toBe('羁绊：学徒Lv.25×2');
+        expect(p.rows[0].now).toBe('1.8/sec');
+        expect(p.rows[0].next).toBe('Break! 4×2');
+        expect(p.rows[0].extra).toBe('Bond: Trainee 25×2');
         expect(p.rows.map(r => r.target)).toEqual(['oven', 'doubleOven']);
     });
 
@@ -110,12 +110,12 @@ describe('upgrade panels', () => {
     it('shows how the staff bonus grows', () => {
         const g = new Game({ now: 0, hourOf: () => 12 });
         let row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
-        expect(row.extra).toBe('点击→×1.5');
+        expect(row.extra).toBe('Taps→×1.5');
         g.state.run.levels.apprentice = 5;
         row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
-        expect(row.extra).toBe('点击×1.5 Lv.10再升');
+        expect(row.extra).toBe('Taps ×1.5 ↑Lv.10');
         g.state.run.levels.apprentice = 9;
         row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
-        expect(row.extra).toBe('点击×1.5→×2');
+        expect(row.extra).toBe('Taps×1.5→×2');
     });
 });

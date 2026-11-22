@@ -21,7 +21,7 @@ describe('heritage panel', () => {
         const v = heritageView(game().state);
         expect(v).toMatchObject({ points: 0, claimed: 0, gain: 0, canPrestige: false, bonusPct: 0, choosesRoute: false });
         expect(v.nextPointNeed).toBe(PRESTIGE.divisor);
-        expect(v.columns.map(c => c.title)).toEqual(['手艺', '实业', '创业']);
+        expect(v.columns.map(c => c.title)).toEqual(['Craft', 'Industry', 'Venture']);
         expect(v.columns.every(c => c.perks.length === 4)).toBe(true);
     });
 
@@ -46,7 +46,7 @@ describe('heritage panel', () => {
         expect(craft.map(p => p.state)).toEqual(['owned', 'short', 'locked', 'short']);
         const venture = heritageView(g.state).columns[2].perks;
         expect(venture[0].state).toBe('buyable');
-        expect(venture[2]).toMatchObject({ state: 'locked', requiresName: '开张大吉' });
+        expect(venture[2]).toMatchObject({ state: 'locked', requiresName: 'Grand Opening' });
     });
 
     it('asks for a route from the second start-over on', () => {
@@ -55,19 +55,19 @@ describe('heritage panel', () => {
         expect(heritageView(g.state).choosesRoute).toBe(false);
         g.prestige(T0, null);
         expect(heritageView(g.state).choosesRoute).toBe(true);
-        expect(routeOptions().map(r => r.name)).toEqual(['外卖路线', '老字号路线', '出海路线']);
+        expect(routeOptions().map(r => r.name)).toEqual(['Delivery Route', 'Classic Pizzeria', 'Go Global']);
     });
 
     it('advises when starting over is worth it', () => {
         const g = game();
-        expect(heritageView(g.state).advice).toBe(`再赚${formatNumber(PRESTIGE.divisor)}经营额，就能领到第一点秘方`);
+        expect(heritageView(g.state).advice).toBe(`Sell ${formatNumber(PRESTIGE.divisor)} more to earn your first recipe point`);
         g.state.perm.lifetimeEarned = pointsAt(2);
-        expect(heritageView(g.state).advice).toBe('建议攒到3点再传承，开局更快');
+        expect(heritageView(g.state).advice).toBe('Wait for 3 points before passing on for a faster start');
         g.state.perm.lifetimeEarned = pointsAt(3);
-        expect(heritageView(g.state).advice).toBe('现在传承很划算！');
+        expect(heritageView(g.state).advice).toBe('Passing on now is a great deal!');
         g.state.perm.prestigeClaimed = 10;
         g.state.perm.lifetimeEarned = pointsAt(12);
-        expect(heritageView(g.state).advice).toBe('收获还不多，再经营一会儿更划算');
+        expect(heritageView(g.state).advice).toBe('Not much to gain yet. Keep going a little longer');
     });
 });
 
@@ -85,7 +85,9 @@ describe('heritage art wiring', () => {
         expect(DIALOG_LAYOUT.cards.length).toBe(ROUTES.length);
         for (const r of routeOptions()) {
             expect(FRAMES).toContain(routeIcon(r.id));
-            expect(r.card.length).toBeLessThanOrEqual(20);
+            // Card width in CJK characters; ASCII is about 0.6 of one.
+            const width = [...r.card].reduce((w, c) => w + (c.charCodeAt(0) < 128 ? 0.6 : 1), 0);
+            expect(width).toBeLessThanOrEqual(20);
         }
     });
 

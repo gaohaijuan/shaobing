@@ -1,42 +1,64 @@
 // News ticker lines. Rank lines rotate while the player is at that story rank
 // or later (never earlier, so space jokes do not show up at the street stall).
+import { t } from './locale';
 
-export const NEWS_BY_RANK: readonly string[][] = [
+export const NEWS_BY_RANK: readonly string[][] = t([
     // 路边小摊
-    ['你有一口炉子，和一个不太现实的目标。', '第一位顾客说：还挺香。', '表弟答应来帮忙，前提是烧饼管够。'],
-    // 隔壁烧饼王
-    ['隔壁摊主开始研究你的烟囱。', '早高峰的队伍排到了公交站。', '有人问你收不收徒弟。'],
-    // 早餐街大老板
-    ['本地早餐协会发现，你的产量已经不太像早餐了。', '外卖小哥开始专门绕路来取饼。'],
+    ['你有一辆披萨车，和一个不太现实的目标。', '第一位顾客说：还挺香。', '表弟答应来帮忙，前提是披萨管够。'],
+    // 街区披萨王
+    ['隔壁咖啡馆开始研究你的烤炉。', '午饭高峰的队伍排到了公交站。', '有人问你收不收徒弟。'],
+    // 主街大老板
+    ['本地美食协会发现，你的产量已经不太像一家小店了。', '外卖小哥开始专门绕路来取披萨。'],
     // 连锁餐饮大亨
-    ['财经记者连问三次：您确定主业只有烧饼？', '芝麻供应商给你寄了感谢信。'],
+    ['财经记者连问三次：您确定主业只有披萨？', '芝士供应商给你寄了感谢信。'],
     // 全球食品巨头
-    ['专家宣布烧饼不是新能源，电厂暂未回应。', '多国早餐时间开始向你看齐。'],
+    ['专家宣布披萨不是新能源，电厂暂未回应。', '多国午饭时间开始向你看齐。'],
     // 世界首富
-    ['宇航员申请增加一个窗口：买饼窗口。', '记者问你有什么秘诀。你说：趁热卖。'],
-];
+    ['宇航员申请增加一个窗口：取披萨窗口。', '记者问你有什么秘诀。你说：趁热卖。'],
+], [
+    ['You have one pizza cart and a slightly unrealistic goal.', 'Your first customer says: "Not bad, actually."', 'Your cousin agrees to help, as long as the pizza is free.'],
+    ['The café next door is studying your oven.', 'The lunch rush now reaches the bus stop.', 'Someone asks if you take apprentices.'],
+    ['The local food guild says your output no longer looks like a small shop.', 'Delivery riders now take the long way just to pass your cart.'],
+    ['A finance reporter asks three times: "Pizza is really your only business?"', 'Your cheese supplier sent you a thank-you card.'],
+    ['Experts confirm pizza is not a renewable energy source. Power plants decline to comment.', 'Lunchtime around the world is starting to follow your schedule.'],
+    ['Astronauts request one more hatch: a pizza pickup hatch.', 'Asked for your secret, you say: "Sell it hot."'],
+]);
 
-export const NEWS_EVENTS = {
+export const NEWS_EVENTS = t({
     firstOven: '你终于腾出了双手，可以认真研究怎么赚更多钱。',
-    morningRush: '早高峰到了！上班族排起长队，全部产量×2。',
-    newUnit: (unit: string) => `财务第一次见到「${unit}」这个字。`,
+    morningRush: '午饭高峰到了！上班族排起长队，全部产量×2。',
+    newUnit: (unit: string) => `财务第一次见到「${unit}」这个单位。`,
     rankUp: (name: string) => `恭喜晋升：${name}！`,
-    offline: (duration: string, amount: string) => `你离开的${duration}里，店里卖出了${amount}个烧饼。`,
+    offline: (duration: string, amount: string) => `你离开的${duration}里，店里卖出了${amount}张披萨。`,
     tycoon: '你成为了世界首富。记者问你有什么秘诀，你说：趁热卖。',
-    goldenSpawn: '金烧饼出现了！快点它！',
-    goldenCalled: '金手指！金烧饼被你点出来了！',
+    goldenSpawn: '金披萨出现了！快点它！',
+    goldenCalled: '金手指！金披萨被你点出来了！',
     combo: (n: number) => `连击${n}`,
     burst: (amount: string) => `一气呵成！+${amount}`,
-    frenzy: '大家突然决定，今天早餐只吃烧饼。全部产量×5！',
-    livestream: '直播间一致要求：再来一铲！点击产量×20！',
+    frenzy: '大家突然决定，今天午饭只吃披萨。全部产量×5！',
+    livestream: '直播间一致要求：再来一张！点击产量×20！',
     bulkOrder: (amount: string) => `神秘团购大单：先来一车！进账${amount}。`,
-};
+}, {
+    firstOven: 'Your hands are finally free to work out how to make more money.',
+    morningRush: 'Lunch rush! Office workers line up. All production ×2.',
+    newUnit: (unit: string) => `Accounting just saw the unit "${unit}" for the first time.`,
+    rankUp: (name: string) => `Promoted: ${name}!`,
+    offline: (duration: string, amount: string) => `While you were away for ${duration}, the shop sold ${amount} pizzas.`,
+    tycoon: 'You are the richest person in the world. Asked for your secret, you say: "Sell it hot."',
+    goldenSpawn: 'A Golden Pizza appeared! Tap it, quick!',
+    goldenCalled: 'Golden Touch! You tapped out a Golden Pizza!',
+    combo: (n: number) => `Combo ${n}`,
+    burst: (amount: string) => `In one breath! +${amount}`,
+    frenzy: 'Everyone suddenly decides it is pizza for lunch today. All production ×5!',
+    livestream: 'The livestream chat demands: one more! Tap output ×20!',
+    bulkOrder: (amount: string) => `Mystery bulk order: a whole truckload! +${amount}.`,
+});
 
 // 火力全开 button and its dialog.
-export const BLAZE_TEXT = {
+export const BLAZE_TEXT = t({
     name: '火力全开',
     running: (sec: number) => `${sec}秒`,
-    started: '火力全开！烧饼自己往外飞！',
+    started: '火力全开！披萨自己往外飞！',
     trialStarted: (min: number) => `满级火力全开${min}分钟，开烤！`,
     ended: '火力全开结束，炉子歇一歇。',
     title: '火力全开',
@@ -47,10 +69,24 @@ export const BLAZE_TEXT = {
     watch: '看视频',
     ok: '知道了',
     adFailed: '视频没看完，这次不算。',
-};
+}, {
+    name: 'Full Blast',
+    running: (sec: number) => `${sec}s`,
+    started: 'Full Blast! Pizzas fly out on their own!',
+    trialStarted: (min: number) => `Max-level Full Blast for ${min} min. Fire it up!`,
+    ended: 'Full Blast is over. The oven needs a break.',
+    title: 'Full Blast',
+    learn: 'Learn it under Craft to auto-tap for a while.',
+    cooling: (time: string) => `The oven is cooling down. Ready again in ${time}.`,
+    trialOffer: (min: number) => `Watch a short video to try max-level Full Blast for ${min} min.`,
+    trialWait: (time: string) => `Video trial available again in ${time}.`,
+    watch: 'Watch',
+    ok: 'OK',
+    adFailed: 'The video did not finish, so it does not count.',
+});
 
 // Heritage (传承) panel and start-over dialog.
-export const HERITAGE_TEXT = {
+export const HERITAGE_TEXT = t({
     title: '祖传秘方',
     points: (n: string) => `秘方点 ${n}`,
     bonus: (claimed: string, pct: string) => `已领取 ${claimed} 点 · 全部产量 ${pct}`,
@@ -79,47 +115,91 @@ export const HERITAGE_TEXT = {
     cancel: '再想想',
     confirm: '就这么干',
     done: (n: number, pct: number) => `重新开张！带着${n}点秘方从头再来，全部产量+${pct}%`,
-};
+}, {
+    title: 'Family Recipe',
+    points: (n: string) => `Recipe points ${n}`,
+    bonus: (claimed: string, pct: string) => `${claimed} claimed · All production ${pct}`,
+    restartTitle: 'Start Over',
+    gain: (n: string) => `Pass it on now for ${n} recipe points`,
+    nextPoint: (need: string) => `${need} more sales to the next point`,
+    keepTitle: 'Keep:',
+    resetTitle: 'Reset:',
+    action: 'Pass On & Reopen',
+    after: (now: string, next: string) => `After: all production ${now} → ${next}`,
+    help: '?',
+    helpTitle: 'About Legacy',
+    helpBody: (pct: number) => `Pass on your legacy to reopen with your family recipe.\n\n<color=#E22418>Reset:</color> coins, craft, ovens, staff\n<color=#0C750B>Keep:</color> recipe points, recipes, achievements, career stats\n\nEach recipe point claimed adds +${pct}% to all\nproduction for good, even after you spend it.`,
+    perkLabel: (name: string, cost: number) => `${name} · ${cost} pts`,
+    perkOwned: 'Unlocked',
+    perkAsk: (cost: number, points: number) => `Unlock for ${cost} recipe points (you have ${points})`,
+    perkShort: (cost: number, short: number) => `Needs ${cost} recipe points, ${short} short`,
+    perkLocked: (requires: string) => `Unlock "${requires}" first`,
+    perkBought: (name: string, desc: string) => `Recipe unlocked: ${name}! ${desc}`,
+    perkBuy: 'Unlock',
+    ok: 'OK',
+    dialogTitle: 'Grand Reopening',
+    chooseRoute: (n: string) => `You earned ${n} recipe points. Pick a route for the new shop:`,
+    confirmFirst: (n: string) => `You earned ${n} recipe points. Reopen now?`,
+    pickRouteFirst: 'Pick a route first, then reopen',
+    cancel: 'Not yet',
+    confirm: "Let's do it",
+    done: (n: number, pct: number) => `Grand reopening! Starting over with ${n} recipe points, all production +${pct}%`,
+});
 
 // First-session guidance (core/tutorial).
-export const TUTORIAL_TEXT = {
-    intro: '你有一口炉子，和一个不太现实的目标。',
-    tap: '点一下大烧饼，先卖出第一个烧饼。',
+export const TUTORIAL_TEXT = t({
+    intro: '你有一辆披萨车，和一个不太现实的目标。',
+    tap: '点一下大披萨，先卖出第一张披萨。',
     upgrade: '金币够了！点「升级」，让老板的手艺更熟练。',
-    hire: (name: string) => `钱够请人了！去「员工」请个${name}，松手也能卖饼。`,
-};
+    hire: (name: string) => `钱够请人了！去「员工」请个${name}，松手也能卖披萨。`,
+}, {
+    intro: 'You have one pizza cart and a slightly unrealistic goal.',
+    tap: 'Tap the big pizza to make your first sale.',
+    upgrade: 'Enough coins! Tap Upgrade to sharpen your craft.',
+    hire: (name: string) => `You can afford help! Hire a ${name} under Staff to sell while you rest.`,
+});
 
-export const ACHIEVEMENT_TEXT = {
+export const ACHIEVEMENT_TEXT = t({
     unlocked: (name: string, desc: string) => `解锁成就「${name}」：${desc}`,
-};
+}, {
+    unlocked: (name: string, desc: string) => `Achievement unlocked: ${name}. ${desc}`,
+});
 
 // Return-from-offline dialog (gameplay.md 11.1).
-export const OFFLINE_TEXT = {
+export const OFFLINE_TEXT = t({
     title: '欢迎回来',
-    body: (duration: string, amount: string) => `你离开的${duration}里，\n店里卖出了 ${amount} 个烧饼。`,
+    body: (duration: string, amount: string) => `你离开的${duration}里，\n店里卖出了 ${amount} 张披萨。`,
     capped: (hours: number) => `（离线最多按 ${hours} 小时结算）`,
     collect: '收下',
     watchAd: '看广告再领一份',
-    adBonus: (amount: string) => `广告看完了，又多卖出 ${amount} 个烧饼！`,
+    adBonus: (amount: string) => `广告看完了，又多卖出 ${amount} 张披萨！`,
     canAfford: (goal: string) => `钱够了：${goal}`,
-};
+}, {
+    title: 'Welcome Back',
+    body: (duration: string, amount: string) => `While you were away for ${duration},\nthe shop sold ${amount} pizzas.`,
+    capped: (hours: number) => `(Offline earnings count up to ${hours} h)`,
+    collect: 'Collect',
+    watchAd: 'Watch ad: collect ×2',
+    adBonus: (amount: string) => `Thanks for watching! ${amount} more pizzas sold!`,
+    canAfford: (goal: string) => `You can afford: ${goal}`,
+});
 
 // Choice events (decisions.md 8).
-export const CHOICE_TEXT = {
+export const CHOICE_TEXT = t({
     influencer: {
         title: '网红探店',
-        body: (fee: string, seconds: number) => `一位美食网红想来拍你的烧饼摊，\n招待费 ${fee} 金币。\n视频 ${seconds} 秒后上线，火了顾客会排长队。`,
+        body: (fee: string, seconds: number) => `一位美食网红想来拍你的披萨摊，\n招待费 ${fee} 金币。\n视频 ${seconds} 秒后上线，火了顾客会排长队。`,
         accept: (fee: string) => `欢迎来拍（${fee}）`,
         decline: '婉拒',
         shooting: (seconds: number) => `网红开拍了！视频 ${seconds} 秒后上线……`,
         cannotAfford: (fee: string) => `招待费要 ${fee} 金币，钱不够。`,
         boom: (mult: number, seconds: number) => `视频爆了！顾客排起长队，全部产量×${mult}，持续 ${seconds} 秒！`,
         flop: '视频没火，招待费就当交个朋友。',
-        declined: '你婉拒了网红，继续安心烤饼。',
+        declined: '你婉拒了网红，继续安心烤披萨。',
     },
     poach: {
         title: '竞争对手挖师傅',
-        body: (cost: string, seconds: number) => `隔壁烧饼王想高薪挖走你的员工。\n花 ${cost} 金币可以留住他们；\n放人走的话，员工产量减半 ${Math.round(seconds / 60)} 分钟，对方会赔你一笔钱。`,
+        body: (cost: string, seconds: number) => `街对面的披萨店想高薪挖走你的员工。\n花 ${cost} 金币可以留住他们；\n放人走的话，员工产量减半 ${Math.round(seconds / 60)} 分钟，对方会赔你一笔钱。`,
         accept: (cost: string) => `加薪留人（${cost}）`,
         decline: '放人走',
         kept: '你给员工涨了工资，大家干劲十足。',
@@ -127,37 +207,82 @@ export const CHOICE_TEXT = {
         cannotAfford: (cost: string) => `金币不够 ${cost}，留不住人。`,
         cutEnded: '新员工到岗，员工产量恢复了。',
     },
-};
+}, {
+    influencer: {
+        title: 'Food Influencer',
+        body: (fee: string, seconds: number) => `A food influencer wants to film your pizza cart.\nHosting costs ${fee} coins.\nThe video goes live in ${seconds}s. If it blows up, the line will be huge.`,
+        accept: (fee: string) => `Welcome! (${fee})`,
+        decline: 'No thanks',
+        shooting: (seconds: number) => `Filming! The video goes live in ${seconds}s...`,
+        cannotAfford: (fee: string) => `Hosting costs ${fee} coins. Not enough.`,
+        boom: (mult: number, seconds: number) => `The video went viral! All production ×${mult} for ${seconds}s!`,
+        flop: 'The video flopped. Call the fee a new friendship.',
+        declined: 'You turned down the influencer and kept baking.',
+    },
+    poach: {
+        title: 'Staff Poaching',
+        body: (cost: string, seconds: number) => `The pizzeria across the street wants to lure your staff away.\nPay ${cost} coins to keep them,\nor let them go: staff output is halved for ${Math.round(seconds / 60)} min, and the rival pays you off.`,
+        accept: (cost: string) => `Give a raise (${cost})`,
+        decline: 'Let them go',
+        kept: 'You gave everyone a raise. Spirits are high.',
+        letGo: (refund: string, seconds: number) => `Some staff left. The rival paid you ${refund} coins. New hires arrive in ${Math.round(seconds / 60)} min.`,
+        cannotAfford: (cost: string) => `Not enough coins for ${cost}. They left.`,
+        cutEnded: 'New hires are in. Staff output is back to normal.',
+    },
+});
 
 // Upgrade row buttons and levels.
-export const ROW_TEXT = {
+export const ROW_TEXT = t({
     upgrade: '升级',
     acquire: '获得',
     learn: '学会',
     maxed: '满级',
     notOwned: '未获得',
     notLearned: '未学会',
-};
+}, {
+    upgrade: 'Upgrade',
+    acquire: 'Get',
+    learn: 'Learn',
+    maxed: 'MAX',
+    notOwned: 'Not owned',
+    notLearned: 'Not learned',
+});
 
-export const GOAL_TITLE = '目标';
-export const GOAL_DONE = '生意越做越大，继续加油！';
+export const GOAL_TITLE = t('目标', 'Goal');
+export const GOAL_DONE = t('生意越做越大，继续加油！', 'Business is booming. Keep it up!');
 // The goal block is narrow: item name, then the breakthrough on its own line.
-export const GOAL_LINE = (name: string, level: number, mult: number) => `${name}\n升到Lv.${level} ×${mult}`;
+export const GOAL_LINE = t(
+    (name: string, level: number, mult: number) => `${name}\n升到Lv.${level} ×${mult}`,
+    (name: string, level: number, mult: number) => `${name}\nLv.${level} ×${mult}`,
+);
 
-export const SETTINGS_TEXT = {
+export const SETTINGS_TEXT = t({
     title: '设置',
     names: { music: '音乐', sfx: '音效', vibration: '振动' },
     row: (name: string, on: boolean) => `${name}：${on ? '开' : '关'}`,
+    language: (name: string) => `语言：${name}`,
     done: '好的',
-};
+}, {
+    title: 'Settings',
+    names: { music: 'Music', sfx: 'Sound', vibration: 'Vibration' },
+    row: (name: string, on: boolean) => `${name}: ${on ? 'On' : 'Off'}`,
+    language: (name: string) => `Language: ${name}`,
+    done: 'OK',
+});
 
 // Becoming world-richest (gameplay.md 10.2).
-export const TYCOON_TEXT = {
+export const TYCOON_TEXT = t({
     title: '世界首富',
     body: '你成为了世界首富。\n记者问你有什么秘诀。\n你说：“趁热卖。”',
-    rewards: (pct: number) => `获得：金烧饼奖杯 · 称号「世界首富」\n全部产量永久 +${pct}%`,
-    next: '地球的早餐市场，已经装不下你了。\n轨道烤炉已开放。',
+    rewards: (pct: number) => `获得：金披萨奖杯 · 称号「世界首富」\n全部产量永久 +${pct}%`,
+    next: '地球的披萨市场，已经装不下你了。\n轨道烤炉已开放。',
     ok: '继续经营',
-};
+}, {
+    title: "World's Richest",
+    body: 'You are the richest person in the world.\nA reporter asks for your secret.\nYou say: "Sell it hot."',
+    rewards: (pct: number) => `Rewards: Golden Pizza trophy · title "World's Richest"\nAll production +${pct}% for good`,
+    next: "Earth's pizza market can no longer hold you.\nThe Orbital Oven is now available.",
+    ok: 'Keep going',
+});
 
 export const NEWS_ROTATE_SEC = 8;

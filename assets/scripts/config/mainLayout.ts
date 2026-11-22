@@ -6,6 +6,7 @@
 // anchor 'bottom': follows the bottom safe inset (everything else, including
 // the background, so the scene stays aligned with the counter and panels).
 
+import { t } from './locale';
 export type Anchor = 'top' | 'bottom';
 
 export interface LayoutRect {
@@ -139,7 +140,7 @@ export const TEXT_STYLE = {
 // 火力全开 button tint while it cannot be cast.
 
 // Bottom tabs (growth system v1.2, approved G2).
-export const TABS = ['手艺', '设备', '员工', '传承'] as const;
+export const TABS = [t('手艺', 'Craft'), t('设备', 'Ovens'), t('员工', 'Staff'), t('传承', 'Legacy')] as const;
 export const TAB_ICONS = ['ui/tab_craft', 'ui/icon_oven_small', 'ui/tab_staff', 'ui/tab_heritage'] as const;
 
 // Locked rows show the next item's own icon multiplied to a dark silhouette.

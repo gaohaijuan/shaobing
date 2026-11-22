@@ -6,6 +6,7 @@
 // golden shaobing or keep its frenzy going. Reset with the run like every
 // other level.
 
+import { t } from './locale';
 export type SkillId = 'double' | 'blaze' | 'shout' | 'crit' | 'combo' | 'helper' | 'lucky' | 'aroma' | 'burst';
 
 export interface SkillDef {
@@ -23,26 +24,26 @@ export interface SkillDef {
 
 export const SKILLS: readonly SkillDef[] = [
     // Chance per tap that the tap pays twice.
-    { id: 'double', name: '一铲双饼', desc: '运气好一铲出两张', unlockAt: 10, baseCost: 300, growth: 1.3, maxLevel: 20, per: 0.025 },
+    { id: 'double', name: t('一铲双饼', 'Double Peel'), desc: t('运气好一铲出两张', 'Lucky 2-for-1 peel'), unlockAt: 10, baseCost: 300, growth: 1.3, maxLevel: 20, per: 0.025 },
     // Active: automatic taps for a while, then a cooldown (BLAZE below). Each
     // level adds `per` seconds; rate breakthroughs at BLAZE.rates.
-    { id: 'blaze', name: '火力全开', desc: '点按钮自动连点一阵', unlockAt: 15, baseCost: 1000, growth: 1.3, maxLevel: 20, per: 1.5 },
+    { id: 'blaze', name: t('火力全开', 'Full Blast'), desc: t('点按钮自动连点一阵', 'Auto-tap burst'), unlockAt: 15, baseCost: 1000, growth: 1.3, maxLevel: 20, per: 1.5 },
     // Each tap also earns this share of per-second production.
-    { id: 'shout', name: '招牌吆喝', desc: '每次点击多卖份秒产', unlockAt: 25, baseCost: 5000, growth: 1.3, maxLevel: 20, per: 0.005 },
+    { id: 'shout', name: t('招牌吆喝', 'Street Call'), desc: t('每次点击多卖份秒产', 'Taps sell cps too'), unlockAt: 25, baseCost: 5000, growth: 1.3, maxLevel: 20, per: 0.005 },
     // Chance per tap that the tap pays CRIT.mult times.
-    { id: 'crit', name: '金牌一铲', desc: '偶尔一铲顶十铲', unlockAt: 35, baseCost: 2e4, growth: 1.3, maxLevel: 20, per: 0.0025 },
+    { id: 'crit', name: t('金牌一铲', 'Golden Peel'), desc: t('偶尔一铲顶十铲', 'Sometimes ×10 taps'), unlockAt: 35, baseCost: 2e4, growth: 1.3, maxLevel: 20, per: 0.0025 },
     // Rhythm taps build a combo; this many more combo steps per level.
-    { id: 'combo', name: '手速连击', desc: '连着快点越点越值', unlockAt: 50, baseCost: 1.5e5, growth: 1.32, maxLevel: 20, per: 2 },
+    { id: 'combo', name: t('手速连击', 'Quick Combo'), desc: t('连着快点越点越值', 'Fast taps add up'), unlockAt: 50, baseCost: 1.5e5, growth: 1.32, maxLevel: 20, per: 2 },
     // Taps per second the apprentice makes while the game is open.
-    { id: 'helper', name: '学徒代点', desc: '学徒在旁边替你点', unlockAt: 75, baseCost: 3e6, growth: 1.32, maxLevel: 20, per: 0.5 },
+    { id: 'helper', name: t('学徒代点', 'Trainee Taps'), desc: t('学徒在旁边替你点', 'Trainee taps too'), unlockAt: 75, baseCost: 3e6, growth: 1.32, maxLevel: 20, per: 0.5 },
     // Chance per tap to call the golden shaobing early.
-    { id: 'lucky', name: '金手指', desc: '点着点着金饼就来', unlockAt: 100, baseCost: 8e7, growth: 1.4, maxLevel: 10, per: 0.0006 },
+    { id: 'lucky', name: t('金手指', 'Golden Touch'), desc: t('点着点着金饼就来', 'Taps lure Golden'), unlockAt: 100, baseCost: 8e7, growth: 1.4, maxLevel: 10, per: 0.0006 },
     // During a golden frenzy or a livestream, each tap adds this many seconds
     // to it (at most AROMA.maxExtendSec per buff).
-    { id: 'aroma', name: '饼香四溢', desc: '爆发时点击能续时间', unlockAt: 125, baseCost: 4e9, growth: 1.4, maxLevel: 10, per: 0.005 },
+    { id: 'aroma', name: t('饼香四溢', 'Sweet Aroma'), desc: t('爆发时点击能续时间', 'Taps extend frenzy'), unlockAt: 125, baseCost: 4e9, growth: 1.4, maxLevel: 10, per: 0.005 },
     // When a combo fills up it pays this many seconds of production per combo
     // step, then starts again.
-    { id: 'burst', name: '一气呵成', desc: '连击打满爆一大笔', unlockAt: 150, baseCost: 1.5e11, growth: 1.4, maxLevel: 20, per: 0.00625 },
+    { id: 'burst', name: t('一气呵成', 'In One Breath'), desc: t('连击打满爆一大笔', 'Full combo pays big'), unlockAt: 150, baseCost: 1.5e11, growth: 1.4, maxLevel: 20, per: 0.00625 },
 ];
 
 // 火力全开: lasts baseSec at level 1 plus SkillDef.per per further level.

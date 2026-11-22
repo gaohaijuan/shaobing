@@ -1,4 +1,5 @@
 import { PRESTIGE } from '../config/balance';
+import { t } from '../config/locale';
 import { PERKS, PerkBranch, perkDef } from '../config/perks';
 import { ROUTES, RouteId } from '../config/routes';
 import { formatNumber } from './format';
@@ -48,17 +49,24 @@ export interface HeritageView {
 
 
 function advice(gain: number, claimed: number, need: string): string {
-    if (gain < 1) return claimed === 0 ? `再赚${need}经营额，就能领到第一点秘方` : `再赚${need}经营额，就能多领一点秘方`;
-    if (prestigeWorthwhile(gain, claimed)) return '现在传承很划算！';
-    if (claimed === 0) return `建议攒到${PRESTIGE.advisedFirst}点再传承，开局更快`;
-    return '收获还不多，再经营一会儿更划算';
+    if (gain < 1) {
+        return claimed === 0
+            ? t(`再赚${need}经营额，就能领到第一点秘方`, `Sell ${need} more to earn your first recipe point`)
+            : t(`再赚${need}经营额，就能多领一点秘方`, `Sell ${need} more to earn another recipe point`);
+    }
+    if (prestigeWorthwhile(gain, claimed)) return t('现在传承很划算！', 'Passing on now is a great deal!');
+    if (claimed === 0) return t(`建议攒到${PRESTIGE.advisedFirst}点再传承，开局更快`, `Wait for ${PRESTIGE.advisedFirst} points before passing on for a faster start`);
+    return t('收获还不多，再经营一会儿更划算', 'Not much to gain yet. Keep going a little longer');
 }
 
-const BRANCH_TITLES: Record<PerkBranch, string> = { craft: '手艺', industry: '实业', venture: '创业' };
+const BRANCH_TITLES: Record<PerkBranch, string> = t(
+    { craft: '手艺', industry: '实业', venture: '创业' },
+    { craft: 'Craft', industry: 'Industry', venture: 'Venture' },
+);
 const BRANCHES: readonly PerkBranch[] = ['craft', 'industry', 'venture'];
 
-export const KEEPS = ['秘方点', '秘方', '成就', '生涯成绩'];
-export const RESETS = ['金币', '手艺', '设备', '员工'];
+export const KEEPS = t(['秘方点', '秘方', '成就', '生涯成绩'], ['Recipe points', 'Recipes', 'Achievements', 'Career stats']);
+export const RESETS = t(['金币', '手艺', '设备', '员工'], ['Coins', 'Craft', 'Ovens', 'Staff']);
 
 function perkState(state: GameState, id: string): PerkNode {
     const def = perkDef(id)!;

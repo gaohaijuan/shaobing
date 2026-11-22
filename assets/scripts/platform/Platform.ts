@@ -67,6 +67,14 @@ export const Platform = {
         }
     },
 
+    // Starts the game again from scratch, so start-up choices such as the
+    // language apply: a page reload in the browser, a script VM restart on
+    // native.
+    reload(): void {
+        if (sys.isBrowser && typeof location !== 'undefined') location.reload();
+        else game.restart();
+    },
+
     onShow(cb: () => void): void {
         game.on(CCGame.EVENT_SHOW, cb);
     },

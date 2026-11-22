@@ -1,3 +1,4 @@
+import { t } from './locale';
 import { ToolTier } from './items';
 
 // First achievement set (gameplay.md 8.1). Achievements are permanent; rewards
@@ -19,23 +20,23 @@ export interface AchievementDef {
 }
 
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
-    { id: 'firstSale', name: '今天的早饭钱', desc: '卖出第一个烧饼', check: { kind: 'lifetimeEarned', at: 1 } },
-    { id: 'clicks', name: '铲子还没热', desc: '亲手卖出 100 次', check: { kind: 'lifetimeClicks', at: 100 } },
-    { id: 'firstAuto', name: '老板终于坐下了', desc: '第一次有了自动收入', check: { kind: 'baseCps', at: 1e-9 } },
-    { id: 'autoCps', name: '隔壁已经闻到了', desc: '自动产量达到每秒 1000', check: { kind: 'baseCps', at: 1000 } },
-    { id: 'lifetime', name: '我真的只卖烧饼', desc: '生涯经营额达到 1 亿', check: { kind: 'lifetimeEarned', at: 1e8 } },
-    { id: 'global', name: '这饼有点全球化', desc: '拥有一台全球级设备', check: { kind: 'toolTier', tier: 'global' } },
-    { id: 'heritage', name: '祖传的是方法', desc: '完成第一次传承', check: { kind: 'prestigeCount', at: 1 } },
-    { id: 'tycoon', name: '财经记者不敢相信', desc: '成为世界首富', check: { kind: 'tycoon' } },
+    { id: 'firstSale', name: t('今天的午饭钱', "Today's Lunch Money"), desc: t('卖出第一张披萨', 'Sell your first pizza'), check: { kind: 'lifetimeEarned', at: 1 } },
+    { id: 'clicks', name: t('铲子还没热', 'Peel Still Cold'), desc: t('亲手卖出 100 次', 'Sell 100 by hand'), check: { kind: 'lifetimeClicks', at: 100 } },
+    { id: 'firstAuto', name: t('老板终于坐下了', 'The Boss Sits Down'), desc: t('第一次有了自动收入', 'Earn automatic income for the first time'), check: { kind: 'baseCps', at: 1e-9 } },
+    { id: 'autoCps', name: t('隔壁已经闻到了', 'The Neighbors Can Smell It'), desc: t('自动产量达到每秒 1000', 'Reach 1,000 automatic per second'), check: { kind: 'baseCps', at: 1000 } },
+    { id: 'lifetime', name: t('我真的只卖披萨', 'I Really Just Sell Pizza'), desc: t('生涯经营额达到 1 亿', 'Reach 100M career sales'), check: { kind: 'lifetimeEarned', at: 1e8 } },
+    { id: 'global', name: t('这披萨有点全球化', 'Pizza Goes Global'), desc: t('拥有一台全球级设备', 'Own a global-tier oven'), check: { kind: 'toolTier', tier: 'global' } },
+    { id: 'heritage', name: t('祖传的是方法', 'The Recipe Is the Legacy'), desc: t('完成第一次传承', 'Pass on your legacy once'), check: { kind: 'prestigeCount', at: 1 } },
+    { id: 'tycoon', name: t('财经记者不敢相信', 'Finance Reporters in Disbelief'), desc: t('成为世界首富', "Become the world's richest"), check: { kind: 'tycoon' } },
 ];
 
 // Achievement list, opened from the collection dialog (placeholder look until
 // popup-fx-art is approved). Mock-up coordinates in the R2 dialog body.
 export const ACHIEVEMENT_LIST_TEXT = {
-    title: '成就',
+    title: t('成就', 'Achievements'),
     progress: (done: number, total: number) => `已达成 ${done}/${total}`,
-    open: '成就',
-    ok: '知道了',
+    open: t('成就', 'Achievements'),
+    ok: t('知道了', 'OK'),
 };
 
 export const ACHIEVEMENT_LIST_LAYOUT = {

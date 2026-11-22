@@ -7,6 +7,7 @@ import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_LAYOUT, COLLECTION_STY
 import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { DIALOG_FRAME, GOLDEN_FX, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
+import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
 import { BACKGROUND, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
@@ -397,7 +398,7 @@ export class MainScreen {
             return;
         }
         if (i >= PANEL_TABS.length) {
-            this.toast(`${TABS[i]}即将开放`, 'now');
+            this.toast(t(`${TABS[i]}即将开放`, `${TABS[i]} is coming soon`), 'now');
             return;
         }
         this.heritage.close();
@@ -424,8 +425,8 @@ export class MainScreen {
             // a tab that is not showing.
             const name = target === 'tap' ? TAP.name : itemDef(target).name;
             const mult = nextBreakthrough(before).mult;
-            const what = target === 'tap' ? '点击产量' : '产量';
-            this.toast(`${name}突破到Lv.${before + n}！${what}×${mult}`, 'now');
+            const what = target === 'tap' ? t('点击产量', 'tap output') : t('产量', 'output');
+            this.toast(t(`${name}突破到Lv.${before + n}！${what}×${mult}`, `${name} broke through at Lv.${before + n}! ${what} ×${mult}`), 'now');
             this.flashSparks();
             this.showBreakthrough(target);
             this.fx.on('breakthrough');
@@ -855,6 +856,18 @@ export class MainScreen {
                         show();
                     });
                 });
+                // Language: saved, then the game restarts in it.
+                const r = at({ ...SETTINGS_LAYOUT.row, y: SETTINGS_LAYOUT.row.y + keys.length * SETTINGS_LAYOUT.rowStep });
+                const node = makeNode('Setting_language', sheet, r);
+                addSprite(node, 'ui/button_secondary');
+                addLabel(makeNode('Text', node, { x: 24, y: 6, w: r.w - 48, h: r.h - 18 }), T.language(LOCALE_NAMES[LOCALE]), HERITAGE_TEXT_STYLE.cancel);
+                onTap(node, () => {
+                    this.fx.on('button');
+                    const next = LOCALES[(LOCALES.indexOf(LOCALE) + 1) % LOCALES.length];
+                    Platform.save(LOCALE_KEY, next);
+                    this.save();
+                    Platform.reload();
+                });
             },
             buttons: [{ text: T.done, primary: true }],
         });
@@ -951,7 +964,8 @@ export class MainScreen {
         const rates = this.game.rates(now);
         this.coinLabel.string = formatNumber(s.run.coins);
         // The apprentice's taps count as production per second too.
-        this.rateLabel.string = `每秒 ${formatNumber(rates.cps + rates.click * tapTraits(s).autoTapsPerSec)}`;
+        const perSec = formatNumber(rates.cps + rates.click * tapTraits(s).autoTapsPerSec);
+        this.rateLabel.string = t(`每秒 ${perSec}`, `${perSec}/sec`);
         this.rankLabel.string = RANKS[rankIndex(s.perm.lifetimeEarned)].name;
         this.scene.update(this.frameDt, s, now, rates.cps);
         if (rates.morningRush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
@@ -1055,7 +1069,7 @@ export class MainScreen {
             const badge = makeNode('Badge', node, ROW_LAYOUT.badge);
             addSprite(badge, 'ui/badge_breakthrough');
             const badgeText = makeNode('Text', badge, { x: 0, y: 0, w: ROW_LAYOUT.badge.w, h: ROW_LAYOUT.badge.h });
-            addLabel(badgeText, '突破', TEXT_STYLE.badge);
+            addLabel(badgeText, t('突破', 'Break'), TEXT_STYLE.badge);
             // G2 tilts the word 10 degrees counter-clockwise with the badge.
             badgeText.angle = BADGE_TEXT_ANGLE;
             badge.active = false;

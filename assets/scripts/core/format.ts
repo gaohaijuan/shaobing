@@ -1,12 +1,23 @@
-// Chinese large-number display: 万/亿/万亿 first because players know them,
-// then the classical units so late-game numbers stay readable (and funny).
+import { t } from '../config/locale';
 
-const UNITS: readonly [number, string][] = [
+// Large-number display. Chinese: 万/亿/万亿 first because players know them,
+// then the classical units so late-game numbers stay readable (and funny).
+// English: K, M, B, T, then two-letter units aa, ab, ... as idle games do.
+
+const ZH_UNITS: readonly [number, string][] = [
     [1e68, '无量大数'], [1e64, '不可思议'], [1e60, '那由他'], [1e56, '阿僧祇'],
     [1e52, '恒河沙'], [1e48, '极'], [1e44, '载'], [1e40, '正'], [1e36, '涧'],
     [1e32, '沟'], [1e28, '穰'], [1e24, '秭'], [1e20, '垓'], [1e16, '京'],
     [1e12, '万亿'], [1e8, '亿'], [1e4, '万'],
 ];
+
+// 1e15 = aa, 1e18 = ab, ... up to 1e69, then scientific.
+const EN_UNITS: readonly [number, string][] = [
+    ...Array.from({ length: 19 }, (_, i): [number, string] => [Math.pow(10, 15 + 3 * i), 'a' + String.fromCharCode(97 + i)]).reverse(),
+    [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K'],
+];
+
+const UNITS = t(ZH_UNITS, EN_UNITS);
 
 const SCIENTIFIC_FROM = 1e72;
 
@@ -61,7 +72,7 @@ export function formatDuration(seconds: number): string {
     const s = Math.max(0, Math.floor(seconds));
     const h = Math.floor(s / 3600);
     const m = Math.floor((s % 3600) / 60);
-    if (h > 0) return m > 0 ? `${h}小时${m}分钟` : `${h}小时`;
-    if (m > 0) return `${m}分钟`;
-    return `${s}秒`;
+    if (h > 0) return m > 0 ? t(`${h}小时${m}分钟`, `${h} h ${m} min`) : t(`${h}小时`, `${h} h`);
+    if (m > 0) return t(`${m}分钟`, `${m} min`);
+    return t(`${s}秒`, `${s}s`);
 }

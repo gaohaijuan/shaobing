@@ -1,4 +1,5 @@
 import { ITEMS, TAP } from '../config/items';
+import { t } from '../config/locale';
 import { isItemVisible, levelCost, nextBreakthrough, Target } from './rules';
 import { GameState } from './state';
 
@@ -24,10 +25,10 @@ export function currentGoal(state: GameState): Goal | null {
     const add = (target: Target, name: string, level: number) => {
         const next = nextBreakthrough(level);
         const cost = levelCost(state, target, next.level - level);
-        const verb = target === 'tap' ? '点击产量' : '产量';
+        const verb = target === 'tap' ? t('点击产量', 'tap output') : t('产量', 'output');
         candidates.push({
             target, name, level, atLevel: next.level, mult: next.mult, cost,
-            text: `${name}升到Lv.${next.level}突破：${verb}×${next.mult}`,
+            text: t(`${name}升到Lv.${next.level}突破：${verb}×${next.mult}`, `${name} Lv.${next.level} breakthrough: ${verb} ×${next.mult}`),
             progress: level / next.level,
             label: `Lv.${level}/${next.level}`,
         });

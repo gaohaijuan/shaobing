@@ -2,6 +2,7 @@
 // Values are prototype targets checked by tools/sim; see docs/design/decisions.md.
 
 // Long-press: steady taps without lifting the finger.
+import { t } from './locale';
 export const HOLD = {
     // Holding the shaobing taps this often, faster with every craft
     // breakthrough (producer feedback 2026-11-20: 3 per second was too fast).
@@ -48,12 +49,12 @@ export const PRESTIGE = {
 // Story rank ladder, by lifetime earnings. The last entry is the world-richest
 // goal and must never move once players can reach it.
 export const RANKS: readonly { name: string; at: number }[] = [
-    { name: '路边小摊', at: 0 },
-    { name: '隔壁烧饼王', at: 5e3 },
-    { name: '早餐街大老板', at: 5e5 },
-    { name: '连锁餐饮大亨', at: 5e7 },
-    { name: '全球食品巨头', at: 5e10 },
-    { name: '世界首富', at: 3e12 },
+    { name: t('路边小摊', 'Street Cart'), at: 0 },
+    { name: t('街区披萨王', 'Neighborhood Pizza King'), at: 5e3 },
+    { name: t('主街大老板', 'Main Street Boss'), at: 5e5 },
+    { name: t('连锁餐饮大亨', 'Restaurant Chain Mogul'), at: 5e7 },
+    { name: t('全球食品巨头', 'Global Food Giant'), at: 5e10 },
+    { name: t('世界首富', "World's Richest"), at: 3e12 },
 ];
 export const TYCOON_AT = 3e12;
 

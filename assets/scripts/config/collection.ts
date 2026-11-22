@@ -1,10 +1,11 @@
-// 地方烧饼图鉴 (decisions.md §6): local shaobing kinds unlock as the business
-// grows (lifetime sales, like the ranks) and stay for good. A kind only
-// changes how the big shaobing looks, never production. Opened from the rank
+// Pizza collection (decisions.md §6, theme.md §4): kinds unlock as the
+// business grows (lifetime sales, like the ranks) and stay for good. A kind
+// only changes how the big pizza looks, never production. Opened from the rank
 // badge (decisions.md v1.2); the dialog also leads to the achievements.
 //
 // Art: approved B2. The kinds live in the `collection` bundle (a WeChat
 // subpackage), loaded when first needed; the plain one is the big shaobing.
+import { t } from './locale';
 import { LocalRect } from './mainLayout';
 
 export interface ShaobingKind {
@@ -20,32 +21,45 @@ export interface ShaobingKind {
 export const COLLECTION_BUNDLE = 'collection';
 const kind = (id: string) => `${COLLECTION_BUNDLE}/kind_${id}`;
 
+// Pizzas of the world (docs/design/theme.md §4). Until their art is drawn
+// the kinds borrow the old shaobing pictures in the bundle.
 export const SHAOBING_KINDS: readonly ShaobingKind[] = [
-    { id: 'plain', name: '普通烧饼', intro: '摊上的第一张饼，老味道。', at: 0, sprite: 'stage-stall/shaobing_main' },
-    { id: 'huangqiao', name: '黄桥烧饼', intro: '江苏黄桥的烧饼，满面芝麻，一咬掉酥。', at: 1e5, sprite: kind('huangqiao') },
-    { id: 'jinyun', name: '缙云烧饼', intro: '浙江缙云的桶炉烧饼，梅干菜夹肉，焦香扑鼻。', at: 1e7, sprite: kind('jinyun') },
-    { id: 'meigancai', name: '梅干菜烧饼', intro: '江南的梅干菜烧饼，小而厚，咸香下饭。', at: 1e8, sprite: kind('meigancai') },
-    { id: 'diaolu', name: '吊炉烧饼', intro: '吊炉烤出来的烧饼，外皮鼓起，又酥又脆。', at: 1e10, sprite: kind('diaolu') },
-    { id: 'zhimajiang', name: '芝麻酱烧饼', intro: '北京早点的芝麻酱烧饼，麻酱一圈一圈卷进去。', at: 1e12, sprite: kind('zhimajiang') },
-    { id: 'niushe', name: '牛舌饼', intro: '形似牛舌的长饼，层层起酥。', at: 'tycoon', sprite: kind('niushe') },
+    { id: 'plain', name: t('玛格丽特', 'Margherita'), intro: t('番茄、芝士、罗勒，最经典的那一张。', 'Tomato, mozzarella, basil. The classic.'), at: 0, sprite: 'stage-stall/shaobing_main' },
+    { id: 'pepperoni', name: t('意式辣香肠', 'Pepperoni'), intro: t('铺满辣香肠片，边缘烤得微微卷起。', 'Covered in pepperoni, edges curled and crisp.'), at: 1e5, sprite: kind('huangqiao') },
+    { id: 'hawaiian', name: t('夏威夷', 'Hawaiian'), intro: t('菠萝配火腿，争议很大，卖得很好。', 'Pineapple and ham. Controversial. Sells great.'), at: 1e7, sprite: kind('jinyun') },
+    { id: 'newyork', name: t('纽约大片', 'New York Slice'), intro: t('又大又薄，对折着边走边吃。', 'Big and thin. Fold it and eat on the go.'), at: 1e8, sprite: kind('meigancai') },
+    { id: 'chicago', name: t('芝加哥深盘', 'Chicago Deep-Dish'), intro: t('厚得像蛋糕，芝士在下、番茄酱在上。', 'Thick as a pie, cheese below, sauce on top.'), at: 1e10, sprite: kind('diaolu') },
+    { id: 'detroit', name: t('底特律方形', 'Detroit Square'), intro: t('方形厚底，四边烤出焦脆的芝士边。', 'Square and thick, with crispy caramelized cheese edges.'), at: 1e12, sprite: kind('zhimajiang') },
+    { id: 'gold', name: t('首富金箔披萨', "Billionaire's Gold-Leaf"), intro: t('盖着一层金箔。好不好吃不重要，重要的是贵。', 'Topped with gold leaf. Taste is optional. Price is not.'), at: 'tycoon', sprite: kind('niushe') },
 ];
 
 // Bundle contents, as paths inside it.
-export const COLLECTION_FRAMES = [...SHAOBING_KINDS.slice(1).map(k => `kind_${k.id}`), 'icon_lock'];
+export const COLLECTION_FRAMES = [...SHAOBING_KINDS.slice(1).map(k => k.sprite.slice(COLLECTION_BUNDLE.length + 1)), 'icon_lock'];
 export const LOCK_ICON = `${COLLECTION_BUNDLE}/icon_lock`;
 
-export const COLLECTION_TEXT = {
-    title: '地方烧饼图鉴',
+export const COLLECTION_TEXT = t({
+    title: '世界披萨图鉴',
     progress: (owned: number, total: number) => `已收集 ${owned}/${total}`,
     inUse: '使用中',
     wear: '点击换上',
     lockedAt: (amount: string) => `身价${amount}解锁`,
     lockedTycoon: '成为首富解锁',
-    note: '生意越做越大，就能解锁各地烧饼。换上后只改样子，不改产量。',
+    note: '生意越做越大，就能解锁各国披萨。换上后只改样子，不改产量。',
     unlocked: (name: string, intro: string) => `解锁图鉴「${name}」：${intro}`,
-    worn: (name: string) => `大烧饼换成了${name}。`,
+    worn: (name: string) => `大披萨换成了${name}。`,
     close: '知道了',
-};
+}, {
+    title: 'Pizzas of the World',
+    progress: (owned: number, total: number) => `Collected ${owned}/${total}`,
+    inUse: 'In use',
+    wear: 'Tap to use',
+    lockedAt: (amount: string) => `Unlocks at ${amount}`,
+    lockedTycoon: "Become the world's richest",
+    note: 'Grow your business to unlock pizzas from around the world. Looks only, no effect on output.',
+    unlocked: (name: string, intro: string) => `New pizza: ${name}. ${intro}`,
+    worn: (name: string) => `Your big pizza is now ${name}.`,
+    close: 'OK',
+});
 
 // Dialog body (R2 frame, mock-up coordinates; the body starts at y 445.8).
 export const COLLECTION_LAYOUT = {

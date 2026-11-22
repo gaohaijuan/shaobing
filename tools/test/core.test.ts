@@ -26,33 +26,33 @@ describe('formatNumber', () => {
         expect(formatNumber(0)).toBe('0');
         expect(formatNumber(0.5)).toBe('0.5');
         expect(formatNumber(45)).toBe('45');
-        expect(formatNumber(9999.9)).toBe('9999');
+        expect(formatNumber(999.9)).toBe('999');
     });
-    it('uses wan-based units and floors', () => {
-        expect(formatNumber(12345)).toBe('1.23万');
-        expect(formatNumber(123456)).toBe('12.3万');
-        expect(formatNumber(99999999)).toBe('9999万');
-        expect(formatNumber(1e8)).toBe('1亿');
-        expect(formatNumber(3e12)).toBe('3万亿');
-        expect(formatNumber(4.56e17)).toBe('45.6京');
-        expect(formatNumber(1e20)).toBe('1垓');
-        expect(formatNumber(1e68)).toBe('1无量大数');
+    it('uses K/M/B/T then two-letter units, and floors', () => {
+        expect(formatNumber(9999.9)).toBe('9.99K');
+        expect(formatNumber(12345)).toBe('12.3K');
+        expect(formatNumber(99999999)).toBe('99.9M');
+        expect(formatNumber(1e9)).toBe('1B');
+        expect(formatNumber(3e12)).toBe('3T');
+        expect(formatNumber(4.56e17)).toBe('456aa');
+        expect(formatNumber(1e18)).toBe('1ab');
+        expect(formatNumber(1e69)).toBe('1as');
         expect(formatNumber(1.234e75)).toBe('1.23e75');
     });
     it('keeps trailing zeros of whole mantissas', () => {
-        expect(formatNumber(1_002_650.6)).toBe('100万');
-        expect(formatNumber(16_000_000)).toBe('1600万');
-        expect(formatNumber(1.2e6)).toBe('120万');
-        expect(formatNumber(1.2e5)).toBe('12万');
-        expect(formatNumber(2e10)).toBe('200亿');
+        expect(formatNumber(100_265_060.6)).toBe('100M');
+        expect(formatNumber(160_000)).toBe('160K');
+        expect(formatNumber(1.2e6)).toBe('1.2M');
+        expect(formatNumber(1.2e5)).toBe('120K');
+        expect(formatNumber(2e11)).toBe('200B');
         expect(formatNumber(10.5)).toBe('10.5');
         expect(formatNumber(20)).toBe('20');
     });
     it('reports units and durations', () => {
         expect(unitOf(500)).toBeNull();
-        expect(unitOf(2e16)).toBe('京');
-        expect(formatDuration(3720)).toBe('1小时2分钟');
-        expect(formatDuration(42)).toBe('42秒');
+        expect(unitOf(2e16)).toBe('aa');
+        expect(formatDuration(3720)).toBe('1 h 2 min');
+        expect(formatDuration(42)).toBe('42s');
     });
 });
 

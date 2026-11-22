@@ -124,13 +124,15 @@ describe('new craft skills', () => {
         g.state.run.tapLevel = 200;
         g.state.run.skills.blaze = 4;
         const p = buildPanel(g.state, { now: T0, hour: 12 }, 'craft', g.rates(T0));
-        expect(p.rows.map(r => r.name)).toEqual(['老板手艺', '一铲双饼', '火力全开', '招牌吆喝', '金牌一铲', '手速连击', '学徒代点', '金手指', '饼香四溢', '一气呵成']);
+        expect(p.rows.map(r => r.name)).toEqual(['Your Craft', 'Double Peel', 'Full Blast', 'Street Call', 'Golden Peel', 'Quick Combo', 'Trainee Taps', 'Golden Touch', 'Sweet Aroma', 'In One Breath']);
         const blaze = p.rows[2];
-        expect(blaze.now).toBe('连点19.5秒 5次/秒');
-        expect(blaze.next).toBe('突破！6次/秒');
+        expect(blaze.now).toBe('19.5s at 5 taps/s');
+        expect(blaze.next).toBe('Break! 6 taps/s');
         expect(blaze.breakthrough).toBe(true);
-        expect(p.rows[9].next).toBe('学会后 0.00625秒产');
-        for (const r of p.rows) expect(r.now.length + r.next.length).toBeLessThanOrEqual(26);
+        expect(p.rows[9].next).toBe('Learn: 0.00625s');
+        // Column width in CJK characters; ASCII is about 0.6 of one.
+        const width = (t: string) => [...t].reduce((w, c) => w + (c.charCodeAt(0) < 128 ? 0.6 : 1), 0);
+        for (const r of p.rows) expect(width(r.now) + width(r.next)).toBeLessThanOrEqual(23.6);
     });
 });
 

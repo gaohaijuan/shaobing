@@ -2,6 +2,7 @@
 // their layout is generated into config/popupPages.
 
 // Colours set in code over the art.
+import { t } from './locale';
 export const POPUP_STYLE = {
     // The fee or price in a choice event.
     price: '#E21C0F',
@@ -19,5 +20,5 @@ export const POPUP_FX = {
     confettiSec: 3.2,
     // Breakthrough: how long the glow holds, and its word.
     breakthroughSec: 1.2,
-    breakthroughText: '突破！',
+    breakthroughText: t('突破！', 'Breakthrough!'),
 };

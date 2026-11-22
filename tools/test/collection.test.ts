@@ -7,7 +7,7 @@ import { Game } from '../../assets/scripts/core/game';
 const T0 = 1_700_000_000_000;
 const collected = (g: Game) => g.drainEvents().flatMap(e => (e.type === 'collected' ? [e.kind] : []));
 
-describe('地方烧饼图鉴', () => {
+describe('pizza collection', () => {
     it('starts with the plain shaobing worn', () => {
         const g = new Game({ now: T0, hourOf: () => 12 });
         expect(g.state.perm.collection).toEqual(['plain']);
@@ -18,29 +18,29 @@ describe('地方烧饼图鉴', () => {
         const g = new Game({ now: T0, hourOf: () => 12 });
         g.state.perm.lifetimeEarned = 2e7;
         g.tap(T0);
-        expect(collected(g)).toEqual(['huangqiao', 'jinyun']);
+        expect(collected(g)).toEqual(['pepperoni', 'hawaiian']);
         g.tap(T0 + 100);
         expect(collected(g)).toEqual([]);
         const cards = collectionCards(g.state);
-        expect(cards[3].text).toBe('身价1亿解锁');
-        expect(cards[6].text).toBe('成为首富解锁');
+        expect(cards[3].text).toBe('Unlocks at 100M');
+        expect(cards[6].text).toBe("Become the world's richest");
     });
 
     it('unlocks the last kind on becoming world-richest', () => {
         const g = new Game({ now: T0, hourOf: () => 12 });
         g.state.perm.lifetimeEarned = TYCOON_AT - 1;
         g.tap(T0);
-        expect(collected(g)).toContain('niushe');
+        expect(collected(g)).toContain('gold');
         expect(g.state.perm.collection).toHaveLength(SHAOBING_KINDS.length);
     });
 
     it('wears only unlocked kinds', () => {
         const g = new Game({ now: T0, hourOf: () => 12 });
-        expect(g.wear('huangqiao')).toBe(false);
+        expect(g.wear('pepperoni')).toBe(false);
         g.state.perm.lifetimeEarned = 2e5;
         g.tap(T0);
-        expect(g.wear('huangqiao')).toBe(true);
-        expect(g.wear('huangqiao')).toBe(false);
+        expect(g.wear('pepperoni')).toBe(true);
+        expect(g.wear('pepperoni')).toBe(false);
         expect(collectionCards(g.state).slice(0, 2).map(c => c.status)).toEqual(['wear', 'inUse']);
     });
 

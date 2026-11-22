@@ -4,6 +4,7 @@
 // level grows by ECONOMY.levelGrowth and output gets breakthrough multipliers.
 // Prices and outputs of each line follow one formula (docs/design/economy.md).
 
+import { t } from './locale';
 export type ToolId = 'oven' | 'doubleOven' | 'mixer' | 'tunnel' | 'line' | 'factory' | 'solar' | 'orbital';
 export type StaffId = 'apprentice' | 'master' | 'cashier' | 'pastry' | 'rider' | 'manager' | 'regional' | 'marketing';
 export type ItemId = ToolId | StaffId;
@@ -68,8 +69,8 @@ export const BREAKTHROUGH = {
 };
 
 export const TAP = {
-    name: '老板手艺',
-    desc: '亲手擀面、贴饼、出炉',
+    name: t('老板手艺', 'Your Craft'),
+    desc: t('亲手擀面、抛饼、出炉', 'Stretch, top and bake by hand'),
     // Level 1 is free; level 2 costs baseCost. Craft gets its own, steeper
     // growth so tapping does not outgrow automatic production for good.
     baseCost: 10,
@@ -91,25 +92,25 @@ type ItemSpec = Omit<ItemDef, 'baseCost' | 'baseOut'>;
 const withEconomy = (specs: ItemSpec[]): ItemDef[] => specs.map(d => ({ ...d, baseCost: 0, baseOut: 0 }));
 
 export const TOOLS: readonly ItemDef[] = withEconomy([
-    { id: 'oven', line: 'tool', name: '小烤炉', desc: '一次烤几张，朴素但管用', tier: 'early' },
-    { id: 'doubleOven', line: 'tool', name: '双层烤箱', desc: '上下两层同时出饼', tier: 'early' },
-    { id: 'mixer', line: 'tool', name: '自动和面机', desc: '面团再也不用手揉', tier: 'mid' },
-    { id: 'tunnel', line: 'tool', name: '隧道烤炉', desc: '烧饼从这头进，那头熟', tier: 'mid' },
-    { id: 'line', line: 'tool', name: '烤饼流水线', desc: '烧饼沿着传送带不断出炉', tier: 'mid' },
-    { id: 'factory', line: 'tool', name: '智能烧饼工厂', desc: '一座城的早餐都从这里出', tier: 'global' },
-    { id: 'solar', line: 'tool', name: '沙漠太阳烤场', desc: '太阳每天上班，就是为了烤饼', tier: 'global' },
-    { id: 'orbital', line: 'tool', name: '轨道烤炉', desc: '烤炉搬上太空，给地球送早餐', tier: 'space', afterTycoon: true },
+    { id: 'oven', line: 'tool', name: t('小披萨炉', 'Countertop Oven'), desc: t('一次烤一张，朴素但管用', 'One pizza at a time. Simple, but it works'), tier: 'early' },
+    { id: 'doubleOven', line: 'tool', name: t('双层烤箱', 'Double-Deck Oven'), desc: t('上下两层同时出炉', 'Two decks baking at once'), tier: 'early' },
+    { id: 'mixer', line: 'tool', name: t('自动和面机', 'Dough Mixer'), desc: t('面团再也不用手揉', 'No more kneading by hand'), tier: 'mid' },
+    { id: 'tunnel', line: 'tool', name: t('传送带烤炉', 'Conveyor Oven'), desc: t('生饼从这头进，那头熟', 'Raw in one end, baked out the other'), tier: 'mid' },
+    { id: 'line', line: 'tool', name: t('披萨流水线', 'Pizza Line'), desc: t('披萨沿着传送带不断出炉', 'Pizzas roll off the belt nonstop'), tier: 'mid' },
+    { id: 'factory', line: 'tool', name: t('智能披萨工厂', 'Smart Pizza Factory'), desc: t('一座城的午饭都从这里出', 'Lunch for a whole city comes from here'), tier: 'global' },
+    { id: 'solar', line: 'tool', name: t('沙漠太阳烤场', 'Desert Solar Ovens'), desc: t('太阳每天上班，就是为了烤披萨', 'The sun clocks in daily just to bake pizza'), tier: 'global' },
+    { id: 'orbital', line: 'tool', name: t('轨道烤炉', 'Orbital Oven'), desc: t('烤炉搬上太空，给地球送午饭', 'An oven in orbit, delivering lunch to Earth'), tier: 'space', afterTycoon: true },
 ]);
 
 export const STAFF: readonly ItemDef[] = withEconomy([
-    { id: 'apprentice', line: 'staff', name: '学徒', desc: '勤快，就是手慢', bonus: { kind: 'tap', per: 0.5 }, bonusText: '点击' },
-    { id: 'master', line: 'staff', name: '烧饼师傅', shortName: '师傅', desc: '三十年炉边功夫', bonus: { kind: 'tools', per: 0.5 }, bonusText: '设备' },
-    { id: 'cashier', line: 'staff', name: '收银员', desc: '找零快，队伍就短', bonus: { kind: 'all', per: 0.1 }, bonusText: '全店' },
-    { id: 'pastry', line: 'staff', name: '面点大师', shortName: '大师', desc: '揉面整形样样精', bonus: { kind: 'tools', per: 0.3 }, bonusText: '设备' },
-    { id: 'rider', line: 'staff', name: '外卖骑手', shortName: '骑手', desc: '下单十分钟，饼还烫手', bonus: { kind: 'offline', per: 0.05 }, bonusText: '离线', outMult: 3 },
-    { id: 'manager', line: 'staff', name: '店长', desc: '人一多，就得有人管', bonus: { kind: 'staff', per: 0.5 }, bonusText: '员工' },
-    { id: 'regional', line: 'staff', name: '区域经理', shortName: '经理', desc: '满城跑，盯着每一台炉', bonus: { kind: 'tools', per: 0.25 }, bonusText: '设备' },
-    { id: 'marketing', line: 'staff', name: '营销总监', desc: '让全世界都想吃一口', bonus: { kind: 'golden', per: 0.15 }, bonusText: '金饼', outMult: 3 },
+    { id: 'apprentice', line: 'staff', name: t('学徒', 'Trainee'), desc: t('勤快，就是手慢', 'Eager, just a bit slow'), bonus: { kind: 'tap', per: 0.5 }, bonusText: t('点击', 'Taps') },
+    { id: 'master', line: 'staff', name: t('披萨师傅', 'Pizzaiolo'), shortName: t('师傅', 'Chef'), desc: t('三十年炉边功夫', 'Thirty years at the oven'), bonus: { kind: 'tools', per: 0.5 }, bonusText: t('设备', 'Ovens') },
+    { id: 'cashier', line: 'staff', name: t('收银员', 'Cashier'), desc: t('找零快，队伍就短', 'Fast change, short lines'), bonus: { kind: 'all', per: 0.1 }, bonusText: t('全店', 'All') },
+    { id: 'pastry', line: 'staff', name: t('面团大师', 'Dough Master'), shortName: t('大师', 'Master'), desc: t('揉面抛饼样样精', 'Kneads, stretches, tosses'), bonus: { kind: 'tools', per: 0.3 }, bonusText: t('设备', 'Ovens') },
+    { id: 'rider', line: 'staff', name: t('外卖骑手', 'Delivery Rider'), shortName: t('骑手', 'Rider'), desc: t('下单十分钟，披萨还烫手', 'Ten minutes and still piping hot'), bonus: { kind: 'offline', per: 0.05 }, bonusText: t('离线', 'Idle'), outMult: 3 },
+    { id: 'manager', line: 'staff', name: t('店长', 'Store Manager'), shortName: t('店长', 'Manager'), desc: t('人一多，就得有人管', 'More people, more managing'), bonus: { kind: 'staff', per: 0.5 }, bonusText: t('员工', 'Staff') },
+    { id: 'regional', line: 'staff', name: t('区域经理', 'Regional Manager'), shortName: t('经理', 'Region'), desc: t('满城跑，盯着每一台炉', 'Runs the city, watches every oven'), bonus: { kind: 'tools', per: 0.25 }, bonusText: t('设备', 'Ovens') },
+    { id: 'marketing', line: 'staff', name: t('营销总监', 'Marketing Director'), desc: t('让全世界都想吃一口', 'Makes the whole world want a bite'), bonus: { kind: 'golden', per: 0.15 }, bonusText: t('金饼', 'Gold'), outMult: 3 },
 ]);
 
 export const ITEMS: readonly ItemDef[] = [...TOOLS, ...STAFF];
@@ -148,11 +149,11 @@ export const BOND_TIERS: readonly number[] = [25, 100, 500];
 export const BOND_MULT = 2;
 
 export const BONDS: readonly BondDef[] = [
-    { name: '师徒同炉', staff: 'apprentice', tool: 'oven' },
-    { name: '老师傅的炉', staff: 'master', tool: 'doubleOven' },
-    { name: '揉面一绝', staff: 'pastry', tool: 'mixer' },
-    { name: '柜台连线', staff: 'cashier', tool: 'tunnel' },
-    { name: '送达即热', staff: 'rider', tool: 'line' },
-    { name: '店长巡线', staff: 'manager', tool: 'factory' },
-    { name: '区域调度', staff: 'regional', tool: 'solar' },
+    { name: t('师徒同炉', 'Side by Side'), staff: 'apprentice', tool: 'oven' },
+    { name: t('老师傅的炉', "The Master's Oven"), staff: 'master', tool: 'doubleOven' },
+    { name: t('揉面一绝', 'Dough Wizard'), staff: 'pastry', tool: 'mixer' },
+    { name: t('柜台连线', 'Counter Link'), staff: 'cashier', tool: 'tunnel' },
+    { name: t('送达即热', 'Hot on Arrival'), staff: 'rider', tool: 'line' },
+    { name: t('店长巡线', 'Floor Rounds'), staff: 'manager', tool: 'factory' },
+    { name: t('区域调度', 'Regional Dispatch'), staff: 'regional', tool: 'solar' },
 ];
