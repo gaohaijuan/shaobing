@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { QUEUE, SCENE_LAYOUT, STAGES } from '../../assets/scripts/config/scene';
+import { ToolId } from '../../assets/scripts/config/items';
+import { QUEUE, SCENE_LAYOUT, SCENE_TOOLS, STAGES } from '../../assets/scripts/config/scene';
 import { MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
 import { resolveRect } from '../../assets/scripts/core/layout';
 import { previewInsets } from '../../assets/scripts/core/safeArea';
-import { queueTarget, sceneBusy, sceneProps, sceneStage, serveInterval } from '../../assets/scripts/core/scene';
+import { queueTarget, sceneBusy, sceneProps, sceneStage, sceneTool, serveInterval } from '../../assets/scripts/core/scene';
 import { Game } from '../../assets/scripts/core/game';
 
 describe('street scene', () => {
@@ -14,7 +15,7 @@ describe('street scene', () => {
 
     it('puts equipment left of the stall and the queue right of it', () => {
         const c = SCENE_LAYOUT.stallCart;
-        for (const t of SCENE_LAYOUT.tools) expect(t.rect.x + t.rect.w / 2).toBeLessThan(c.x);
+        for (const t of Object.values(SCENE_TOOLS)) expect(t!.rect.x + t!.rect.w / 2).toBeLessThan(c.x);
         for (const q of SCENE_LAYOUT.queue) expect(q.x).toBeGreaterThan(c.x + c.w);
         // The rope runs in front of the whole queue.
         const r = SCENE_LAYOUT.rope;
@@ -57,10 +58,10 @@ describe('street scene', () => {
 
     it('shows owned equipment and staff, and crowds during a frenzy', () => {
         const g = new Game({ now: 0, hourOf: () => 12 });
-        expect(sceneProps(g.state, SCENE_LAYOUT.tools)).toEqual([]);
+        expect(sceneTool(g.state, sceneStage(g.state))).toBe(null);
         g.state.run.levels.oven = 1;
         g.state.run.levels.apprentice = 2;
-        expect(sceneProps(g.state, SCENE_LAYOUT.tools).map(p => p.id)).toEqual(['oven']);
+        expect(sceneTool(g.state, sceneStage(g.state))).toBe('oven');
         expect(sceneProps(g.state, SCENE_LAYOUT.staff).map(p => p.id)).toEqual(['apprentice']);
         expect(sceneBusy(g.state, 0)).toBe(false);
         g.state.buffs.push({ kind: 'frenzy', mult: 7, endsAt: 1000 });
@@ -68,15 +69,21 @@ describe('street scene', () => {
         expect(sceneBusy(g.state, 1500)).toBe(false);
     });
 
-    it('moves into bigger buildings as lifetime sales grow, and keeps them after a restart', () => {
+    it('moves with the equipment: stall, shop, factory, solar field, orbit', () => {
         const g = new Game({ now: 0, hourOf: () => 12 });
-        const at = (earned: number) => {
-            g.state.perm.lifetimeEarned = earned;
-            return sceneStage(g.state).id;
+        const buy = (id: ToolId) => {
+            g.state.run.levels[id] = 1;
+            const stage = sceneStage(g.state);
+            return `${stage.id}:${sceneTool(g.state, stage)}`;
         };
-        expect([0, 5e3, 5e5, 5e7, 5e10, 3e12].map(at)).toEqual(['stall', 'stall', 'shop', 'restaurant', 'hq', 'hq']);
-        g.state.run.earned = 0;
-        expect(at(6e5)).toBe('shop');
+        const seen = (['oven', 'doubleOven', 'mixer', 'tunnel', 'line', 'factory', 'solar', 'orbital'] as ToolId[]).map(buy);
+        expect(seen).toEqual([
+            'stall:oven', 'stall:doubleOven', 'shop:mixer', 'shop:tunnel', 'shop:line',
+            'factory:null', 'solar:null', 'orbital:null',
+        ]);
+        // A restart resets the equipment, so the stall comes back.
+        for (const id of Object.keys(g.state.run.levels) as ToolId[]) g.state.run.levels[id] = 0;
+        expect(sceneStage(g.state).id).toBe('stall');
     });
 
     it('has a window spot for every staff member in stages that show staff', () => {

@@ -1,9 +1,10 @@
 import { Node, Sprite, Tween, tween, UIOpacity, Vec3 } from 'cc';
 import { ItemId } from '../config/items';
-import { CustomerKind, QUEUE, SCENE_LAYOUT, SceneProp, SceneStage, STAGES } from '../config/scene';
+import { ToolId } from '../config/items';
+import { CustomerKind, QUEUE, SCENE_LAYOUT, SCENE_TOOLS, SceneProp, SceneStage, STAGES } from '../config/scene';
 import { LayoutRect } from '../config/mainLayout';
 import { resolveRect, ScreenMetrics } from '../core/layout';
-import { queueTarget, sceneBusy, sceneProps, serveInterval, stageSprite } from '../core/scene';
+import { queueTarget, sceneBusy, sceneProps, sceneTool, serveInterval, stageSprite } from '../core/scene';
 import { GameState } from '../core/state';
 import { addSprite, bandFrame, makeNode, ONE, placeNode, resizeSprite, setSprite } from './ui';
 
@@ -37,6 +38,9 @@ export class StallScene {
     private readonly staffLayer: Node;
     private readonly sill: Node;
     private stage: SceneStage = STAGES[0];
+    // The one piece of equipment on show, and which it is.
+    private readonly tool: Node;
+    private toolShown: ToolId | null = null;
     private readonly props = new Map<ItemId, { node: Node; prop: SceneProp }>();
     private queue: Customer[] = [];
     private serveTimer = 0;
@@ -56,8 +60,9 @@ export class StallScene {
         this.sill = makeNode('SceneSill', parent, full);
         addSprite(this.sill, CART);
         this.sill.active = false;
-        const tools = makeNode('SceneTools', parent, full);
-        L.tools.forEach(p => this.addProp(tools, p));
+        this.tool = makeNode('SceneTool', parent, full);
+        addSprite(this.tool, CART);
+        this.tool.active = false;
         this.queueLayer = makeNode('SceneQueue', parent, full);
         addSprite(makeNode('SceneRope', parent, resolveRect(L.rope, m)), 'stage-stall/scene_rope');
     }
@@ -65,7 +70,8 @@ export class StallScene {
     // Shows the equipment and staff the player owns; new ones pop in when
     // `animate` is set.
     sync(s: GameState, animate: boolean): void {
-        const owned = new Set([...sceneProps(s, SCENE_LAYOUT.tools), ...sceneProps(s, SCENE_LAYOUT.staff)].map(p => p.id));
+        this.showTool(sceneTool(s, this.stage), animate);
+        const owned = new Set(sceneProps(s, SCENE_LAYOUT.staff).map(p => p.id));
         for (const [id, { node, prop }] of this.props) {
             const show = owned.has(id);
             if (show === node.active) continue;
@@ -79,10 +85,27 @@ export class StallScene {
         }
     }
 
+    // A newer machine replaces the one on show, popping in.
+    private showTool(tool: ToolId | null, animate: boolean): void {
+        if (tool === this.toolShown) return;
+        this.toolShown = tool;
+        const look = tool ? SCENE_TOOLS[tool] : undefined;
+        this.tool.active = !!look;
+        if (!look) return;
+        placeNode(this.tool, resolveRect(look.rect, this.m));
+        resizeSprite(this.tool, look.rect.w, look.rect.h);
+        setSprite(this.tool.getComponentInChildren(Sprite)!, look.sprite);
+        if (!animate) return;
+        Tween.stopAllByTarget(this.tool);
+        this.tool.setScale(0.2, 0.2, 1);
+        tween(this.tool).to(0.25, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: ONE }).start();
+    }
+
     // Switches between the stall and the later buildings (config/scene
     // STAGES); the stage's sprites must already be loaded.
-    setStage(stage: SceneStage): void {
+    setStage(stage: SceneStage, s: GameState): void {
         this.stage = stage;
+        this.showTool(sceneTool(s, stage), false);
         for (const n of this.cart) n.active = stage.cart;
         const w = stage.window;
         this.staffLayer.active = stage.cart || w !== null;

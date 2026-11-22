@@ -7,7 +7,7 @@
 // Positions are M1 design pixels, anchored to the bottom like the rest of the
 // scene (config/mainLayout), measured in docs/work-log/street-row-slices/layout.json
 // (the street-row redo of approved S3: R0-A and R1-R3).
-import { ItemId } from './items';
+import { ItemId, ToolId } from './items';
 import { LayoutRect } from './mainLayout';
 
 const B = (x: number, y: number, w: number, h: number): LayoutRect => ({ x, y, w, h, anchor: 'bottom' });
@@ -38,12 +38,6 @@ export const SCENE_LAYOUT = {
     // Their hands work in front of the tray in between.
     cartFront: [[0, 103], [196, 342]],
     cartTextureH: 342,
-    // Shown once owned, back first so the front ones overlap them.
-    tools: [
-        { id: 'mixer', sprites: ['stage-stall/tool_mixer'], rect: B(0.6339, 437.9607, 57.7321, 58.2054) },
-        { id: 'doubleOven', sprites: ['stage-stall/tool_double_oven'], rect: B(129.6241, 419.2447, 71.7518, 83.6312) },
-        { id: 'oven', sprites: ['stage-stall/oven_small'], rect: B(61, 443.4541, 65, 57.5459) },
-    ] as SceneProp[],
     staff: [
         { id: 'apprentice', sprites: ['stage-stall/staff_apprentice_1', 'stage-stall/staff_apprentice_2'], rect: B(296.991, 362.8644, 51.4628, 67.2975) },
         { id: 'master', sprites: ['stage-stall/staff_master_1', 'stage-stall/staff_master_2'], rect: B(375.1749, 362.8644, 54.102, 67.2975) },
@@ -104,15 +98,29 @@ export const QUEUE = {
     staffFrameSec: 0.45,
 };
 
-// The business moves as it grows (producer feedback 2026-11-20; approved
-// T1-T3): from the stall to a shop, a restaurant and a headquarters, each a
-// whole background in its own subpackage. Equipment, rope and queue stay where
-// they are; the building replaces the cart, and customers who have paid walk
-// in through its door. Positions from docs/work-log/street-row-slices/layout.json.
+// Equipment as drawn in the scene. One piece shows at a time: the best one
+// owned among the stage's `tools`, so a new machine replaces the old one.
+export const SCENE_TOOLS: Partial<Record<ToolId, { sprite: string; rect: LayoutRect }>> = {
+    oven: { sprite: 'stage-stall/oven_small', rect: B(84, 440.4541, 70, 61.97) },
+    doubleOven: { sprite: 'stage-stall/tool_double_oven', rect: B(82.6241, 419.2447, 71.7518, 83.6312) },
+    mixer: { sprite: 'stage-stall/tool_mixer', rect: B(78, 431.9607, 72, 72.6) },
+    // Placeholders (the row icons) until the shop art draws them.
+    tunnel: { sprite: 'icons/tunnel', rect: B(66, 428, 110, 88) },
+    line: { sprite: 'icons/line', rect: B(66, 428, 110, 88) },
+};
+
+// The business moves with its equipment (producer feedback 2026-11-22): the
+// stall with an oven, then a double oven; the mixer moves it into a shop on
+// the street (mixer, then tunnel oven, then baking line, seen inside); the
+// smart factory, the desert solar field and the orbital oven each bring their
+// own scene. A restart resets the equipment, so the stall comes back.
+// Positions from docs/work-log/street-row-slices/layout.json.
 export interface SceneStage {
     id: string;
-    // First rank (config/balance RANKS) that shows this stage.
-    fromRank: number;
+    // Owning this tool moves the business here; null for the first stage.
+    fromTool: ToolId | null;
+    // Equipment shown at this stage, worst first.
+    tools: ToolId[];
     // Subpackage holding the background, or null for the main package.
     bundle: string | null;
     background: string;
@@ -125,17 +133,20 @@ export interface SceneStage {
 }
 
 export const STAGES: readonly SceneStage[] = [
-    { id: 'stall', fromRank: 0, bundle: null, background: 'stage-stall/bg_street', cart: true, door: null, window: null },
+    { id: 'stall', fromTool: null, tools: ['oven', 'doubleOven'], bundle: null, background: 'stage-stall/bg_street', cart: true, door: null, window: null },
     {
-        id: 'shop', fromRank: 2, bundle: 'stage-shop', background: 'bg_shop', cart: false,
+        id: 'shop', fromTool: 'mixer', tools: ['mixer', 'tunnel', 'line'], bundle: 'stage-shop', background: 'bg_shop', cart: false,
         door: { x: 299.3, y: 477.6, scale: 0.68 },
         window: {
             staff: [B(332, 386.8, 40.56, 53.04), B(390, 386.8, 42.64, 53.04)],
             sill: 'shop_sill', sillRect: B(320.6667, 425.6, 126.6667, 58),
         },
     },
-    { id: 'restaurant', fromRank: 3, bundle: 'stage-shop', background: 'bg_restaurant', cart: false, door: { x: 365.3, y: 455.6, scale: 0.63 }, window: null },
-    { id: 'hq', fromRank: 4, bundle: 'stage-global', background: 'bg_hq', cart: false, door: { x: 361.3, y: 467.6, scale: 0.6 }, window: null },
+    // Placeholders (the T3 headquarters) until the factory, solar field and
+    // orbital art is approved.
+    { id: 'factory', fromTool: 'factory', tools: [], bundle: 'stage-global', background: 'bg_hq', cart: false, door: { x: 361.3, y: 467.6, scale: 0.6 }, window: null },
+    { id: 'solar', fromTool: 'solar', tools: [], bundle: 'stage-global', background: 'bg_hq', cart: false, door: { x: 361.3, y: 467.6, scale: 0.6 }, window: null },
+    { id: 'orbital', fromTool: 'orbital', tools: [], bundle: 'stage-global', background: 'bg_hq', cart: false, door: { x: 361.3, y: 467.6, scale: 0.6 }, window: null },
 ];
 
 // The scene's sprites besides the M1 ones, for preloading (config/slices).

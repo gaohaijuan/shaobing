@@ -1,8 +1,8 @@
 // What the street scene shows: how long the queue is, how fast customers are
-// served and which equipment and staff stand at the stall. The view only
+// served, which stage the business is at and which equipment and staff show. The view only
 // animates what these return.
+import { ToolId } from '../config/items';
 import { QUEUE, SCENE_LAYOUT, SceneProp, SceneStage, STAGES } from '../config/scene';
-import { rankIndex } from './rules';
 import { GameState } from './state';
 
 function decades(cps: number): number {
@@ -32,13 +32,18 @@ export function sceneProps(s: GameState, props: readonly SceneProp[]): SceneProp
     return props.filter(p => s.run.levels[p.id] > 0);
 }
 
-// The stage the business has reached; lifetime sales never go down, so a
-// restart keeps it.
+// The stage the business has reached: the last one whose tool is owned.
 export function sceneStage(s: GameState): SceneStage {
-    const rank = rankIndex(s.perm.lifetimeEarned);
     let stage = STAGES[0];
-    for (const st of STAGES) if (rank >= st.fromRank) stage = st;
+    for (const st of STAGES) if (st.fromTool && s.run.levels[st.fromTool] > 0) stage = st;
     return stage;
+}
+
+// The one piece of equipment the stage shows: the best one owned, if any.
+export function sceneTool(s: GameState, stage: SceneStage): ToolId | null {
+    let tool: ToolId | null = null;
+    for (const t of stage.tools) if (s.run.levels[t] > 0) tool = t;
+    return tool;
 }
 
 // A stage's sprite path as loaded: bundle sprites are keyed `<bundle>/<path>`.

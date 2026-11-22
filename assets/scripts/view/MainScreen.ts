@@ -416,6 +416,7 @@ export class MainScreen {
         this.game.buyLevels(target, n);
         this.fx.on('buy');
         this.scene.sync(this.game.state, true);
+        this.applyStage();
         if (target === 'oven' && before === 0) this.toast(NEWS_EVENTS.firstOven, 'now');
         if (isSkillId(target)) return n;
         if (breakthroughsCrossed(before, before + n) > 0) {
@@ -565,7 +566,6 @@ export class MainScreen {
         if (e.type === 'rankUp') {
             this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name));
             this.fx.on('rankUp');
-            this.applyStage();
         }
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit));
         else if (e.type === 'tycoon') this.showTycoon();
@@ -689,7 +689,7 @@ export class MainScreen {
         const show = () => {
             if (this.stageWanted !== stage) return;
             setSprite(this.background, stageSprite(stage, stage.background));
-            this.scene.setStage(stage);
+            this.scene.setStage(stage, this.game.state);
         };
         if (!stage.bundle) {
             show();
