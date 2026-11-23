@@ -54,6 +54,10 @@ export interface PanelCard {
     affordable: boolean;
 }
 
+// Newest first (producer feedback 2026-11-23: no scrolling down to the
+// latest machine): cards, then the next item to unlock, then what is owned
+// from the newest down. Craft keeps its own row first, then its skills from
+// the newest.
 export interface Panel {
     cards: PanelCard[];
     rows: PanelRow[];
@@ -175,7 +179,7 @@ function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
             cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed,
         });
     }
-    return { cards: cardRows(state, ctx, 'craft'), rows, locked };
+    return { cards: cardRows(state, ctx, 'craft'), rows: [rows[0], ...rows.slice(1).reverse()], locked };
 }
 
 // The cheapest cards on offer for the tab, with what each would add now.
@@ -226,7 +230,7 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
             extra, cost, affordable: affordableLevels(state, def.id, 1) > 0, maxed: false,
         });
     }
-    return { cards: cardRows(state, ctx, tab), rows, locked };
+    return { cards: cardRows(state, ctx, tab), rows: rows.reverse(), locked };
 }
 
 // Breakthroughs passed when going from one level to another, for celebration.

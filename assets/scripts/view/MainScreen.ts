@@ -1404,8 +1404,11 @@ export class MainScreen {
             onTap(buttonNode, () => this.buyCard(c.id));
             this.cardRows.push({ id: c.id, effect, button });
         });
+        // The next item to unlock sits above the newest one.
+        const lockedAt = top;
+        const first = top + (panel.locked ? 1 : 0);
         panel.rows.forEach((r, i) => {
-            const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(top + i));
+            const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(first + i));
             addSprite(node, 'ui/card_row');
             addSprite(makeNode('Icon', node, iconRect(ROW_LAYOUT.icon, iconOf(r.target))), iconOf(r.target));
             addLabel(makeNode('Name', node, ROW_LAYOUT.name), r.name, TEXT_STYLE.rowName, 'left');
@@ -1432,7 +1435,7 @@ export class MainScreen {
             this.rows.push({ target: r.target, node, level, badge, effect, cost, title, coin, button });
         });
         if (panel.locked) {
-            const node = makeNode('Row_locked', this.listContent, rowRect(top + panel.rows.length));
+            const node = makeNode('Row_locked', this.listContent, rowRect(lockedAt));
             addSprite(node, 'ui/card_row_locked');
             // The next item's own picture as a dark silhouette.
             const lockedIcon = iconOf(panel.locked.target);
@@ -1441,8 +1444,8 @@ export class MainScreen {
             addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
             addLabel(makeNode('Hint', node, ROW_LAYOUT.lockedHint), panel.locked.hint, TEXT_STYLE.rowLocked, 'left');
         }
-        // A newly revealed item appears at the bottom: scroll there.
-        this.scrollListTo(grew ? Number.POSITIVE_INFINITY : this.listOffset);
+        // A newly revealed item appears at the top: scroll there.
+        this.scrollListTo(grew ? 0 : this.listOffset);
     }
 
     private handleRect(list: Rect): Rect {

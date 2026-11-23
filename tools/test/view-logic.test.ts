@@ -85,10 +85,12 @@ describe('upgrade panels', () => {
         expect(p.locked?.hint).toBe('Appears after Countertop Oven Lv.1');
         g.state.run.levels.oven = 9;
         p = buildPanel(g.state, ctx, 'tools', g.rates(0));
-        expect(p.rows[0].now).toBe('1.8/s');
-        expect(p.rows[0].next).toBe('4');
-        expect(p.rows[0].extra).toBe('Bond: Trainee 25×2');
-        expect(p.rows.map(r => r.target)).toEqual(['oven', 'doubleOven']);
+        // Newest first.
+        expect(p.rows.map(r => r.target)).toEqual(['doubleOven', 'oven']);
+        const oven = p.rows[1];
+        expect(oven.now).toBe('1.8/s');
+        expect(oven.next).toBe('4');
+        expect(oven.extra).toBe('Bond: Trainee 25×2');
     });
 
     it('keeps every row line short enough for the efficiency column', () => {
@@ -112,13 +114,14 @@ describe('upgrade panels', () => {
 
     it('shows how the staff bonus grows', () => {
         const g = new Game({ now: 0, hourOf: () => 10 });
-        let row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
+        const trainee = () => buildPanel(g.state, ctx, 'staff', g.rates(0)).rows.find(r => r.target === 'apprentice')!;
+        let row = trainee();
         expect(row.extra).toBe('Taps→×1.5');
         g.state.run.levels.apprentice = 5;
-        row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
+        row = trainee();
         expect(row.extra).toBe('Taps ×1.5 ↑Lv.10');
         g.state.run.levels.apprentice = 9;
-        row = buildPanel(g.state, ctx, 'staff', g.rates(0)).rows[0];
+        row = trainee();
         expect(row.extra).toBe('Taps×1.5→×2');
     });
 });
