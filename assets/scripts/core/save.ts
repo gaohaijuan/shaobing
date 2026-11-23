@@ -3,6 +3,7 @@ import { ITEMS } from '../config/items';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
 import { cardDef } from '../config/upgrades';
+import { DAILY_TASKS, GEM_SHOP, LOGIN_REWARDS, TaskKind } from '../config/shop';
 import { BUFF_KINDS, GameState, newGame, SAVE_VERSION } from './state';
 
 // Serialization with defensive loading: a corrupted or partial save must
@@ -61,6 +62,10 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.perm.tycoonAt = typeof perm.tycoonAt === 'number' ? perm.tycoonAt : null;
     s.perm.lastRunEarned = num(perm.lastRunEarned, 0);
     s.perm.dronesCaught = Math.floor(num(perm.dronesCaught, 0));
+    s.perm.gems = Math.floor(num(perm.gems, 0));
+    s.perm.licences = Math.min(GEM_SHOP.licences.length, Math.floor(num(perm.licences, 0)));
+    s.perm.vip = perm.vip === true;
+    s.perm.starter = perm.starter === true;
 
     if (Array.isArray(data.buffs)) {
         s.buffs = data.buffs.filter((b: any) =>
@@ -70,6 +75,21 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.choiceInSec = num(data.choiceInSec, s.choiceInSec);
     s.blaze.readyAt = num(data.blaze?.readyAt, 0);
     s.blaze.trialReadyAt = num(data.blaze?.trialReadyAt, 0);
+    s.boostUntil = num(data.boostUntil, 0);
+    s.ads = { day: Math.floor(num(data.ads?.day, 0)), count: Math.floor(num(data.ads?.count, 0)) };
+    const d = data.daily ?? {};
+    const day = typeof d.day === 'number' && isFinite(d.day) ? Math.floor(d.day) : -1;
+    s.daily = {
+        day,
+        loginDay: typeof d.loginDay === 'number' && isFinite(d.loginDay) ? Math.floor(d.loginDay) : -1,
+        loginIndex: Math.floor(num(d.loginIndex, 0)) % LOGIN_REWARDS.length,
+        counts: { ...s.daily.counts },
+        earnTarget: num(d.earnTarget, 0),
+        claimed: strArray(d.claimed).filter((k): k is TaskKind => DAILY_TASKS.some(t => t.kind === k)),
+        weekDays: Math.floor(num(d.weekDays, 0)),
+        warps: Math.floor(num(d.warps, 0)),
+    };
+    for (const k of Object.keys(s.daily.counts) as TaskKind[]) s.daily.counts[k] = num(d.counts?.[k], 0);
     // A save from the future (clock moved back) must not create negative gaps
     // later, but it also must not grant time: clamp to now.
     s.lastActiveAt = Math.min(num(data.lastActiveAt, now), now);

@@ -54,6 +54,43 @@ export const NEWS_EVENTS = t({
     bulkOrder: (amount: string) => `Mystery bulk order: a whole truckload! +${amount}.`,
 });
 
+// Gift drone ad boxes and the business boost (monetization.md 1-2).
+export const DRONE_TEXT = t({
+    title: '礼物盒！',
+    reward: { coins: '2 小时的营业额', rush: '全部产量 ×2，10 分钟', blazeReady: '火力全开立刻冷却', gems: '5 颗钻石' } as Record<string, string>,
+    watch: '看广告领取',
+    decline: '算了',
+    consolation: '（不看也有 5 分钟营业额）',
+    got: { coins: (n: string) => `礼物盒：进账 ${n}！`, rush: '礼物盒：全部产量 ×2，持续 10 分钟！', blazeReady: '礼物盒：火力全开可以再开了！', gems: (n: number) => `礼物盒：获得 ${n} 颗钻石！`, consolation: (n: string) => `礼物盒：进账 ${n}。` },
+    noAds: '今天的广告次数用完了，明天再来。',
+}, {
+    title: 'Gift Box!',
+    reward: { coins: '+2 h of sales', rush: 'All production ×2 for 10 min', blazeReady: 'Full Blast ready now', gems: '+5 gems' } as Record<string, string>,
+    watch: 'Watch ad',
+    decline: 'No thanks',
+    consolation: '(+5 min of sales)',
+    got: { coins: (n: string) => `Gift box: +${n}!`, rush: 'Gift box: all production ×2 for 10 min!', blazeReady: 'Gift box: Full Blast is ready again!', gems: (n: number) => `Gift box: +${n} gems!`, consolation: (n: string) => `Gift box: +${n}.` },
+    noAds: 'No more ads today. Come back tomorrow.',
+});
+
+export const BOOST_TEXT = t({
+    title: '营业加速',
+    body: (left: string, max: string) => `全部产量 ×2，离线也算。\n剩余 ${left}（最多 ${max}）`,
+    watch: '看广告 +2 小时',
+    full: '营业加速已经满了。',
+    added: (left: string) => `营业加速！全部产量 ×2，剩余 ${left}`,
+    close: '关闭',
+    badge: '×2',
+}, {
+    title: 'Business Boost',
+    body: (left: string, max: string) => `All production ×2, even while away.\n${left} left (up to ${max})`,
+    watch: 'Watch ad +2 h',
+    full: 'The boost is full.',
+    added: (left: string) => `Business boost! All production ×2, ${left} left`,
+    close: 'Close',
+    badge: '×2',
+});
+
 // 火力全开 button and its dialog.
 export const BLAZE_TEXT = t({
     name: '火力全开',

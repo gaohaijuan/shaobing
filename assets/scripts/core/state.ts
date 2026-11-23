@@ -2,6 +2,7 @@ import { CHOICE } from '../config/balance';
 import { SKILLS, SkillId } from '../config/craft';
 import { ITEMS, ItemId } from '../config/items';
 import { RouteId } from '../config/routes';
+import { TaskKind } from '../config/shop';
 
 // Save structure. Field names are persisted: never rename them, only add
 // fields and bump SAVE_VERSION with a migration in save.ts.
@@ -42,14 +43,42 @@ export interface PermanentState {
     lastRunEarned: number;
     // Gift drones caught, ever, for the drone cards and achievements.
     dronesCaught: number;
+    // Premium currency (monetization.md 3).
+    gems: number;
+    // Business licences bought with gems (config/shop), kept across restarts.
+    licences: number;
+    // Store purchases.
+    vip: boolean;
+    starter: boolean;
 }
 
-export type BuffKind = 'frenzy' | 'livestream' | 'shoot' | 'staffCut' | 'blaze';
-export const BUFF_KINDS: readonly BuffKind[] = ['frenzy', 'livestream', 'shoot', 'staffCut', 'blaze'];
+// The day's login reward and tasks (config/shop). `day` is the local day the
+// counts belong to.
+export interface DailyState {
+    day: number;
+    // Last local day the login reward was claimed, and the next calendar slot.
+    loginDay: number;
+    loginIndex: number;
+    counts: Record<TaskKind, number>;
+    // The earning task's target, fixed when the day starts.
+    earnTarget: number;
+    claimed: TaskKind[];
+    // Days that counted toward the weekly chest.
+    weekDays: number;
+    warps: number;
+}
+
+export function emptyCounts(): Record<TaskKind, number> {
+    return { taps: 0, levels: 0, drones: 0, cards: 0, earned: 0 };
+}
+
+export type BuffKind = 'frenzy' | 'livestream' | 'shoot' | 'staffCut' | 'blaze' | 'adRush';
+export const BUFF_KINDS: readonly BuffKind[] = ['frenzy', 'livestream', 'shoot', 'staffCut', 'blaze', 'adRush'];
 
 // frenzy: all production x mult. livestream: taps x mult. shoot: an
 // influencer filming (no effect until it ends). staffCut: staff output x mult.
-// blaze: 火力全开, `mult` automatic taps per second.
+// blaze: 火力全开, `mult` automatic taps per second. adRush: an ad box's
+// all-production boost, on top of a frenzy.
 export interface Buff {
     kind: BuffKind;
     mult: number;
@@ -73,6 +102,11 @@ export interface GameState {
     blaze: { readyAt: number; trialReadyAt: number };
     // Time production was last credited, online or offline.
     lastActiveAt: number;
+    // Business boost runs until this time (0 = none).
+    boostUntil: number;
+    // Rewarded ads watched on `day` (days since the epoch, UTC).
+    ads: { day: number; count: number };
+    daily: DailyState;
 }
 
 export function emptyLevels(): Record<ItemId, number> {
@@ -105,6 +139,10 @@ export function newPermanent(): PermanentState {
         tycoonAt: null,
         lastRunEarned: 0,
         dronesCaught: 0,
+        gems: 0,
+        licences: 0,
+        vip: false,
+        starter: false,
     };
 }
 
@@ -118,5 +156,8 @@ export function newGame(now: number, firstGoldenAt: number): GameState {
         choiceInSec: CHOICE.firstSec,
         blaze: { readyAt: 0, trialReadyAt: 0 },
         lastActiveAt: now,
+        boostUntil: 0,
+        ads: { day: 0, count: 0 },
+        daily: { day: -1, loginDay: -1, loginIndex: 0, counts: emptyCounts(), earnTarget: 0, claimed: [], weekDays: 0, warps: 0 },
     };
 }

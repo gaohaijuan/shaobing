@@ -72,7 +72,7 @@ export function analyse(minutes: number): { reveals: Reveal[]; game: Game } {
         const now = t0 + sec * 1000;
         g.tick(now);
         (g as unknown as { earn(n: number): void }).earn(tapIncomePerSec(g.state, g.rates(now), TAPS_PER_SEC));
-        if (g.goldenVisible() !== null && rng.next() < 0.25) g.clickGolden(now);
+        if (g.goldenVisible() !== null && rng.next() < 0.25 && g.clickGolden(now)?.kind === 'adBox') g.claimAdBox(now, false);
         g.drainEvents();
         const inc = income(g, now);
         const opts = options(g, now);

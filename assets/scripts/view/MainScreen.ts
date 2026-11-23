@@ -1,16 +1,17 @@
 import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
-import { ADS } from '../config/ads';
+import { ADS, BOOST } from '../config/ads';
+import { DRONE_FX } from '../config/drone';
 import { ACHIEVEMENT_LIST_LAYOUT, ACHIEVEMENT_LIST_STYLE, ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
 import { POPUP_FX, POPUP_STYLE } from '../config/popups';
 import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
 import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_LAYOUT, COLLECTION_STYLE, COLLECTION_TEXT, LOCK_ICON, SHAOBING_KINDS } from '../config/collection';
 import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
-import { DIALOG_FRAME, GOLDEN_FX, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
+import { DIALOG_FRAME, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
 import { BACKGROUND, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import {
-    ACHIEVEMENT_TEXT, BLAZE_TEXT, CHOICE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
+    ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DRONE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
 } from '../config/news';
 import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES } from '../config/popupPages';
@@ -19,8 +20,8 @@ import { CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON } from '../confi
 import { achievementList } from '../core/achievements';
 import { reviewStars } from '../core/cards';
 import { collectionCards, kindById } from '../core/collection';
-import { formatClock, formatDuration, formatNumber } from '../core/format';
-import { ChoiceId, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
+import { formatClock, formatDuration, formatHms, formatNumber } from '../core/format';
+import { AdReward, ChoiceId, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { currentGoal } from '../core/goal';
 import { sceneStage, stageSprite } from '../core/scene';
 import { resolveRect, ScreenMetrics } from '../core/layout';
@@ -123,10 +124,11 @@ export class MainScreen {
     private heritage!: HeritagePanel;
     private repeatTarget: Target | null = null;
     private repeatAt = 0;
+    // The gift drone (approved D1) with the box it carries.
     private golden!: Node;
-    private goldenHalo!: Node;
     private goldenBody!: Node;
-    private goldenSparks: Node[] = [];
+    private goldenBox!: Node;
+    private boostLabel!: Label;
     private sparks: Node[] = [];
     private floatLayer!: Node;
     private floats: Node[] = [];
@@ -210,6 +212,11 @@ export class MainScreen {
         addSprite(badge, 'ui/badge_rank');
         // The title badge opens the collection, which leads on to the achievements.
         onTap(badge, () => this.openCollection());
+        const boost = makeNode('BoostButton', this.root, this.at(L.boostButton));
+        addSprite(boost, 'ui/badge_breakthrough');
+        addLabel(makeNode('Text', boost, { x: 0, y: 0, w: L.boostButton.w, h: L.boostButton.h }), BOOST_TEXT.badge, TEXT_STYLE.badge);
+        onTap(boost, () => this.showBoost());
+        this.boostLabel = addLabel(makeNode('BoostLeft', this.root, this.at(L.boostLabel)), '', TEXT_STYLE.blaze);
         const settings = makeNode('SettingsButton', this.root, this.at(L.settingsButton));
         addSprite(settings, 'craft/button_settings');
         onTap(settings, () => {
@@ -280,20 +287,16 @@ export class MainScreen {
         this.dialogs = new Dialogs(this.root, this.m, id => this.fx.on(id));
     }
 
-    // Golden shaobing (J2): the body over a halo that spins and breathes.
+    // Gift drone (D1): the airframe, the box hanging from its straps.
     private buildGolden(): void {
-        const G = GOLDEN_FX;
-        this.golden = makeNode('Golden', this.root, { x: 0, y: 0, w: G.halo, h: G.halo });
-        this.goldenHalo = makeNode('Halo', this.golden, { x: 0, y: 0, w: G.halo, h: G.halo });
-        addSprite(this.goldenHalo, 'fx/golden_halo');
-        this.goldenBody = makeNode('Body', this.golden, { x: (G.halo - G.body.w) / 2, y: (G.halo - G.body.h) / 2, w: G.body.w, h: G.body.h });
-        addSprite(this.goldenBody, 'fx/golden');
-        this.goldenSparks = G.sparks.map((r, i) => {
-            const n = makeNode(`Spark${i}`, this.golden, r);
-            addSprite(n, 'fx/spark');
-            n.addComponent(UIOpacity).opacity = 0;
-            return n;
-        });
+        const D = DRONE_FX;
+        const w = D.airframe.w * D.scale;
+        const h = (D.boxTop.y + D.box.ad.h) * D.scale;
+        this.golden = makeNode('Drone', this.root, { x: 0, y: 0, w, h });
+        this.goldenBody = makeNode('Body', this.golden, { x: 0, y: 0, w, h });
+        addSprite(makeNode('Airframe', this.goldenBody, { x: 0, y: 0, w, h: D.airframe.h * D.scale }), 'fx/drone');
+        this.goldenBox = makeNode('Box', this.goldenBody, { x: 0, y: 0, w: 1, h: 1 });
+        addSprite(this.goldenBox, 'fx/box_plain');
         this.golden.active = false;
         onTap(this.golden, () => this.onGoldenTap());
     }
@@ -489,17 +492,97 @@ export class MainScreen {
 
     private onGoldenTap(): void {
         const out = this.game.clickGolden(Platform.now());
+        this.burstBox();
         this.hideGolden();
-        if (out) {
-            this.toast(this.goldenText(out), 'now');
-            this.fx.on('goldenClick');
-        }
+        if (!out) return;
+        this.fx.on('goldenClick');
+        if (out.kind === 'adBox') this.showAdBox(out.reward);
+        else this.toast(this.goldenText(out), 'now');
     }
 
-    private goldenText(out: GoldenOutcome): string {
+    private goldenText(out: Exclude<GoldenOutcome, { kind: 'adBox' }>): string {
         if (out.kind === 'frenzy') return NEWS_EVENTS.frenzy;
         if (out.kind === 'livestream') return NEWS_EVENTS.livestream;
         return NEWS_EVENTS.bulkOrder(formatNumber(out.coins));
+    }
+
+    // The opened box bursting where the drone was.
+    private burstBox(): void {
+        const D = DRONE_FX.open;
+        const at = this.golden.position;
+        const n = makeNode('BoxOpen', this.root, { x: 0, y: 0, w: D.w * DRONE_FX.scale, h: D.h * DRONE_FX.scale });
+        addSprite(n, 'fx/box_open');
+        n.setPosition(at.x, at.y);
+        n.setScale(0.4, 0.4, 1);
+        const fade = n.addComponent(UIOpacity);
+        tween(n).to(D.sec * 0.4, { scale: ONE }).start();
+        tween(fade).delay(D.sec * 0.5).to(D.sec * 0.5, { opacity: 0 }).call(() => n.destroy()).start();
+    }
+
+    // Counts toward the daily ad cap; `then` hears whether it was watched.
+    private watchAd(then: (ok: boolean) => void): void {
+        if (this.game.adsLeft(Platform.now()) <= 0) {
+            this.toast(DRONE_TEXT.noAds, 'now');
+            then(false);
+            return;
+        }
+        Platform.showRewardedAd().then(ok => {
+            if (ok) this.game.recordAd(Platform.now());
+            then(ok);
+            this.save();
+        });
+    }
+
+    // An ad box's offer, on the P1 card until the A1 art is sliced.
+    private showAdBox(reward: AdReward): void {
+        const T = DRONE_TEXT;
+        const claim = (watched: boolean) => {
+            const out = this.game.claimAdBox(Platform.now(), watched);
+            if (!out) return;
+            this.fx.on('buy');
+            if (out.kind === 'coins') this.toast(T.got.coins(formatNumber(out.coins)), 'now');
+            else if (out.kind === 'rush') this.toast(T.got.rush, 'now');
+            else if (out.kind === 'blazeReady') this.toast(T.got.blazeReady, 'now');
+            else if (out.kind === 'gems') this.toast(T.got.gems(out.amount), 'now');
+            else this.toast(T.got.consolation(formatNumber(out.coins)), 'now');
+        };
+        const watch = () => this.watchAd(ok => claim(ok));
+        const ad = Platform.rewardedAdAvailable();
+        if (!this.popupsReady) {
+            const buttons = [{ text: T.decline, primary: !ad, onTap: () => claim(false) }];
+            if (ad) buttons.push({ text: T.watch, primary: true, onTap: watch });
+            this.dialogs.show({ title: T.title, body: `${T.reward[reward]}\n${T.consolation}`, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
+            return;
+        }
+        const button = POPUP_PAGES.welcome.find(e => e.id === 'button_welcome_collect')!.rect;
+        const centre = { x: 360 - (button.x + button.w / 2), y: 0 };
+        this.dialogs.show({
+            elements: POPUP_PAGES.welcome,
+            texts: { title: T.title, offlineDuration: T.reward[reward], offlineSales: T.consolation, collect: T.decline, adCopy: T.watch },
+            hide: ad ? [] : ['button_welcome_ad', 'icon_ad', 'adCopy'],
+            shift: ad ? {} : { button_welcome_collect: centre, collect: centre },
+            taps: { button_welcome_collect: () => claim(false), button_welcome_ad: watch },
+        });
+    }
+
+    // Business boost: each ad adds time, up to the cap (placeholder dialog
+    // until the B1 art is sliced).
+    private showBoost(): void {
+        const T = BOOST_TEXT;
+        const now = Platform.now();
+        const body = T.body(formatHms(this.game.boostLeftSec(now)), formatHms(BOOST.maxSec));
+        const add = () => {
+            if (this.game.boostLeftSec(Platform.now()) + BOOST.perAdSec > BOOST.maxSec) {
+                this.toast(T.full, 'now');
+                return;
+            }
+            this.watchAd(ok => {
+                if (ok && this.game.addBoost(Platform.now())) this.toast(T.added(formatHms(this.game.boostLeftSec(Platform.now()))), 'now');
+            });
+        };
+        const buttons = [{ text: T.close }];
+        if (Platform.rewardedAdAvailable()) buttons.push({ text: T.watch, primary: true, onTap: add } as never);
+        this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
     }
 
     // ---- Per frame ----
@@ -538,9 +621,8 @@ export class MainScreen {
     }
 
     private watchOfflineAd(): void {
-        Platform.showRewardedAd().then(ok => {
+        this.watchAd(ok => {
             if (ok) this.toast(OFFLINE_TEXT.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
-            this.save();
         });
     }
 
@@ -596,7 +678,7 @@ export class MainScreen {
             this.fx.on('achievement');
         }
         else if (e.type === 'goldenSpawn') {
-            this.spawnGolden();
+            this.spawnGolden(e.box, e.until);
             this.fx.on('goldenSpawn');
         }
         else if (e.type === 'goldenMissed') this.hideGolden();
@@ -930,53 +1012,42 @@ export class MainScreen {
         }
     }
 
-    private spawnGolden(): void {
-        // Somewhere over the street (J2), clear of the big shaobing; the HUD
-        // is drawn over the halo's top if it reaches that high.
-        const G = GOLDEN_FX;
-        const top = resolveRect(SCENE_LAYOUT.stallCart, this.m).y + G.body.h / 2;
-        const bottom = resolveRect(MAIN_LAYOUT.shaobing, this.m).y - G.body.h / 2;
-        const minX = G.sideMargin + G.halo / 2;
-        const cx = minX + Math.random() * (G.maxCentreX - minX);
-        const cy = top + Math.random() * Math.max(0, bottom - top);
-        placeNode(this.golden, { x: cx - G.halo / 2, y: cy - G.halo / 2, w: G.halo, h: G.halo });
+    // Flies across the street from one side to the other while catchable.
+    private spawnGolden(box: DroneBox, until: number): void {
+        const D = DRONE_FX;
+        const size = D.box[box];
+        const bw = size.w * D.scale;
+        const bh = size.h * D.scale;
+        placeNode(this.goldenBox, { x: D.boxTop.x * D.scale - bw / 2, y: D.boxTop.y * D.scale, w: bw, h: bh });
+        resizeSprite(this.goldenBox, bw, bh);
+        setSprite(this.goldenBox.getComponentInChildren(Sprite)!, box === 'ad' ? 'fx/box_ad' : 'fx/box_plain');
+        const w = D.airframe.w * D.scale;
+        const h = (D.boxTop.y + D.box.ad.h) * D.scale;
+        const top = resolveRect({ x: 0, y: D.topY, w: 1, h: 1, anchor: 'top' }, this.m).y;
+        const bottom = resolveRect(SCENE_LAYOUT.stallCart, this.m).y - D.aboveCart - h;
+        const y = top + Math.random() * Math.max(0, bottom - top);
+        const fromLeft = Math.random() < 0.5;
+        const start = fromLeft ? -w : 720;
+        const end = fromLeft ? 720 : -w;
+        placeNode(this.golden, { x: start, y, w, h });
+        this.golden.setScale(fromLeft ? 1 : -1, 1, 1);
         this.golden.active = true;
-        this.golden.setScale(0, 0, 1);
-        tween(this.golden).to(0.3, { scale: new Vec3(1.15, 1.15, 1) }).to(0.15, { scale: ONE }).start();
-
-        const halo = this.goldenHalo;
-        halo.angle = 0;
-        halo.setScale(G.haloPulseMin, G.haloPulseMin, 1);
-        tween(halo).by(G.haloSpinSec, { angle: -360 }).repeatForever().start();
-        tween(halo)
-            .to(G.haloPulseSec, { scale: new Vec3(G.haloPulseMax, G.haloPulseMax, 1) }, { easing: 'sineInOut' })
-            .to(G.haloPulseSec, { scale: new Vec3(G.haloPulseMin, G.haloPulseMin, 1) }, { easing: 'sineInOut' })
+        const to = this.golden.position.clone();
+        to.x += end - start;
+        const sec = Math.max(1, (until - Platform.now()) / 1000);
+        tween(this.golden).to(sec, { position: to }).start();
+        tween(this.goldenBody)
+            .by(D.bobSec, { position: new Vec3(0, D.bobPx, 0) }, { easing: 'sineInOut' })
+            .by(D.bobSec, { position: new Vec3(0, -D.bobPx, 0) }, { easing: 'sineInOut' })
             .union().repeatForever().start();
-        const body = this.goldenBody;
-        placeNode(body, { x: (G.halo - G.body.w) / 2, y: (G.halo - G.body.h) / 2, w: G.body.w, h: G.body.h });
-        tween(body)
-            .by(G.bobSec, { position: new Vec3(0, G.bobPx, 0) }, { easing: 'sineInOut' })
-            .by(G.bobSec, { position: new Vec3(0, -G.bobPx, 0) }, { easing: 'sineInOut' })
-            .union().repeatForever().start();
-        this.goldenSparks.forEach((n, i) => {
-            const op = n.getComponent(UIOpacity)!;
-            op.opacity = 0;
-            const cycle = 2 * (G.sparkSec + G.sparkGapSec);
-            tween(op).delay(i * (G.sparkSec + G.sparkGapSec))
-                .call(() => tween(op)
-                    .to(G.sparkSec / 2, { opacity: 255 }).to(G.sparkSec / 2, { opacity: 0 }).delay(cycle - G.sparkSec)
-                    .union().repeatForever().start())
-                .start();
-        });
         this.toast(NEWS_EVENTS.goldenSpawn);
     }
 
     private hideGolden(): void {
         this.golden.active = false;
         Tween.stopAllByTarget(this.golden);
-        Tween.stopAllByTarget(this.goldenHalo);
         Tween.stopAllByTarget(this.goldenBody);
-        for (const n of this.goldenSparks) Tween.stopAllByTarget(n.getComponent(UIOpacity)!);
+        this.goldenBody.setPosition(0, 0);
     }
 
     private refresh(now: number): void {
@@ -987,6 +1058,8 @@ export class MainScreen {
         const perSec = formatNumber(rates.cps + rates.click * tapTraits(s).autoTapsPerSec);
         this.rateLabel.string = t(`每秒 ${perSec}`, `${perSec}/sec`);
         this.rankLabel.string = RANKS[rankIndex(s.perm.lifetimeEarned)].name;
+        const boostLeft = this.game.boostLeftSec(now);
+        this.boostLabel.string = boostLeft > 0 ? formatHms(boostLeft) : '';
         this.scene.update(this.frameDt, s, now, rates.cps);
         if (rates.rush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
         this.wasMorning = rates.rush;

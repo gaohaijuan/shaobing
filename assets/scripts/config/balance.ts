@@ -66,12 +66,12 @@ export const RANKS: readonly { name: string; at: number }[] = [
     { name: t('街区披萨王', 'Local Pizza King'), at: 5e3 },
     { name: t('主街大老板', 'Main Street Boss'), at: 5e5 },
     { name: t('城市人气王', 'City Favorite'), at: 3e9 },
-    { name: t('连锁餐饮大亨', 'Chain Mogul'), at: 5e12 },
-    { name: t('全国品牌', 'National Brand'), at: 5e19 },
-    { name: t('全球食品巨头', 'Global Food Giant'), at: 5e28 },
-    { name: t('世界首富', "World's Richest"), at: 1.5e31 },
+    { name: t('连锁餐饮大亨', 'Chain Mogul'), at: 2e12 },
+    { name: t('全国品牌', 'National Brand'), at: 3e16 },
+    { name: t('全球食品巨头', 'Global Food Giant'), at: 1e27 },
+    { name: t('世界首富', "World's Richest"), at: 4e30 },
 ];
-export const TYCOON_AT = 1.5e31;
+export const TYCOON_AT = 4e30;
 
 // Reaching world-richest: a permanent production bonus players can feel.
 export const TYCOON_REWARD = { globalMult: 1.5 };

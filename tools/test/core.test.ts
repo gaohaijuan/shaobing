@@ -239,8 +239,9 @@ describe('golden shaobing', () => {
     });
 
     it('frenzy multiplies production and combines with livestream', () => {
-        // Roll 0 -> frenzy, then 0.5 -> livestream (45..60 of 100).
-        const g = game({ rng: fixedRng([0, 0, 0, 0.5]) });
+        // Each drone: plain box (0.9), its next time (0), then the effect roll:
+        // 0 -> frenzy, then 0.5 -> livestream (45..60 of 100).
+        const g = game({ rng: fixedRng([0.9, 0, 0, 0.9, 0, 0.5]) });
         g.state.run.levels.oven = 10;
         const spawnAt = T0 + GOLDEN.firstSpawnSec * 1000;
         g.state.lastActiveAt = spawnAt;
@@ -257,7 +258,7 @@ describe('golden shaobing', () => {
     });
 
     it('bulk order pays in proportion to the business', () => {
-        const g = game({ rng: fixedRng([0, 0.99]) });
+        const g = game({ rng: fixedRng([0.9, 0, 0.99]) });
         g.state.run.coins = 1e6;
         g.state.run.levels.master = 100;
         g.state.goldenNextAt = T0;

@@ -6,6 +6,8 @@ import { STAFF } from '../config/items';
 import { perkDef } from '../config/perks';
 import { RouteId } from '../config/routes';
 import { cardDef } from '../config/upgrades';
+import { AD_BOX, ADS, BOOST } from '../config/ads';
+import { DAILY_TASKS, DailyReward, EARN_TASK_MIN, GEM_SHOP, LOGIN_REWARDS, PRODUCTS, TaskKind, WEEKLY } from '../config/shop';
 import { cardOwned, cardUnlocked } from './cards';
 import { newlyReached } from './achievements';
 import { kindUnlocked } from './collection';
@@ -14,7 +16,7 @@ import {
     blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
     offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, Target,
 } from './rules';
-import { Buff, GameState, newGame, newRun } from './state';
+import { Buff, emptyCounts, GameState, newGame, newRun } from './state';
 
 export interface Rng {
     next(): number;
@@ -27,7 +29,7 @@ export type GameEvent =
     | { type: 'newUnit'; unit: string }
     | { type: 'tycoon' }
     | { type: 'collected'; kind: string }
-    | { type: 'goldenSpawn'; until: number }
+    | { type: 'goldenSpawn'; until: number; box: DroneBox }
     | { type: 'goldenMissed' }
     | { type: 'buffEnded'; buff: Buff }
     | { type: 'achievement'; id: string }
@@ -48,7 +50,18 @@ export type ChoiceOutcome =
 export type GoldenOutcome =
     | { kind: 'frenzy'; mult: number; seconds: number }
     | { kind: 'livestream'; mult: number; seconds: number }
-    | { kind: 'bulkOrder'; coins: number };
+    | { kind: 'bulkOrder'; coins: number }
+    // An ad box: the reward waits for claimAdBox.
+    | { kind: 'adBox'; reward: AdReward };
+
+export type DroneBox = 'plain' | 'ad';
+export type AdReward = (typeof AD_BOX.rewards)[number]['kind'];
+export type AdBoxOutcome =
+    | { kind: 'coins'; coins: number }
+    | { kind: 'rush'; mult: number; seconds: number }
+    | { kind: 'blazeReady' }
+    | { kind: 'gems'; amount: number }
+    | { kind: 'consolation'; coins: number };
 
 export interface TapResult {
     gain: number;
@@ -77,6 +90,14 @@ export interface BlazeStatus {
     trialCooldownSec: number;
 }
 
+export interface DailyTask {
+    kind: TaskKind;
+    target: number;
+    progress: number;
+    gems: number;
+    claimed: boolean;
+}
+
 export interface OfflineReport {
     seconds: number;
     coins: number;
@@ -91,12 +112,15 @@ export class Game {
     readonly state: GameState;
     private readonly rng: Rng;
     private readonly hourOf: (now: number) => number;
+    private readonly dayOf: (now: number) => number;
     private events: GameEvent[] = [];
 
     // Transient: not saved.
     private combo = 0;
     private lastTapAt = -Infinity;
     private goldenVisibleUntil: number | null = null;
+    private goldenBox: DroneBox = 'plain';
+    private pendingAdBox: AdReward | null = null;
     private offlineBonusAvailable = 0;
     private achievementsAt = 0;
     private pendingChoice: ChoiceId | null = null;
@@ -104,13 +128,19 @@ export class Game {
     private holdCarry = 0;
     private blazeCarry = 0;
 
-    constructor(opts: { state?: GameState; now: number; rng?: Rng; hourOf?: (now: number) => number }) {
+    constructor(opts: { state?: GameState; now: number; rng?: Rng; hourOf?: (now: number) => number; dayOf?: (now: number) => number }) {
         this.rng = opts.rng ?? mathRng;
         this.hourOf = opts.hourOf ?? (t => {
             const d = new Date(t);
             return d.getHours() + d.getMinutes() / 60;
         });
+        // Local calendar day, for the login reward and daily tasks.
+        this.dayOf = opts.dayOf ?? (t => {
+            const d = new Date(t);
+            return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+        });
         this.state = opts.state ?? newGame(opts.now, opts.now + GOLDEN.firstSpawnSec * 1000);
+        this.rollDay(opts.now);
     }
 
     drainEvents(): GameEvent[] {
@@ -131,6 +161,7 @@ export class Game {
         const unitBefore = unitOf(perm.lifetimeEarned);
         this.state.run.coins += amount;
         this.state.run.earned += amount;
+        this.state.daily.counts.earned += amount;
         perm.lifetimeEarned += amount;
         const rankAfter = rankIndex(perm.lifetimeEarned);
         if (rankAfter > rankBefore) this.events.push({ type: 'rankUp', rank: rankAfter });
@@ -168,6 +199,7 @@ export class Game {
             this.earn((r.cps + r.click * autoTaps) * dt / 1000);
         }
         this.state.lastActiveAt = now;
+        this.rollDay(now);
         this.tickBlaze(now, dt / 1000);
 
         const kept: Buff[] = [];
@@ -191,7 +223,8 @@ export class Game {
         }
         if (this.goldenVisibleUntil === null && now >= this.state.goldenNextAt) {
             this.goldenVisibleUntil = now + GOLDEN.visibleSec * goldenVisibleMult(this.state) * 1000;
-            this.events.push({ type: 'goldenSpawn', until: this.goldenVisibleUntil });
+            this.goldenBox = this.rng.next() < AD_BOX.share ? 'ad' : 'plain';
+            this.events.push({ type: 'goldenSpawn', until: this.goldenVisibleUntil, box: this.goldenBox });
         }
     }
 
@@ -336,6 +369,7 @@ export class Game {
         this.state.run.clicks++;
         this.state.perm.lifetimeClicks++;
         this.state.run.handmade += gain;
+        this.state.daily.counts.taps++;
         this.earn(gain);
         return { gain, double, crit, combo: 0, burst: 0, calledGolden };
     }
@@ -393,6 +427,7 @@ export class Game {
         if (target === 'tap') this.state.run.tapLevel += qty;
         else if (isSkillId(target)) this.state.run.skills[target] += qty;
         else this.state.run.levels[target] += qty;
+        this.state.daily.counts.levels += qty;
         return true;
     }
 
@@ -403,6 +438,7 @@ export class Game {
         if (def.price > this.state.run.coins) return false;
         this.state.run.coins -= def.price;
         this.state.run.cards.push(id);
+        this.state.daily.counts.cards++;
         return true;
     }
 
@@ -427,6 +463,11 @@ export class Game {
         this.goldenVisibleUntil = null;
         this.scheduleGolden(now);
         this.state.perm.dronesCaught++;
+        this.state.daily.counts.drones++;
+        if (this.goldenBox === 'ad') {
+            this.pendingAdBox = this.rollAdReward();
+            return { kind: 'adBox', reward: this.pendingAdBox };
+        }
 
         const fx = GOLDEN.effects;
         const total = fx.frenzy.weight + fx.livestream.weight + fx.bulkOrder.weight;
@@ -448,6 +489,214 @@ export class Game {
         return { kind: 'bulkOrder', coins };
     }
 
+    private rollAdReward(): AdReward {
+        const learned = this.state.run.skills.blaze > 0;
+        const options = AD_BOX.rewards.filter(r => r.kind !== 'blazeReady' || learned);
+        let roll = this.rng.next() * options.reduce((a, r) => a + r.weight, 0);
+        for (const r of options) if ((roll -= r.weight) < 0) return r.kind;
+        return options[options.length - 1].kind;
+    }
+
+    get adBoxPending(): AdReward | null {
+        return this.pendingAdBox;
+    }
+
+    // The ad box's reward after a watched ad, or the consolation without one.
+    claimAdBox(now: number, watched: boolean): AdBoxOutcome | null {
+        const reward = this.pendingAdBox;
+        if (reward === null) return null;
+        this.pendingAdBox = null;
+        const cps = this.rates(now).baseCps;
+        if (!watched) {
+            const coins = cps * AD_BOX.consolationCpsSec;
+            this.earn(coins);
+            return { kind: 'consolation', coins };
+        }
+        const r = AD_BOX.rewards.find(x => x.kind === reward)!;
+        switch (r.kind) {
+            case 'coins': {
+                const coins = cps * r.cpsSec;
+                this.earn(coins);
+                return { kind: 'coins', coins };
+            }
+            case 'rush':
+                this.addBuff({ kind: 'adRush', mult: r.mult, endsAt: now + r.durationSec * 1000 });
+                return { kind: 'rush', mult: r.mult, seconds: r.durationSec };
+            case 'blazeReady':
+                this.state.blaze.readyAt = Math.min(this.state.blaze.readyAt, now);
+                return { kind: 'blazeReady' };
+            case 'gems':
+                this.state.perm.gems += r.amount;
+                return { kind: 'gems', amount: r.amount };
+        }
+    }
+
+    // ---- Rewarded ads and the business boost ----
+
+    private adDay(now: number): number {
+        return Math.floor(now / 86_400_000);
+    }
+
+    adsLeft(now: number): number {
+        // No-ads VIP: rewards come without ads and without a cap.
+        if (this.state.perm.vip) return Infinity;
+        const a = this.state.ads;
+        return ADS.dailyCap - (a.day === this.adDay(now) ? a.count : 0);
+    }
+
+    // Counts a watched ad toward the daily cap.
+    recordAd(now: number): void {
+        const day = this.adDay(now);
+        if (this.state.ads.day !== day) this.state.ads = { day, count: 0 };
+        this.state.ads.count++;
+    }
+
+    boostLeftSec(now: number): number {
+        return Math.max(0, (this.state.boostUntil - now) / 1000);
+    }
+
+    // Adds one ad's worth of business boost; false when already full.
+    addBoost(now: number): boolean {
+        const left = this.boostLeftSec(now);
+        if (left + BOOST.perAdSec > BOOST.maxSec + 1e-6) return false;
+        this.state.boostUntil = now + (left + BOOST.perAdSec) * 1000;
+        return true;
+    }
+
+    // ---- Daily login and tasks (config/shop) ----
+
+    // Starts a new day's counts once the local day changes.
+    private rollDay(now: number): void {
+        const day = this.dayOf(now);
+        const d = this.state.daily;
+        if (d.day === day) return;
+        d.day = day;
+        d.counts = emptyCounts();
+        d.claimed = [];
+        d.warps = 0;
+        d.earnTarget = Math.max(EARN_TASK_MIN, this.rates(now).baseCps * DAILY_TASKS.find(t => t.kind === 'earned')!.target);
+    }
+
+    loginAvailable(now: number): boolean {
+        return this.state.daily.loginDay !== this.dayOf(now);
+    }
+
+    // The next login reward, and its calendar slot (0-6).
+    loginReward(): { index: number; reward: DailyReward } {
+        const index = this.state.daily.loginIndex;
+        return { index, reward: LOGIN_REWARDS[index] };
+    }
+
+    claimLogin(now: number): { gems: number; coins: number } | null {
+        if (!this.loginAvailable(now)) return null;
+        const d = this.state.daily;
+        const r = LOGIN_REWARDS[d.loginIndex];
+        const out = this.grant(now, r);
+        d.loginDay = this.dayOf(now);
+        d.loginIndex = (d.loginIndex + 1) % LOGIN_REWARDS.length;
+        return out;
+    }
+
+    private grant(now: number, r: DailyReward): { gems: number; coins: number } {
+        const gems = r.gems ?? 0;
+        const coins = (r.cpsSec ?? 0) * this.rates(now).baseCps;
+        this.state.perm.gems += gems;
+        this.earn(coins);
+        return { gems, coins };
+    }
+
+    dailyTasks(now: number): DailyTask[] {
+        this.rollDay(now);
+        const d = this.state.daily;
+        return DAILY_TASKS.map(t => ({
+            kind: t.kind,
+            target: t.kind === 'earned' ? d.earnTarget : t.target,
+            progress: d.counts[t.kind],
+            gems: t.gems,
+            claimed: d.claimed.includes(t.kind),
+        }));
+    }
+
+    claimTask(now: number, kind: TaskKind): number {
+        const task = this.dailyTasks(now).find(t => t.kind === kind);
+        if (!task || task.claimed || task.progress < task.target) return 0;
+        const d = this.state.daily;
+        d.claimed.push(kind);
+        this.state.perm.gems += task.gems;
+        if (d.claimed.length === WEEKLY.tasksPerDay) d.weekDays++;
+        return task.gems;
+    }
+
+    weeklyReady(): boolean {
+        return this.state.daily.weekDays >= WEEKLY.days;
+    }
+
+    claimWeekly(): number {
+        if (!this.weeklyReady()) return 0;
+        this.state.daily.weekDays -= WEEKLY.days;
+        this.state.perm.gems += WEEKLY.gems;
+        return WEEKLY.gems;
+    }
+
+    // ---- Gem shop and store purchases (config/shop) ----
+
+    warpsLeft(now: number): number {
+        this.rollDay(now);
+        return GEM_SHOP.warpsPerDay - this.state.daily.warps;
+    }
+
+    private spendGems(gems: number): boolean {
+        if (gems > this.state.perm.gems) return false;
+        this.state.perm.gems -= gems;
+        return true;
+    }
+
+    // Instant production; returns the coins, or 0 when not allowed.
+    buyWarp(now: number, id: string): number {
+        const w = GEM_SHOP.warps.find(x => x.id === id);
+        if (!w || this.warpsLeft(now) <= 0 || !this.spendGems(w.gems)) return 0;
+        this.state.daily.warps++;
+        const coins = this.rates(now).baseCps * w.seconds;
+        this.earn(coins);
+        return coins;
+    }
+
+    refillBlaze(now: number): boolean {
+        if (this.state.run.skills.blaze < 1 || this.blazeStatus(now).cooldownSec <= 0) return false;
+        if (!this.spendGems(GEM_SHOP.blazeRefillGems)) return false;
+        this.state.blaze.readyAt = now;
+        return true;
+    }
+
+    buyLicence(): boolean {
+        const next = GEM_SHOP.licences[this.state.perm.licences];
+        if (!next || !this.spendGems(next.gems)) return false;
+        this.state.perm.licences++;
+        return true;
+    }
+
+    // Grants a completed store purchase.
+    applyPurchase(productId: string): boolean {
+        const perm = this.state.perm;
+        if (productId === PRODUCTS.vip.id) {
+            if (perm.vip) return false;
+            perm.vip = true;
+            perm.gems += PRODUCTS.vip.gems;
+            return true;
+        }
+        if (productId === PRODUCTS.starter.id) {
+            if (perm.starter) return false;
+            perm.starter = true;
+            perm.gems += PRODUCTS.starter.gems;
+            perm.licences = Math.min(GEM_SHOP.licences.length, perm.licences + PRODUCTS.starter.licences);
+            return true;
+        }
+        const pack = PRODUCTS.gemPacks.find(p => p.id === productId);
+        if (!pack) return false;
+        perm.gems += pack.gems;
+        return true;
+    }
+
     // Same kind refreshes instead of stacking with itself; different kinds combine.
     private addBuff(buff: Buff): void {
         const existing = this.state.buffs.find(b => b.kind === buff.kind);
@@ -467,7 +716,11 @@ export class Game {
         this.state.buffs = this.state.buffs.filter(b => b.endsAt > now);
         const { rate, capHours } = offlineTerms(this.state);
         const seconds = Math.min(gapSec, capHours * 3600);
-        const coins = this.rates(now).baseCps * seconds * rate;
+        // The business boost keeps running while away: the credited span
+        // starts at the old lastActiveAt.
+        const from = now - gapSec * 1000;
+        const boosted = Math.max(0, Math.min(this.state.boostUntil, from + seconds * 1000) - from) / 1000;
+        const coins = this.rates(now).baseCps * (seconds + boosted * (BOOST.mult - 1)) * rate;
         this.earn(coins);
         // A repeated settlement with no gap (e.g. two onShow callbacks) must not
         // wipe the bonus the player has not claimed yet.

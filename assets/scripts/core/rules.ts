@@ -4,6 +4,8 @@ import { BLAZE, COMBO, CRIT, isSkillId, SkillDef, skillDef, SkillId } from '../c
 import { perkDef, PerkEffect } from '../config/perks';
 import { routeDef } from '../config/routes';
 import { LEGACY } from '../config/upgrades';
+import { BOOST } from '../config/ads';
+import { GEM_SHOP } from '../config/shop';
 import { ownedCardEffects, reviewStars } from './cards';
 import { Buff, GameState } from './state';
 
@@ -28,6 +30,8 @@ export interface Rates {
     // Value of one ordinary tap, before lucky doubles and combos.
     click: number;
     rush: boolean;
+    // The business boost is running.
+    boost: boolean;
 }
 
 // ---- Breakthroughs ----
@@ -150,6 +154,7 @@ function modifiers(state: GameState): Mods {
         else if (e.kind === 'tap') mods.tap *= e.mult;
     }
     if (state.perm.tycoonAt !== null) mods.global *= TYCOON_REWARD.globalMult;
+    for (let i = 0; i < state.perm.licences; i++) mods.global *= GEM_SHOP.licences[i].mult;
     return mods;
 }
 
@@ -185,7 +190,9 @@ export function computeRates(state: GameState, ctx: RateContext): Rates {
         baseCps += v;
     }
 
-    let online = activeBuffMult(state, 'frenzy', ctx.now);
+    let online = activeBuffMult(state, 'frenzy', ctx.now) * activeBuffMult(state, 'adRush', ctx.now);
+    const boost = ctx.now < state.boostUntil;
+    if (boost) online *= BOOST.mult;
     const tapBuff = activeBuffMult(state, 'livestream', ctx.now);
     const rush = isRushHour(ctx.hour);
     if (rush) online *= RUSH_HOURS.mult;
@@ -199,7 +206,7 @@ export function computeRates(state: GameState, ctx: RateContext): Rates {
     // Frenzy and the rush hours scale taps too ("all production").
     const click = (ownTap + baseCps * share) * tapBuff * online;
 
-    return { baseCps, cps, perItem, click, rush };
+    return { baseCps, cps, perItem, click, rush, boost };
 }
 
 // ---- Prices ----

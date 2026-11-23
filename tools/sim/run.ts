@@ -121,7 +121,8 @@ export function simulate(p: Profile): Pacing {
                 const now = start + sec * 1000;
                 g.tick(now);
                 (g as unknown as { earn(n: number): void }).earn(tapIncomePerSec(g.state, g.rates(now), p.tapsPerSec));
-                if (g.goldenVisible() !== null && rng.next() < p.goldenCatchRate / 3) g.clickGolden(now);
+                // A free player who never watches ads takes the ad box's consolation.
+                if (g.goldenVisible() !== null && rng.next() < p.goldenCatchRate / 3 && g.clickGolden(now)?.kind === 'adBox') g.claimAdBox(now, false);
                 if (g.choicePending) g.answerChoice(now, 'decline');
                 for (const e of g.drainEvents()) {
                     if (e.type === 'rankUp') mark(now, `剧情榜晋升：${RANKS[e.rank].name}`);

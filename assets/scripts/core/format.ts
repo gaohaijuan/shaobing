@@ -68,6 +68,14 @@ export function formatClock(seconds: number): string {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+// Countdown as h:mm:ss once it reaches an hour, else m:ss (rounded up).
+export function formatHms(seconds: number): string {
+    const s = Math.max(0, Math.ceil(seconds));
+    if (s < 3600) return formatClock(s);
+    const h = Math.floor(s / 3600);
+    return `${h}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
 export function formatDuration(seconds: number): string {
     const s = Math.max(0, Math.floor(seconds));
     const h = Math.floor(s / 3600);

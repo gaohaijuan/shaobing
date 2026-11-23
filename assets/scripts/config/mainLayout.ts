@@ -65,6 +65,10 @@ export const MAIN_LAYOUT = {
     goalCard: T(536, 286, 166, 158),
     // Settings, under the news bar on the left (until popup-fx-art places it).
     settingsButton: T(24, 290, 60, 60),
+    // Business boost under the settings button, its time left underneath
+    // (placeholder look until the B1 art is sliced).
+    boostButton: T(24, 362, 60, 60),
+    boostLabel: T(0, 422, 108, 28),
     goalIcon: T(544, 290, 46, 44),
     goalTitle: T(590, 293, 104, 38),
     goalText: T(542, 334, 154, 64),
