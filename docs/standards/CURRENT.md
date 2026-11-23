@@ -66,7 +66,7 @@
 | v3c-view（6 个场景阶段、店内设备、纸盒、列表外框、传承页重做、最新的排在最上面） | Claude | master | 已完成（f0d0f6f…ec7dfad），121 项单测；Windows 两种屏幕实测 6 个场景、传承页、重开弹窗、中英文 0 报错，试玩包已更新 |
 | queue-gates（2026-11-23 试玩反馈：蛇形队列看着像第二队在倒退，改单列只往柜台走；工厂、沙漠烤场、月球基地的入口画成了小店遮阳棚窗口，重画成工厂正门 / 玻璃大门 / 气闸门） | Claude / Codex | master、stage-gates | 单列队列已完成（8b98523），124 项单测；Windows 两种屏幕实测摊位、小店、工厂三个阶段各 15 秒、18 名顾客，排队中没有人往后退，0 报错，试玩包已更新到 8f04d2f；ART.md 自检表加 g 条“场景合常理”。stage-gates 已合并（fc4162d、bf9357d、e03e575）：工厂玻璃访客大厅、沙漠烤场玻璃车间与玻璃大门、月球基地气闸，三张均选候选 B，地面像素差 0，各 ≤300,000 字节；新门口点已接入。Windows 两种屏幕实测工厂、沙漠、月球三阶段 0 报错，排队无人后退，付款顾客走进新门并缩小到 0.78 / 0.65 / 0.66，试玩包已更新到 e03e575。原 S3–S5 的取餐窗口是派单要求写错、Claude 代选时漏审。视觉 NOT_RUN（待用户） |
 | space-crew（月球阶段的顾客：4 种宇航服地球人 + 3 种外星人，C2 设定图与 14 帧素材） | Codex / Claude | space-crew、master | 已完成（c7a2626、a4ebaf3）：C2 选候选 B；14 帧共 90,203 字节，放 stage-global 分包（695,127 字节），只在月球阶段加载；队伍里宇航员与外星人交替。升级到月球时原来的地球顾客离场、队伍从右边重新排满。Windows 两种屏幕实测直接进月球与从沙漠现场升级到月球，升级后只出现 7 种月球顾客，无人后退，0 报错，试玩包已更新到 a4ebaf3。视觉 NOT_RUN（待用户） |
-| content-v4（制作人 2026-11-23：“先把游戏的所有流程需要的内容全部补齐，然后开始逐页优化”）：盘点与规格见 docs/design/content-v4.md | Claude / Codex | master | 进行中：全页面巡检发现称号新闻表少两组导致全球食品巨头以上启动报错，已修（f6a61a4），Windows 复查 0 报错，试玩包已更新到 f6a61a4；v4-art 已派 Codex |
+| content-v4（制作人 2026-11-23：“先把游戏的所有流程需要的内容全部补齐，然后开始逐页优化”）：盘点与规格见 docs/design/content-v4.md | Claude / Codex | master | 进行中：全页面巡检发现称号新闻表少两组导致全球食品巨头以上启动报错，已修（f6a61a4），Windows 复查 0 报错，试玩包已更新到 f6a61a4；v4-art 已完成：17 个候选，Claude 选定 15 张（F1 取 A、I4 取 B）登记在已批准资产；U1 升级卡条已接（ee59cd6），126 项单测 |
 | legacy-polish（传承页对照 H4 返工：分支标签保持九宫、12 个秘方换 H4 彩色底板图标、价格深棕、连线金色、“已点亮”居中） | Codex / Claude | perk-tiles、master | 已完成（6662bd8、64b0508、357e2d3、9966aa9）：Codex 出 12 张 perk_tile_*；122 项单测，Windows 两种屏幕实测传承页三个分支、滚动、重开弹窗、秘方弹窗、中英文 0 报错，试玩包已更新。视觉 NOT_RUN（待用户） |
 | pizza-redraw（排查并重画残留烧饼 / 中国元素的素材：欢迎回来插画、抉择插画、徽章、技能与秘方图标、路线图标；图鉴换 6 款城市披萨） | Codex / Claude | pizza-redraw | 已合并（b66bb4c）：核查 304 张、替换 25 张；Claude 接入城市披萨图鉴并清理旧存档里的旧款（6bba15d），122 项单测，Windows 两种屏幕实测 0 报错，试玩包已更新 |
 | v3-core（玩法 v3 第一、二步：设备 16 档、员工 10 人、升级卡、成就 125 个与好评星、四次方根传承与分步生效、午市晚市、无人机节奏、sim 新目标） | Claude | master | 已完成（5d78a1f），108 项单测；sim：普通玩家首次传承 43 分、首富第 41 天；轻度 86 天、重度 15 天未达标（见 economy.md v3）。Windows 两种屏幕实测升级卡显示与购买、新图标、成就星数、中英文 0 报错，试玩包已更新。升级卡暂用行样式，U1 卡条与 U2 成就网格待接；成就页故事徽章仍是旧图 |
@@ -96,6 +96,25 @@
 2026-11-22 主题改为披萨：下表 v2.0 之前的正本里，UI 外框、按钮、面板、弹窗外框、突破特效仍是有效参考；烧饼、中国街景、地方烧饼等食物与地域内容作废，按 docs/design/theme.md 第 5 节重画。
 | 范围 | 文件 | SHA256 | 通过日期 |
 |---|---|---|---|
+| v4·主界面右侧入口栏（World / Lab / Pantry / Pass，左侧美食节按钮） | art/approved/v4/M2.png | fe52fd315bfd8d7c1ef5907456dbb485d3466bc9898ffc77164a3fb9e3806097 | 2026-11-23（用户授权 Claude 选定） |
+| v4·全球分店世界地图（候选 A：城市标记加引线，无国界） | art/approved/v4/F1.png | 526f0988d1f1a65c4fc7a2a91f5aa5af8050c2e7eb219f1b59863cde658c1b48 | 2026-11-23（用户授权 Claude 选定） |
+| v4·研发厨房 | art/approved/v4/K1.png | 5b7201337c090dde08499275f8de0cd19f7c55d485c189c54880b1ef4e2ba13c | 2026-11-23（用户授权 Claude 选定） |
+| v4·秘制配料（候选 B） | art/approved/v4/I4.png | 6c248a5524061cc0546f272e920b096b643a708022c2ea3d630a3401c9486f60 | 2026-11-23（用户授权 Claude 选定） |
+| v4·美食季票 | art/approved/v4/P5.png | 3d3e10808458c6343c4e40f0ddb9b38eaadee30edcb833e941fd1c679d902e89 | 2026-11-23（用户授权 Claude 选定） |
+| v4·周末美食节 | art/approved/v4/W1.png | f318957a1dd10a55bfd4e7ad36c1a6a845bd8d0535f70a7d329e1d4882a02ce3 | 2026-11-23（用户授权 Claude 选定） |
+| v4·王朝传承（紫金） | art/approved/v4/D3.png | 49169a5d2a4414975487a06e602c2f5ef189fbf04155726f3bf06411283a6978 | 2026-11-23（用户授权 Claude 选定） |
+| v4·抉择插画·美食评论家到访（竖稿；横版 p2/E3.png） | art/approved/v4/E3.png | 7d3a2907f45caad388c699362cfd89b40755bb0297083d0eb5b38820d2598cdb | 2026-11-23（用户授权 Claude 选定） |
+| v4·抉择插画·雨天外卖暴增（竖稿；横版 p2/E4.png） | art/approved/v4/E4.png | c81862dc59b6626c3cf94d5125e399f1d51a4290bb7877160f9cbaaf9fbfa649 | 2026-11-23（用户授权 Claude 选定） |
+| v4·抉择插画·大赛之夜（竖稿；横版 p2/E5.png） | art/approved/v4/E5.png | c8a200fcf5db490e004fff20b6b100d07016535d5fba99e53c9717b36baf92bc | 2026-11-23（用户授权 Claude 选定） |
+| v4·抉择插画·街头美食节（竖稿；横版 p2/E6.png） | art/approved/v4/E6.png | 71cf3976f942a888bdcc12bba576ed3e05d695bcc3d61b0de516c1f8f1f76913 | 2026-11-23（用户授权 Claude 选定） |
+| v4·设置（重做，绿金） | art/approved/v4/R5.png | 585f3e1ad04fa227fef0dff8310af37c11543a5f5dcf478c73e8b3ae1b6ef1c1 | 2026-11-23（用户授权 Claude 选定） |
+| v4·图鉴（重做，13 款城市披萨，灰色剪影加锁） | art/approved/v4/R6.png | d95c4dbf813c855cf3b09e983662bdddb210ecbe2e2700e658b06b07b3db1a1d | 2026-11-23（用户授权 Claude 选定） |
+| v4·小提示弹窗（重做，火力全开等） | art/approved/v4/R7.png | 7c7dc33105fa442499e004865d559c6586f85683183b86a7606713d16860d6dd | 2026-11-23（用户授权 Claude 选定） |
+| v4·重新开张（重做，招牌带披萨） | art/approved/v4/R8.png | b6dcec0cdd5286459d3de344c761282f2872da931c3915d5ef08602bbfd28e7a | 2026-11-23（用户授权 Claude 选定） |
+| v4·抉择插画横版 E3 | art/approved/v4/p2/E3.png | 8d11241f101338a994e3824460382ff8d55be60c5848c5dcf4181b19ca8f4227 | 2026-11-23（用户授权 Claude 选定） |
+| v4·抉择插画横版 E4 | art/approved/v4/p2/E4.png | bad81d3801470cdfa7a355ed8f40ef530a159bc059c0fbd1b74ba9aa1f0eadf7 | 2026-11-23（用户授权 Claude 选定） |
+| v4·抉择插画横版 E5 | art/approved/v4/p2/E5.png | b13ba8aceec2ddcc017fe8f8955687a0f7a09e60894460d90558831c21ce3db1 | 2026-11-23（用户授权 Claude 选定） |
+| v4·抉择插画横版 E6 | art/approved/v4/p2/E6.png | c7b89fcb7e593abf32b7d0c9996faee2c52416f548aa8f30f2f6770730422662 | 2026-11-23（用户授权 Claude 选定） |
 | 场景·临街披萨小店（有邻居，店内可见石窑与员工） | art/approved/v3/S1.png（941×1672） | fdbb47127ba25ca20211aa1087a64395c8c3f411234be029676c61fa82285810 | 2026-11-23（用户授权 Claude 选定） |
 | 场景·玻璃旗舰店（独立成楼） | art/approved/v3/S2.png（941×1672） | a1c6861389bf7e7131923e5a6321a45d55432ca2c882eb19cec6afa73ecd12fe | 2026-11-23（用户授权 Claude 选定） |
 | 场景·披萨工厂园区 | art/approved/v3/S3.png（941×1672） | 02c89350a5899514c244cb87b452bdbcc9c80845b9cfa0342dd76fb27407a176 | 2026-11-23（用户授权 Claude 选定） |
