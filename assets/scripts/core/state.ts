@@ -26,6 +26,9 @@ export interface RunState {
     cards: string[];
     // Sales made by tapping this run, for the peel cards.
     handmade: number;
+    // Test kitchen studies finished this run, and the one under way.
+    research: string[];
+    study: { id: string; startedAt: number; endsAt: number } | null;
 }
 
 export interface PermanentState {
@@ -47,6 +50,10 @@ export interface PermanentState {
     bonusStars: number;
     // Secret ingredients (config/pantry), kept across restarts.
     pantry: PantryState;
+    // World branches (config/world), kept across restarts.
+    world: WorldState;
+    // Test kitchen studies ever finished: known recipes, cheaper to redo.
+    recipes: string[];
     // Premium currency (monetization.md 3).
     gems: number;
     // Business licences bought with gems (config/shop), kept across restarts.
@@ -115,6 +122,20 @@ export function newPantry(): PantryState {
     return { levels: {}, shards: {}, crateDay: -1, sinceLegendary: 0, marketDay: -1, offers: [], bought: [] };
 }
 
+export interface WorldState {
+    // Branches open, with their stars and the city points towards the next.
+    built: Record<string, { stars: number; points: number }>;
+    // The branch being built, if any.
+    building: { city: string; startedAt: number; endsAt: number } | null;
+    // Local day of the city orders, and the ones claimed that day.
+    ordersDay: number;
+    claimed: number[];
+}
+
+export function newWorld(): WorldState {
+    return { built: {}, building: null, ordersDay: -1, claimed: [] };
+}
+
 export interface GameState {
     version: number;
     run: RunState;
@@ -148,7 +169,7 @@ export function emptySkills(): Record<SkillId, number> {
 }
 
 export function newRun(now: number, route: RouteId | null = null): RunState {
-    return { coins: 0, earned: 0, clicks: 0, tapLevel: 1, levels: emptyLevels(), skills: emptySkills(), route, startedAt: now, cards: [], handmade: 0 };
+    return { coins: 0, earned: 0, clicks: 0, tapLevel: 1, levels: emptyLevels(), skills: emptySkills(), route, startedAt: now, cards: [], handmade: 0, research: [], study: null };
 }
 
 export function newPermanent(): PermanentState {
@@ -167,6 +188,8 @@ export function newPermanent(): PermanentState {
         dronesCaught: 0,
         bonusStars: 0,
         pantry: newPantry(),
+        world: newWorld(),
+        recipes: [],
         gems: 0,
         licences: 0,
         vip: false,

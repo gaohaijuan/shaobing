@@ -4,7 +4,7 @@ import { DRONE_FX } from '../config/drone';
 import { ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
 import { CHOICE_BODY, POPUP_FX, POPUP_STYLE } from '../config/popups';
 import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
-import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_LAYOUT, COLLECTION_STYLE, COLLECTION_TEXT, LOCK_ICON, SHAOBING_KINDS } from '../config/collection';
+import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_TEXT, SHAOBING_KINDS } from '../config/collection';
 import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { DIALOG_FRAME, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
@@ -32,12 +32,16 @@ import { bold, Dialogs } from './Dialog';
 import { Feedback } from './Feedback';
 import { AchievementsPanel } from './AchievementsPanel';
 import { PantryPanel } from './PantryPanel';
+import { CollectionPanel } from './CollectionPanel';
+import { WorldPanel } from './WorldPanel';
 import { HeritagePanel } from './HeritagePanel';
 import { StallScene } from './StallScene';
 import { addLabel, addRichText, addSprite, colored, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
 import { INGREDIENTS, PANTRY_TEXT } from '../config/pantry';
 import { levelUpCost, pantryUnlocked } from '../core/pantry';
+import { CITIES, cityDef, WORLD_TEXT } from '../config/world';
+import { cityStatus, worldUnlocked } from '../core/world';
 
 // Taps shorter than this are single taps; longer presses start "hold to bake".
 const HOLD_AFTER_MS = 400;
@@ -165,6 +169,8 @@ export class MainScreen {
     private heritage!: HeritagePanel;
     private achievements!: AchievementsPanel;
     private pantry!: PantryPanel;
+    private collection!: CollectionPanel;
+    private world!: WorldPanel;
     // The entry column under the goal block (approved M2).
     private entries: Entry[] = [];
     private entriesShown: string | null = null;
@@ -348,6 +354,19 @@ export class MainScreen {
             feedback: id => this.fx.on(id),
         });
         this.achievements = new AchievementsPanel(this.root, () => this.game.state, this.m, id => this.fx.on(id));
+        this.collection = new CollectionPanel(this.root, this.m, {
+            state: () => this.game.state,
+            sprite: kind => this.kindSprite(kind),
+            wear: kind => this.wearKind(kind),
+            openAchievements: () => this.openAchievements(),
+            feedback: id => this.fx.on(id),
+        });
+        this.world = new WorldPanel(this.root, this.game, this.m, {
+            toast: (text, mode) => this.toast(text, mode),
+            feedback: id => this.fx.on(id),
+            save: this.save,
+            sprite: kind => this.kindSprite(kind),
+        });
         this.pantry = new PantryPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
             feedback: id => this.fx.on(id),
@@ -919,6 +938,10 @@ export class MainScreen {
         }
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit));
         else if (e.type === 'tycoon') this.showTycoon();
+        else if (e.type === 'branchOpened') {
+            this.toast(WORLD_TEXT.opened(cityDef(e.city)?.name ?? ''));
+            this.fx.on('rankUp');
+        }
         else if (e.type === 'collected') {
             const k = kindById(e.kind);
             this.toast(COLLECTION_TEXT.unlocked(k.name, k.intro));
@@ -1100,39 +1123,10 @@ export class MainScreen {
         if (!frame(kindById(skin).sprite)) void this.loadCollection().then(() => setSprite(this.shaobingSprite, this.kindSprite(this.game.state.perm.skin)));
     }
 
+    // Approved R6; its art comes with the popups and collection bundles.
     private openCollection(): void {
-        void this.loadCollection().then(() => this.showCollection());
-    }
-
-    private showCollection(): void {
-        const T = COLLECTION_TEXT;
-        const L = COLLECTION_LAYOUT;
-        const S = COLLECTION_STYLE;
-        const cards = collectionCards(this.game.state);
-        const owned = cards.filter(c => c.status !== 'locked').length;
-        this.dialogs.show({
-            title: T.title,
-            bodyHeight: L.bodyHeight,
-            content: (sheet, at) => {
-                addLabel(makeNode('Progress', sheet, at(L.progress)), T.progress(owned, cards.length), S.progress);
-                cards.forEach((c, i) => {
-                    const col = i % L.columns;
-                    const row = Math.floor(i / L.columns);
-                    const r = at({ ...L.card, x: L.card.x + col * (L.card.w + L.gapX), y: L.card.y + row * (L.card.h + L.gapY) });
-                    const card = makeNode(`Kind_${c.kind.id}`, sheet, r);
-                    addSprite(card, c.status === 'inUse' ? 'ui/card_route_selected' : 'ui/card_route');
-                    const img = addSprite(makeNode('Image', card, L.image), this.kindSprite(c.kind.id));
-                    if (c.status === 'locked') {
-                        img.color = hex(L.lockedTint);
-                        addSprite(makeNode('Lock', card, L.lock), LOCK_ICON);
-                    }
-                    addLabel(makeNode('Name', card, L.name), c.kind.name, S.name);
-                    addLabel(makeNode('Status', card, L.status), c.text, S[c.status]);
-                    if (c.status === 'wear') onTap(card, () => this.wearKind(c.kind.id));
-                });
-                addLabel(makeNode('Note', sheet, at(L.note)), T.note, S.note);
-            },
-            buttons: [{ text: ACHIEVEMENT_LIST_TEXT.open, onTap: () => this.openAchievements() }, { text: T.close, primary: true }],
+        void Promise.all([this.popupsLoad, this.loadCollection()]).then(([ready]) => {
+            if (ready) this.collection.open();
         });
     }
 
@@ -1145,12 +1139,8 @@ export class MainScreen {
 
     private wearKind(id: string): void {
         if (!this.game.wear(id)) return;
-        this.fx.on('buy');
         this.showKind();
         this.toast(COLLECTION_TEXT.worn(kindById(id).name), 'now');
-        // Rebuild the open dialog so the cards show the new state.
-        this.dialogs.close();
-        this.showCollection();
     }
 
     // ---- Settings ----
@@ -1295,6 +1285,7 @@ export class MainScreen {
         this.refreshGoal();
         this.refreshRows();
         this.refreshEntries();
+        this.world.update();
     }
 
     // ---- Entry column (approved M2) ----
@@ -1303,6 +1294,14 @@ export class MainScreen {
         const s = this.game.state;
         const now = () => Platform.now();
         const defs: Omit<Entry, 'node' | 'dot'>[] = [
+            {
+                id: 'world', label: WORLD_TEXT.entry, unlockNews: WORLD_TEXT.unlocked,
+                unlocked: () => worldUnlocked(s),
+                // Something to build, or an order to hand to a branch.
+                alert: () => (!s.perm.world.building && CITIES.some(c => cityStatus(s, c) === 'available'))
+                    || (Object.keys(s.perm.world.built).length > 0 && this.game.cityOrders(now()).some(o => !o.claimed && o.have >= o.target)),
+                open: () => this.world.open(Promise.all([this.popupsLoad, this.loadCollection()]).then(([ok]) => ok)),
+            },
             {
                 id: 'pantry', label: PANTRY_TEXT.entry, unlockNews: PANTRY_TEXT.unlocked,
                 unlocked: () => pantryUnlocked(s),

@@ -1,0 +1,51 @@
+import { RANKS } from '../config/balance';
+import { IngredientKind } from '../config/pantry';
+import { CITIES, CityDef, WORLD } from '../config/world';
+import { GameState } from './state';
+
+// World branches (config/world): when the map opens, what each city costs,
+// and what the branches add. Pure; Game calls these.
+
+export function worldUnlocked(state: GameState): boolean {
+    return state.perm.lifetimeEarned >= RANKS[WORLD.unlockRank].at;
+}
+
+export type CityStatus = 'locked' | 'available' | 'building' | 'open';
+
+export function cityStatus(state: GameState, c: CityDef): CityStatus {
+    const w = state.perm.world;
+    if (c.id in w.built) return 'open';
+    if (w.building?.city === c.id) return 'building';
+    return state.perm.lifetimeEarned >= c.at ? 'available' : 'locked';
+}
+
+// What a branch adds at its stars (0.1 = +10%).
+export function cityBonus(c: CityDef, stars: number): number {
+    return c.perStar * stars;
+}
+
+// Bonus per kind from every branch open, before it multiplies.
+export function worldTotals(state: GameState): Record<IngredientKind, number> {
+    const out: Record<IngredientKind, number> = { global: 0, tap: 0, staff: 0, tools: 0, offline: 0, golden: 0 };
+    for (const c of CITIES) {
+        const b = state.perm.world.built[c.id];
+        if (b) out[c.kind] += cityBonus(c, b.stars);
+    }
+    return out;
+}
+
+// Gems to finish the build now, or null while more than half is left
+// (longterm.md A: gems save at most half the wait).
+export function speedUpGems(state: GameState, now: number): number | null {
+    const b = state.perm.world.building;
+    if (!b) return null;
+    const left = b.endsAt - now;
+    if (left <= 0) return 0;
+    if (left > (b.endsAt - b.startedAt) * WORLD.speedUpFromShare) return null;
+    return Math.max(1, Math.ceil(left / 600_000) * WORLD.gemsPer10Min);
+}
+
+// City points for the branch's next star, or null at the top.
+export function nextStarCost(stars: number): number | null {
+    return stars >= WORLD.maxStars ? null : WORLD.starCost[stars - 1];
+}

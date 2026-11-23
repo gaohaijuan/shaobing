@@ -8,6 +8,8 @@ import { BOOST } from '../config/ads';
 import { GEM_SHOP } from '../config/shop';
 import { ownedCardEffects, reviewStars } from './cards';
 import { pantryTotals } from './pantry';
+import { worldTotals } from './world';
+import { researchMods } from './lab';
 import { Buff, GameState } from './state';
 
 // Pure production and price rules. Everything here derives from GameState;
@@ -154,13 +156,22 @@ function modifiers(state: GameState): Mods {
         if (e.kind === 'global') mods.global *= e.mult;
         else if (e.kind === 'tap') mods.tap *= e.mult;
     }
-    const pantry = pantryTotals(state);
-    mods.global *= 1 + pantry.global;
-    mods.tap *= 1 + pantry.tap;
-    mods.staff *= 1 + pantry.staff;
-    for (const t of TOOLS) mods.tool[t.id] *= 1 + pantry.tools;
-    mods.offlineAdd += pantry.offline;
-    mods.golden *= 1 + pantry.golden;
+    for (const totals of [pantryTotals(state), worldTotals(state)]) {
+        mods.global *= 1 + totals.global;
+        mods.tap *= 1 + totals.tap;
+        mods.staff *= 1 + totals.staff;
+        for (const t of TOOLS) mods.tool[t.id] *= 1 + totals.tools;
+        mods.offlineAdd += totals.offline;
+        mods.golden *= 1 + totals.golden;
+    }
+    const lab = researchMods(state);
+    mods.global *= lab.global;
+    mods.tap *= lab.tap;
+    mods.staff *= lab.staff;
+    for (const t of TOOLS) mods.tool[t.id] *= lab.tools;
+    for (const [id, m] of Object.entries(lab.item)) mods.item[id] = (mods.item[id] ?? 1) * m;
+    mods.offlineAdd += lab.offline;
+    mods.golden *= lab.golden;
     if (state.perm.tycoonAt !== null) mods.global *= TYCOON_REWARD.globalMult;
     for (let i = 0; i < state.perm.licences; i++) mods.global *= GEM_SHOP.licences[i].mult;
     return mods;

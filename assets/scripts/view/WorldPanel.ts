@@ -1,0 +1,321 @@
+import { Label, Node, Sprite } from 'cc';
+import { FeedbackId } from '../config/audio';
+import { kindById } from '../core/collection';
+import { LocalRect } from '../config/mainLayout';
+import { INGREDIENT_KIND_NAME, IngredientKind } from '../config/pantry';
+import { CITIES, CITY_MAP, CityDef, WORLD, WORLD_BUNDLE, WORLD_FRAMES, WORLD_PAGE, WORLD_STYLE, WORLD_TEXT } from '../config/world';
+import { formatDuration, formatNumber } from '../core/format';
+import { Game } from '../core/game';
+import { ScreenMetrics } from '../core/layout';
+import { cityBonus, cityStatus, speedUpGems } from '../core/world';
+import { Platform } from '../platform/Platform';
+import { addDim, addSheet, rel } from './Dialog';
+import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite, setSprite } from './ui';
+
+export interface WorldHost {
+    toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
+    feedback(id: FeedbackId): void;
+    save(): void;
+    // A collection kind's picture (the plain pizza while art loads).
+    sprite(kind: string): string;
+}
+
+// What a branch's bonus looks like.
+const BONUS_ICON: Record<IngredientKind, string> = {
+    golden: `${WORLD_BUNDLE}/bonus_drone`,
+    tap: 'ui/tab_craft',
+    tools: 'ui/icon_oven_small',
+    staff: 'ui/tab_staff',
+    global: 'cards/stars',
+    offline: 'ui/icon_coin',
+};
+
+interface OrderView {
+    value: Label;
+    fill: Node;
+}
+
+// World branches (approved F1): the map with every city, the chosen city's
+// card and today's city orders, Speed up and Build. Built on first open,
+// once the popups and world bundles are in.
+export class WorldPanel {
+    private readonly root: Node;
+    private built = false;
+    private loading: Promise<boolean> | null = null;
+    private box: LocalRect = { x: 0, y: 0, w: 720, h: 0 };
+    private sheet!: Node;
+    private markers = new Map<string, Sprite>();
+    private chosen = CITIES[0].id;
+    private cityName!: Label;
+    private stars: Sprite[] = [];
+    private pizza!: Sprite;
+    private pizzaName!: Label;
+    private bonusIcon!: Sprite;
+    private bonusName!: Label;
+    private bonusValue!: Label;
+    private orders: OrderView[] = [];
+    private speed!: Sprite;
+    private speedCost!: Label;
+    private build!: Sprite;
+    private buildText!: Label;
+    private buildCoin!: Node;
+    private buildCost!: Label;
+
+    constructor(parent: Node, private readonly game: Game, private readonly m: ScreenMetrics, private readonly host: WorldHost) {
+        this.root = makeNode('World', parent, { x: 0, y: 0, w: 720, h: m.visibleHeight });
+        this.root.active = false;
+    }
+
+    get isOpen(): boolean {
+        return this.root.active;
+    }
+
+    // Waits for the popups and collection bundles (passed in) and its own art.
+    open(ready: Promise<boolean>): void {
+        this.loading ??= Promise.all([ready, loadBundleFrames(WORLD_BUNDLE, WORLD_FRAMES)]).then(([ok, missing]) => {
+            if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
+            return ok && missing.length === 0;
+        });
+        void this.loading.then(ok => {
+            if (!ok) {
+                this.loading = null;
+                return;
+            }
+            if (!this.built) {
+                this.buildPage();
+                this.built = true;
+            }
+            // Start on the branch being built, else the newest one available.
+            const w = this.game.state.perm.world;
+            const avail = CITIES.filter(c => cityStatus(this.game.state, c) !== 'locked');
+            this.chosen = w.building?.city ?? avail[avail.length - 1]?.id ?? CITIES[0].id;
+            this.root.active = true;
+            this.host.feedback('dialog');
+            this.refresh();
+        });
+    }
+
+    close(): void {
+        this.root.active = false;
+    }
+
+    // Each frame while open: the build countdown and order progress.
+    update(): void {
+        if (this.root.active) this.refresh();
+    }
+
+    private buildPage(): void {
+        const P = WORLD_PAGE;
+        const S = WORLD_STYLE;
+        const T = WORLD_TEXT;
+        addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
+        const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
+        const scale = Math.min(1, usable / this.box.h);
+        const sheet = addSheet(this.root, 'Sheet', this.box, 360, this.m.safeTop + usable / 2, scale);
+        this.sheet = sheet;
+        const at = (r: LocalRect) => rel(r, this.box);
+        const sprite = (name: string, r: LocalRect, path: string, sliced = false) => {
+            const s = addSprite(makeNode(name, sheet, at(r)), path);
+            if (sliced) s.type = Sprite.Type.SLICED;
+            return s;
+        };
+        const tap = (n: Node, f: () => void) => onTap(n, () => {
+            this.host.feedback('button');
+            f();
+        });
+
+        sprite('Panel', P.panel, 'popups/panel_green_gold', true);
+        sprite('Plate', P.plate, 'popups/plate_heading', true);
+        addLabel(makeNode('Title', sheet, at(P.title)), T.title, S.title).overflow = Label.Overflow.SHRINK;
+        const close = sprite('Close', P.close, 'popups/button_close').node.parent!;
+        tap(close, () => this.close());
+        sprite('Map', P.map, `${WORLD_BUNDLE}/map_world`);
+
+        for (const c of CITIES) {
+            const spot = CITY_MAP[c.id];
+            if (spot.leader) sprite(`Leader_${c.id}`, spot.leader, `${WORLD_BUNDLE}/leader_city`);
+            if (spot.point) sprite(`Point_${c.id}`, spot.point, `${WORLD_BUNDLE}/pin_city`);
+            const marker = sprite(`Marker_${c.id}`, { ...spot.marker, w: 1, h: 1 }, `${WORLD_BUNDLE}/marker_locked`);
+            this.markers.set(c.id, marker);
+            const pill = sprite(`Pill_${c.id}`, spot.pill, `${WORLD_BUNDLE}/pill_city`, true).node.parent!;
+            const t = P.pillText;
+            addLabel(makeNode(`PillText_${c.id}`, sheet, at({ x: spot.pill.x + t.x, y: spot.pill.y + t.y, w: spot.pill.w + t.w, h: spot.pill.h + t.h })), c.name, S.pill).overflow = Label.Overflow.SHRINK;
+            const choose = () => {
+                this.chosen = c.id;
+                this.refresh();
+            };
+            tap(marker.node.parent!, choose);
+            tap(pill, choose);
+        }
+
+        sprite('Card', P.card, 'popups/row_settings', true);
+        sprite('CityPlate', P.cityPlate, `${WORLD_BUNDLE}/plate_city`, true);
+        this.cityName = addLabel(makeNode('CityName', sheet, at(P.cityName)), '', S.cityName);
+        this.cityName.overflow = Label.Overflow.SHRINK;
+        sprite('LaurelLeft', P.laurels[0], `${WORLD_BUNDLE}/laurel_left`);
+        sprite('LaurelRight', P.laurels[1], `${WORLD_BUNDLE}/laurel_right`);
+        this.stars = P.stars.map((x, i) => sprite(`Star${i}`, { x, ...P.star }, `${WORLD_BUNDLE}/star_off`));
+        sprite('Perks', P.perks, 'popups/row_settings', true);
+        sprite('PizzaFrame', P.pizza, `${WORLD_BUNDLE}/frame_pizza`);
+        this.pizza = sprite('Pizza', { x: P.pizza.x + 10, y: P.pizza.y + 12, w: P.pizza.w - 20, h: P.pizza.h - 24 }, 'stage-stall/shaobing_main');
+        this.pizzaName = addLabel(makeNode('PizzaName', sheet, at(P.pizzaName)), '', S.pizzaName);
+        this.pizzaName.overflow = Label.Overflow.SHRINK;
+        this.pizzaName.enableWrapText = true;
+        sprite('PerkRule', P.perkRule, 'popups/setting_divider');
+        sprite('BonusFrame', P.bonusFrame, `${WORLD_BUNDLE}/frame_bonus`);
+        this.bonusIcon = sprite('BonusIcon', P.bonusIcon, BONUS_ICON.golden);
+        this.bonusName = addLabel(makeNode('BonusName', sheet, at(P.bonusName)), '', S.bonusName);
+        this.bonusName.overflow = Label.Overflow.SHRINK;
+        this.bonusName.enableWrapText = true;
+        this.bonusValue = addLabel(makeNode('BonusValue', sheet, at(P.bonusValue)), '', S.bonusValue);
+        this.bonusValue.overflow = Label.Overflow.SHRINK;
+
+        const icons = { taps: 'order_tap', levels: 'order_upgrade', drones: 'order_drone' } as const;
+        this.orders = WORLD.orders.map((o, i) => {
+            const row = makeNode(`Order${i}`, sheet, at({ ...P.order, y: P.order.y + i * P.orderPitch }));
+            addSprite(row, 'popups/row_settings').type = Sprite.Type.SLICED;
+            addSprite(makeNode('Icon', row, P.orderIcon), `${WORLD_BUNDLE}/${icons[o.kind]}`);
+            addSprite(makeNode('Rule', row, P.orderRule), 'popups/setting_divider');
+            addLabel(makeNode('Title', row, P.orderTitle), T.orders[o.kind], S.orderTitle, 'left').overflow = Label.Overflow.SHRINK;
+            const value = addLabel(makeNode('Value', row, P.orderValue), '', S.orderValue);
+            addSprite(makeNode('Track', row, P.orderTrack), 'popups/bar_task_track').type = Sprite.Type.SLICED;
+            const fill = makeNode('Fill', row, P.orderFill);
+            addSprite(fill, 'popups/bar_task_fill').type = Sprite.Type.SLICED;
+            tap(row, () => this.claim(i));
+            return { value, fill };
+        });
+
+        this.speed = sprite('Speed', P.speed, 'popups/button_confirm', true);
+        addLabel(makeNode('SpeedText', sheet, at(P.speedText)), T.speed, S.button).overflow = Label.Overflow.SHRINK;
+        sprite('SpeedGem', P.speedGem, 'popups/icon_gem');
+        this.speedCost = addLabel(makeNode('SpeedCost', sheet, at(P.speedCost)), '', S.button);
+        this.speedCost.overflow = Label.Overflow.SHRINK;
+        tap(this.speed.node.parent!, () => this.speedUp());
+        this.build = sprite('Build', P.build, 'popups/button_confirm', true);
+        this.buildText = addLabel(makeNode('BuildText', sheet, at(P.buildText)), T.build, S.button);
+        this.buildText.overflow = Label.Overflow.SHRINK;
+        this.buildCoin = sprite('BuildCoin', P.buildCoin, 'ui/icon_coin').node.parent!;
+        this.buildCost = addLabel(makeNode('BuildCost', sheet, at(P.buildCost)), '', S.button);
+        this.buildCost.overflow = Label.Overflow.SHRINK;
+        tap(this.build.node.parent!, () => this.startBuild());
+    }
+
+    private refresh(): void {
+        const P = WORLD_PAGE;
+        const T = WORLD_TEXT;
+        const s = this.game.state;
+        const now = Platform.now();
+        for (const c of CITIES) {
+            const status = cityStatus(s, c);
+            const marker = this.markers.get(c.id)!;
+            const size = P.marker[status];
+            const spot = CITY_MAP[c.id].marker;
+            const k = c.id === this.chosen ? P.chosenScale : 1;
+            const r = rel({ x: spot.x - size.w * k / 2, y: spot.y - size.h * k / 2, w: size.w * k, h: size.h * k }, this.box);
+            placeNode(marker.node.parent!, r);
+            resizeSprite(marker.node.parent!, r.w, r.h);
+            setSprite(marker, `${WORLD_BUNDLE}/${status === 'building' ? 'marker_building' : status === 'locked' ? 'marker_locked' : 'marker_open'}`);
+            marker.color = hex(status === 'available' ? P.availableTint : '#FFFFFF');
+        }
+
+        const city = CITIES.find(c => c.id === this.chosen)!;
+        const status = cityStatus(s, city);
+        const stars = s.perm.world.built[city.id]?.stars ?? 0;
+        this.cityName.string = city.name;
+        this.stars.forEach((st, i) => setSprite(st, `${WORLD_BUNDLE}/${i < stars ? 'star_on' : 'star_off'}`));
+        const kind = kindById(city.pizza ?? 'plain');
+        setSprite(this.pizza, this.host.sprite(kind.id));
+        this.pizzaName.string = kind.name;
+        setSprite(this.bonusIcon, BONUS_ICON[city.kind]);
+        const pct = (v: number) => `${Math.round(v * 100)}%`;
+        this.bonusName.string = INGREDIENT_KIND_NAME[city.kind];
+        this.bonusValue.string = stars > 0 ? `+${pct(cityBonus(city, stars))}` : T.perStar(`+${pct(city.perStar)}`);
+
+        this.game.cityOrders(now).forEach((o, i) => {
+            const v = this.orders[i];
+            const done = o.have >= o.target;
+            v.value.string = o.claimed ? T.claimed : done ? T.claim : `${formatNumber(o.have)}/${formatNumber(o.target)}`;
+            v.value.color = hex(done && !o.claimed ? WORLD_STYLE.claim.color : WORLD_STYLE.orderValue.color);
+            const r = { ...P.orderFill, w: Math.max(P.orderFill.h, P.orderFill.w * Math.min(1, o.have / o.target)) };
+            placeNode(v.fill, r);
+            resizeSprite(v.fill, r.w, r.h);
+            v.fill.active = o.have > 0;
+        });
+
+        const gems = speedUpGems(s, now);
+        this.speed.color = hex(gems !== null ? '#FFFFFF' : P.disabledTint);
+        this.speedCost.string = gems !== null ? String(gems) : '-';
+        const building = s.perm.world.building;
+        const buildable = status === 'available' && !building;
+        this.build.color = hex(buildable ? '#FFFFFF' : P.disabledTint);
+        this.buildCoin.active = status === 'available';
+        if (status === 'open') this.buildText.string = T.open;
+        else if (status === 'building') this.buildText.string = T.building(formatDuration((building!.endsAt - now) / 1000));
+        else if (status === 'locked') this.buildText.string = T.lockedAt(formatNumber(city.at));
+        else this.buildText.string = T.build;
+        this.buildCost.string = status === 'available' ? formatNumber(this.game.branchCost(now)) : '';
+        // Long texts take the whole button when there is no price.
+        placeNode(this.buildText.node, rel(status === 'available' ? P.buildText : { ...P.build, x: P.build.x + 16, w: P.build.w - 32 }, this.box));
+    }
+
+    private startBuild(): void {
+        const T = WORLD_TEXT;
+        const now = Platform.now();
+        const city = CITIES.find(c => c.id === this.chosen)!;
+        if (cityStatus(this.game.state, city) !== 'available') return;
+        if (this.game.state.perm.world.building) {
+            this.host.toast(T.busy, 'now');
+            return;
+        }
+        const cost = this.game.branchCost(now);
+        if (!this.game.startBuild(now, city.id)) {
+            this.host.toast(T.noCoins(formatNumber(cost)), 'now');
+            return;
+        }
+        this.host.feedback('buy');
+        this.host.toast(T.started(city.name, formatDuration(city.hours * 3600)), 'now');
+        this.host.save();
+        this.refresh();
+    }
+
+    private speedUp(): void {
+        const T = WORLD_TEXT;
+        const now = Platform.now();
+        const gems = speedUpGems(this.game.state, now);
+        if (gems === null) {
+            if (this.game.state.perm.world.building) this.host.toast(T.speedLater, 'now');
+            return;
+        }
+        if (!this.game.speedUpBuild(now)) {
+            this.host.toast(T.noGems, 'now');
+            return;
+        }
+        this.host.feedback('buy');
+        this.host.save();
+        this.refresh();
+    }
+
+    // A done order's point goes to the chosen branch.
+    private claim(i: number): void {
+        const T = WORLD_TEXT;
+        const now = Platform.now();
+        const o = this.game.cityOrders(now)[i];
+        if (o.claimed || o.have < o.target) return;
+        const city: CityDef = CITIES.find(c => c.id === this.chosen)!;
+        const b = this.game.state.perm.world.built[city.id];
+        if (!b) {
+            this.host.toast(T.pickOpen, 'now');
+            return;
+        }
+        const stars = b.stars;
+        if (!this.game.claimOrder(now, i, city.id)) {
+            this.host.toast(T.maxStars, 'now');
+            return;
+        }
+        this.host.feedback('buy');
+        this.host.toast(b.stars > stars ? T.star(city.name, b.stars) : T.point(city.name), 'now');
+        this.host.save();
+        this.refresh();
+    }
+}

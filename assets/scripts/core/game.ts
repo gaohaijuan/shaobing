@@ -7,9 +7,13 @@ import { perkDef } from '../config/perks';
 import { RouteId } from '../config/routes';
 import { cardDef } from '../config/upgrades';
 import { ingredientDef, PANTRY } from '../config/pantry';
+import { cityDef, WORLD } from '../config/world';
+import { researchDef } from '../config/lab';
 import { AD_BOX, ADS, BOOST } from '../config/ads';
 import { DAILY_TASKS, DailyReward, EARN_TASK_MIN, GEM_SHOP, LOGIN_REWARDS, PRODUCTS, TaskKind, WEEKLY } from '../config/shop';
 import { cardOwned, cardUnlocked } from './cards';
+import { cityStatus, nextStarCost, speedUpGems, worldUnlocked } from './world';
+import { labUnlocked, studyCost, studyGems, studyMs, studyStatus } from './lab';
 import { addDrop, levelUpCost, marketFor, ofRarity, pantryUnlocked, PantryDrop, rarityFor } from './pantry';
 import { newlyReached } from './achievements';
 import { kindUnlocked } from './collection';
@@ -31,6 +35,10 @@ export type GameEvent =
     | { type: 'newUnit'; unit: string }
     | { type: 'tycoon' }
     | { type: 'collected'; kind: string }
+    // A world branch finished building.
+    | { type: 'branchOpened'; city: string }
+    // A test kitchen study finished.
+    | { type: 'studyDone'; id: string }
     | { type: 'goldenSpawn'; until: number; box: DroneBox }
     | { type: 'goldenMissed' }
     | { type: 'buffEnded'; buff: Buff }
@@ -180,6 +188,11 @@ export class Game {
             perm.tycoonAt = this.state.lastActiveAt;
             this.events.push({ type: 'tycoon' });
         }
+        this.checkCollection();
+    }
+
+    private checkCollection(): void {
+        const perm = this.state.perm;
         for (const k of SHAOBING_KINDS) {
             if (perm.collection.includes(k.id) || !kindUnlocked(k, perm)) continue;
             perm.collection.push(k.id);
@@ -196,6 +209,8 @@ export class Game {
     }
 
     tick(now: number): void {
+        this.finishBuild(now);
+        this.finishStudy(now);
         const dt = Math.min(Math.max(0, now - this.state.lastActiveAt), MAX_TICK_MS);
         // Credit production at the rate in effect at the start of the step;
         // ticks are short enough that buff edges do not matter.
@@ -601,6 +616,109 @@ export class Game {
         return true;
     }
 
+    // ---- Test kitchen (config/lab) ----
+
+    studyCost(now: number, id: string): number {
+        const def = researchDef(id);
+        return def ? studyCost(this.state, def, this.rates(now).baseCps) : Infinity;
+    }
+
+    // Starts a study once the kitchen is open; one at a time.
+    startStudy(now: number, id: string): boolean {
+        const def = researchDef(id);
+        if (!def || !labUnlocked(this.state) || this.state.run.study || studyStatus(this.state, def) !== 'available') return false;
+        const cost = this.studyCost(now, id);
+        if (cost > this.state.run.coins) return false;
+        this.state.run.coins -= cost;
+        this.state.run.study = { id, startedAt: now, endsAt: now + studyMs(this.state, def) };
+        return true;
+    }
+
+    speedUpStudy(now: number): boolean {
+        const gems = studyGems(this.state, now);
+        if (gems === null || this.state.perm.gems < gems) return false;
+        this.state.perm.gems -= gems;
+        this.state.run.study!.endsAt = now;
+        this.finishStudy(now);
+        return true;
+    }
+
+    private finishStudy(now: number): void {
+        const st = this.state.run.study;
+        if (!st || now < st.endsAt) return;
+        this.state.run.study = null;
+        this.state.run.research.push(st.id);
+        if (!this.state.perm.recipes.includes(st.id)) this.state.perm.recipes.push(st.id);
+        this.events.push({ type: 'studyDone', id: st.id });
+    }
+
+    // ---- World branches (config/world) ----
+
+    // Coins a branch costs if started now.
+    branchCost(now: number): number {
+        return Math.ceil(this.rates(now).baseCps * WORLD.costCpsSec);
+    }
+
+    // Starts building in an available city; one branch builds at a time.
+    startBuild(now: number, city: string): boolean {
+        const c = cityDef(city);
+        const w = this.state.perm.world;
+        if (!c || !worldUnlocked(this.state) || w.building || cityStatus(this.state, c) !== 'available') return false;
+        const cost = this.branchCost(now);
+        if (cost > this.state.run.coins) return false;
+        this.state.run.coins -= cost;
+        w.building = { city, startedAt: now, endsAt: now + c.hours * 3_600_000 };
+        return true;
+    }
+
+    // Spends gems to finish the build once half of it has passed.
+    speedUpBuild(now: number): boolean {
+        const gems = speedUpGems(this.state, now);
+        if (gems === null || this.state.perm.gems < gems) return false;
+        this.state.perm.gems -= gems;
+        this.state.perm.world.building!.endsAt = now;
+        this.finishBuild(now);
+        return true;
+    }
+
+    private finishBuild(now: number): void {
+        const w = this.state.perm.world;
+        if (!w.building || now < w.building.endsAt) return;
+        const city = w.building.city;
+        w.built[city] = { stars: 1, points: 0 };
+        w.building = null;
+        this.events.push({ type: 'branchOpened', city });
+        this.checkCollection();
+    }
+
+    // Today's city orders and how far along each is.
+    cityOrders(now: number): { kind: 'taps' | 'levels' | 'drones'; target: number; have: number; claimed: boolean }[] {
+        this.rollDay(now);
+        const w = this.state.perm.world;
+        if (w.ordersDay !== this.dayOf(now)) {
+            w.ordersDay = this.dayOf(now);
+            w.claimed = [];
+        }
+        const counts = this.state.daily.counts;
+        return WORLD.orders.map((o, i) => ({ kind: o.kind, target: o.target, have: Math.min(o.target, counts[o.kind]), claimed: w.claimed.includes(i) }));
+    }
+
+    // Gives a done order's city point to a branch; enough points add a star.
+    claimOrder(now: number, index: number, city: string): boolean {
+        const o = this.cityOrders(now)[index];
+        const b = this.state.perm.world.built[city];
+        if (!o || o.claimed || o.have < o.target || !b) return false;
+        const cost = nextStarCost(b.stars);
+        if (cost === null) return false;
+        this.state.perm.world.claimed.push(index);
+        b.points += 1;
+        if (b.points >= cost) {
+            b.stars += 1;
+            b.points = 0;
+        }
+        return true;
+    }
+
     // ---- Secret ingredients (config/pantry) ----
 
     // The free crate opens once a local day once the pantry is unlocked.
@@ -810,6 +928,8 @@ export class Game {
     // on every return to the foreground; it consumes the gap, so the same span
     // can never be paid twice.
     settleOffline(now: number): OfflineReport {
+        this.finishBuild(now);
+        this.finishStudy(now);
         const gapSec = Math.max(0, now - this.state.lastActiveAt) / 1000;
         this.state.lastActiveAt = Math.max(this.state.lastActiveAt, now);
         // Temporary buffs belong to the online session that earned them.

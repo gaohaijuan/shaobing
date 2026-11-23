@@ -1,6 +1,8 @@
 import { SKILLS } from '../config/craft';
 import { ITEMS } from '../config/items';
 import { INGREDIENTS, PANTRY } from '../config/pantry';
+import { cityDef, WORLD } from '../config/world';
+import { researchDef } from '../config/lab';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
 import { cardDef } from '../config/upgrades';
@@ -50,6 +52,11 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.run.startedAt = num(run.startedAt, now);
     s.run.cards = strArray(run.cards).filter(id => cardDef(id) !== undefined);
     s.run.handmade = num(run.handmade, 0);
+    s.run.research = strArray(run.research).filter(id => researchDef(id) !== undefined);
+    const st = run.study;
+    if (st && researchDef(st.id) && !s.run.research.includes(st.id) && typeof st.endsAt === 'number') {
+        s.run.study = { id: st.id, startedAt: num(st.startedAt, st.endsAt), endsAt: st.endsAt };
+    }
 
     s.perm.lifetimeEarned = Math.max(num(perm.lifetimeEarned, 0), s.run.earned);
     s.perm.lifetimeClicks = num(perm.lifetimeClicks, 0);
@@ -81,6 +88,21 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.perm.pantry.marketDay = num(pantry.marketDay, -1);
     s.perm.pantry.offers = strArray(pantry.offers).filter(isIngredient);
     s.perm.pantry.bought = strArray(pantry.bought).filter(isIngredient);
+    const world = perm.world ?? {};
+    for (const [id, v] of Object.entries(world.built ?? {}) as [string, any][]) {
+        if (!cityDef(id) || !v) continue;
+        s.perm.world.built[id] = {
+            stars: Math.min(WORLD.maxStars, Math.max(1, Math.floor(num(v.stars, 1)))),
+            points: Math.max(0, Math.floor(num(v.points, 0))),
+        };
+    }
+    const b = world.building;
+    if (b && cityDef(b.city) && !(b.city in s.perm.world.built) && typeof b.endsAt === 'number') {
+        s.perm.world.building = { city: b.city, startedAt: num(b.startedAt, b.endsAt), endsAt: b.endsAt };
+    }
+    s.perm.world.ordersDay = num(world.ordersDay, -1);
+    s.perm.recipes = strArray(perm.recipes).filter(id => researchDef(id) !== undefined);
+    s.perm.world.claimed = (Array.isArray(world.claimed) ? world.claimed : []).filter((i: unknown) => typeof i === 'number');
     s.perm.gems = Math.floor(num(perm.gems, 0));
     s.perm.licences = Math.min(GEM_SHOP.licences.length, Math.floor(num(perm.licences, 0)));
     s.perm.vip = perm.vip === true;

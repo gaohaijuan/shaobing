@@ -77,6 +77,16 @@ export const RARITY_NAME: Record<Rarity, string> = {
     legendary: t('传奇', 'Legendary'),
 };
 
+// What a bonus kind is called on its own (the world map's bonus line).
+export const INGREDIENT_KIND_NAME: Record<IngredientKind, string> = {
+    global: t('全部产量', 'Sales'),
+    tap: t('点击', 'Taps'),
+    staff: t('员工', 'Staff'),
+    tools: t('全部设备', 'Ovens'),
+    offline: t('离线收益', 'Idle earnings'),
+    golden: t('无人机效果', 'Drone rewards'),
+};
+
 export const INGREDIENT_KIND_TEXT: Record<IngredientKind, (pct: string) => string> = {
     global: pct => t(`全部产量 +${pct}`, `Sales +${pct}`),
     tap: pct => t(`点击 +${pct}`, `Taps +${pct}`),
