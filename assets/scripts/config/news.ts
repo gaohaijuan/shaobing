@@ -8,9 +8,13 @@ export const NEWS_BY_RANK: readonly string[][] = t([
     // 街区披萨王
     ['隔壁咖啡馆开始研究你的烤炉。', '午饭高峰的队伍排到了公交站。', '有人问你收不收徒弟。'],
     // 主街大老板
-    ['本地美食协会发现，你的产量已经不太像一家小店了。', '外卖小哥开始专门绕路来取披萨。'],
+    ['本地美食协会发现，你的产量已经不太像一家小店了。', '外卖小哥开始专门绕路经过你的店。'],
+    // 城市人气王
+    ['城市美食榜把你排在第一，第二名点了一份来研究。', '本市的出租车司机都知道你家怎么走。'],
     // 连锁餐饮大亨
     ['财经记者连问三次：您确定主业只有披萨？', '芝士供应商给你寄了感谢信。'],
+    // 全国品牌
+    ['全国的机场都在问：你们什么时候来开店？', '你的披萨盒上了热门电视剧，导演坚称不是广告。'],
     // 全球食品巨头
     ['专家宣布披萨不是新能源，电厂暂未回应。', '多国午饭时间开始向你看齐。'],
     // 世界首富
@@ -18,8 +22,10 @@ export const NEWS_BY_RANK: readonly string[][] = t([
 ], [
     ['You have one pizza cart and a slightly unrealistic goal.', 'Your first customer says: "Not bad, actually."', 'Your cousin agrees to help, as long as the pizza is free.'],
     ['The café next door is studying your oven.', 'The lunch rush now reaches the bus stop.', 'Someone asks if you take apprentices.'],
-    ['The local food guild says your output no longer looks like a small shop.', 'Delivery riders now take the long way just to pass your cart.'],
+    ['The local food guild says your output no longer looks like a small shop.', 'Delivery riders now take the long way just to pass your shop.'],
+    ['The city food guide ranks you first. Second place ordered a pizza to investigate.', 'Every taxi driver in town knows the way to your shop.'],
     ['A finance reporter asks three times: "Pizza is really your only business?"', 'Your cheese supplier sent you a thank-you card.'],
+    ['Airports across the country ask when you are opening a branch.', 'Your pizza box appeared in a hit TV show. The director insists it was not an ad.'],
     ['Experts confirm pizza is not a renewable energy source. Power plants decline to comment.', 'Lunchtime around the world is starting to follow your schedule.'],
     ['Astronauts request one more hatch: a pizza pickup hatch.', 'Asked for your secret, you say: "Sell it hot."'],
 ]);
