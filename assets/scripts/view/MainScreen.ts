@@ -652,7 +652,7 @@ export class MainScreen {
         this.boostNode.active = false;
         this.boostLabel.node.active = false;
         this.hudV3 = nodes;
-        if (this.game.loginAvailable(Platform.now())) this.toast(DAILY_TEXT.got(DAILY_TEXT.title));
+        if (this.game.loginAvailable(Platform.now())) this.toast(DAILY_TEXT.ready);
     }
 
     private gemsOk(gems: number): boolean {
@@ -1408,11 +1408,13 @@ export class MainScreen {
             onTap(buttonNode, () => this.buyCard(c.id));
             this.cardRows.push({ id: c.id, effect, button });
         });
-        // The next item to unlock sits above the newest one.
-        const lockedAt = top;
-        const first = top + (panel.locked ? 1 : 0);
+        // The next item to unlock sits above the newest one; in Craft, under
+        // the craft row itself.
+        const lockedAfter = this.tab === 0 ? Math.min(1, panel.rows.length) : 0;
+        const lockedAt = top + lockedAfter;
+        const slot = (i: number) => top + i + (panel.locked && i >= lockedAfter ? 1 : 0);
         panel.rows.forEach((r, i) => {
-            const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(first + i));
+            const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(slot(i)));
             addSprite(node, 'ui/card_row');
             addSprite(makeNode('Icon', node, iconRect(ROW_LAYOUT.icon, iconOf(r.target))), iconOf(r.target));
             addLabel(makeNode('Name', node, ROW_LAYOUT.name), r.name, TEXT_STYLE.rowName, 'left');

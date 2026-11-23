@@ -147,6 +147,7 @@ export const DAILY_TEXT = t({
     login: (gems: number, coins: string) => [gems > 0 ? `${gems} 颗钻石` : '', coins ? `进账 ${coins}` : ''].filter(Boolean).join('，'),
     got: (what: string) => `每日奖励：${what}！`,
     gems: (n: number) => `+${n} 钻石`,
+    ready: '今天的登录奖励可以领了！',
 }, {
     title: 'Daily',
     day: (n: number) => `Day ${n}`,
@@ -162,6 +163,7 @@ export const DAILY_TEXT = t({
     login: (gems: number, coins: string) => [gems > 0 ? `${gems} gems` : '', coins ? `+${coins}` : ''].filter(Boolean).join(', '),
     got: (what: string) => `Daily reward: ${what}!`,
     gems: (n: number) => `+${n} gems`,
+    ready: "Today's login reward is ready!",
 });
 
 // 火力全开 button and its dialog.
