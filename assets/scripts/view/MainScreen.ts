@@ -20,7 +20,7 @@ import { SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES } from '../config/scene';
 import { CARD_FRAME, CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { collectionCards, kindById } from '../core/collection';
 import { formatClock, formatDuration, formatHms, formatNumber } from '../core/format';
-import { AdReward, ChoiceId, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
+import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { currentGoal } from '../core/goal';
 import { sceneStage, stageSprite } from '../core/scene';
 import { resolveRect, ScreenMetrics } from '../core/layout';
@@ -944,51 +944,64 @@ export class MainScreen {
     }
 
     private showChoiceDialog(choice: ChoiceId): void {
-        const now = Platform.now();
+        const T = CHOICE_TEXT[choice];
+        const price = formatNumber(this.game.choicePrice(Platform.now(), choice));
         const answer = (a: 'accept' | 'decline') => () => {
             const out = this.game.answerChoice(Platform.now(), a);
             if (!out) return true;
-            const I = CHOICE_TEXT.influencer;
-            const P = CHOICE_TEXT.poach;
             if (out.kind === 'cannotAfford') {
-                this.toast((choice === 'influencer' ? I : P).cannotAfford(formatNumber(out.cost)), 'now');
+                this.toast(T.cannotAfford(formatNumber(out.cost)), 'now');
                 return false;
             }
-            if (out.kind === 'shoot') this.toast(I.shooting(out.seconds), 'now');
-            else if (out.kind === 'declined') this.toast(I.declined, 'now');
-            else if (out.kind === 'kept') this.toast(P.kept, 'now');
-            else this.toast(P.letGo(formatNumber(out.refund), out.seconds), 'now');
+            this.toast(this.choiceResult(choice, out), 'now');
             this.save();
             return true;
         };
         if (this.popupsReady) {
-            const influencer = choice === 'influencer';
-            const T = influencer ? CHOICE_TEXT.influencer : CHOICE_TEXT.poach;
-            const price = formatNumber(influencer ? this.game.influencerFee(now) : this.game.poachKeepCost(now));
-            const sec = influencer ? CHOICE.influencer.shootSec : CHOICE.poach.cutSec;
-            const [intro, fee, consequence] = T.body(colored(price, POPUP_STYLE.price), sec).split('\n');
+            const [intro, fee, consequence] = this.choiceBody(choice, colored(price, POPUP_STYLE.price)).split('\n');
+            // P2 holds two pictures; the newer events draw theirs in the first.
+            const art = `popups/art_${choice}`;
             this.dialogs.show({
                 elements: POPUP_PAGES.news,
                 texts: { title: T.title, intro, fee, consequence, accept: T.accept(price), decline: T.decline },
-                hide: [influencer ? 'art_poach' : 'art_influencer'],
+                hide: [choice === 'poach' ? 'art_influencer' : 'art_poach'],
                 taps: { button_news_accept: answer('accept'), button_news_decline: answer('decline') },
+                decorate: nodes => {
+                    const picture = nodes.get('art_influencer')?.getComponentInChildren(Sprite);
+                    if (picture && choice !== 'influencer' && choice !== 'poach' && frame(art)) setSprite(picture, art);
+                },
             });
             return;
         }
-        if (choice === 'influencer') {
-            const T = CHOICE_TEXT.influencer;
-            const fee = formatNumber(this.game.influencerFee(now));
-            this.dialogs.show({
-                title: T.title, body: T.body(fee, CHOICE.influencer.shootSec), bodyHeight: DIALOG_FRAME.bodyHeights.influencer,
-                buttons: [{ text: T.decline, onTap: answer('decline') }, { text: T.accept(fee), primary: true, onTap: answer('accept') }],
-            });
-        } else {
-            const T = CHOICE_TEXT.poach;
-            const cost = formatNumber(this.game.poachKeepCost(now));
-            this.dialogs.show({
-                title: T.title, body: T.body(cost, CHOICE.poach.cutSec), bodyHeight: DIALOG_FRAME.bodyHeights.poach,
-                buttons: [{ text: T.decline, onTap: answer('decline') }, { text: T.accept(cost), primary: true, onTap: answer('accept') }],
-            });
+        this.dialogs.show({
+            title: T.title, body: this.choiceBody(choice, price), bodyHeight: DIALOG_FRAME.bodyHeights.influencer,
+            buttons: [{ text: T.decline, onTap: answer('decline') }, { text: T.accept(price), primary: true, onTap: answer('accept') }],
+        });
+    }
+
+    // The three lines of a choice: what happens, the price, the stakes.
+    private choiceBody(choice: ChoiceId, price: string): string {
+        const T = CHOICE_TEXT;
+        switch (choice) {
+            case 'influencer': return T.influencer.body(price, CHOICE.influencer.shootSec);
+            case 'poach': return T.poach.body(price, CHOICE.poach.cutSec);
+            default: return T[choice].body(price);
+        }
+    }
+
+    // The news line after an answer.
+    private choiceResult(choice: ChoiceId, out: ChoiceOutcome): string {
+        const T = CHOICE_TEXT;
+        const minutes = (sec: number) => Math.round(sec / 60);
+        switch (out.kind) {
+            case 'shoot': return T.influencer.shooting(out.seconds);
+            case 'kept': return T.poach.kept;
+            case 'letGo': return T.poach.letGo(formatNumber(out.refund), out.seconds);
+            case 'reviewed': return T.critic.reviewed(out.stars, out.mult, minutes(out.seconds));
+            case 'riders': return T.rain.riders(out.mult, minutes(out.seconds));
+            case 'rush': return T.gamenight.rush(out.mult, out.seconds);
+            case 'stall': return T.streetfest.stall(formatNumber(out.coins));
+            default: return choice === 'critic' ? T.critic.declined : choice === 'streetfest' ? T.streetfest.declined : T.influencer.declined;
         }
     }
 
@@ -1492,6 +1505,11 @@ export class MainScreen {
         this.fx.on('button');
         this.chosenCard = this.chosenCard === id ? null : id;
         this.refreshRows();
+        if (!this.chosenCard) return;
+        // Scroll so the whole bubble shows, Buy button included.
+        const S = CARD_STRIP;
+        const bottom = S.h * S.scale + S.bubbleGap + S.bubble.h * S.bubbleScale + S.after;
+        if (bottom > this.listOffset + this.listHeight) this.scrollListTo(bottom - this.listHeight);
     }
 
     // Rows sit inside the frame's top band (with the handle) and bottom edge.

@@ -5,7 +5,8 @@ import { ACHIEVEMENTS, STORY_ACHIEVEMENTS } from '../../assets/scripts/config/ac
 import { CARDS, REVIEWS } from '../../assets/scripts/config/upgrades';
 import { achievementsView, badgeOf } from '../../assets/scripts/core/achievements';
 import { CHOICE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../../assets/scripts/config/balance';
-import { Game, Rng } from '../../assets/scripts/core/game';
+import { ChoiceId, Game, Rng } from '../../assets/scripts/core/game';
+import { reviewStars } from '../../assets/scripts/core/cards';
 import { tutorialStep } from '../../assets/scripts/core/tutorial';
 import { deserialize, serialize } from '../../assets/scripts/core/save';
 
@@ -87,7 +88,7 @@ describe('choice events', () => {
         g.state.run.levels.oven = 10;
         g.tick(T0 + 1500);
         const t = T0 + 1500;
-        const fee = g.influencerFee(t);
+        const fee = g.choicePrice(t, 'influencer');
         g.state.run.coins = fee + 7;
         expect(g.answerChoice(t, 'accept')).toEqual({ kind: 'shoot', fee, seconds: CHOICE.influencer.shootSec });
         expect(g.state.run.coins).toBe(7);
@@ -120,7 +121,7 @@ describe('choice events', () => {
         g.tick(T0 + 1500);
         expect(g.choicePending).toBe('poach');
         const t = T0 + 1500;
-        const cost = g.poachKeepCost(t);
+        const cost = g.choicePrice(t, 'poach');
         g.state.run.coins = cost - 1;
         expect(g.answerChoice(t, 'accept')).toEqual({ kind: 'cannotAfford', cost });
         expect(g.choicePending).toBe('poach');
@@ -141,10 +142,103 @@ describe('choice events', () => {
         const g = ready(seq(0.99));
         g.state.run.levels.apprentice = 20;
         g.tick(T0 + 1500);
-        const cost = g.poachKeepCost(T0 + 1500);
+        const cost = g.choicePrice(T0 + 1500, 'poach');
         g.state.run.coins = cost + 5;
         expect(g.answerChoice(T0 + 1500, 'accept')).toEqual({ kind: 'kept', cost });
         expect(g.state.run.coins).toBe(5);
+    });
+
+    // A choice on the table, whatever the dice say.
+    const pending = (g: Game, choice: ChoiceId) => {
+        (g as unknown as { pendingChoice: ChoiceId }).pendingChoice = choice;
+    };
+    const offered = (g: Game) => (g as unknown as { availableChoices(): ChoiceId[] }).availableChoices();
+
+    it('offers the newer events when they make sense', () => {
+        const g = ready(seq(0));
+        expect(offered(g)).toEqual(['influencer', 'gamenight', 'streetfest']);
+        g.state.run.levels.rider = 1;
+        expect(offered(g)).toContain('poach');
+        expect(offered(g)).toContain('rain');
+        expect(offered(g)).not.toContain('critic');
+        g.state.perm.lifetimeEarned = RANKS[CHOICE.critic.minRank].at;
+        expect(offered(g)).toContain('critic');
+    });
+
+    it('critic: hosting adds a review star and a rush; turning away does nothing', () => {
+        const g = ready(seq(0.5));
+        g.state.run.levels.oven = 10;
+        const t = T0 + 1000;
+        pending(g, 'critic');
+        const cost = g.choicePrice(t, 'critic');
+        g.state.run.coins = cost;
+        const stars = reviewStars(g.state);
+        expect(g.answerChoice(t, 'accept')).toEqual({ kind: 'reviewed', cost, stars: CHOICE.critic.stars, mult: CHOICE.critic.mult, seconds: CHOICE.critic.sec });
+        expect(reviewStars(g.state)).toBe(stars + CHOICE.critic.stars);
+        expect(g.rates(t + 1000).cps).toBeCloseTo(g.rates(t + 1000).baseCps * CHOICE.critic.mult);
+        expect(deserialize(serialize(g.state), t)!.perm.bonusStars).toBe(CHOICE.critic.stars);
+        pending(g, 'critic');
+        expect(g.answerChoice(t, 'decline')).toEqual({ kind: 'declined' });
+        expect(reviewStars(g.state)).toBe(stars + CHOICE.critic.stars);
+    });
+
+    it('rain: riders sell more either way, more with extra hands', () => {
+        const g = ready(seq(0.5));
+        g.state.run.levels.rider = 10;
+        g.state.run.levels.oven = 10;
+        const t = T0 + 1000;
+        const before = g.rates(t).perItem;
+        pending(g, 'rain');
+        const coins = g.state.run.coins;
+        expect(g.answerChoice(t, 'decline')).toEqual({ kind: 'riders', cost: 0, mult: CHOICE.rain.declineMult, seconds: CHOICE.rain.sec });
+        expect(g.state.run.coins).toBe(coins);
+        expect(g.rates(t + 1).perItem.rider).toBeCloseTo(before.rider * CHOICE.rain.declineMult);
+        expect(g.rates(t + 1).perItem.oven).toBeCloseTo(before.oven);
+        expect(g.rates(t + CHOICE.rain.sec * 1000 + 1).perItem.rider).toBeCloseTo(before.rider);
+        // The boost survives a save.
+        const loaded = deserialize(serialize(g.state), t + 1)!;
+        expect(loaded.buffs.find(b => b.kind === 'itemBoost')?.item).toBe('rider');
+
+        const h = ready(seq(0.5));
+        h.state.run.levels.rider = 10;
+        pending(h, 'rain');
+        h.state.run.coins = 1e12;
+        expect(h.answerChoice(t, 'accept')?.kind).toBe('riders');
+        expect(h.rates(t + 1).perItem.rider).toBeCloseTo(before.rider * CHOICE.rain.acceptMult);
+    });
+
+    it('game night: a short big rush or a longer small one', () => {
+        const g = ready(seq(0.5));
+        g.state.run.levels.oven = 10;
+        const t = T0 + 1000;
+        pending(g, 'gamenight');
+        g.state.run.coins = 1e12;
+        const A = CHOICE.gamenight.accept;
+        expect(g.answerChoice(t, 'accept')).toEqual({ kind: 'rush', cost: g.choicePrice(t, 'gamenight'), mult: A.mult, seconds: A.sec });
+        expect(g.rates(t + 1).cps).toBeCloseTo(g.rates(t + 1).baseCps * A.mult);
+        const h = ready(seq(0.5));
+        h.state.run.levels.oven = 10;
+        pending(h, 'gamenight');
+        const D = CHOICE.gamenight.decline;
+        expect(h.answerChoice(t, 'decline')).toEqual({ kind: 'rush', cost: 0, mult: D.mult, seconds: D.sec });
+    });
+
+    it('street fair: the stall pays back more than it costs, as sales', () => {
+        const g = ready(seq(0.5));
+        g.state.run.levels.oven = 10;
+        const t = T0 + 1000;
+        pending(g, 'streetfest');
+        const cost = g.choicePrice(t, 'streetfest');
+        g.state.run.coins = cost;
+        const earned = g.state.perm.lifetimeEarned;
+        const out = g.answerChoice(t, 'accept');
+        expect(out?.kind).toBe('stall');
+        const coins = out && out.kind === 'stall' ? out.coins : 0;
+        expect(coins).toBeGreaterThan(cost);
+        expect(g.state.run.coins).toBeCloseTo(coins);
+        expect(g.state.perm.lifetimeEarned).toBeCloseTo(earned + coins);
+        pending(g, 'streetfest');
+        expect(g.answerChoice(t, 'decline')).toEqual({ kind: 'declined' });
     });
 
     it('saves the countdown and new buff kinds', () => {

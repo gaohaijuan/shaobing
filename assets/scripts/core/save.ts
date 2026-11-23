@@ -1,5 +1,6 @@
 import { SKILLS } from '../config/craft';
 import { ITEMS } from '../config/items';
+import { INGREDIENTS, PANTRY } from '../config/pantry';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
 import { cardDef } from '../config/upgrades';
@@ -66,6 +67,20 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.perm.tycoonAt = typeof perm.tycoonAt === 'number' ? perm.tycoonAt : null;
     s.perm.lastRunEarned = num(perm.lastRunEarned, 0);
     s.perm.dronesCaught = Math.floor(num(perm.dronesCaught, 0));
+    s.perm.bonusStars = Math.floor(num(perm.bonusStars, 0));
+    const pantry = perm.pantry ?? {};
+    const isIngredient = (id: string) => INGREDIENTS.some(i => i.id === id);
+    for (const [id, v] of Object.entries(pantry.levels ?? {})) {
+        if (isIngredient(id)) s.perm.pantry.levels[id] = Math.min(PANTRY.maxLevel, Math.max(1, Math.floor(num(v, 1))));
+    }
+    for (const [id, v] of Object.entries(pantry.shards ?? {})) {
+        if (isIngredient(id) && s.perm.pantry.levels[id]) s.perm.pantry.shards[id] = Math.max(0, Math.floor(num(v, 0)));
+    }
+    s.perm.pantry.crateDay = num(pantry.crateDay, -1);
+    s.perm.pantry.sinceLegendary = Math.max(0, Math.floor(num(pantry.sinceLegendary, 0)));
+    s.perm.pantry.marketDay = num(pantry.marketDay, -1);
+    s.perm.pantry.offers = strArray(pantry.offers).filter(isIngredient);
+    s.perm.pantry.bought = strArray(pantry.bought).filter(isIngredient);
     s.perm.gems = Math.floor(num(perm.gems, 0));
     s.perm.licences = Math.min(GEM_SHOP.licences.length, Math.floor(num(perm.licences, 0)));
     s.perm.vip = perm.vip === true;
@@ -73,7 +88,8 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
 
     if (Array.isArray(data.buffs)) {
         s.buffs = data.buffs.filter((b: any) =>
-            b && BUFF_KINDS.includes(b.kind) && typeof b.mult === 'number' && typeof b.endsAt === 'number');
+            b && BUFF_KINDS.includes(b.kind) && typeof b.mult === 'number' && typeof b.endsAt === 'number'
+            && (b.kind !== 'itemBoost' || ITEMS.some(i => i.id === b.item)));
     }
     s.goldenNextAt = num(data.goldenNextAt, s.goldenNextAt);
     s.choiceInSec = num(data.choiceInSec, s.choiceInSec);

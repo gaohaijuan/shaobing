@@ -123,7 +123,10 @@ export function simulate(p: Profile): Pacing {
                 (g as unknown as { earn(n: number): void }).earn(tapIncomePerSec(g.state, g.rates(now), p.tapsPerSec));
                 // A free player who never watches ads takes the ad box's consolation.
                 if (g.goldenVisible() !== null && rng.next() < p.goldenCatchRate / 3 && g.clickGolden(now)?.kind === 'adBox') g.claimAdBox(now, false);
-                if (g.choicePending) g.answerChoice(now, 'decline');
+                // Choice events are left out: what they add depends on the
+                // answers (about a tenth more while online at best), and the
+                // pacing targets are about the economy itself.
+                g.state.choiceInSec = Number.MAX_SAFE_INTEGER;
                 for (const e of g.drainEvents()) {
                     if (e.type === 'rankUp') mark(now, `剧情榜晋升：${RANKS[e.rank].name}`);
                     if (e.type === 'tycoon') {

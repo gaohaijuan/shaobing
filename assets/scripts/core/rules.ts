@@ -7,6 +7,7 @@ import { LEGACY } from '../config/upgrades';
 import { BOOST } from '../config/ads';
 import { GEM_SHOP } from '../config/shop';
 import { ownedCardEffects, reviewStars } from './cards';
+import { pantryTotals } from './pantry';
 import { Buff, GameState } from './state';
 
 // Pure production and price rules. Everything here derives from GameState;
@@ -153,6 +154,13 @@ function modifiers(state: GameState): Mods {
         if (e.kind === 'global') mods.global *= e.mult;
         else if (e.kind === 'tap') mods.tap *= e.mult;
     }
+    const pantry = pantryTotals(state);
+    mods.global *= 1 + pantry.global;
+    mods.tap *= 1 + pantry.tap;
+    mods.staff *= 1 + pantry.staff;
+    for (const t of TOOLS) mods.tool[t.id] *= 1 + pantry.tools;
+    mods.offlineAdd += pantry.offline;
+    mods.golden *= 1 + pantry.golden;
     if (state.perm.tycoonAt !== null) mods.global *= TYCOON_REWARD.globalMult;
     for (let i = 0; i < state.perm.licences; i++) mods.global *= GEM_SHOP.licences[i].mult;
     return mods;
@@ -182,6 +190,9 @@ function activeBuffMult(state: GameState, kind: Buff['kind'], now: number): numb
 export function computeRates(state: GameState, ctx: RateContext): Rates {
     const mods = modifiers(state);
     mods.staff *= activeBuffMult(state, 'staffCut', ctx.now);
+    for (const b of state.buffs) {
+        if (b.kind === 'itemBoost' && b.item && b.endsAt > ctx.now) mods.item[b.item] = (mods.item[b.item] ?? 1) * b.mult;
+    }
     const perItem = {} as Record<ItemId, number>;
     let baseCps = 0;
     for (const def of ITEMS) {

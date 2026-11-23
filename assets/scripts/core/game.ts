@@ -6,9 +6,11 @@ import { STAFF } from '../config/items';
 import { perkDef } from '../config/perks';
 import { RouteId } from '../config/routes';
 import { cardDef } from '../config/upgrades';
+import { ingredientDef, PANTRY } from '../config/pantry';
 import { AD_BOX, ADS, BOOST } from '../config/ads';
 import { DAILY_TASKS, DailyReward, EARN_TASK_MIN, GEM_SHOP, LOGIN_REWARDS, PRODUCTS, TaskKind, WEEKLY } from '../config/shop';
 import { cardOwned, cardUnlocked } from './cards';
+import { addDrop, levelUpCost, marketFor, ofRarity, pantryUnlocked, PantryDrop, rarityFor } from './pantry';
 import { newlyReached } from './achievements';
 import { kindUnlocked } from './collection';
 import { unitOf } from './format';
@@ -37,7 +39,8 @@ export type GameEvent =
     // 火力全开 tapped the shaobing.
     | { type: 'autoTap'; tap: TapResult };
 
-export type ChoiceId = 'influencer' | 'poach';
+export type ChoiceId = 'influencer' | 'poach' | 'critic' | 'rain' | 'gamenight' | 'streetfest';
+export const CHOICE_IDS: readonly ChoiceId[] = ['influencer', 'poach', 'critic', 'rain', 'gamenight', 'streetfest'];
 export type ChoiceAnswer = 'accept' | 'decline';
 
 export type ChoiceOutcome =
@@ -45,7 +48,13 @@ export type ChoiceOutcome =
     | { kind: 'declined' }
     | { kind: 'kept'; cost: number }
     | { kind: 'letGo'; refund: number; seconds: number }
-    | { kind: 'cannotAfford'; cost: number };
+    | { kind: 'cannotAfford'; cost: number }
+    // The critic's review: stars and an all-production rush.
+    | { kind: 'reviewed'; cost: number; stars: number; mult: number; seconds: number }
+    // Riders sell x mult for a while (rain), or everything does (game night).
+    | { kind: 'riders'; cost: number; mult: number; seconds: number }
+    | { kind: 'rush'; cost: number; mult: number; seconds: number }
+    | { kind: 'stall'; cost: number; coins: number };
 
 export type GoldenOutcome =
     | { kind: 'frenzy'; mult: number; seconds: number }
@@ -259,56 +268,85 @@ export class Game {
 
     private availableChoices(): ChoiceId[] {
         const out: ChoiceId[] = [];
-        if (rankIndex(this.state.perm.lifetimeEarned) < CHOICE.minRank) return out;
-        out.push('influencer');
+        const rank = rankIndex(this.state.perm.lifetimeEarned);
+        if (rank < CHOICE.minRank) return out;
+        out.push('influencer', 'gamenight', 'streetfest');
         if (STAFF.some(s => this.state.run.levels[s.id] > 0)) out.push('poach');
+        if (rank >= CHOICE.critic.minRank) out.push('critic');
+        if (this.state.run.levels.rider > 0) out.push('rain');
         return out;
     }
 
-    // Hosting fee for the influencer's shoot.
-    influencerFee(now: number): number {
-        return Math.ceil(this.rates(now).baseCps * CHOICE.influencer.feeCpsSec);
-    }
-
-    // Coins needed to keep the staff when a rival tries to poach them.
-    poachKeepCost(now: number): number {
-        return Math.ceil(this.rates(now).baseCps * CHOICE.poach.keepCostCpsSec);
+    // Coins the accepting answer costs: the influencer's hosting fee, the
+    // raise that keeps the staff, and so on.
+    choicePrice(now: number, choice: ChoiceId): number {
+        const sec = {
+            influencer: CHOICE.influencer.feeCpsSec, poach: CHOICE.poach.keepCostCpsSec, critic: CHOICE.critic.feeCpsSec,
+            rain: CHOICE.rain.feeCpsSec, gamenight: CHOICE.gamenight.feeCpsSec, streetfest: CHOICE.streetfest.feeCpsSec,
+        }[choice];
+        return Math.ceil(this.rates(now).baseCps * sec);
     }
 
     answerChoice(now: number, answer: ChoiceAnswer): ChoiceOutcome | null {
         const choice = this.pendingChoice;
         if (choice === null) return null;
-        let out: ChoiceOutcome;
-        if (choice === 'influencer') {
-            const c = CHOICE.influencer;
-            if (answer === 'decline') out = { kind: 'declined' };
-            else {
-                const fee = this.influencerFee(now);
-                if (fee > this.state.run.coins) return { kind: 'cannotAfford', cost: fee };
-                this.state.run.coins -= fee;
-                const rush = this.rng.next() < c.successChance ? { mult: c.rushMult, seconds: c.rushSec } : undefined;
-                this.addBuff({ kind: 'shoot', mult: 1, endsAt: now + c.shootSec * 1000, then: rush });
-                out = { kind: 'shoot', fee, seconds: c.shootSec };
-            }
-        } else {
-            const c = CHOICE.poach;
-            if (answer === 'accept') {
-                const cost = this.poachKeepCost(now);
-                if (cost > this.state.run.coins) return { kind: 'cannotAfford', cost };
-                this.state.run.coins -= cost;
-                out = { kind: 'kept', cost };
-            } else {
-                // The rival's compensation is not a sale: coins only.
-                const refund = this.rates(now).baseCps * c.refundCpsSec;
-                this.state.run.coins += refund;
-                this.addBuff({ kind: 'staffCut', mult: c.cutMult, endsAt: now + c.cutSec * 1000 });
-                out = { kind: 'letGo', refund, seconds: c.cutSec };
-            }
-        }
+        const accept = answer === 'accept';
+        const cost = accept ? this.choicePrice(now, choice) : 0;
+        if (cost > this.state.run.coins) return { kind: 'cannotAfford', cost };
+        this.state.run.coins -= cost;
+        const out = this.choiceOutcome(now, choice, accept, cost);
         this.pendingChoice = null;
         const span = CHOICE.maxIntervalSec - CHOICE.minIntervalSec;
         this.state.choiceInSec = CHOICE.minIntervalSec + this.rng.next() * span;
         return out;
+    }
+
+    // What an answer does, once its price is paid.
+    private choiceOutcome(now: number, choice: ChoiceId, accept: boolean, cost: number): ChoiceOutcome {
+        const until = (sec: number) => now + sec * 1000;
+        switch (choice) {
+            case 'influencer': {
+                const c = CHOICE.influencer;
+                if (!accept) return { kind: 'declined' };
+                const rush = this.rng.next() < c.successChance ? { mult: c.rushMult, seconds: c.rushSec } : undefined;
+                this.addBuff({ kind: 'shoot', mult: 1, endsAt: until(c.shootSec), then: rush });
+                return { kind: 'shoot', fee: cost, seconds: c.shootSec };
+            }
+            case 'poach': {
+                const c = CHOICE.poach;
+                if (accept) return { kind: 'kept', cost };
+                // The rival's compensation is not a sale: coins only.
+                const refund = this.rates(now).baseCps * c.refundCpsSec;
+                this.state.run.coins += refund;
+                this.addBuff({ kind: 'staffCut', mult: c.cutMult, endsAt: until(c.cutSec) });
+                return { kind: 'letGo', refund, seconds: c.cutSec };
+            }
+            case 'critic': {
+                const c = CHOICE.critic;
+                if (!accept) return { kind: 'declined' };
+                this.state.perm.bonusStars += c.stars;
+                this.addBuff({ kind: 'frenzy', mult: c.mult, endsAt: until(c.sec) });
+                return { kind: 'reviewed', cost, stars: c.stars, mult: c.mult, seconds: c.sec };
+            }
+            case 'rain': {
+                const c = CHOICE.rain;
+                const mult = accept ? c.acceptMult : c.declineMult;
+                this.addBuff({ kind: 'itemBoost', item: 'rider', mult, endsAt: until(c.sec) });
+                return { kind: 'riders', cost, mult, seconds: c.sec };
+            }
+            case 'gamenight': {
+                const r = accept ? CHOICE.gamenight.accept : CHOICE.gamenight.decline;
+                this.addBuff({ kind: 'frenzy', mult: r.mult, endsAt: until(r.sec) });
+                return { kind: 'rush', cost, mult: r.mult, seconds: r.sec };
+            }
+            case 'streetfest': {
+                if (!accept) return { kind: 'declined' };
+                // The fair's takings are sales.
+                const coins = this.rates(now).baseCps * CHOICE.streetfest.rewardCpsSec;
+                this.earn(coins);
+                return { kind: 'stall', cost, coins };
+            }
+        }
     }
 
     // ---- Taps ----
@@ -561,6 +599,68 @@ export class Game {
         if (left + BOOST.perAdSec > BOOST.maxSec + 1e-6) return false;
         this.state.boostUntil = now + (left + BOOST.perAdSec) * 1000;
         return true;
+    }
+
+    // ---- Secret ingredients (config/pantry) ----
+
+    // The free crate opens once a local day once the pantry is unlocked.
+    crateReady(now: number): boolean {
+        return pantryUnlocked(this.state) && this.state.perm.pantry.crateDay !== this.dayOf(now);
+    }
+
+    // Opens today's crate: PANTRY.crate.drops ingredients by the shown odds,
+    // a legendary guaranteed once enough crates went without one.
+    openCrate(now: number): PantryDrop[] | null {
+        if (!this.crateReady(now)) return null;
+        const p = this.state.perm.pantry;
+        const C = PANTRY.crate;
+        const out: PantryDrop[] = [];
+        let legendary = false;
+        for (let i = 0; i < C.drops; i++) {
+            const pity = i === 0 && p.sinceLegendary >= C.pityDays - 1;
+            const rarity = pity ? 'legendary' : rarityFor(this.rng.next());
+            const pool = ofRarity(rarity);
+            const def = pool[Math.floor(this.rng.next() * pool.length)];
+            if (rarity === 'legendary') legendary = true;
+            out.push(addDrop(this.state, def, PANTRY.shards[rarity]));
+        }
+        p.sinceLegendary = legendary ? 0 : p.sinceLegendary + 1;
+        p.crateDay = this.dayOf(now);
+        return out;
+    }
+
+    // Spends shards on an ingredient's next level.
+    upgradeIngredient(id: string): boolean {
+        const cost = levelUpCost(this.state, id);
+        const p = this.state.perm.pantry;
+        if (cost === null || (p.shards[id] ?? 0) < cost) return false;
+        p.shards[id] -= cost;
+        p.levels[id] += 1;
+        return true;
+    }
+
+    // Today's market offers, rolled the first time they are asked for.
+    marketOffers(now: number): { id: string; price: number; shards: number; bought: boolean }[] {
+        const p = this.state.perm.pantry;
+        const day = this.dayOf(now);
+        if (p.marketDay !== day) {
+            p.marketDay = day;
+            p.offers = marketFor(day);
+            p.bought = [];
+        }
+        return p.offers.map(id => {
+            const r = ingredientDef(id)!.rarity;
+            return { id, price: PANTRY.market.price[r], shards: PANTRY.market.shards[r], bought: p.bought.includes(id) };
+        });
+    }
+
+    buyOffer(now: number, id: string): PantryDrop | null {
+        if (!pantryUnlocked(this.state)) return null;
+        const offer = this.marketOffers(now).find(o => o.id === id);
+        if (!offer || offer.bought || this.state.perm.gems < offer.price) return null;
+        this.state.perm.gems -= offer.price;
+        this.state.perm.pantry.bought.push(id);
+        return addDrop(this.state, ingredientDef(id)!, offer.shards);
     }
 
     // ---- Daily login and tasks (config/shop) ----

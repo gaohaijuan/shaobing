@@ -43,6 +43,10 @@ export interface PermanentState {
     lastRunEarned: number;
     // Gift drones caught, ever, for the drone cards and achievements.
     dronesCaught: number;
+    // Review stars from food critics, on top of one per achievement.
+    bonusStars: number;
+    // Secret ingredients (config/pantry), kept across restarts.
+    pantry: PantryState;
     // Premium currency (monetization.md 3).
     gems: number;
     // Business licences bought with gems (config/shop), kept across restarts.
@@ -72,13 +76,14 @@ export function emptyCounts(): Record<TaskKind, number> {
     return { taps: 0, levels: 0, drones: 0, cards: 0, earned: 0 };
 }
 
-export type BuffKind = 'frenzy' | 'livestream' | 'shoot' | 'staffCut' | 'blaze' | 'adRush';
-export const BUFF_KINDS: readonly BuffKind[] = ['frenzy', 'livestream', 'shoot', 'staffCut', 'blaze', 'adRush'];
+export type BuffKind = 'frenzy' | 'livestream' | 'shoot' | 'staffCut' | 'blaze' | 'adRush' | 'itemBoost';
+export const BUFF_KINDS: readonly BuffKind[] = ['frenzy', 'livestream', 'shoot', 'staffCut', 'blaze', 'adRush', 'itemBoost'];
 
 // frenzy: all production x mult. livestream: taps x mult. shoot: an
 // influencer filming (no effect until it ends). staffCut: staff output x mult.
 // blaze: 火力全开, `mult` automatic taps per second. adRush: an ad box's
-// all-production boost, on top of a frenzy.
+// all-production boost, on top of a frenzy. itemBoost: one item's output
+// x mult (雨天外卖暴增 boosts the riders).
 export interface Buff {
     kind: BuffKind;
     mult: number;
@@ -87,6 +92,27 @@ export interface Buff {
     then?: { mult: number; seconds: number };
     // Seconds added by 饼香四溢 so far.
     ext?: number;
+    // The item an itemBoost applies to.
+    item?: ItemId;
+}
+
+export interface PantryState {
+    // Level of each ingredient owned (missing = not found yet), and its
+    // spare shards towards the next level.
+    levels: Record<string, number>;
+    shards: Record<string, number>;
+    // Local day the free crate was last opened, and crates since the last
+    // legendary in one.
+    crateDay: number;
+    sinceLegendary: number;
+    // Today's market: its day, the ingredients on offer and those bought.
+    marketDay: number;
+    offers: string[];
+    bought: string[];
+}
+
+export function newPantry(): PantryState {
+    return { levels: {}, shards: {}, crateDay: -1, sinceLegendary: 0, marketDay: -1, offers: [], bought: [] };
 }
 
 export interface GameState {
@@ -139,6 +165,8 @@ export function newPermanent(): PermanentState {
         tycoonAt: null,
         lastRunEarned: 0,
         dronesCaught: 0,
+        bonusStars: 0,
+        pantry: newPantry(),
         gems: 0,
         licences: 0,
         vip: false,

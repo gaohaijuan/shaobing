@@ -80,13 +80,24 @@ export const TYCOON_REWARD = { globalMult: 1.5 };
 // Timers count online play only; the first one waits for a little progress.
 export const CHOICE = {
     firstSec: 600,
-    minIntervalSec: 600,
-    maxIntervalSec: 1200,
+    minIntervalSec: 900,
+    maxIntervalSec: 1800,
     minRank: 1,
     // 网红探店: pay the hosting fee; when the video is out, usually a big rush.
     influencer: { feeCpsSec: 60, shootSec: 30, successChance: 0.8, rushMult: 7, rushSec: 45 },
     // 竞争对手挖师傅: pay to keep the staff, or let them go for a while.
     poach: { keepCostCpsSec: 120, cutMult: 0.5, cutSec: 300, refundCpsSec: 30 },
+    // 美食评论家到访 (content-v4 §8): host them for a review star and a
+    // rush, from this rank on.
+    // Each event nets a player a few minutes of production at most, so with
+    // one every 15-30 minutes online they add about a tenth, not a leap.
+    critic: { minRank: 2, feeCpsSec: 120, stars: 1, mult: 2, sec: 300 },
+    // 雨天外卖暴增: riders sell more either way, more with extra hands.
+    rain: { feeCpsSec: 60, acceptMult: 3, declineMult: 1.5, sec: 300 },
+    // 大赛之夜: stock up for a short big rush, or a longer small one.
+    gamenight: { feeCpsSec: 90, accept: { mult: 5, sec: 60 }, decline: { mult: 1.5, sec: 120 } },
+    // 街头美食节: a stall at the fair pays back this many seconds of production.
+    streetfest: { feeCpsSec: 120, rewardCpsSec: 300 },
 };
 
 // Achievements are checked at most this often while playing.

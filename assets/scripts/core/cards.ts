@@ -5,8 +5,9 @@ import { GameState } from './state';
 // Which upgrade cards the player can see and buy (gameplay-v3 §5). Pure.
 
 // Review stars: every achievement reached is one star.
+// One per achievement reached, plus the food critics' (content-v4 §8).
 export function reviewStars(state: GameState): number {
-    return state.perm.achievements.length;
+    return state.perm.achievements.length + state.perm.bonusStars;
 }
 
 export function cardUnlocked(state: GameState, def: CardDef): boolean {
