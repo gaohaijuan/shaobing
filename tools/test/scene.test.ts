@@ -42,6 +42,14 @@ describe('street scene', () => {
         }
     });
 
+    it('moves everyone only a short step forward when the queue advances', () => {
+        const Q = SCENE_LAYOUT.queue;
+        for (let i = 1; i < Q.length; i++) {
+            const step = Math.hypot(Q[i].x - Q[i - 1].x, Q[i].y - Q[i - 1].y);
+            expect(step, `slot ${i} to ${i - 1}`).toBeLessThanOrEqual(100);
+        }
+    });
+
     it('grows the queue with production', () => {
         expect(queueTarget(0, false)).toBe(QUEUE.minPeople);
         expect(queueTarget(50, false)).toBe(QUEUE.minPeople + 1);

@@ -9,7 +9,7 @@ import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/
 import { DIALOG_FRAME, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
-import { BACKGROUND, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_COST, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
@@ -116,6 +116,11 @@ export class MainScreen {
     private goalFill!: Node;
     private listContent!: Node;
     private listHeight = 0;
+    private listViewport!: Node;
+    private listBacking!: Node;
+    private listHandle!: Node;
+    private listHandleLabel!: Label;
+    private listExpanded = false;
     private rows: Row[] = [];
     private cardRows: CardRow[] = [];
     private rowsKey = '';
@@ -252,7 +257,11 @@ export class MainScreen {
         // Facility list
         const listRect = this.at(L.list);
         this.listHeight = listRect.h;
+        this.listBacking = makeNode('ListBacking', this.root, listRect);
+        addSprite(this.listBacking, 'ui/tabbar_bg');
+        this.listBacking.active = false;
         const viewport = makeNode('List', this.root, listRect);
+        this.listViewport = viewport;
         viewport.addComponent(Mask);
         this.listContent = makeNode('Content', viewport, { x: 0, y: 0, w: listRect.w, h: listRect.h });
         viewport.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
@@ -265,6 +274,11 @@ export class MainScreen {
             if (Math.abs(dy) > 8) this.dragged = true;
             this.scrollListTo(this.dragStartOffset + dy);
         });
+
+        this.listHandle = makeNode('ListHandle', this.root, this.handleRect(listRect));
+        addSprite(this.listHandle, 'ui/button_secondary');
+        this.listHandleLabel = addLabel(makeNode('Text', this.listHandle, { x: 0, y: 0, w: L.listHandle.w, h: L.listHandle.h }), '▲', TEXT_STYLE.rowName);
+        onTap(this.listHandle, () => this.toggleList());
 
         // Tab bar
         const tabbar = this.at(L.tabbar);
@@ -607,8 +621,10 @@ export class MainScreen {
         const bar = makeNode('SideBar', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         bar.setSiblingIndex(this.settingsNode.getSiblingIndex());
         const nodes = new Map<string, Node>();
+        const gem = ['pill_gems', 'balanceGem', 'balance'];
         for (const e of V3_HUD) {
-            const n = makeNode(e.id, bar, this.at({ ...e.rect, anchor: 'top' }));
+            const d = gem.includes(e.id) ? MAIN_LAYOUT.gemPillShift : { x: 0, y: 0 };
+            const n = makeNode(e.id, bar, this.at({ ...e.rect, x: e.rect.x + d.x, y: e.rect.y + d.y, anchor: 'top' }));
             nodes.set(e.id, n);
             if (e.kind === 'text') {
                 addLabel(n, '', e.style, e.align);
@@ -680,7 +696,7 @@ export class MainScreen {
             texts[`${id}Bonus`] = T.licenceBonus(Math.round((l.mult - 1) * 100));
             const owned = i < perm.licences;
             texts[`${id}Price`] = owned ? T.owned : formatNumber(l.gems);
-            if (owned || i > perm.licences) tint[`${id}Buy`] = LOCKED_TINT;
+            if (owned || i > perm.licences) tint[`${id}Buy`] = DISABLED_TINT;
             if (i === perm.licences) taps[`${id}Buy`] = () => {
                 if (this.gemsOk(l.gems) && g.buyLicence()) this.toast(T.bought, 'now');
                 again();
@@ -693,9 +709,9 @@ export class MainScreen {
             });
         };
         if (!perm.vip) taps.vipBuy = buy(PRODUCTS.vip.id);
-        else tint.vipBuy = LOCKED_TINT;
+        else tint.vipBuy = DISABLED_TINT;
         if (!perm.starter) taps.starterBuy = buy(PRODUCTS.starter.id);
-        else tint.starterBuy = LOCKED_TINT;
+        else tint.starterBuy = DISABLED_TINT;
         PRODUCTS.gemPacks.forEach((p, i) => {
             texts[`gemPack${i + 1}Quantity`] = formatNumber(p.gems);
             texts[`gemPack${i + 1}Price`] = PRODUCTS.displayPrice[p.id];
@@ -1303,7 +1319,7 @@ export class MainScreen {
             row.title.string = r.maxed ? ROW_TEXT.maxed : r.level > 0 ? ROW_TEXT.upgrade : isSkillId(r.target) ? ROW_TEXT.learn : ROW_TEXT.acquire;
             row.coin.active = !r.maxed;
             placeNode(row.title.node, r.maxed ? ROW_LAYOUT.buttonTitleMaxed : ROW_LAYOUT.buttonTitle);
-            row.cost.string = r.maxed ? '' : formatNumber(r.cost);
+            this.setCost(row.coin, row.cost, r.maxed ? '' : formatNumber(r.cost));
             row.badge.active = r.breakthrough;
             const text = this.effectText(r);
             if (text !== row.shown) {
@@ -1317,21 +1333,34 @@ export class MainScreen {
         });
     }
 
+    // Price under the button title, the coin and the number centred together.
+    private setCost(coin: Node, cost: Label, text: string): void {
+        if (cost.string === text) return;
+        cost.string = text;
+        const R = ROW_LAYOUT;
+        const textW = Math.min(R.buttonCost.w, [...text].length * TEXT_STYLE.buttonCost.size * ROW_COST.glyph);
+        const x = (R.button.w - (R.buttonCoin.w + ROW_COST.gap + textW)) / 2;
+        placeNode(coin, { ...R.buttonCoin, x });
+        placeNode(cost.node, { ...R.buttonCost, x: x + R.buttonCoin.w + ROW_COST.gap });
+    }
+
     private levelText(r: PanelRow): string {
         if (!isSkillId(r.target)) return r.level > 0 ? `Lv.${r.level}` : ROW_TEXT.notOwned;
         return r.level > 0 ? `Lv.${r.level}/${skillDef(r.target).maxLevel}` : ROW_TEXT.notLearned;
     }
 
+    // Two lines (producer feedback 2026-11-23): the value now with the next
+    // level's value after a green arrow, then one line of detail.
     private effectText(r: PanelRow): string {
-        const next = colored(r.next, r.breakthrough ? EFFECT_COLORS.breakthrough : EFFECT_COLORS.next);
+        const next = r.next ? ` ${colored(`→ ${r.next}`, r.breakthrough ? EFFECT_COLORS.breakthrough : EFFECT_COLORS.next)}` : '';
         const extra = r.extra ? `\n${colored(r.extra, EFFECT_COLORS.extra)}` : '';
-        return `${r.now}\n${next}${extra}`;
+        return `${r.now}${next}${extra}`;
     }
 
     private cardText(c: PanelCard): string {
-        const gain = c.gain ? `\n${colored(c.gain, EFFECT_COLORS.next)}` : '';
-        const payback = c.payback ? `\n${colored(c.payback, EFFECT_COLORS.extra)}` : '';
-        return `${c.desc}${gain}${payback}`;
+        const payback = c.payback ? colored(` · ${c.payback}`, EFFECT_COLORS.extra) : '';
+        const gain = c.gain ? `\n${colored(c.gain, EFFECT_COLORS.next)}${payback}` : '';
+        return `${c.desc}${gain}`;
     }
 
     private buyCard(id: string): void {
@@ -1367,8 +1396,9 @@ export class MainScreen {
             const buttonNode = makeNode('Buy', node, ROW_LAYOUT.button);
             const button = addSprite(buttonNode, 'ui/button_buy');
             addLabel(makeNode('Title', buttonNode, ROW_LAYOUT.buttonTitle), ROW_TEXT.buy, TEXT_STYLE.buttonTitle);
-            addSprite(makeNode('Coin', buttonNode, ROW_LAYOUT.buttonCoin), 'ui/icon_coin');
-            addLabel(makeNode('Cost', buttonNode, ROW_LAYOUT.buttonCost), formatNumber(c.cost), TEXT_STYLE.buttonCost, 'left');
+            const coin = makeNode('Coin', buttonNode, ROW_LAYOUT.buttonCoin);
+            addSprite(coin, 'ui/icon_coin');
+            this.setCost(coin, addLabel(makeNode('Cost', buttonNode, ROW_LAYOUT.buttonCost), '', TEXT_STYLE.buttonCost, 'left'), formatNumber(c.cost));
             onTap(buttonNode, () => this.buyCard(c.id));
             this.cardRows.push({ id: c.id, effect, button });
         });
@@ -1411,6 +1441,29 @@ export class MainScreen {
         }
         // A newly revealed item appears at the bottom: scroll there.
         this.scrollListTo(grew ? Number.POSITIVE_INFINITY : this.listOffset);
+    }
+
+    private handleRect(list: Rect): Rect {
+        const H = MAIN_LAYOUT.listHandle;
+        return { x: list.x + (list.w - H.w) / 2, y: list.y - H.h + H.overlap, w: H.w, h: H.h };
+    }
+
+    // Grows the upgrade list to half the screen, or back.
+    private toggleList(): void {
+        this.fx.on('button');
+        this.listExpanded = !this.listExpanded;
+        const base = this.at(MAIN_LAYOUT.list);
+        const bottom = base.y + base.h;
+        const top = this.listExpanded ? Math.min(base.y, this.m.visibleHeight * MAIN_LAYOUT.listExpandedTop) : base.y;
+        const rect = { ...base, y: top, h: bottom - top };
+        placeNode(this.listViewport, rect);
+        placeNode(this.listBacking, { ...rect, x: 0, w: 720, h: rect.h + 12 });
+        this.listBacking.active = this.listExpanded;
+        placeNode(this.listHandle, this.handleRect(rect));
+        this.listHandleLabel.string = this.listExpanded ? '▼' : '▲';
+        this.listHeight = rect.h;
+        this.rowsKey = '';
+        this.refreshRows();
     }
 
     // Content is top-aligned at offset 0; positive offsets reveal lower rows.

@@ -176,6 +176,9 @@ export const V3_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'panel_shop', sprite: 'popups/panel_achievements', rect: { x: 2, y: 48.67, w: 716.67, h: 1221.33 }, sliced: true },
         { kind: 'sprite', id: 'plate_shop', sprite: 'popups/plate_achievements', rect: { x: 116.67, y: 22.67, w: 387.33, h: 92.67 } },
         { kind: 'text', id: 'title', rect: { x: 218.31, y: 17.45, w: 189.27, h: 97.53 }, style: { size: 56, color: '#FFF4CB', bold: true, outline: '#62230A', outlineWidth: 2.3 }, align: 'center' },
+        { kind: 'sprite', id: 'balancePill', sprite: 'popups/button_restore', rect: { x: 520.67, y: 56.67, w: 156.67, h: 52.67 }, sliced: true },
+        { kind: 'sprite', id: 'balanceGem', sprite: 'popups/icon_gem', rect: { x: 538.67, y: 66.67, w: 42.67, h: 34 } },
+        { kind: 'text', id: 'balance', rect: { x: 578.69, y: 60.17, w: 89.04, h: 45.01 }, style: { size: 25, color: '#411C0C', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'consumable1Card', sprite: 'popups/card_shop', rect: { x: 40.67, y: 128, w: 210, h: 234 }, sliced: true },
         { kind: 'sprite', id: 'consumable1Icon', sprite: 'popups/icon_warp4', rect: { x: 96, y: 136.67, w: 100.67, h: 131.33 } },
         { kind: 'text', id: 'consumable1Name', rect: { x: 37.73, y: 257.84, w: 216.05, h: 43.94 }, style: { size: 23, color: '#411C0C', bold: true }, align: 'center' },
@@ -386,9 +389,6 @@ export const V3_HUD: PageElement[] = [
         { kind: 'text', id: 'badgeText', rect: { x: 52, y: 520.2, w: 51, h: 26.6 }, style: { size: 14, color: '#FFFFFF', bold: true, outline: '#8D1A09', outlineWidth: 1.3 }, align: 'center' },
         { kind: 'sprite', id: 'boostTimerPill', sprite: 'popups/button_restore', rect: { x: 10.67, y: 548.67, w: 88.67, h: 25.33 }, sliced: true },
         { kind: 'text', id: 'boostTimer', rect: { x: 1, y: 547, w: 108, h: 28 }, style: { size: 14, color: '#411C0C', bold: true }, align: 'center' },
-        { kind: 'sprite', id: 'balancePill', sprite: 'popups/button_restore', rect: { x: 520.67, y: 56.67, w: 156.67, h: 52.67 }, sliced: true },
-        { kind: 'sprite', id: 'balanceGem', sprite: 'popups/icon_gem', rect: { x: 538.67, y: 66.67, w: 42.67, h: 34 } },
-        { kind: 'text', id: 'balance', rect: { x: 578.69, y: 60.17, w: 89.04, h: 45.01 }, style: { size: 25, color: '#411C0C', bold: true }, align: 'center' },
 ];
 
 export const POPUP_FRAMES: readonly string[] = [

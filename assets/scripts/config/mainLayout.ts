@@ -65,6 +65,9 @@ export const MAIN_LAYOUT = {
     goalCard: T(536, 286, 166, 158),
     // Settings, under the news bar on the left (until popup-fx-art places it).
     settingsButton: T(24, 290, 60, 60),
+    // B1 hangs the gem pill on the coin pill, where our coin count sits; it
+    // moves right of the side buttons instead.
+    gemPillShift: { x: -66, y: 137 },
     // Business boost under the settings button, its time left underneath
     // (placeholder look until the B1 art is sliced).
     boostButton: T(24, 362, 60, 60),
@@ -84,6 +87,12 @@ export const MAIN_LAYOUT = {
     // Upgrade list viewport, from below the big shaobing to the tab bar;
     // rows are stacked inside it and scroll.
     list: B(11.8, 782, 696.4, 352.8),
+    // The list can grow up to this share of the screen height (producer
+    // feedback 2026-11-23), with a handle on its top edge to toggle it and a
+    // backing panel behind the rows while it is tall (placeholder look until
+    // the E1 art is sliced).
+    listExpandedTop: 0.5,
+    listHandle: { w: 132, h: 40, overlap: 18 },
     rowHeight: 106,
     rowGap: 6,
 
@@ -141,6 +150,13 @@ export const TEXT_STYLE = {
     floatCrit: { size: 76, color: '#FFB300', bold: true, outline: '#673000', outlineWidth: 5 },
     blaze: { size: 23, color: '#FFFFFF', bold: true, outline: '#673000', outlineWidth: 2.5 },
 };
+
+// The coin and the price in a button are centred together: estimated glyph
+// width (share of the font size) and the gap between coin and price.
+export const ROW_COST = { glyph: 0.56, gap: 4 };
+
+// Buttons that cannot be pressed yet (shop items locked or owned).
+export const DISABLED_TINT = '#A9A39C';
 
 // 火力全开 button tint while it cannot be cast.
 

@@ -102,7 +102,7 @@ describe('upgrade cards', () => {
         expect(p.cards.length).toBeGreaterThan(0);
         expect(p.cards.map(c => c.cost)).toEqual([...p.cards.map(c => c.cost)].sort((a, b) => a - b));
         expect(p.cards[0].gain).toMatch(/\/sec$/);
-        expect(p.cards[0].payback).toMatch(/^Payback /);
+        expect(p.cards[0].payback).toMatch(/payback$/);
     });
 
     it('gives every card a unique id', () => {

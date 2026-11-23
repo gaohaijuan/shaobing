@@ -57,10 +57,11 @@ describe('upgrade panels', () => {
         const g = new Game({ now: 0, hourOf: () => 10 });
         const p = buildPanel(g.state, ctx, 'craft', g.rates(0));
         expect(p.rows).toHaveLength(1);
-        expect(p.rows[0]).toMatchObject({ target: 'tap', level: 1, now: 'Per tap 1', next: 'Next 2', breakthrough: false });
+        expect(p.rows[0]).toMatchObject({ target: 'tap', level: 1, now: '1/tap', next: '2', breakthrough: false });
         g.state.run.tapLevel = 9;
         const q = buildPanel(g.state, ctx, 'craft', g.rates(0)).rows[0];
-        expect(q.next).toBe('Break! 20×2');
+        expect(q.next).toBe('20');
+        expect(q.breakthrough).toBe(true);
         expect(q.breakthrough).toBe(true);
     });
 
@@ -72,20 +73,20 @@ describe('upgrade panels', () => {
             g.state.run.levels[id] = 30;
         }
         const r = buildPanel(g.state, ctx, 'craft', g.rates(0)).rows[0];
-        expect(r.now.replace('Per tap ', '')).not.toBe(r.next.replace('Next ', ''));
-        expect(r.next.startsWith('Next +')).toBe(true);
+        expect(r.now.replace('/tap', '')).not.toBe(r.next);
+        expect(r.next.startsWith('+')).toBe(true);
     });
 
     it('lists tools with a locked silhouette for the next one', () => {
         const g = new Game({ now: 0, hourOf: () => 10 });
         let p = buildPanel(g.state, ctx, 'tools', g.rates(0));
         expect(p.rows.map(r => r.target)).toEqual(['oven']);
-        expect(p.rows[0].next).toBe('Get: 0.2');
+        expect(p.rows[0].next).toBe('0.2');
         expect(p.locked?.hint).toBe('Appears after Countertop Oven Lv.1');
         g.state.run.levels.oven = 9;
         p = buildPanel(g.state, ctx, 'tools', g.rates(0));
-        expect(p.rows[0].now).toBe('1.8/sec');
-        expect(p.rows[0].next).toBe('Break! 4×2');
+        expect(p.rows[0].now).toBe('1.8/s');
+        expect(p.rows[0].next).toBe('4');
         expect(p.rows[0].extra).toBe('Bond: Trainee 25×2');
         expect(p.rows.map(r => r.target)).toEqual(['oven', 'doubleOven']);
     });
@@ -101,7 +102,9 @@ describe('upgrade panels', () => {
             g.state.perm.tycoonAt = 1;
             for (const tab of ['craft', 'tools', 'staff'] as const) {
                 for (const r of buildPanel(g.state, ctx, tab, g.rates(0)).rows) {
-                    for (const line of [r.now, r.next, r.extra]) expect(width(line), `${r.name} Lv.${lvl}: ${line}`).toBeLessThanOrEqual(11.8);
+                    // Two lines: "now → next", then the detail.
+                    const first = r.next ? `${r.now} → ${r.next}` : r.now;
+                    for (const line of [first, r.extra]) expect(width(line), `${r.name} Lv.${lvl}: ${line}`).toBeLessThanOrEqual(11.8);
                 }
             }
         }

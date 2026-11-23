@@ -126,10 +126,10 @@ describe('new craft skills', () => {
         const p = buildPanel(g.state, { now: T0, hour: 10 }, 'craft', g.rates(T0));
         expect(p.rows.map(r => r.name)).toEqual(['Your Craft', 'Double Peel', 'Full Blast', 'Street Call', 'Golden Peel', 'Quick Combo', 'Trainee Taps', 'Golden Touch', 'Sweet Aroma', 'In One Breath']);
         const blaze = p.rows[2];
-        expect(blaze.now).toBe('19.5s at 5 taps/s');
-        expect(blaze.next).toBe('Break! 6 taps/s');
+        expect(blaze.now).toBe('19.5s ×5/s');
+        expect(blaze.next).toBe('×6/s');
         expect(blaze.breakthrough).toBe(true);
-        expect(p.rows[9].next).toBe('Learn: 0.00625s');
+        expect(p.rows[9].next).toBe('0.00625s');
         // Column width in CJK characters; ASCII is about 0.6 of one.
         const width = (t: string) => [...t].reduce((w, c) => w + (c.charCodeAt(0) < 128 ? 0.6 : 1), 0);
         for (const r of p.rows) expect(width(r.now) + width(r.next)).toBeLessThanOrEqual(23.6);

@@ -20,12 +20,13 @@ export interface PanelRow {
     target: Target;
     name: string;
     level: number;
-    // e.g. "0.2/sec" / "Per tap 3"
+    // First line: the value now, then (in green, after an arrow) the value
+    // after the next level, e.g. "84.4/sec" -> "87.2"; empty when maxed.
     now: string;
-    // e.g. "升级后 0.4" or "突破！0.8（×2）"
     next: string;
     breakthrough: boolean;
-    // Third line: staff bonus, next craft breakthrough, or bond status.
+    // Second line: staff bonus, next craft breakthrough, bond status or the
+    // skill's description.
     extra: string;
     cost: number;
     affordable: boolean;
@@ -89,35 +90,32 @@ function staffBonusText(def: ItemDef, level: number): string {
     return t(`${def.bonusText}${fmt(steps)} Lv.${next.level}再升`, `${def.bonusText} ${fmt(steps)} ↑Lv.${next.level}`);
 }
 
+// The value after the next level, for after the arrow.
 function nextText(before: number, after: number, level: number): { text: string; breakthrough: boolean } {
     const nb = nextBreakthrough(level);
-    if (nb.level === level + 1) return { text: `${BREAK} ${formatNumber(after)}×${nb.mult}`, breakthrough: true };
+    // A breakthrough shows in orange; the row's badge says what it is.
+    if (nb.level === level + 1) return { text: formatNumber(after), breakthrough: true };
     // Large numbers often round to the same display ("10.7M -> 10.7M"),
     // which reads as "upgrading does nothing"; show the gain instead.
-    if (formatNumber(after) === formatNumber(before)) return { text: `${AFTER} +${formatNumber(after - before)}`, breakthrough: false };
-    return { text: `${AFTER} ${formatNumber(after)}`, breakthrough: false };
+    if (formatNumber(after) === formatNumber(before)) return { text: `+${formatNumber(after - before)}`, breakthrough: false };
+    return { text: formatNumber(after), breakthrough: false };
 }
-
-// Row wording, kept short for the narrow middle column.
-const AFTER = t('升级后', 'Next');
-const LEARNED = t('学会后', 'Learn:');
-const BREAK = t('突破！', 'Break!');
 
 // "now -> next" wording per skill, in the 12-character column.
 function skillTexts(def: SkillDef, value: number, next: number): { now: string; next: string } {
     const pct = (v: number) => `${+(v * 100).toFixed(2)}%`;
     const num = (v: number) => `${+v.toPrecision(3)}`;
-    const pair = (now: string, nextText: string) => ({ now, next: `${AFTER} ${nextText}` });
+    const pair = (now: string, nextText: string) => ({ now, next: nextText });
     switch (def.id) {
         case 'double': return pair(t(`双饼几率 ${pct(value)}`, `Double ${pct(value)}`), pct(next));
         case 'blaze': return { now: '', next: '' };
-        case 'shout': return pair(t(`点击加秒产 ${pct(value)}`, `Tap +${pct(value)} cps`), pct(next));
-        case 'crit': return pair(t(`十倍几率 ${pct(value)}`, `×10 chance ${pct(value)}`), pct(next));
+        case 'shout': return pair(t(`点击加秒产 ${pct(value)}`, `+${pct(value)} cps`), pct(next));
+        case 'crit': return pair(t(`十倍几率 ${pct(value)}`, `×10 ${pct(value)}`), pct(next));
         case 'combo': return pair(t(`连击上限 ${value}段`, `Combo cap ${value}`), t(`${next}段`, `${next}`));
-        case 'helper': return pair(t(`每秒代点 ${value}次`, `${value} taps/sec`), t(`${next}次`, `${next}/sec`));
-        case 'lucky': return pair(t(`引金饼 ${pct(value)}`, `Golden lure ${pct(value)}`), pct(next));
-        case 'aroma': return pair(t(`每点续爆发${num(value)}秒`, `Frenzy +${num(value)}s/tap`), t(`${num(next)}秒`, `${num(next)}s`));
-        case 'burst': return pair(t(`满连每段${num(value)}秒产`, `Burst ${num(value)}s of cps`), t(`${num(next)}秒产`, `${num(next)}s`));
+        case 'helper': return pair(t(`每秒代点 ${value}次`, `${value} taps/s`), t(`${next}次`, `${next}/s`));
+        case 'lucky': return pair(t(`引金饼 ${pct(value)}`, `Lure ${pct(value)}`), pct(next));
+        case 'aroma': return pair(t(`每点续爆发${num(value)}秒`, `+${num(value)}s/tap`), t(`${num(next)}秒`, `${num(next)}s`));
+        case 'burst': return pair(t(`满连每段${num(value)}秒产`, `${num(value)}s cps`), t(`${num(next)}秒产`, `${num(next)}s`));
     }
 }
 
@@ -125,11 +123,11 @@ function skillTexts(def: SkillDef, value: number, next: number): { now: string; 
 // breakthrough.
 function blazeTexts(level: number): { now: string; next: string; breakthrough: boolean } {
     const now = level > 0
-        ? t(`连点${blazeSeconds(level)}秒 ${blazeRate(level)}次/秒`, `${blazeSeconds(level)}s at ${blazeRate(level)} taps/s`)
-        : t(`连点 ${blazeRate(1)}次/秒`, `Auto ${blazeRate(1)} taps/s`);
+        ? t(`连点${blazeSeconds(level)}秒 ${blazeRate(level)}次/秒`, `${blazeSeconds(level)}s ×${blazeRate(level)}/s`)
+        : t('连点 0秒', 'Auto 0s');
     const up = blazeRate(level + 1) > blazeRate(level) && level > 0;
-    if (up) return { now, next: t(`突破！${blazeRate(level + 1)}次/秒`, `Break! ${blazeRate(level + 1)} taps/s`), breakthrough: true };
-    return { now, next: `${level > 0 ? AFTER : LEARNED} ${t(`${blazeSeconds(level + 1)}秒`, `${blazeSeconds(level + 1)}s`)}`, breakthrough: false };
+    if (up) return { now, next: t(`${blazeRate(level + 1)}次/秒`, `×${blazeRate(level + 1)}/s`), breakthrough: true };
+    return { now, next: t(`${blazeSeconds(level + 1)}秒`, `${blazeSeconds(level + 1)}s`), breakthrough: false };
 }
 
 // Craft's third line: the next production share, else the hold rate the
@@ -156,7 +154,7 @@ function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
     const cost = levelCost(state, 'tap', 1);
     const rows: PanelRow[] = [{
         target: 'tap', name: TAP.name, level,
-        now: t(`每次点击 ${formatNumber(click)}`, `Per tap ${formatNumber(click)}`), next: n.text, breakthrough: n.breakthrough,
+        now: t(`每次点击 ${formatNumber(click)}`, `${formatNumber(click)}/tap`), next: n.text, breakthrough: n.breakthrough,
         extra, cost, affordable: cost <= state.run.coins, maxed: false,
     }];
     let locked: LockedRow | null = null;
@@ -171,7 +169,7 @@ function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
         const skillCost = levelCost(state, def.id, 1);
         rows.push({
             target: def.id, name: def.name, level: lv,
-            now: texts.now, next: maxed ? t('已满级', 'Maxed') : lv === 0 ? texts.next.replace(AFTER, LEARNED) : texts.next,
+            now: texts.now, next: maxed ? '' : texts.next,
             breakthrough: texts.breakthrough && !maxed,
             extra: def.id === 'blaze' ? t(`冷却${BLAZE.cooldownSec / 60}分钟 可看视频试用`, `Cooldown ${BLAZE.cooldownSec / 60} min`) : def.desc,
             cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed,
@@ -191,7 +189,8 @@ function cardRows(state: GameState, ctx: RateContext, tab: PanelTab): PanelCard[
         let payback = '';
         if (cps > 0) {
             gain = t(`每秒 +${formatNumber(cps)}`, `+${formatNumber(cps)}/sec`);
-            payback = t(`约${formatDuration(def.price / cps)}回本`, `Payback ${formatDuration(def.price / cps)}`);
+            const sec = def.price / cps;
+            payback = sec < 1 ? t('立即回本', 'pays back now') : t(`约${formatDuration(sec)}回本`, `${formatDuration(sec)} payback`);
         } else if (click > 0) {
             gain = t(`每次点击 +${formatNumber(click)}`, `Per tap +${formatNumber(click)}`);
         }
@@ -218,12 +217,12 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
         }
         const level = state.run.levels[def.id];
         const after = previewRates(state, ctx, def.id, 1).perItem[def.id];
-        const n = level === 0 ? { text: t(`获得后 ${formatNumber(after)}`, `Get: ${formatNumber(after)}`), breakthrough: false } : nextText(now.perItem[def.id], after, level);
+        const n = level === 0 ? { text: formatNumber(after), breakthrough: false } : nextText(now.perItem[def.id], after, level);
         const extra = def.line === 'staff' ? staffBonusText(def, level) : bondText(state, def.id);
         const cost = levelCost(state, def.id, 1);
         rows.push({
             target: def.id, name: def.name, level,
-            now: t(`每秒 ${formatNumber(now.perItem[def.id])}`, `${formatNumber(now.perItem[def.id])}/sec`), next: n.text, breakthrough: n.breakthrough,
+            now: t(`每秒 ${formatNumber(now.perItem[def.id])}`, `${formatNumber(now.perItem[def.id])}/s`), next: n.text, breakthrough: n.breakthrough,
             extra, cost, affordable: affordableLevels(state, def.id, 1) > 0, maxed: false,
         });
     }

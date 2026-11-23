@@ -187,13 +187,13 @@ def daily_slots(elements):
 def v3_pages(assets):
     pages = json.loads(SRC_V3.read_text(encoding='utf-8'))['pages']
     daily_slots(pages['T1']['elements'])
-    is_hud = lambda e: e['id'].startswith(HUD_IDS)
+    is_hud = lambda e, key: key == 'B1' and e['id'].startswith(HUD_IDS)
     out = ['', '// Gameplay v3 pages (approved A1, B1, G1, T1; docs/work-log/v3b-slices).', 'export const V3_PAGES: Record<string, PageElement[]> = {']
     hud = []
     for name, key in (('giftbox', 'A1'), ('boost', 'B1'), ('shop', 'G1'), ('daily', 'T1')):
         out.append(f'    {name}: [')
         for e in pages[key]['elements']:
-            target = hud if is_hud(e) else out
+            target = hud if is_hud(e, key) else out
             if 'asset' in e:
                 assets.add(e['asset'])
                 target.append(f'        {sprite_slot(e)},')
