@@ -4,7 +4,7 @@ import { LocalRect } from '../config/mainLayout';
 import { HERITAGE_TEXT } from '../config/news';
 import { LEGACY_LIST, LEGACY_NODE, LEGACY_PAGE, PageElement } from '../config/popupPages';
 import { RouteId } from '../config/routes';
-import { perkIcon, routeIcon } from '../config/slices';
+import { PERK_TILE_ASPECT, perkTile, routeIcon } from '../config/slices';
 import { PRESTIGE } from '../config/balance';
 import { formatNumber } from '../core/format';
 import { Game } from '../core/game';
@@ -183,7 +183,7 @@ export class HeritagePanel {
             const parts = new Map<string, Node>();
             for (const e of LEGACY_NODE) parts.set(e.id, this.place(this.treeContent, e, zero, dx, dy));
             const icon = parts.get('nodeIcon')!.getComponentInChildren(Sprite)!;
-            setSprite(icon, perkIcon(p.id));
+            setSprite(icon, perkTile(p.id));
             parts.get('nodeName')!.getComponent(Label)!.string = p.name;
             const card = parts.get('node')!;
             onTap(card, () => {
@@ -275,7 +275,8 @@ export class HeritagePanel {
             bodyHeight: DIALOG_FRAME.bodyHeights.perk,
             content: (sheet, at) => {
                 const F = DIALOG_FRAME;
-                addSprite(makeNode('PerkIcon', sheet, at({ x: 310, y: F.body.y + 6, w: 100, h: 100 })), perkIcon(p.id)).grayscale = p.state === 'locked';
+                const w = Math.round(100 * PERK_TILE_ASPECT);
+                addSprite(makeNode('PerkIcon', sheet, at({ x: 360 - w / 2, y: F.body.y + 6, w, h: 100 })), perkTile(p.id)).grayscale = p.state === 'locked';
                 const body = addRichText(makeNode('PerkBody', sheet, at({ ...F.body, y: F.body.y + 120, h: F.bodyHeights.perk - 120 })), HERITAGE_TEXT_STYLE.body, 'center');
                 body.string = bold(`${p.desc}\n\n${status}`);
             },

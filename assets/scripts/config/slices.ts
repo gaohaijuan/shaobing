@@ -2,6 +2,7 @@
 // TEXTURE_SCALE x their design size; borders are in texture pixels, taken
 // from docs/work-log/main-screen-slices/slices.md.
 
+import { PERKS } from './perks';
 import { SCENE_FRAMES } from './scene';
 
 export const TEXTURE_SCALE = 1.5;
@@ -157,6 +158,11 @@ export const LOCKED_ICON = 'ui/silhouette_master';
 
 // Perk and route icons are named by id.
 export const perkIcon = (id: string): string => `perks/${id}`;
+// The legacy page's perk icons on their H4 tiles (popups bundle, perk-tiles).
+export const perkTile = (id: string): string => `popups/perk_tile_${id}`;
+export const PERK_TILE_FRAMES: readonly string[] = PERKS.map(p => `perk_tile_${p.id}`);
+// Tile proportions (184 x 160 texture), for placing one in a square slot.
+export const PERK_TILE_ASPECT = 184 / 160;
 export const routeIcon = (id: string): string => `routes/${id}`;
 
 // Sky colour above the background on screens taller than 9:19.5.

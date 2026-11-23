@@ -17,7 +17,7 @@ import {
 import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, V3_HUD, V3_PAGES } from '../config/popupPages';
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES } from '../config/scene';
-import { CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON } from '../config/slices';
+import { CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { achievementList } from '../core/achievements';
 import { reviewStars } from '../core/cards';
 import { collectionCards, kindById } from '../core/collection';
@@ -185,7 +185,7 @@ export class MainScreen {
         const bg = makeNode('Background', this.root, resolveRect({ x: 0, y: -BACKGROUND.mockupOffsetY, w: BACKGROUND.w, h: BACKGROUND.h, anchor: 'bottom' }, this.m));
         this.background = addSprite(bg, STAGES[0].background);
 
-        this.popupsLoad = loadBundleFrames(POPUP_BUNDLE, POPUP_FRAMES).then(missing => {
+        this.popupsLoad = loadBundleFrames(POPUP_BUNDLE, [...POPUP_FRAMES, ...PERK_TILE_FRAMES]).then(missing => {
             if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
             this.popupsReady = missing.length === 0;
             if (this.popupsReady) this.buildV3Hud();
