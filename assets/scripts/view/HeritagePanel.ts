@@ -34,6 +34,9 @@ interface PerkView {
     icon: Sprite;
     cost: Label;
     currency: Node;
+    // The cost's own slot, and the whole badge for an owned perk's word.
+    costRect: Rect;
+    badgeRect: Rect;
 }
 
 // Branch tabs: the chosen one is green (H4).
@@ -189,7 +192,16 @@ export class HeritagePanel {
             onTap(card, () => {
                 if (!this.dragged) this.onPerkTap(p.id);
             });
-            this.perks.set(p.id, { node: card, icon, cost: parts.get('nodeCost')!.getComponent(Label)!, currency: parts.get('nodeCurrency')! });
+            const rectOf = (id: string) => {
+                const n = parts.get(id)!;
+                const t = n.getComponent(UITransform)!;
+                const e = LEGACY_NODE.find(x => x.id === id)!.rect;
+                return { x: dx + e.x, y: dy + e.y, w: t.width, h: t.height };
+            };
+            this.perks.set(p.id, {
+                node: card, icon, cost: parts.get('nodeCost')!.getComponent(Label)!, currency: parts.get('nodeCurrency')!,
+                costRect: rectOf('nodeCost'), badgeRect: rectOf('nodePrice'),
+            });
         });
         this.scrollTreeTo(0);
     }
@@ -235,6 +247,8 @@ export class HeritagePanel {
             view.icon.grayscale = p.state === 'locked';
             view.currency.active = p.state !== 'owned';
             view.cost.string = p.state === 'owned' ? T.perkOwned : formatNumber(p.cost);
+            placeNode(view.cost.node, p.state === 'owned' ? view.badgeRect : view.costRect);
+            view.cost.horizontalAlign = Label.HorizontalAlign.CENTER;
             view.cost.color = hex(p.state === 'owned' ? LEGACY_STYLE.owned : LEGACY_STYLE.cost);
         }
     }
