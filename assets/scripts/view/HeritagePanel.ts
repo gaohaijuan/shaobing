@@ -1,5 +1,5 @@
 import { EventTouch, Label, Mask, Node, Sprite, tween, UITransform, Vec3 } from 'cc';
-import { DIALOG_FRAME, DIALOG_LAYOUT, HERITAGE_COLORS, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE } from '../config/heritageLayout';
+import { DIALOG_FRAME, DIALOG_LAYOUT, HERITAGE_COLORS, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, LEGACY_STYLE } from '../config/heritageLayout';
 import { LocalRect } from '../config/mainLayout';
 import { HERITAGE_TEXT } from '../config/news';
 import { LEGACY_LIST, LEGACY_NODE, LEGACY_PAGE, PageElement } from '../config/popupPages';
@@ -178,7 +178,7 @@ export class HeritagePanel {
             const dy = first + i * L.pitch;
             if (i > 0) {
                 const link = makeNode(`Link_${p.id}`, this.treeContent, { x: dx + L.link.x, y: dy - L.pitch + L.link.y, w: L.link.w, h: L.link.h });
-                addSprite(link, 'popups/rule_popup_vertical');
+                addSprite(link, 'popups/rule_popup_vertical').color = hex(LEGACY_STYLE.link);
             }
             const parts = new Map<string, Node>();
             for (const e of LEGACY_NODE) parts.set(e.id, this.place(this.treeContent, e, zero, dx, dy));
@@ -224,7 +224,10 @@ export class HeritagePanel {
         this.setFill(v.nextPointProgress);
         for (let i = 0; i < 3; i++) {
             const tab = this.nodes.get(`branch${i}`)?.getComponentInChildren(Sprite);
-            if (tab) setSprite(tab, i === this.branch ? TAB_SPRITES.on : TAB_SPRITES.off);
+            if (!tab) continue;
+            setSprite(tab, i === this.branch ? TAB_SPRITES.on : TAB_SPRITES.off);
+            // Bundle sprites keep their nine-slice borders in the .meta.
+            tab.type = Sprite.Type.SLICED;
         }
         for (const p of v.columns[this.branch]?.perks ?? []) {
             const view = this.perks.get(p.id);
@@ -232,7 +235,7 @@ export class HeritagePanel {
             view.icon.grayscale = p.state === 'locked';
             view.currency.active = p.state !== 'owned';
             view.cost.string = p.state === 'owned' ? T.perkOwned : formatNumber(p.cost);
-            view.cost.color = hex(p.state === 'short' ? HERITAGE_COLORS.bodyReset : p.state === 'owned' ? HERITAGE_COLORS.bodyKeep : '#FFFFFF');
+            view.cost.color = hex(p.state === 'owned' ? LEGACY_STYLE.owned : LEGACY_STYLE.cost);
         }
     }
 

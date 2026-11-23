@@ -129,6 +129,10 @@ export const DIALOG_FRAME = {
 };
 
 // Settings dialog: one toggle button per row in the body area.
+// Legacy page (approved H4): the cost on a perk badge, an owned perk's
+// word, and the gold links between perks.
+export const LEGACY_STYLE = { cost: '#4A2108', owned: '#2E7D32', link: '#E2A83A' };
+
 export const SETTINGS_LAYOUT = {
     row: { x: 199.6, y: 455, w: 320, h: 93.5 },
     rowStep: 108,
