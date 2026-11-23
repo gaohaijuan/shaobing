@@ -152,8 +152,8 @@ export const TEXT_STYLE = {
 };
 
 // The coin and the price in a button are centred together: estimated glyph
-// width (share of the font size) and the gap between coin and price.
-export const ROW_COST = { glyph: 0.56, gap: 4 };
+// widths (share of the font size, bold with outline) and the coin's gap.
+export const ROW_COST = { digit: 0.64, letter: 0.7, dot: 0.32, cjk: 1.02, gap: 4 };
 
 // Buttons that cannot be pressed yet (shop items locked or owned).
 export const DISABLED_TINT = '#A9A39C';

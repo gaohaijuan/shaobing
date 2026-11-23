@@ -1338,10 +1338,12 @@ export class MainScreen {
         if (cost.string === text) return;
         cost.string = text;
         const R = ROW_LAYOUT;
-        const textW = Math.min(R.buttonCost.w, [...text].length * TEXT_STYLE.buttonCost.size * ROW_COST.glyph);
-        const x = (R.button.w - (R.buttonCoin.w + ROW_COST.gap + textW)) / 2;
+        const C = ROW_COST;
+        const em = [...text].reduce((w, ch) => w + (ch === '.' || ch === ',' ? C.dot : /\d/.test(ch) ? C.digit : ch.charCodeAt(0) < 128 ? C.letter : C.cjk), 0);
+        const textW = Math.min(R.buttonCost.w, em * TEXT_STYLE.buttonCost.size);
+        const x = Math.max(4, (R.button.w - (R.buttonCoin.w + C.gap + textW)) / 2);
         placeNode(coin, { ...R.buttonCoin, x });
-        placeNode(cost.node, { ...R.buttonCost, x: x + R.buttonCoin.w + ROW_COST.gap });
+        placeNode(cost.node, { ...R.buttonCost, x: x + R.buttonCoin.w + C.gap, w: Math.min(R.buttonCost.w, R.button.w - (x + R.buttonCoin.w + C.gap) - 4) });
     }
 
     private levelText(r: PanelRow): string {
