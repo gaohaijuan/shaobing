@@ -1,0 +1,8915 @@
+{
+  "designWidth": 720,
+  "designHeight": 1280,
+  "units": "设计 px；九宫为纹理 px，顺序 L/T/R/B",
+  "coordinates": "左上原点，x 向右，y 向下。正本按宽等比到 720，高度以原图为准。",
+  "measurement": "sourceLTRB 采用原图像素开区间，rect 为可见目标，spriteRect 为含透明边完整显示槽。页面顺序为绘制顺序。字体为估值。",
+  "pages": {
+    "K1": {
+      "reference": "art/approved/v4/K1.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "panel",
+          "sourceLTRB": [
+            24,
+            136,
+            919,
+            1649
+          ],
+          "rect": {
+            "x": 18.363,
+            "y": 104.06,
+            "width": 684.803,
+            "height": 1157.662
+          },
+          "bundle": "popups",
+          "asset": "panel_green_gold",
+          "sliced": true,
+          "textureBorderLTRB": [
+            72,
+            68,
+            72,
+            47
+          ],
+          "spriteRect": {
+            "x": 18.667,
+            "y": 104.0,
+            "width": 684.667,
+            "height": 1158.0
+          }
+        },
+        {
+          "id": "clasp0",
+          "sourceLTRB": [
+            19,
+            303,
+            62,
+            340
+          ],
+          "rect": {
+            "x": 14.538,
+            "y": 231.838,
+            "width": 32.901,
+            "height": 28.31
+          },
+          "bundle": "popups",
+          "asset": "panel_clasp",
+          "mirrorX": false,
+          "spriteRect": {
+            "x": 14.667,
+            "y": 232.0,
+            "width": 32.667,
+            "height": 28.0
+          }
+        },
+        {
+          "id": "clasp1",
+          "sourceLTRB": [
+            18,
+            1402,
+            62,
+            1441
+          ],
+          "rect": {
+            "x": 13.773,
+            "y": 1072.731,
+            "width": 33.666,
+            "height": 29.841
+          },
+          "bundle": "popups",
+          "asset": "panel_clasp",
+          "mirrorX": false,
+          "spriteRect": {
+            "x": 14.0,
+            "y": 1072.667,
+            "width": 33.333,
+            "height": 30.0
+          }
+        },
+        {
+          "id": "clasp2",
+          "sourceLTRB": [
+            881,
+            1402,
+            923,
+            1441
+          ],
+          "rect": {
+            "x": 674.091,
+            "y": 1072.731,
+            "width": 32.136,
+            "height": 29.841
+          },
+          "bundle": "popups",
+          "asset": "panel_clasp",
+          "mirrorX": true,
+          "spriteRect": {
+            "x": 674.0,
+            "y": 1072.667,
+            "width": 32.0,
+            "height": 30.0
+          }
+        },
+        {
+          "id": "plate",
+          "sourceLTRB": [
+            153,
+            62,
+            791,
+            192
+          ],
+          "rect": {
+            "x": 117.067,
+            "y": 47.439,
+            "width": 488.162,
+            "height": 99.469
+          },
+          "bundle": "popups",
+          "asset": "plate_heading",
+          "sliced": true,
+          "textureBorderLTRB": [
+            152,
+            0,
+            152,
+            0
+          ],
+          "spriteRect": {
+            "x": 117.333,
+            "y": 47.333,
+            "width": 488.0,
+            "height": 99.333
+          }
+        },
+        {
+          "id": "title",
+          "sourceLTRB": [
+            279,
+            91,
+            675,
+            161
+          ],
+          "rect": {
+            "x": 213.475,
+            "y": 69.628,
+            "width": 302.997,
+            "height": 53.56
+          },
+          "text": "Test Kitchen",
+          "style": {
+            "fontSizeEstimate": 53.56,
+            "fillHex": "#FFF6DD",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.53,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "currentCard",
+          "sourceLTRB": [
+            69,
+            223,
+            872,
+            626
+          ],
+          "rect": {
+            "x": 52.795,
+            "y": 170.627,
+            "width": 614.41,
+            "height": 308.353
+          },
+          "bundle": "lab",
+          "asset": "card_current",
+          "sliced": true,
+          "textureBorderLTRB": [
+            78,
+            72,
+            78,
+            72
+          ],
+          "spriteRect": {
+            "x": 52.667,
+            "y": 170.0,
+            "width": 614.667,
+            "height": 308.667
+          }
+        },
+        {
+          "id": "currentIcon",
+          "sourceLTRB": [
+            90,
+            255,
+            312,
+            477
+          ],
+          "rect": {
+            "x": 68.863,
+            "y": 195.112,
+            "width": 169.862,
+            "height": 169.862
+          },
+          "bundle": "lab",
+          "asset": "research_frozen_dough",
+          "spriteRect": {
+            "x": 68.0,
+            "y": 195.333,
+            "width": 170.667,
+            "height": 169.333
+          }
+        },
+        {
+          "id": "currentDivider",
+          "sourceLTRB": [
+            338,
+            259,
+            345,
+            458
+          ],
+          "rect": {
+            "x": 258.618,
+            "y": 198.172,
+            "width": 5.356,
+            "height": 152.264
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 258.667,
+            "y": 198.0,
+            "width": 5.333,
+            "height": 152.667
+          }
+        },
+        {
+          "id": "currentName",
+          "sourceLTRB": [
+            369,
+            254,
+            773,
+            319
+          ],
+          "rect": {
+            "x": 282.338,
+            "y": 194.346,
+            "width": 309.118,
+            "height": 49.734
+          },
+          "text": "Frozen Dough",
+          "style": {
+            "fontSizeEstimate": 49.73,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "currentEffect",
+          "sourceLTRB": [
+            371,
+            330,
+            675,
+            375
+          ],
+          "rect": {
+            "x": 283.868,
+            "y": 252.497,
+            "width": 232.604,
+            "height": 34.431
+          },
+          "text": "All ovens ×1.2",
+          "style": {
+            "fontSizeEstimate": 36.73,
+            "fillHex": "#137609",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "currentProgressTrack",
+          "sourceLTRB": [
+            364,
+            389,
+            842,
+            437
+          ],
+          "rect": {
+            "x": 278.512,
+            "y": 297.641,
+            "width": 365.739,
+            "height": 36.727
+          },
+          "bundle": "popups",
+          "asset": "bar_task_track",
+          "sliced": true,
+          "textureBorderLTRB": [
+            23,
+            2,
+            23,
+            2
+          ],
+          "spriteRect": {
+            "x": 277.333,
+            "y": 296.0,
+            "width": 368.0,
+            "height": 40.0
+          }
+        },
+        {
+          "id": "currentProgressFill",
+          "sourceLTRB": [
+            366,
+            392,
+            714,
+            432
+          ],
+          "rect": {
+            "x": 280.043,
+            "y": 299.936,
+            "width": 266.27,
+            "height": 30.606
+          },
+          "bundle": "popups",
+          "asset": "bar_task_fill",
+          "sliced": true,
+          "textureBorderLTRB": [
+            23,
+            2,
+            23,
+            2
+          ],
+          "spriteRect": {
+            "x": 278.667,
+            "y": 298.667,
+            "width": 268.667,
+            "height": 33.333
+          }
+        },
+        {
+          "id": "currentTimePill",
+          "sourceLTRB": [
+            94,
+            498,
+            377,
+            578
+          ],
+          "rect": {
+            "x": 71.923,
+            "y": 381.041,
+            "width": 216.536,
+            "height": 61.211
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 70.667,
+            "y": 380.0,
+            "width": 219.333,
+            "height": 63.333
+          }
+        },
+        {
+          "id": "currentClock",
+          "sourceLTRB": [
+            121,
+            506,
+            181,
+            567
+          ],
+          "rect": {
+            "x": 92.582,
+            "y": 387.163,
+            "width": 45.909,
+            "height": 46.674
+          },
+          "bundle": "lab",
+          "asset": "icon_clock",
+          "spriteRect": {
+            "x": 92.667,
+            "y": 387.333,
+            "width": 46.0,
+            "height": 46.667
+          }
+        },
+        {
+          "id": "currentDuration",
+          "sourceLTRB": [
+            197,
+            510,
+            352,
+            559
+          ],
+          "rect": {
+            "x": 150.733,
+            "y": 390.223,
+            "width": 118.597,
+            "height": 37.492
+          },
+          "text": "1h 24m",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "speedUp",
+          "sourceLTRB": [
+            395,
+            481,
+            854,
+            591
+          ],
+          "rect": {
+            "x": 302.232,
+            "y": 368.034,
+            "width": 351.201,
+            "height": 84.166
+          },
+          "bundle": "popups",
+          "asset": "button_confirm",
+          "sliced": true,
+          "textureBorderLTRB": [
+            74,
+            0,
+            74,
+            0
+          ],
+          "spriteRect": {
+            "x": 302.0,
+            "y": 368.0,
+            "width": 351.333,
+            "height": 84.0
+          }
+        },
+        {
+          "id": "speedUpText",
+          "sourceLTRB": [
+            445,
+            503,
+            665,
+            559
+          ],
+          "rect": {
+            "x": 340.489,
+            "y": 384.867,
+            "width": 168.332,
+            "height": 42.848
+          },
+          "text": "Speed up",
+          "style": {
+            "fontSizeEstimate": 39.79,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "speedGem",
+          "sourceLTRB": [
+            679,
+            506,
+            741,
+            559
+          ],
+          "rect": {
+            "x": 519.532,
+            "y": 387.163,
+            "width": 47.439,
+            "height": 40.553
+          },
+          "bundle": "popups",
+          "asset": "icon_gems_1",
+          "spriteRect": {
+            "x": 518.667,
+            "y": 386.0,
+            "width": 49.333,
+            "height": 42.667
+          }
+        },
+        {
+          "id": "gemCost",
+          "sourceLTRB": [
+            747,
+            506,
+            810,
+            557
+          ],
+          "rect": {
+            "x": 571.562,
+            "y": 387.163,
+            "width": 48.204,
+            "height": 39.022
+          },
+          "text": "12",
+          "style": {
+            "fontSizeEstimate": 39.79,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "scrollTrack",
+          "sourceLTRB": [
+            858,
+            646,
+            881,
+            1472
+          ],
+          "rect": {
+            "x": 656.493,
+            "y": 494.283,
+            "width": 17.598,
+            "height": 632.009
+          },
+          "bundle": "popups",
+          "asset": "scroll_legacy_track",
+          "sliced": true,
+          "textureBorderLTRB": [
+            7,
+            12,
+            7,
+            12
+          ],
+          "spriteRect": {
+            "x": 655.333,
+            "y": 492.667,
+            "width": 20.0,
+            "height": 634.667
+          }
+        },
+        {
+          "id": "scrollThumb",
+          "sourceLTRB": [
+            859,
+            646,
+            880,
+            717
+          ],
+          "rect": {
+            "x": 657.258,
+            "y": 494.283,
+            "width": 16.068,
+            "height": 54.325
+          },
+          "bundle": "popups",
+          "asset": "scroll_legacy_thumb",
+          "sliced": true,
+          "textureBorderLTRB": [
+            10,
+            16,
+            10,
+            16
+          ],
+          "spriteRect": {
+            "x": 656.0,
+            "y": 492.667,
+            "width": 18.667,
+            "height": 57.333
+          }
+        },
+        {
+          "id": "listInset",
+          "sourceLTRB": [
+            69,
+            650,
+            855,
+            875
+          ],
+          "rect": {
+            "x": 52.795,
+            "y": 497.343,
+            "width": 601.403,
+            "height": 172.157
+          },
+          "bundle": "lab",
+          "asset": "row_research",
+          "sliced": true,
+          "textureBorderLTRB": [
+            61,
+            52,
+            61,
+            52
+          ],
+          "spriteRect": {
+            "x": 52.0,
+            "y": 497.333,
+            "width": 602.0,
+            "height": 172.667
+          }
+        },
+        {
+          "id": "oven_controlRow",
+          "sourceLTRB": [
+            69,
+            659,
+            855,
+            877
+          ],
+          "rect": {
+            "x": 52.795,
+            "y": 504.23,
+            "width": 601.403,
+            "height": 166.801
+          },
+          "bundle": "lab",
+          "asset": "row_research",
+          "sliced": true,
+          "textureBorderLTRB": [
+            61,
+            52,
+            61,
+            52
+          ],
+          "spriteRect": {
+            "x": 52.0,
+            "y": 504.0,
+            "width": 602.0,
+            "height": 168.0
+          }
+        },
+        {
+          "id": "oven_controlIcon",
+          "sourceLTRB": [
+            88,
+            677,
+            289,
+            858
+          ],
+          "rect": {
+            "x": 67.333,
+            "y": 518.002,
+            "width": 153.794,
+            "height": 138.491
+          },
+          "bundle": "lab",
+          "asset": "research_oven_control",
+          "spriteRect": {
+            "x": 67.333,
+            "y": 518.0,
+            "width": 154.0,
+            "height": 138.667
+          }
+        },
+        {
+          "id": "oven_controlDivider",
+          "sourceLTRB": [
+            303,
+            683,
+            308,
+            850
+          ],
+          "rect": {
+            "x": 231.838,
+            "y": 522.593,
+            "width": 3.826,
+            "height": 127.779
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 232.0,
+            "y": 522.667,
+            "width": 3.333,
+            "height": 128.0
+          }
+        },
+        {
+          "id": "oven_controlName",
+          "sourceLTRB": [
+            324,
+            679,
+            746,
+            727
+          ],
+          "rect": {
+            "x": 247.906,
+            "y": 519.532,
+            "width": 322.891,
+            "height": 36.727
+          },
+          "text": "Stone Oven Control",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "oven_controlEffect",
+          "sourceLTRB": [
+            325,
+            734,
+            522,
+            776
+          ],
+          "rect": {
+            "x": 248.672,
+            "y": 561.615,
+            "width": 150.733,
+            "height": 32.136
+          },
+          "text": "Taps ×2",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#197300",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "oven_controlTimePill",
+          "sourceLTRB": [
+            319,
+            789,
+            453,
+            848
+          ],
+          "rect": {
+            "x": 244.081,
+            "y": 603.698,
+            "width": 102.529,
+            "height": 45.143
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 242.667,
+            "y": 602.667,
+            "width": 105.333,
+            "height": 47.333
+          }
+        },
+        {
+          "id": "oven_controlClock",
+          "sourceLTRB": [
+            334,
+            793,
+            381,
+            841
+          ],
+          "rect": {
+            "x": 255.558,
+            "y": 606.759,
+            "width": 35.962,
+            "height": 36.727
+          },
+          "bundle": "lab",
+          "asset": "icon_clock",
+          "spriteRect": {
+            "x": 255.333,
+            "y": 606.667,
+            "width": 36.0,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "oven_controlTime",
+          "sourceLTRB": [
+            388,
+            797,
+            434,
+            837
+          ],
+          "rect": {
+            "x": 296.876,
+            "y": 609.819,
+            "width": 35.197,
+            "height": 30.606
+          },
+          "text": "2h",
+          "style": {
+            "fontSizeEstimate": 26.01,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "oven_controlCoinPill",
+          "sourceLTRB": [
+            459,
+            789,
+            633,
+            847
+          ],
+          "rect": {
+            "x": 351.201,
+            "y": 603.698,
+            "width": 133.135,
+            "height": 44.378
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 350.0,
+            "y": 602.667,
+            "width": 136.0,
+            "height": 46.667
+          }
+        },
+        {
+          "id": "oven_controlCoin",
+          "sourceLTRB": [
+            475,
+            793,
+            526,
+            842
+          ],
+          "rect": {
+            "x": 363.443,
+            "y": 606.759,
+            "width": 39.022,
+            "height": 37.492
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_coin",
+          "spriteRect": {
+            "x": 363.333,
+            "y": 606.667,
+            "width": 40.0,
+            "height": 38.0
+          }
+        },
+        {
+          "id": "oven_controlCost",
+          "sourceLTRB": [
+            534,
+            798,
+            624,
+            836
+          ],
+          "rect": {
+            "x": 408.587,
+            "y": 610.584,
+            "width": 68.863,
+            "height": 29.075
+          },
+          "text": "850K",
+          "style": {
+            "fontSizeEstimate": 24.48,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "oven_controlStart",
+          "sourceLTRB": [
+            641,
+            770,
+            842,
+            857
+          ],
+          "rect": {
+            "x": 490.457,
+            "y": 589.16,
+            "width": 153.794,
+            "height": 66.567
+          },
+          "bundle": "lab",
+          "asset": "button_research_start",
+          "sliced": true,
+          "textureBorderLTRB": [
+            49,
+            0,
+            49,
+            0
+          ],
+          "spriteRect": {
+            "x": 490.667,
+            "y": 589.333,
+            "width": 153.333,
+            "height": 66.667
+          }
+        },
+        {
+          "id": "oven_controlStartText",
+          "sourceLTRB": [
+            679,
+            784,
+            805,
+            834
+          ],
+          "rect": {
+            "x": 519.532,
+            "y": 599.872,
+            "width": 96.408,
+            "height": 38.257
+          },
+          "text": "Start",
+          "style": {
+            "fontSizeEstimate": 33.67,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "cold_chainRow",
+          "sourceLTRB": [
+            69,
+            889,
+            855,
+            1102
+          ],
+          "rect": {
+            "x": 52.795,
+            "y": 680.213,
+            "width": 601.403,
+            "height": 162.976
+          },
+          "bundle": "lab",
+          "asset": "row_research",
+          "sliced": true,
+          "textureBorderLTRB": [
+            61,
+            52,
+            61,
+            52
+          ],
+          "spriteRect": {
+            "x": 52.0,
+            "y": 680.0,
+            "width": 602.0,
+            "height": 164.0
+          }
+        },
+        {
+          "id": "cold_chainIcon",
+          "sourceLTRB": [
+            83,
+            905,
+            290,
+            1086
+          ],
+          "rect": {
+            "x": 63.507,
+            "y": 692.455,
+            "width": 158.385,
+            "height": 138.491
+          },
+          "bundle": "lab",
+          "asset": "research_cold_chain",
+          "spriteRect": {
+            "x": 63.333,
+            "y": 692.667,
+            "width": 158.667,
+            "height": 138.0
+          }
+        },
+        {
+          "id": "cold_chainDivider",
+          "sourceLTRB": [
+            303,
+            913,
+            308,
+            1075
+          ],
+          "rect": {
+            "x": 231.838,
+            "y": 698.576,
+            "width": 3.826,
+            "height": 123.953
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 232.0,
+            "y": 698.667,
+            "width": 3.333,
+            "height": 124.0
+          }
+        },
+        {
+          "id": "cold_chainName",
+          "sourceLTRB": [
+            325,
+            903,
+            599,
+            953
+          ],
+          "rect": {
+            "x": 248.672,
+            "y": 690.925,
+            "width": 209.649,
+            "height": 38.257
+          },
+          "text": "Cold Chain",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "cold_chainEffect",
+          "sourceLTRB": [
+            325,
+            959,
+            607,
+            1003
+          ],
+          "rect": {
+            "x": 248.672,
+            "y": 733.773,
+            "width": 215.77,
+            "height": 33.666
+          },
+          "text": "Delivery fleet ×3",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#197300",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "cold_chainTimePill",
+          "sourceLTRB": [
+            319,
+            1014,
+            453,
+            1073
+          ],
+          "rect": {
+            "x": 244.081,
+            "y": 775.855,
+            "width": 102.529,
+            "height": 45.143
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 242.667,
+            "y": 774.667,
+            "width": 105.333,
+            "height": 47.333
+          }
+        },
+        {
+          "id": "cold_chainClock",
+          "sourceLTRB": [
+            334,
+            1018,
+            381,
+            1066
+          ],
+          "rect": {
+            "x": 255.558,
+            "y": 778.916,
+            "width": 35.962,
+            "height": 36.727
+          },
+          "bundle": "lab",
+          "asset": "icon_clock",
+          "spriteRect": {
+            "x": 255.333,
+            "y": 778.667,
+            "width": 36.0,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "cold_chainTime",
+          "sourceLTRB": [
+            388,
+            1022,
+            434,
+            1062
+          ],
+          "rect": {
+            "x": 296.876,
+            "y": 781.977,
+            "width": 35.197,
+            "height": 30.606
+          },
+          "text": "4h",
+          "style": {
+            "fontSizeEstimate": 26.01,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "cold_chainCoinPill",
+          "sourceLTRB": [
+            459,
+            1014,
+            633,
+            1072
+          ],
+          "rect": {
+            "x": 351.201,
+            "y": 775.855,
+            "width": 133.135,
+            "height": 44.378
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 350.0,
+            "y": 774.667,
+            "width": 136.0,
+            "height": 46.667
+          }
+        },
+        {
+          "id": "cold_chainCoin",
+          "sourceLTRB": [
+            475,
+            1018,
+            526,
+            1067
+          ],
+          "rect": {
+            "x": 363.443,
+            "y": 778.916,
+            "width": 39.022,
+            "height": 37.492
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_coin",
+          "spriteRect": {
+            "x": 363.333,
+            "y": 778.667,
+            "width": 40.0,
+            "height": 38.667
+          }
+        },
+        {
+          "id": "cold_chainCost",
+          "sourceLTRB": [
+            534,
+            1023,
+            624,
+            1061
+          ],
+          "rect": {
+            "x": 408.587,
+            "y": 782.742,
+            "width": 68.863,
+            "height": 29.075
+          },
+          "text": "1.6M",
+          "style": {
+            "fontSizeEstimate": 24.48,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "cold_chainStart",
+          "sourceLTRB": [
+            641,
+            995,
+            842,
+            1082
+          ],
+          "rect": {
+            "x": 490.457,
+            "y": 761.318,
+            "width": 153.794,
+            "height": 66.567
+          },
+          "bundle": "lab",
+          "asset": "button_research_start",
+          "sliced": true,
+          "textureBorderLTRB": [
+            49,
+            0,
+            49,
+            0
+          ],
+          "spriteRect": {
+            "x": 490.667,
+            "y": 761.333,
+            "width": 153.333,
+            "height": 66.667
+          }
+        },
+        {
+          "id": "cold_chainStartText",
+          "sourceLTRB": [
+            679,
+            1009,
+            805,
+            1059
+          ],
+          "rect": {
+            "x": 519.532,
+            "y": 772.03,
+            "width": 96.408,
+            "height": 38.257
+          },
+          "text": "Start",
+          "style": {
+            "fontSizeEstimate": 33.67,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "herb_blendRow",
+          "sourceLTRB": [
+            69,
+            1114,
+            855,
+            1292
+          ],
+          "rect": {
+            "x": 52.795,
+            "y": 852.37,
+            "width": 601.403,
+            "height": 136.196
+          },
+          "bundle": "lab",
+          "asset": "row_research",
+          "sliced": true,
+          "textureBorderLTRB": [
+            61,
+            52,
+            61,
+            52
+          ],
+          "spriteRect": {
+            "x": 52.0,
+            "y": 852.667,
+            "width": 602.0,
+            "height": 136.667
+          }
+        },
+        {
+          "id": "herb_blendIcon",
+          "sourceLTRB": [
+            89,
+            1127,
+            291,
+            1277
+          ],
+          "rect": {
+            "x": 68.098,
+            "y": 862.317,
+            "width": 154.559,
+            "height": 114.772
+          },
+          "bundle": "lab",
+          "asset": "research_herb_blend",
+          "spriteRect": {
+            "x": 68.0,
+            "y": 862.0,
+            "width": 154.667,
+            "height": 115.333
+          }
+        },
+        {
+          "id": "herb_blendDivider",
+          "sourceLTRB": [
+            305,
+            1138,
+            310,
+            1265
+          ],
+          "rect": {
+            "x": 233.369,
+            "y": 870.733,
+            "width": 3.826,
+            "height": 97.173
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 233.333,
+            "y": 870.667,
+            "width": 4.0,
+            "height": 97.333
+          }
+        },
+        {
+          "id": "herb_blendName",
+          "sourceLTRB": [
+            325,
+            1139,
+            585,
+            1186
+          ],
+          "rect": {
+            "x": 248.672,
+            "y": 871.498,
+            "width": 198.937,
+            "height": 35.962
+          },
+          "text": "Herb Blend",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "herb_blendEffect",
+          "sourceLTRB": [
+            326,
+            1196,
+            559,
+            1240
+          ],
+          "rect": {
+            "x": 249.437,
+            "y": 915.112,
+            "width": 178.278,
+            "height": 33.666
+          },
+          "text": "Staff ×1.1",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#197300",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "completedTick",
+          "sourceLTRB": [
+            694,
+            1162,
+            799,
+            1250
+          ],
+          "rect": {
+            "x": 531.01,
+            "y": 889.097,
+            "width": 80.34,
+            "height": 67.333
+          },
+          "bundle": "lab",
+          "asset": "icon_check",
+          "spriteRect": {
+            "x": 531.333,
+            "y": 889.333,
+            "width": 80.0,
+            "height": 67.333
+          }
+        },
+        {
+          "id": "drone_navRow",
+          "sourceLTRB": [
+            69,
+            1306,
+            855,
+            1486
+          ],
+          "rect": {
+            "x": 52.795,
+            "y": 999.277,
+            "width": 601.403,
+            "height": 137.726
+          },
+          "bundle": "lab",
+          "asset": "row_locked",
+          "sliced": true,
+          "textureBorderLTRB": [
+            61,
+            52,
+            61,
+            52
+          ],
+          "spriteRect": {
+            "x": 52.667,
+            "y": 999.333,
+            "width": 601.333,
+            "height": 138.0
+          }
+        },
+        {
+          "id": "drone_navIcon",
+          "sourceLTRB": [
+            89,
+            1318,
+            291,
+            1474
+          ],
+          "rect": {
+            "x": 68.098,
+            "y": 1008.459,
+            "width": 154.559,
+            "height": 119.362
+          },
+          "bundle": "lab",
+          "asset": "research_drone_nav",
+          "grayscale": true,
+          "spriteRect": {
+            "x": 68.0,
+            "y": 1008.667,
+            "width": 154.667,
+            "height": 119.333
+          }
+        },
+        {
+          "id": "drone_navDivider",
+          "sourceLTRB": [
+            305,
+            1330,
+            310,
+            1459
+          ],
+          "rect": {
+            "x": 233.369,
+            "y": 1017.641,
+            "width": 3.826,
+            "height": 98.704
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 233.333,
+            "y": 1017.333,
+            "width": 4.0,
+            "height": 99.333
+          }
+        },
+        {
+          "id": "drone_navName",
+          "sourceLTRB": [
+            325,
+            1334,
+            668,
+            1382
+          ],
+          "rect": {
+            "x": 248.672,
+            "y": 1020.701,
+            "width": 262.444,
+            "height": 36.727
+          },
+          "text": "Drone Navigation",
+          "style": {
+            "fontSizeEstimate": 32.14,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "drone_navEffect",
+          "sourceLTRB": [
+            325,
+            1390,
+            667,
+            1430
+          ],
+          "rect": {
+            "x": 248.672,
+            "y": 1063.549,
+            "width": 261.679,
+            "height": 30.606
+          },
+          "text": "Requires Cold Chain",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#524C46",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "lockedPadlock",
+          "sourceLTRB": [
+            717,
+            1337,
+            801,
+            1437
+          ],
+          "rect": {
+            "x": 548.608,
+            "y": 1022.997,
+            "width": 64.272,
+            "height": 76.514
+          },
+          "bundle": "lab",
+          "asset": "icon_lock",
+          "spriteRect": {
+            "x": 548.667,
+            "y": 1022.667,
+            "width": 64.0,
+            "height": 76.667
+          }
+        },
+        {
+          "id": "close",
+          "sourceLTRB": [
+            232,
+            1505,
+            709,
+            1615
+          ],
+          "rect": {
+            "x": 177.513,
+            "y": 1151.541,
+            "width": 364.973,
+            "height": 84.166
+          },
+          "bundle": "popups",
+          "asset": "button_confirm",
+          "sliced": true,
+          "textureBorderLTRB": [
+            74,
+            0,
+            74,
+            0
+          ],
+          "spriteRect": {
+            "x": 177.333,
+            "y": 1151.333,
+            "width": 365.333,
+            "height": 84.667
+          }
+        },
+        {
+          "id": "closeLabel",
+          "sourceLTRB": [
+            374,
+            1520,
+            572,
+            1586
+          ],
+          "rect": {
+            "x": 286.164,
+            "y": 1163.018,
+            "width": 151.498,
+            "height": 50.499
+          },
+          "text": "Close",
+          "style": {
+            "fontSizeEstimate": 49.73,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        }
+      ],
+      "grid": {
+        "units": "720 宽设计 px",
+        "rows": [
+          {
+            "x": 52.795,
+            "y": 504.23,
+            "width": 601.403,
+            "height": 166.801
+          },
+          {
+            "x": 52.795,
+            "y": 680.213,
+            "width": 601.403,
+            "height": 162.976
+          },
+          {
+            "x": 52.795,
+            "y": 852.37,
+            "width": 601.403,
+            "height": 136.196
+          },
+          {
+            "x": 52.795,
+            "y": 999.277,
+            "width": 601.403,
+            "height": 137.726
+          }
+        ],
+        "rowPitch": [
+          175.983,
+          172.157,
+          146.908
+        ],
+        "clearGap": [
+          9.182,
+          9.182,
+          10.712
+        ],
+        "currentCard": {
+          "x": 52.795,
+          "y": 170.627,
+          "width": 614.41,
+          "height": 308.353
+        }
+      },
+      "states": {
+        "inProgress": "currentCard",
+        "available": "oven_controlRow",
+        "complete": "herb_blendRow",
+        "locked": "drone_navRow"
+      },
+      "rowStates": {
+        "inProgress": {
+          "bundle": "lab",
+          "asset": "row_research",
+          "decorations": [
+            "lab/icon_clock",
+            "popups/bar_task_track",
+            "popups/bar_task_fill"
+          ],
+          "dedicatedTopCard": "lab/card_current"
+        },
+        "available": {
+          "bundle": "lab",
+          "asset": "row_research",
+          "action": "lab/button_research_start"
+        },
+        "complete": {
+          "bundle": "lab",
+          "asset": "row_research",
+          "decoration": "lab/icon_check"
+        },
+        "locked": {
+          "bundle": "lab",
+          "asset": "row_locked",
+          "decoration": "lab/icon_lock",
+          "iconGrayscale": true
+        }
+      }
+    },
+    "P5": {
+      "reference": "art/approved/v4/P5.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "panel",
+          "sourceLTRB": [
+            10,
+            158,
+            930,
+            1652
+          ],
+          "rect": {
+            "x": 7.651,
+            "y": 120.893,
+            "width": 703.932,
+            "height": 1143.124
+          },
+          "bundle": "popups",
+          "asset": "panel_green_gold",
+          "sliced": true,
+          "textureBorderLTRB": [
+            72,
+            68,
+            72,
+            47
+          ],
+          "spriteRect": {
+            "x": 7.333,
+            "y": 120.667,
+            "width": 704.0,
+            "height": 1143.333
+          }
+        },
+        {
+          "id": "plate",
+          "sourceLTRB": [
+            116,
+            100,
+            825,
+            229
+          ],
+          "rect": {
+            "x": 88.757,
+            "y": 76.514,
+            "width": 542.487,
+            "height": 98.704
+          },
+          "bundle": "popups",
+          "asset": "plate_heading",
+          "sliced": true,
+          "textureBorderLTRB": [
+            152,
+            0,
+            152,
+            0
+          ],
+          "spriteRect": {
+            "x": 88.667,
+            "y": 76.667,
+            "width": 542.667,
+            "height": 98.667
+          }
+        },
+        {
+          "id": "title",
+          "sourceLTRB": [
+            250,
+            124,
+            697,
+            198
+          ],
+          "rect": {
+            "x": 191.286,
+            "y": 94.878,
+            "width": 342.019,
+            "height": 56.621
+          },
+          "text": "Season Pass",
+          "style": {
+            "fontSizeEstimate": 55.09,
+            "fillHex": "#FFF6DD",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.53,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "banner",
+          "sourceLTRB": [
+            46,
+            246,
+            896,
+            564
+          ],
+          "rect": {
+            "x": 35.197,
+            "y": 188.225,
+            "width": 650.372,
+            "height": 243.316
+          },
+          "bundle": "events",
+          "asset": "banner_italian_summer",
+          "spriteRect": {
+            "x": 35.333,
+            "y": 188.0,
+            "width": 650.0,
+            "height": 243.333
+          }
+        },
+        {
+          "id": "seasonName",
+          "sourceLTRB": [
+            276,
+            278,
+            665,
+            341
+          ],
+          "rect": {
+            "x": 211.18,
+            "y": 212.71,
+            "width": 297.641,
+            "height": 48.204
+          },
+          "text": "Italian Summer",
+          "style": {
+            "fontSizeEstimate": 39.79,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "countdownPlate",
+          "sourceLTRB": [
+            336,
+            372,
+            585,
+            436
+          ],
+          "rect": {
+            "x": 257.088,
+            "y": 284.633,
+            "width": 190.521,
+            "height": 48.969
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 256.0,
+            "y": 283.333,
+            "width": 192.667,
+            "height": 51.333
+          }
+        },
+        {
+          "id": "countdownClock",
+          "sourceLTRB": [
+            336,
+            354,
+            410,
+            437
+          ],
+          "rect": {
+            "x": 257.088,
+            "y": 270.861,
+            "width": 56.621,
+            "height": 63.507
+          },
+          "bundle": "events",
+          "asset": "clock_season",
+          "spriteRect": {
+            "x": 257.333,
+            "y": 270.667,
+            "width": 56.667,
+            "height": 64.667
+          }
+        },
+        {
+          "id": "remainingDays",
+          "sourceLTRB": [
+            422,
+            383,
+            564,
+            422
+          ],
+          "rect": {
+            "x": 322.891,
+            "y": 293.05,
+            "width": 108.65,
+            "height": 29.841
+          },
+          "text": "18 days",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "experienceTrack",
+          "sourceLTRB": [
+            293,
+            598,
+            850,
+            690
+          ],
+          "rect": {
+            "x": 224.187,
+            "y": 457.556,
+            "width": 426.185,
+            "height": 70.393
+          },
+          "bundle": "events",
+          "asset": "bar_xp_track",
+          "sliced": true,
+          "textureBorderLTRB": [
+            55,
+            0,
+            55,
+            0
+          ],
+          "spriteRect": {
+            "x": 224.0,
+            "y": 457.333,
+            "width": 426.667,
+            "height": 70.667
+          }
+        },
+        {
+          "id": "experienceFill",
+          "sourceLTRB": [
+            309,
+            611,
+            634,
+            676
+          ],
+          "rect": {
+            "x": 236.429,
+            "y": 467.503,
+            "width": 248.672,
+            "height": 49.734
+          },
+          "bundle": "events",
+          "asset": "bar_xp_fill",
+          "sliced": true,
+          "textureBorderLTRB": [
+            39,
+            0,
+            39,
+            0
+          ],
+          "spriteRect": {
+            "x": 236.667,
+            "y": 467.333,
+            "width": 248.667,
+            "height": 50.0
+          }
+        },
+        {
+          "id": "levelBadge",
+          "sourceLTRB": [
+            89,
+            548,
+            307,
+            724
+          ],
+          "rect": {
+            "x": 68.098,
+            "y": 419.299,
+            "width": 166.801,
+            "height": 134.665
+          },
+          "bundle": "events",
+          "asset": "badge_level",
+          "spriteRect": {
+            "x": 68.0,
+            "y": 419.333,
+            "width": 166.667,
+            "height": 134.667
+          }
+        },
+        {
+          "id": "level",
+          "sourceLTRB": [
+            142,
+            601,
+            263,
+            669
+          ],
+          "rect": {
+            "x": 108.65,
+            "y": 459.851,
+            "width": 92.582,
+            "height": 52.03
+          },
+          "text": "Lv.7",
+          "style": {
+            "fontSizeEstimate": 45.91,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "xp",
+          "sourceLTRB": [
+            471,
+            621,
+            670,
+            662
+          ],
+          "rect": {
+            "x": 360.383,
+            "y": 475.154,
+            "width": 152.264,
+            "height": 31.371
+          },
+          "text": "60/100 XP",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "rewardArea",
+          "sourceLTRB": [
+            43,
+            727,
+            900,
+            1326
+          ],
+          "rect": {
+            "x": 32.901,
+            "y": 556.259,
+            "width": 655.728,
+            "height": 458.321
+          },
+          "bundle": "popups",
+          "asset": "card_collection",
+          "sliced": true,
+          "textureBorderLTRB": [
+            28,
+            24,
+            28,
+            24
+          ],
+          "spriteRect": {
+            "x": 32.667,
+            "y": 556.0,
+            "width": 656.0,
+            "height": 458.667
+          }
+        },
+        {
+          "id": "rewardRail",
+          "sourceLTRB": [
+            177,
+            793,
+            896,
+            1287
+          ],
+          "rect": {
+            "x": 135.43,
+            "y": 606.759,
+            "width": 550.138,
+            "height": 377.981
+          },
+          "bundle": "popups",
+          "asset": "card_collection",
+          "sliced": true,
+          "textureBorderLTRB": [
+            28,
+            24,
+            28,
+            24
+          ],
+          "spriteRect": {
+            "x": 135.333,
+            "y": 606.667,
+            "width": 550.0,
+            "height": 378.0
+          }
+        },
+        {
+          "id": "levelLine",
+          "sourceLTRB": [
+            182,
+            790,
+            887,
+            807
+          ],
+          "rect": {
+            "x": 139.256,
+            "y": 604.463,
+            "width": 539.426,
+            "height": 13.007
+          },
+          "bundle": "events",
+          "asset": "link_level",
+          "spriteRect": {
+            "x": 139.333,
+            "y": 604.0,
+            "width": 539.333,
+            "height": 14.0
+          }
+        },
+        {
+          "id": "freeTag",
+          "sourceLTRB": [
+            42,
+            879,
+            192,
+            957
+          ],
+          "rect": {
+            "x": 32.136,
+            "y": 672.561,
+            "width": 114.772,
+            "height": 59.681
+          },
+          "bundle": "events",
+          "asset": "tag_free",
+          "sliced": true,
+          "textureBorderLTRB": [
+            38,
+            0,
+            38,
+            0
+          ],
+          "spriteRect": {
+            "x": 32.0,
+            "y": 672.667,
+            "width": 114.667,
+            "height": 59.333
+          }
+        },
+        {
+          "id": "premiumTag",
+          "sourceLTRB": [
+            42,
+            1063,
+            192,
+            1152
+          ],
+          "rect": {
+            "x": 32.136,
+            "y": 813.348,
+            "width": 114.772,
+            "height": 68.098
+          },
+          "bundle": "events",
+          "asset": "tag_premium",
+          "sliced": true,
+          "textureBorderLTRB": [
+            44,
+            0,
+            44,
+            0
+          ],
+          "spriteRect": {
+            "x": 32.0,
+            "y": 813.333,
+            "width": 114.667,
+            "height": 68.0
+          }
+        },
+        {
+          "id": "freeTitle",
+          "sourceLTRB": [
+            77,
+            892,
+            159,
+            938
+          ],
+          "rect": {
+            "x": 58.916,
+            "y": 682.508,
+            "width": 62.742,
+            "height": 35.197
+          },
+          "text": "Free",
+          "style": {
+            "fontSizeEstimate": 32.14,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "premiumTitle",
+          "sourceLTRB": [
+            55,
+            1080,
+            178,
+            1134
+          ],
+          "rect": {
+            "x": 42.083,
+            "y": 826.355,
+            "width": 94.113,
+            "height": 41.318
+          },
+          "text": "Premium",
+          "style": {
+            "fontSizeEstimate": 28.31,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "freeCell5",
+          "sourceLTRB": [
+            192,
+            846,
+            328,
+            1000
+          ],
+          "rect": {
+            "x": 146.908,
+            "y": 647.311,
+            "width": 104.06,
+            "height": 117.832
+          },
+          "bundle": "events",
+          "asset": "cell_free",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            32,
+            31,
+            32
+          ],
+          "spriteRect": {
+            "x": 146.667,
+            "y": 647.333,
+            "width": 104.0,
+            "height": 118.0
+          }
+        },
+        {
+          "id": "premiumCell5",
+          "sourceLTRB": [
+            192,
+            1017,
+            328,
+            1262
+          ],
+          "rect": {
+            "x": 146.908,
+            "y": 778.151,
+            "width": 104.06,
+            "height": 187.46
+          },
+          "bundle": "events",
+          "asset": "cell_premium",
+          "spriteRect": {
+            "x": 146.667,
+            "y": 778.0,
+            "width": 104.0,
+            "height": 187.333
+          }
+        },
+        {
+          "id": "freeReward5",
+          "sourceLTRB": [
+            214,
+            884,
+            306,
+            961
+          ],
+          "rect": {
+            "x": 163.741,
+            "y": 676.387,
+            "width": 70.393,
+            "height": 58.916
+          },
+          "bundle": "popups",
+          "asset": "icon_gems_1",
+          "spriteRect": {
+            "x": 162.667,
+            "y": 675.333,
+            "width": 72.667,
+            "height": 61.333
+          }
+        },
+        {
+          "id": "premiumReward5",
+          "sourceLTRB": [
+            194,
+            1051,
+            323,
+            1195
+          ],
+          "rect": {
+            "x": 148.438,
+            "y": 804.166,
+            "width": 98.704,
+            "height": 110.181
+          },
+          "bundle": "events",
+          "asset": "reward_cart_skin",
+          "spriteRect": {
+            "x": 148.667,
+            "y": 804.0,
+            "width": 98.667,
+            "height": 110.667
+          }
+        },
+        {
+          "id": "lock5",
+          "sourceLTRB": [
+            239,
+            1201,
+            279,
+            1249
+          ],
+          "rect": {
+            "x": 182.869,
+            "y": 918.937,
+            "width": 30.606,
+            "height": 36.727
+          },
+          "bundle": "events",
+          "asset": "lock_premium",
+          "spriteRect": {
+            "x": 182.667,
+            "y": 918.667,
+            "width": 30.667,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "token5",
+          "sourceLTRB": [
+            223,
+            761,
+            295,
+            835
+          ],
+          "rect": {
+            "x": 170.627,
+            "y": 582.274,
+            "width": 55.09,
+            "height": 56.621
+          },
+          "bundle": "events",
+          "asset": "token_level",
+          "spriteRect": {
+            "x": 170.667,
+            "y": 582.0,
+            "width": 55.333,
+            "height": 56.667
+          }
+        },
+        {
+          "id": "tokenText5",
+          "sourceLTRB": [
+            239,
+            770,
+            279,
+            822
+          ],
+          "rect": {
+            "x": 182.869,
+            "y": 589.16,
+            "width": 30.606,
+            "height": 39.787
+          },
+          "text": "5",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "freeCell6",
+          "sourceLTRB": [
+            333,
+            846,
+            466,
+            1000
+          ],
+          "rect": {
+            "x": 254.793,
+            "y": 647.311,
+            "width": 101.764,
+            "height": 117.832
+          },
+          "bundle": "events",
+          "asset": "cell_free",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            32,
+            31,
+            32
+          ],
+          "spriteRect": {
+            "x": 254.667,
+            "y": 647.333,
+            "width": 102.0,
+            "height": 118.0
+          }
+        },
+        {
+          "id": "premiumCell6",
+          "sourceLTRB": [
+            333,
+            1017,
+            466,
+            1262
+          ],
+          "rect": {
+            "x": 254.793,
+            "y": 778.151,
+            "width": 101.764,
+            "height": 187.46
+          },
+          "bundle": "events",
+          "asset": "cell_premium",
+          "spriteRect": {
+            "x": 254.667,
+            "y": 778.0,
+            "width": 102.0,
+            "height": 187.333
+          }
+        },
+        {
+          "id": "freeReward6",
+          "sourceLTRB": [
+            345,
+            875,
+            453,
+            964
+          ],
+          "rect": {
+            "x": 263.974,
+            "y": 669.501,
+            "width": 82.635,
+            "height": 68.098
+          },
+          "bundle": "pantry",
+          "asset": "ing_basil",
+          "spriteRect": {
+            "x": 262.667,
+            "y": 662.667,
+            "width": 85.333,
+            "height": 82.0
+          }
+        },
+        {
+          "id": "premiumReward6",
+          "sourceLTRB": [
+            344,
+            1053,
+            457,
+            1194
+          ],
+          "rect": {
+            "x": 263.209,
+            "y": 805.696,
+            "width": 86.461,
+            "height": 107.885
+          },
+          "bundle": "events",
+          "asset": "reward_shop_deco",
+          "spriteRect": {
+            "x": 263.333,
+            "y": 806.0,
+            "width": 86.667,
+            "height": 107.333
+          }
+        },
+        {
+          "id": "lock6",
+          "sourceLTRB": [
+            379,
+            1201,
+            419,
+            1249
+          ],
+          "rect": {
+            "x": 289.989,
+            "y": 918.937,
+            "width": 30.606,
+            "height": 36.727
+          },
+          "bundle": "events",
+          "asset": "lock_premium",
+          "spriteRect": {
+            "x": 290.0,
+            "y": 918.667,
+            "width": 30.667,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "token6",
+          "sourceLTRB": [
+            363,
+            761,
+            435,
+            835
+          ],
+          "rect": {
+            "x": 277.747,
+            "y": 582.274,
+            "width": 55.09,
+            "height": 56.621
+          },
+          "bundle": "events",
+          "asset": "token_level",
+          "spriteRect": {
+            "x": 278.0,
+            "y": 582.0,
+            "width": 54.667,
+            "height": 56.667
+          }
+        },
+        {
+          "id": "tokenText6",
+          "sourceLTRB": [
+            379,
+            770,
+            419,
+            822
+          ],
+          "rect": {
+            "x": 289.989,
+            "y": 589.16,
+            "width": 30.606,
+            "height": 39.787
+          },
+          "text": "6",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "freeCell7",
+          "sourceLTRB": [
+            471,
+            846,
+            604,
+            1000
+          ],
+          "rect": {
+            "x": 360.383,
+            "y": 647.311,
+            "width": 101.764,
+            "height": 117.832
+          },
+          "bundle": "events",
+          "asset": "cell_free",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            32,
+            31,
+            32
+          ],
+          "spriteRect": {
+            "x": 360.667,
+            "y": 647.333,
+            "width": 101.333,
+            "height": 118.0
+          }
+        },
+        {
+          "id": "premiumCell7",
+          "sourceLTRB": [
+            471,
+            1017,
+            604,
+            1262
+          ],
+          "rect": {
+            "x": 360.383,
+            "y": 778.151,
+            "width": 101.764,
+            "height": 187.46
+          },
+          "bundle": "events",
+          "asset": "cell_premium",
+          "spriteRect": {
+            "x": 360.667,
+            "y": 778.0,
+            "width": 101.333,
+            "height": 187.333
+          }
+        },
+        {
+          "id": "freeReward7",
+          "sourceLTRB": [
+            483,
+            881,
+            594,
+            960
+          ],
+          "rect": {
+            "x": 369.564,
+            "y": 674.091,
+            "width": 84.931,
+            "height": 60.446
+          },
+          "bundle": "popups",
+          "asset": "icon_day_reward_coins",
+          "spriteRect": {
+            "x": 367.333,
+            "y": 672.667,
+            "width": 88.667,
+            "height": 63.333
+          }
+        },
+        {
+          "id": "premiumReward7",
+          "sourceLTRB": [
+            480,
+            1031,
+            597,
+            1208
+          ],
+          "rect": {
+            "x": 367.269,
+            "y": 788.863,
+            "width": 89.522,
+            "height": 135.43
+          },
+          "bundle": "events",
+          "asset": "reward_staff_outfit",
+          "spriteRect": {
+            "x": 367.333,
+            "y": 788.667,
+            "width": 89.333,
+            "height": 135.333
+          }
+        },
+        {
+          "id": "lock7",
+          "sourceLTRB": [
+            517,
+            1201,
+            557,
+            1249
+          ],
+          "rect": {
+            "x": 395.579,
+            "y": 918.937,
+            "width": 30.606,
+            "height": 36.727
+          },
+          "bundle": "events",
+          "asset": "lock_premium",
+          "spriteRect": {
+            "x": 395.333,
+            "y": 918.667,
+            "width": 30.667,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "selectedColumn",
+          "sourceLTRB": [
+            466,
+            838,
+            609,
+            1266
+          ],
+          "rect": {
+            "x": 356.557,
+            "y": 641.19,
+            "width": 109.416,
+            "height": 327.481
+          },
+          "bundle": "events",
+          "asset": "frame_current",
+          "sliced": true,
+          "textureBorderLTRB": [
+            34,
+            35,
+            34,
+            35
+          ],
+          "spriteRect": {
+            "x": 356.667,
+            "y": 641.333,
+            "width": 109.333,
+            "height": 327.333
+          }
+        },
+        {
+          "id": "token7",
+          "sourceLTRB": [
+            494,
+            757,
+            579,
+            839
+          ],
+          "rect": {
+            "x": 377.981,
+            "y": 579.214,
+            "width": 65.037,
+            "height": 62.742
+          },
+          "bundle": "events",
+          "asset": "token_level",
+          "spriteRect": {
+            "x": 378.0,
+            "y": 579.333,
+            "width": 65.333,
+            "height": 62.667
+          }
+        },
+        {
+          "id": "tokenText7",
+          "sourceLTRB": [
+            517,
+            770,
+            557,
+            822
+          ],
+          "rect": {
+            "x": 395.579,
+            "y": 589.16,
+            "width": 30.606,
+            "height": 39.787
+          },
+          "text": "7",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "freeCell8",
+          "sourceLTRB": [
+            610,
+            846,
+            745,
+            1000
+          ],
+          "rect": {
+            "x": 466.738,
+            "y": 647.311,
+            "width": 103.294,
+            "height": 117.832
+          },
+          "bundle": "events",
+          "asset": "cell_free",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            32,
+            31,
+            32
+          ],
+          "spriteRect": {
+            "x": 466.667,
+            "y": 647.333,
+            "width": 103.333,
+            "height": 118.0
+          }
+        },
+        {
+          "id": "premiumCell8",
+          "sourceLTRB": [
+            610,
+            1017,
+            745,
+            1262
+          ],
+          "rect": {
+            "x": 466.738,
+            "y": 778.151,
+            "width": 103.294,
+            "height": 187.46
+          },
+          "bundle": "events",
+          "asset": "cell_premium",
+          "spriteRect": {
+            "x": 466.667,
+            "y": 778.0,
+            "width": 103.333,
+            "height": 187.333
+          }
+        },
+        {
+          "id": "freeReward8",
+          "sourceLTRB": [
+            631,
+            883,
+            722,
+            961
+          ],
+          "rect": {
+            "x": 482.806,
+            "y": 675.622,
+            "width": 69.628,
+            "height": 59.681
+          },
+          "bundle": "popups",
+          "asset": "icon_gems_1",
+          "spriteRect": {
+            "x": 481.333,
+            "y": 674.0,
+            "width": 72.667,
+            "height": 62.667
+          }
+        },
+        {
+          "id": "premiumReward8",
+          "sourceLTRB": [
+            615,
+            1047,
+            738,
+            1194
+          ],
+          "rect": {
+            "x": 470.563,
+            "y": 801.105,
+            "width": 94.113,
+            "height": 112.476
+          },
+          "bundle": "events",
+          "asset": "reward_oven",
+          "spriteRect": {
+            "x": 470.667,
+            "y": 801.333,
+            "width": 94.0,
+            "height": 112.0
+          }
+        },
+        {
+          "id": "lock8",
+          "sourceLTRB": [
+            656,
+            1201,
+            696,
+            1249
+          ],
+          "rect": {
+            "x": 501.934,
+            "y": 918.937,
+            "width": 30.606,
+            "height": 36.727
+          },
+          "bundle": "events",
+          "asset": "lock_premium",
+          "spriteRect": {
+            "x": 502.0,
+            "y": 918.667,
+            "width": 30.667,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "token8",
+          "sourceLTRB": [
+            640,
+            761,
+            712,
+            835
+          ],
+          "rect": {
+            "x": 489.692,
+            "y": 582.274,
+            "width": 55.09,
+            "height": 56.621
+          },
+          "bundle": "events",
+          "asset": "token_level",
+          "spriteRect": {
+            "x": 490.0,
+            "y": 582.0,
+            "width": 54.667,
+            "height": 56.667
+          }
+        },
+        {
+          "id": "tokenText8",
+          "sourceLTRB": [
+            656,
+            770,
+            696,
+            822
+          ],
+          "rect": {
+            "x": 501.934,
+            "y": 589.16,
+            "width": 30.606,
+            "height": 39.787
+          },
+          "text": "8",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "freeCell9",
+          "sourceLTRB": [
+            750,
+            846,
+            883,
+            1000
+          ],
+          "rect": {
+            "x": 573.858,
+            "y": 647.311,
+            "width": 101.764,
+            "height": 117.832
+          },
+          "bundle": "events",
+          "asset": "cell_free",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            32,
+            31,
+            32
+          ],
+          "spriteRect": {
+            "x": 574.0,
+            "y": 647.333,
+            "width": 101.333,
+            "height": 118.0
+          }
+        },
+        {
+          "id": "premiumCell9",
+          "sourceLTRB": [
+            750,
+            1017,
+            883,
+            1262
+          ],
+          "rect": {
+            "x": 573.858,
+            "y": 778.151,
+            "width": 101.764,
+            "height": 187.46
+          },
+          "bundle": "events",
+          "asset": "cell_premium",
+          "spriteRect": {
+            "x": 574.0,
+            "y": 778.0,
+            "width": 101.333,
+            "height": 187.333
+          }
+        },
+        {
+          "id": "freeReward9",
+          "sourceLTRB": [
+            763,
+            882,
+            870,
+            960
+          ],
+          "rect": {
+            "x": 583.804,
+            "y": 674.857,
+            "width": 81.87,
+            "height": 59.681
+          },
+          "bundle": "popups",
+          "asset": "icon_day_reward_coins",
+          "spriteRect": {
+            "x": 582.667,
+            "y": 673.333,
+            "width": 85.333,
+            "height": 62.667
+          }
+        },
+        {
+          "id": "premiumReward9",
+          "sourceLTRB": [
+            751,
+            1064,
+            881,
+            1193
+          ],
+          "rect": {
+            "x": 574.623,
+            "y": 814.113,
+            "width": 99.469,
+            "height": 98.704
+          },
+          "bundle": "events",
+          "asset": "reward_pizza_skin",
+          "spriteRect": {
+            "x": 574.667,
+            "y": 814.0,
+            "width": 99.333,
+            "height": 98.667
+          }
+        },
+        {
+          "id": "lock9",
+          "sourceLTRB": [
+            795,
+            1201,
+            835,
+            1249
+          ],
+          "rect": {
+            "x": 608.289,
+            "y": 918.937,
+            "width": 30.606,
+            "height": 36.727
+          },
+          "bundle": "events",
+          "asset": "lock_premium",
+          "spriteRect": {
+            "x": 608.0,
+            "y": 918.667,
+            "width": 30.667,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "token9",
+          "sourceLTRB": [
+            779,
+            761,
+            851,
+            835
+          ],
+          "rect": {
+            "x": 596.047,
+            "y": 582.274,
+            "width": 55.09,
+            "height": 56.621
+          },
+          "bundle": "events",
+          "asset": "token_level",
+          "spriteRect": {
+            "x": 596.0,
+            "y": 582.0,
+            "width": 55.333,
+            "height": 56.667
+          }
+        },
+        {
+          "id": "tokenText9",
+          "sourceLTRB": [
+            795,
+            770,
+            835,
+            822
+          ],
+          "rect": {
+            "x": 608.289,
+            "y": 589.16,
+            "width": 30.606,
+            "height": 39.787
+          },
+          "text": "9",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "pageDot1",
+          "sourceLTRB": [
+            368,
+            1307,
+            393,
+            1333
+          ],
+          "rect": {
+            "x": 281.573,
+            "y": 1000.043,
+            "width": 19.129,
+            "height": 19.894
+          },
+          "bundle": "events",
+          "asset": "dot_page_off",
+          "spriteRect": {
+            "x": 281.333,
+            "y": 1000.0,
+            "width": 19.333,
+            "height": 20.0
+          }
+        },
+        {
+          "id": "pageDot2",
+          "sourceLTRB": [
+            410,
+            1307,
+            435,
+            1333
+          ],
+          "rect": {
+            "x": 313.709,
+            "y": 1000.043,
+            "width": 19.129,
+            "height": 19.894
+          },
+          "bundle": "events",
+          "asset": "dot_page_off",
+          "spriteRect": {
+            "x": 314.0,
+            "y": 1000.0,
+            "width": 18.667,
+            "height": 20.0
+          }
+        },
+        {
+          "id": "pageDot3",
+          "sourceLTRB": [
+            458,
+            1307,
+            483,
+            1333
+          ],
+          "rect": {
+            "x": 350.436,
+            "y": 1000.043,
+            "width": 19.129,
+            "height": 19.894
+          },
+          "bundle": "events",
+          "asset": "dot_page_on",
+          "spriteRect": {
+            "x": 350.667,
+            "y": 1000.0,
+            "width": 18.667,
+            "height": 20.0
+          }
+        },
+        {
+          "id": "pageDot4",
+          "sourceLTRB": [
+            505,
+            1307,
+            530,
+            1333
+          ],
+          "rect": {
+            "x": 386.397,
+            "y": 1000.043,
+            "width": 19.129,
+            "height": 19.894
+          },
+          "bundle": "events",
+          "asset": "dot_page_off",
+          "spriteRect": {
+            "x": 386.667,
+            "y": 1000.0,
+            "width": 18.667,
+            "height": 20.0
+          }
+        },
+        {
+          "id": "pageDot5",
+          "sourceLTRB": [
+            546,
+            1307,
+            571,
+            1333
+          ],
+          "rect": {
+            "x": 417.768,
+            "y": 1000.043,
+            "width": 19.129,
+            "height": 19.894
+          },
+          "bundle": "events",
+          "asset": "dot_page_off",
+          "spriteRect": {
+            "x": 418.0,
+            "y": 1000.0,
+            "width": 18.667,
+            "height": 20.0
+          }
+        },
+        {
+          "id": "pageLeft",
+          "sourceLTRB": [
+            268,
+            1290,
+            314,
+            1347
+          ],
+          "rect": {
+            "x": 205.058,
+            "y": 987.035,
+            "width": 35.197,
+            "height": 43.613
+          },
+          "bundle": "events",
+          "asset": "arrow_page",
+          "mirrorX": true,
+          "spriteRect": {
+            "x": 205.333,
+            "y": 986.667,
+            "width": 34.667,
+            "height": 44.0
+          }
+        },
+        {
+          "id": "pageRight",
+          "sourceLTRB": [
+            625,
+            1290,
+            671,
+            1347
+          ],
+          "rect": {
+            "x": 478.215,
+            "y": 987.035,
+            "width": 35.197,
+            "height": 43.613
+          },
+          "bundle": "events",
+          "asset": "arrow_page",
+          "spriteRect": {
+            "x": 478.0,
+            "y": 986.667,
+            "width": 35.333,
+            "height": 44.0
+          }
+        },
+        {
+          "id": "premiumButton",
+          "sourceLTRB": [
+            82,
+            1372,
+            856,
+            1525
+          ],
+          "rect": {
+            "x": 62.742,
+            "y": 1049.777,
+            "width": 592.221,
+            "height": 117.067
+          },
+          "bundle": "popups",
+          "asset": "button_confirm",
+          "sliced": true,
+          "textureBorderLTRB": [
+            74,
+            0,
+            74,
+            0
+          ],
+          "spriteRect": {
+            "x": 62.667,
+            "y": 1050.0,
+            "width": 592.0,
+            "height": 116.667
+          }
+        },
+        {
+          "id": "price",
+          "sourceLTRB": [
+            148,
+            1406,
+            791,
+            1479
+          ],
+          "rect": {
+            "x": 113.241,
+            "y": 1075.792,
+            "width": 491.987,
+            "height": 55.855
+          },
+          "text": "Unlock Premium $4.99",
+          "style": {
+            "fontSizeEstimate": 47.44,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "alternatePrice",
+          "sourceLTRB": [
+            344,
+            1529,
+            596,
+            1581
+          ],
+          "rect": {
+            "x": 263.209,
+            "y": 1169.904,
+            "width": 192.816,
+            "height": 39.787
+          },
+          "text": "or 600 gems",
+          "style": {
+            "fontSizeEstimate": 33.67,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        }
+      ],
+      "grid": {
+        "units": "720 宽设计 px",
+        "free": [
+          {
+            "x": 146.908,
+            "y": 647.311,
+            "width": 104.06,
+            "height": 117.832
+          },
+          {
+            "x": 254.793,
+            "y": 647.311,
+            "width": 101.764,
+            "height": 117.832
+          },
+          {
+            "x": 360.383,
+            "y": 647.311,
+            "width": 101.764,
+            "height": 117.832
+          },
+          {
+            "x": 466.738,
+            "y": 647.311,
+            "width": 103.294,
+            "height": 117.832
+          },
+          {
+            "x": 573.858,
+            "y": 647.311,
+            "width": 101.764,
+            "height": 117.832
+          }
+        ],
+        "premium": [
+          {
+            "x": 146.908,
+            "y": 778.151,
+            "width": 104.06,
+            "height": 187.46
+          },
+          {
+            "x": 254.793,
+            "y": 778.151,
+            "width": 101.764,
+            "height": 187.46
+          },
+          {
+            "x": 360.383,
+            "y": 778.151,
+            "width": 101.764,
+            "height": 187.46
+          },
+          {
+            "x": 466.738,
+            "y": 778.151,
+            "width": 103.294,
+            "height": 187.46
+          },
+          {
+            "x": 573.858,
+            "y": 778.151,
+            "width": 101.764,
+            "height": 187.46
+          }
+        ],
+        "columnPitch": [
+          107.12,
+          105.59,
+          106.355,
+          106.355
+        ],
+        "clearColumnGap": [
+          3.826,
+          3.826,
+          4.591,
+          3.826
+        ],
+        "rowPitch": 130.84,
+        "clearRowGap": 13.007
+      }
+    },
+    "W1": {
+      "reference": "art/approved/v4/W1.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "panel",
+          "sourceLTRB": [
+            13,
+            86,
+            928,
+            1651
+          ],
+          "rect": {
+            "x": 9.947,
+            "y": 65.802,
+            "width": 700.106,
+            "height": 1197.45
+          },
+          "bundle": "popups",
+          "asset": "panel_green_gold",
+          "sliced": true,
+          "textureBorderLTRB": [
+            72,
+            68,
+            72,
+            47
+          ],
+          "spriteRect": {
+            "x": 10.0,
+            "y": 66.0,
+            "width": 700.0,
+            "height": 1197.333
+          }
+        },
+        {
+          "id": "banner",
+          "sourceLTRB": [
+            44,
+            144,
+            898,
+            362
+          ],
+          "rect": {
+            "x": 33.666,
+            "y": 110.181,
+            "width": 653.433,
+            "height": 166.801
+          },
+          "bundle": "events",
+          "asset": "banner_istanbul",
+          "spriteRect": {
+            "x": 33.333,
+            "y": 110.0,
+            "width": 654.0,
+            "height": 166.667
+          }
+        },
+        {
+          "id": "content",
+          "sourceLTRB": [
+            41,
+            339,
+            901,
+            1609
+          ],
+          "rect": {
+            "x": 31.371,
+            "y": 259.384,
+            "width": 658.023,
+            "height": 971.732
+          },
+          "bundle": "popups",
+          "asset": "card_collection",
+          "sliced": true,
+          "textureBorderLTRB": [
+            28,
+            24,
+            28,
+            24
+          ],
+          "spriteRect": {
+            "x": 31.333,
+            "y": 259.333,
+            "width": 658.0,
+            "height": 972.0
+          }
+        },
+        {
+          "id": "plate",
+          "sourceLTRB": [
+            111,
+            64,
+            829,
+            162
+          ],
+          "rect": {
+            "x": 84.931,
+            "y": 48.969,
+            "width": 549.373,
+            "height": 74.984
+          },
+          "bundle": "popups",
+          "asset": "plate_heading",
+          "nodeScaleX": 0.63,
+          "sliced": true,
+          "textureBorderLTRB": [
+            152,
+            0,
+            152,
+            0
+          ],
+          "unscaledNodeSize": {
+            "width": 871.958,
+            "height": 75.333
+          },
+          "spriteRect": {
+            "x": 84.667,
+            "y": 48.667,
+            "width": 549.333,
+            "height": 75.333
+          }
+        },
+        {
+          "id": "title",
+          "sourceLTRB": [
+            198,
+            82,
+            745,
+            133
+          ],
+          "rect": {
+            "x": 151.498,
+            "y": 62.742,
+            "width": 418.533,
+            "height": 39.022
+          },
+          "text": "Food Festival · Istanbul",
+          "style": {
+            "fontSizeEstimate": 40.55,
+            "fillHex": "#FFF6DD",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.53,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "clasp0",
+          "sourceLTRB": [
+            7,
+            245,
+            49,
+            288
+          ],
+          "rect": {
+            "x": 5.356,
+            "y": 187.46,
+            "width": 32.136,
+            "height": 32.901
+          },
+          "bundle": "popups",
+          "asset": "panel_clasp",
+          "mirrorX": false,
+          "spriteRect": {
+            "x": 5.333,
+            "y": 187.333,
+            "width": 32.0,
+            "height": 33.333
+          }
+        },
+        {
+          "id": "clasp1",
+          "sourceLTRB": [
+            892,
+            245,
+            934,
+            288
+          ],
+          "rect": {
+            "x": 682.508,
+            "y": 187.46,
+            "width": 32.136,
+            "height": 32.901
+          },
+          "bundle": "popups",
+          "asset": "panel_clasp",
+          "mirrorX": true,
+          "spriteRect": {
+            "x": 682.667,
+            "y": 187.333,
+            "width": 32.0,
+            "height": 33.333
+          }
+        },
+        {
+          "id": "countdownPlate",
+          "sourceLTRB": [
+            307,
+            281,
+            635,
+            366
+          ],
+          "rect": {
+            "x": 234.899,
+            "y": 215.005,
+            "width": 250.967,
+            "height": 65.037
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 233.333,
+            "y": 214.0,
+            "width": 254.0,
+            "height": 67.333
+          }
+        },
+        {
+          "id": "alarm",
+          "sourceLTRB": [
+            357,
+            293,
+            411,
+            352
+          ],
+          "rect": {
+            "x": 273.156,
+            "y": 224.187,
+            "width": 41.318,
+            "height": 45.143
+          },
+          "bundle": "events",
+          "asset": "clock_festival",
+          "spriteRect": {
+            "x": 273.333,
+            "y": 224.0,
+            "width": 41.333,
+            "height": 45.333
+          }
+        },
+        {
+          "id": "countdown",
+          "sourceLTRB": [
+            436,
+            297,
+            587,
+            346
+          ],
+          "rect": {
+            "x": 333.603,
+            "y": 227.248,
+            "width": 115.537,
+            "height": 37.492
+          },
+          "text": "1d 06h",
+          "style": {
+            "fontSizeEstimate": 35.96,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "coinCard",
+          "sourceLTRB": [
+            48,
+            367,
+            892,
+            507
+          ],
+          "rect": {
+            "x": 36.727,
+            "y": 280.808,
+            "width": 645.781,
+            "height": 107.12
+          },
+          "bundle": "events",
+          "asset": "row_stall",
+          "sliced": true,
+          "textureBorderLTRB": [
+            67,
+            60,
+            67,
+            60
+          ],
+          "spriteRect": {
+            "x": 36.0,
+            "y": 280.667,
+            "width": 646.667,
+            "height": 108.0
+          }
+        },
+        {
+          "id": "currencyIcon",
+          "sourceLTRB": [
+            122,
+            375,
+            246,
+            496
+          ],
+          "rect": {
+            "x": 93.348,
+            "y": 286.929,
+            "width": 94.878,
+            "height": 92.582
+          },
+          "bundle": "events",
+          "asset": "coin_festival",
+          "spriteRect": {
+            "x": 93.333,
+            "y": 286.667,
+            "width": 94.667,
+            "height": 92.667
+          }
+        },
+        {
+          "id": "incomeDivider",
+          "sourceLTRB": [
+            579,
+            390,
+            585,
+            483
+          ],
+          "rect": {
+            "x": 443.018,
+            "y": 298.406,
+            "width": 4.591,
+            "height": 71.158
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 443.333,
+            "y": 298.667,
+            "width": 4.0,
+            "height": 70.667
+          }
+        },
+        {
+          "id": "currencyName",
+          "sourceLTRB": [
+            271,
+            382,
+            511,
+            423
+          ],
+          "rect": {
+            "x": 207.354,
+            "y": 292.285,
+            "width": 183.634,
+            "height": 31.371
+          },
+          "text": "Festival Coins",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "balance",
+          "sourceLTRB": [
+            270,
+            424,
+            473,
+            483
+          ],
+          "rect": {
+            "x": 206.589,
+            "y": 324.421,
+            "width": 155.324,
+            "height": 45.143
+          },
+          "text": "12,400",
+          "style": {
+            "fontSizeEstimate": 45.91,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "income",
+          "sourceLTRB": [
+            646,
+            407,
+            819,
+            460
+          ],
+          "rect": {
+            "x": 494.283,
+            "y": 311.413,
+            "width": 132.37,
+            "height": 40.553
+          },
+          "text": "340/sec",
+          "style": {
+            "fontSizeEstimate": 32.9,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "pizzaRow",
+          "sourceLTRB": [
+            48,
+            525,
+            892,
+            728
+          ],
+          "rect": {
+            "x": 36.727,
+            "y": 401.7,
+            "width": 645.781,
+            "height": 155.324
+          },
+          "bundle": "events",
+          "asset": "row_stall",
+          "sliced": true,
+          "textureBorderLTRB": [
+            67,
+            60,
+            67,
+            60
+          ],
+          "spriteRect": {
+            "x": 36.0,
+            "y": 402.0,
+            "width": 646.667,
+            "height": 156.0
+          }
+        },
+        {
+          "id": "pizzaArt",
+          "sourceLTRB": [
+            69,
+            521,
+            333,
+            719
+          ],
+          "rect": {
+            "x": 52.795,
+            "y": 398.64,
+            "width": 201.998,
+            "height": 151.498
+          },
+          "bundle": "events",
+          "asset": "stall_pizza",
+          "spriteRect": {
+            "x": 52.667,
+            "y": 398.667,
+            "width": 202.0,
+            "height": 151.333
+          }
+        },
+        {
+          "id": "pizzaDivider",
+          "sourceLTRB": [
+            346,
+            549,
+            352,
+            703
+          ],
+          "rect": {
+            "x": 264.74,
+            "y": 420.064,
+            "width": 4.591,
+            "height": 117.832
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 264.667,
+            "y": 420.0,
+            "width": 4.667,
+            "height": 118.0
+          }
+        },
+        {
+          "id": "pizzaName",
+          "sourceLTRB": [
+            371,
+            545,
+            608,
+            589
+          ],
+          "rect": {
+            "x": 283.868,
+            "y": 417.003,
+            "width": 181.339,
+            "height": 33.666
+          },
+          "text": "Pizza Stand",
+          "style": {
+            "fontSizeEstimate": 30.61,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "pizzaLevelBadge",
+          "sourceLTRB": [
+            372,
+            595,
+            480,
+            643
+          ],
+          "rect": {
+            "x": 284.633,
+            "y": 455.26,
+            "width": 82.635,
+            "height": 36.727
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 283.333,
+            "y": 454.0,
+            "width": 85.333,
+            "height": 39.333
+          }
+        },
+        {
+          "id": "pizzaLevel",
+          "sourceLTRB": [
+            386,
+            600,
+            467,
+            637
+          ],
+          "rect": {
+            "x": 295.345,
+            "y": 459.086,
+            "width": 61.977,
+            "height": 28.31
+          },
+          "text": "Lv.8",
+          "style": {
+            "fontSizeEstimate": 26.01,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "pizzaIncome",
+          "sourceLTRB": [
+            372,
+            649,
+            544,
+            696
+          ],
+          "rect": {
+            "x": 284.633,
+            "y": 496.578,
+            "width": 131.605,
+            "height": 35.962
+          },
+          "text": "140/sec",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "pizzaButton",
+          "sourceLTRB": [
+            615,
+            557,
+            875,
+            695
+          ],
+          "rect": {
+            "x": 470.563,
+            "y": 426.185,
+            "width": 198.937,
+            "height": 105.59
+          },
+          "bundle": "events",
+          "asset": "button_stall",
+          "sliced": true,
+          "textureBorderLTRB": [
+            51,
+            46,
+            51,
+            46
+          ],
+          "spriteRect": {
+            "x": 470.667,
+            "y": 426.0,
+            "width": 198.667,
+            "height": 106.0
+          }
+        },
+        {
+          "id": "pizzaUpgrade",
+          "sourceLTRB": [
+            660,
+            569,
+            834,
+            617
+          ],
+          "rect": {
+            "x": 504.995,
+            "y": 435.367,
+            "width": 133.135,
+            "height": 36.727
+          },
+          "text": "Upgrade",
+          "style": {
+            "fontSizeEstimate": 31.37,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "pizzaCoin",
+          "sourceLTRB": [
+            658,
+            620,
+            719,
+            678
+          ],
+          "rect": {
+            "x": 503.464,
+            "y": 474.389,
+            "width": 46.674,
+            "height": 44.378
+          },
+          "bundle": "events",
+          "asset": "coin_festival",
+          "spriteRect": {
+            "x": 503.333,
+            "y": 474.667,
+            "width": 46.667,
+            "height": 44.0
+          }
+        },
+        {
+          "id": "pizzaCost",
+          "sourceLTRB": [
+            725,
+            621,
+            837,
+            672
+          ],
+          "rect": {
+            "x": 554.729,
+            "y": 475.154,
+            "width": 85.696,
+            "height": 39.022
+          },
+          "text": "2.4K",
+          "style": {
+            "fontSizeEstimate": 35.96,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "simitRow",
+          "sourceLTRB": [
+            48,
+            738,
+            892,
+            935
+          ],
+          "rect": {
+            "x": 36.727,
+            "y": 564.676,
+            "width": 645.781,
+            "height": 150.733
+          },
+          "bundle": "events",
+          "asset": "row_stall",
+          "sliced": true,
+          "textureBorderLTRB": [
+            67,
+            60,
+            67,
+            60
+          ],
+          "spriteRect": {
+            "x": 36.0,
+            "y": 564.667,
+            "width": 646.667,
+            "height": 151.333
+          }
+        },
+        {
+          "id": "simitArt",
+          "sourceLTRB": [
+            82,
+            742,
+            325,
+            929
+          ],
+          "rect": {
+            "x": 62.742,
+            "y": 567.736,
+            "width": 185.93,
+            "height": 143.082
+          },
+          "bundle": "events",
+          "asset": "stall_simit",
+          "spriteRect": {
+            "x": 62.667,
+            "y": 568.0,
+            "width": 186.0,
+            "height": 142.667
+          }
+        },
+        {
+          "id": "simitDivider",
+          "sourceLTRB": [
+            346,
+            762,
+            352,
+            910
+          ],
+          "rect": {
+            "x": 264.74,
+            "y": 583.039,
+            "width": 4.591,
+            "height": 113.241
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 264.667,
+            "y": 583.333,
+            "width": 4.667,
+            "height": 112.667
+          }
+        },
+        {
+          "id": "simitName",
+          "sourceLTRB": [
+            371,
+            758,
+            608,
+            802
+          ],
+          "rect": {
+            "x": 283.868,
+            "y": 579.979,
+            "width": 181.339,
+            "height": 33.666
+          },
+          "text": "Simit Cart",
+          "style": {
+            "fontSizeEstimate": 30.61,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "simitLevelBadge",
+          "sourceLTRB": [
+            372,
+            808,
+            480,
+            856
+          ],
+          "rect": {
+            "x": 284.633,
+            "y": 618.236,
+            "width": 82.635,
+            "height": 36.727
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 283.333,
+            "y": 616.667,
+            "width": 85.333,
+            "height": 39.333
+          }
+        },
+        {
+          "id": "simitLevel",
+          "sourceLTRB": [
+            386,
+            813,
+            467,
+            850
+          ],
+          "rect": {
+            "x": 295.345,
+            "y": 622.062,
+            "width": 61.977,
+            "height": 28.31
+          },
+          "text": "Lv.6",
+          "style": {
+            "fontSizeEstimate": 26.01,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "simitIncome",
+          "sourceLTRB": [
+            372,
+            862,
+            544,
+            909
+          ],
+          "rect": {
+            "x": 284.633,
+            "y": 659.554,
+            "width": 131.605,
+            "height": 35.962
+          },
+          "text": "90/sec",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "simitButton",
+          "sourceLTRB": [
+            615,
+            770,
+            875,
+            908
+          ],
+          "rect": {
+            "x": 470.563,
+            "y": 589.16,
+            "width": 198.937,
+            "height": 105.59
+          },
+          "bundle": "events",
+          "asset": "button_stall",
+          "sliced": true,
+          "textureBorderLTRB": [
+            51,
+            46,
+            51,
+            46
+          ],
+          "spriteRect": {
+            "x": 470.667,
+            "y": 589.333,
+            "width": 198.667,
+            "height": 105.333
+          }
+        },
+        {
+          "id": "simitUpgrade",
+          "sourceLTRB": [
+            660,
+            782,
+            834,
+            830
+          ],
+          "rect": {
+            "x": 504.995,
+            "y": 598.342,
+            "width": 133.135,
+            "height": 36.727
+          },
+          "text": "Upgrade",
+          "style": {
+            "fontSizeEstimate": 31.37,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "simitCoin",
+          "sourceLTRB": [
+            658,
+            833,
+            719,
+            891
+          ],
+          "rect": {
+            "x": 503.464,
+            "y": 637.365,
+            "width": 46.674,
+            "height": 44.378
+          },
+          "bundle": "events",
+          "asset": "coin_festival",
+          "spriteRect": {
+            "x": 503.333,
+            "y": 637.333,
+            "width": 46.667,
+            "height": 44.667
+          }
+        },
+        {
+          "id": "simitCost",
+          "sourceLTRB": [
+            725,
+            834,
+            837,
+            885
+          ],
+          "rect": {
+            "x": 554.729,
+            "y": 638.13,
+            "width": 85.696,
+            "height": 39.022
+          },
+          "text": "1.6K",
+          "style": {
+            "fontSizeEstimate": 35.96,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "potatoRow",
+          "sourceLTRB": [
+            48,
+            946,
+            892,
+            1144
+          ],
+          "rect": {
+            "x": 36.727,
+            "y": 723.826,
+            "width": 645.781,
+            "height": 151.498
+          },
+          "bundle": "events",
+          "asset": "row_stall",
+          "sliced": true,
+          "textureBorderLTRB": [
+            67,
+            60,
+            67,
+            60
+          ],
+          "spriteRect": {
+            "x": 36.0,
+            "y": 724.0,
+            "width": 646.667,
+            "height": 152.0
+          }
+        },
+        {
+          "id": "potatoArt",
+          "sourceLTRB": [
+            67,
+            938,
+            333,
+            1138
+          ],
+          "rect": {
+            "x": 51.265,
+            "y": 717.705,
+            "width": 203.528,
+            "height": 153.029
+          },
+          "bundle": "events",
+          "asset": "stall_potato",
+          "spriteRect": {
+            "x": 51.333,
+            "y": 718.0,
+            "width": 203.333,
+            "height": 152.667
+          }
+        },
+        {
+          "id": "potatoDivider",
+          "sourceLTRB": [
+            346,
+            970,
+            352,
+            1119
+          ],
+          "rect": {
+            "x": 264.74,
+            "y": 742.189,
+            "width": 4.591,
+            "height": 114.006
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 264.667,
+            "y": 742.0,
+            "width": 4.667,
+            "height": 114.0
+          }
+        },
+        {
+          "id": "potatoName",
+          "sourceLTRB": [
+            371,
+            966,
+            608,
+            1010
+          ],
+          "rect": {
+            "x": 283.868,
+            "y": 739.129,
+            "width": 181.339,
+            "height": 33.666
+          },
+          "text": "Potato Bar",
+          "style": {
+            "fontSizeEstimate": 30.61,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "potatoLevelBadge",
+          "sourceLTRB": [
+            372,
+            1016,
+            480,
+            1064
+          ],
+          "rect": {
+            "x": 284.633,
+            "y": 777.386,
+            "width": 82.635,
+            "height": 36.727
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 283.333,
+            "y": 776.0,
+            "width": 85.333,
+            "height": 39.333
+          }
+        },
+        {
+          "id": "potatoLevel",
+          "sourceLTRB": [
+            386,
+            1021,
+            467,
+            1058
+          ],
+          "rect": {
+            "x": 295.345,
+            "y": 781.211,
+            "width": 61.977,
+            "height": 28.31
+          },
+          "text": "Lv.4",
+          "style": {
+            "fontSizeEstimate": 26.01,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "potatoIncome",
+          "sourceLTRB": [
+            372,
+            1070,
+            544,
+            1117
+          ],
+          "rect": {
+            "x": 284.633,
+            "y": 818.704,
+            "width": 131.605,
+            "height": 35.962
+          },
+          "text": "70/sec",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "potatoButton",
+          "sourceLTRB": [
+            615,
+            978,
+            875,
+            1116
+          ],
+          "rect": {
+            "x": 470.563,
+            "y": 748.31,
+            "width": 198.937,
+            "height": 105.59
+          },
+          "bundle": "events",
+          "asset": "button_stall",
+          "sliced": true,
+          "textureBorderLTRB": [
+            51,
+            46,
+            51,
+            46
+          ],
+          "spriteRect": {
+            "x": 470.667,
+            "y": 748.0,
+            "width": 198.667,
+            "height": 106.0
+          }
+        },
+        {
+          "id": "potatoUpgrade",
+          "sourceLTRB": [
+            660,
+            990,
+            834,
+            1038
+          ],
+          "rect": {
+            "x": 504.995,
+            "y": 757.492,
+            "width": 133.135,
+            "height": 36.727
+          },
+          "text": "Upgrade",
+          "style": {
+            "fontSizeEstimate": 31.37,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "potatoCoin",
+          "sourceLTRB": [
+            658,
+            1041,
+            719,
+            1099
+          ],
+          "rect": {
+            "x": 503.464,
+            "y": 796.514,
+            "width": 46.674,
+            "height": 44.378
+          },
+          "bundle": "events",
+          "asset": "coin_festival",
+          "spriteRect": {
+            "x": 503.333,
+            "y": 796.667,
+            "width": 46.667,
+            "height": 44.0
+          }
+        },
+        {
+          "id": "potatoCost",
+          "sourceLTRB": [
+            725,
+            1042,
+            837,
+            1093
+          ],
+          "rect": {
+            "x": 554.729,
+            "y": 797.279,
+            "width": 85.696,
+            "height": 39.022
+          },
+          "text": "1.2K",
+          "style": {
+            "fontSizeEstimate": 35.96,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "baklavaRow",
+          "sourceLTRB": [
+            48,
+            1155,
+            892,
+            1356
+          ],
+          "rect": {
+            "x": 36.727,
+            "y": 883.741,
+            "width": 645.781,
+            "height": 153.794
+          },
+          "bundle": "events",
+          "asset": "row_stall",
+          "sliced": true,
+          "textureBorderLTRB": [
+            67,
+            60,
+            67,
+            60
+          ],
+          "spriteRect": {
+            "x": 36.0,
+            "y": 884.0,
+            "width": 646.667,
+            "height": 154.0
+          }
+        },
+        {
+          "id": "baklavaArt",
+          "sourceLTRB": [
+            66,
+            1149,
+            336,
+            1350
+          ],
+          "rect": {
+            "x": 50.499,
+            "y": 879.15,
+            "width": 206.589,
+            "height": 153.794
+          },
+          "bundle": "events",
+          "asset": "stall_baklava",
+          "spriteRect": {
+            "x": 50.667,
+            "y": 879.333,
+            "width": 207.333,
+            "height": 153.333
+          }
+        },
+        {
+          "id": "baklavaDivider",
+          "sourceLTRB": [
+            346,
+            1179,
+            352,
+            1331
+          ],
+          "rect": {
+            "x": 264.74,
+            "y": 902.104,
+            "width": 4.591,
+            "height": 116.302
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 264.667,
+            "y": 902.0,
+            "width": 4.667,
+            "height": 116.667
+          }
+        },
+        {
+          "id": "baklavaName",
+          "sourceLTRB": [
+            371,
+            1175,
+            608,
+            1219
+          ],
+          "rect": {
+            "x": 283.868,
+            "y": 899.044,
+            "width": 181.339,
+            "height": 33.666
+          },
+          "text": "Baklava Booth",
+          "style": {
+            "fontSizeEstimate": 30.61,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "baklavaLevelBadge",
+          "sourceLTRB": [
+            372,
+            1225,
+            480,
+            1273
+          ],
+          "rect": {
+            "x": 284.633,
+            "y": 937.301,
+            "width": 82.635,
+            "height": 36.727
+          },
+          "bundle": "popups",
+          "asset": "button_restore",
+          "sliced": true,
+          "textureBorderLTRB": [
+            46,
+            2,
+            46,
+            2
+          ],
+          "spriteRect": {
+            "x": 283.333,
+            "y": 936.0,
+            "width": 85.333,
+            "height": 39.333
+          }
+        },
+        {
+          "id": "baklavaLevel",
+          "sourceLTRB": [
+            386,
+            1230,
+            467,
+            1267
+          ],
+          "rect": {
+            "x": 295.345,
+            "y": 941.126,
+            "width": 61.977,
+            "height": 28.31
+          },
+          "text": "Lv.2",
+          "style": {
+            "fontSizeEstimate": 26.01,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "baklavaIncome",
+          "sourceLTRB": [
+            372,
+            1279,
+            544,
+            1326
+          ],
+          "rect": {
+            "x": 284.633,
+            "y": 978.618,
+            "width": 131.605,
+            "height": 35.962
+          },
+          "text": "40/sec",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "baklavaButton",
+          "sourceLTRB": [
+            615,
+            1187,
+            875,
+            1325
+          ],
+          "rect": {
+            "x": 470.563,
+            "y": 908.225,
+            "width": 198.937,
+            "height": 105.59
+          },
+          "bundle": "events",
+          "asset": "button_stall",
+          "sliced": true,
+          "textureBorderLTRB": [
+            51,
+            46,
+            51,
+            46
+          ],
+          "spriteRect": {
+            "x": 470.667,
+            "y": 908.0,
+            "width": 198.667,
+            "height": 106.0
+          }
+        },
+        {
+          "id": "baklavaUpgrade",
+          "sourceLTRB": [
+            660,
+            1199,
+            834,
+            1247
+          ],
+          "rect": {
+            "x": 504.995,
+            "y": 917.407,
+            "width": 133.135,
+            "height": 36.727
+          },
+          "text": "Upgrade",
+          "style": {
+            "fontSizeEstimate": 31.37,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "baklavaCoin",
+          "sourceLTRB": [
+            658,
+            1250,
+            719,
+            1308
+          ],
+          "rect": {
+            "x": 503.464,
+            "y": 956.429,
+            "width": 46.674,
+            "height": 44.378
+          },
+          "bundle": "events",
+          "asset": "coin_festival",
+          "spriteRect": {
+            "x": 503.333,
+            "y": 956.667,
+            "width": 46.667,
+            "height": 44.0
+          }
+        },
+        {
+          "id": "baklavaCost",
+          "sourceLTRB": [
+            725,
+            1251,
+            837,
+            1302
+          ],
+          "rect": {
+            "x": 554.729,
+            "y": 957.194,
+            "width": 85.696,
+            "height": 39.022
+          },
+          "text": "800",
+          "style": {
+            "fontSizeEstimate": 35.96,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "milestones",
+          "sourceLTRB": [
+            48,
+            1376,
+            892,
+            1606
+          ],
+          "rect": {
+            "x": 36.727,
+            "y": 1052.837,
+            "width": 645.781,
+            "height": 175.983
+          },
+          "bundle": "events",
+          "asset": "row_stall",
+          "sliced": true,
+          "textureBorderLTRB": [
+            67,
+            60,
+            67,
+            60
+          ],
+          "spriteRect": {
+            "x": 36.0,
+            "y": 1052.667,
+            "width": 646.667,
+            "height": 176.667
+          }
+        },
+        {
+          "id": "milestoneTrack",
+          "sourceLTRB": [
+            119,
+            1537,
+            821,
+            1580
+          ],
+          "rect": {
+            "x": 91.052,
+            "y": 1176.026,
+            "width": 537.131,
+            "height": 32.901
+          },
+          "bundle": "events",
+          "asset": "bar_stage_track",
+          "sliced": true,
+          "textureBorderLTRB": [
+            19,
+            0,
+            19,
+            0
+          ],
+          "spriteRect": {
+            "x": 91.333,
+            "y": 1176.0,
+            "width": 536.667,
+            "height": 32.667
+          }
+        },
+        {
+          "id": "milestoneFill",
+          "sourceLTRB": [
+            139,
+            1545,
+            800,
+            1575
+          ],
+          "rect": {
+            "x": 106.355,
+            "y": 1182.147,
+            "width": 505.76,
+            "height": 22.954
+          },
+          "bundle": "events",
+          "asset": "bar_stage_fill",
+          "spriteRect": {
+            "x": 106.667,
+            "y": 1181.333,
+            "width": 505.333,
+            "height": 24.667
+          }
+        },
+        {
+          "id": "stageReward1",
+          "sourceLTRB": [
+            77,
+            1395,
+            208,
+            1533
+          ],
+          "rect": {
+            "x": 58.916,
+            "y": 1067.375,
+            "width": 100.234,
+            "height": 105.59
+          },
+          "bundle": "events",
+          "asset": "chest_flour",
+          "spriteRect": {
+            "x": 58.667,
+            "y": 1067.333,
+            "width": 100.667,
+            "height": 105.333
+          }
+        },
+        {
+          "id": "stageNode1",
+          "sourceLTRB": [
+            121,
+            1538,
+            160,
+            1579
+          ],
+          "rect": {
+            "x": 92.582,
+            "y": 1176.791,
+            "width": 29.841,
+            "height": 31.371
+          },
+          "bundle": "events",
+          "asset": "node_milestone",
+          "spriteRect": {
+            "x": 92.667,
+            "y": 1176.667,
+            "width": 30.0,
+            "height": 31.333
+          }
+        },
+        {
+          "id": "stageReward2",
+          "sourceLTRB": [
+            241,
+            1395,
+            372,
+            1533
+          ],
+          "rect": {
+            "x": 184.4,
+            "y": 1067.375,
+            "width": 100.234,
+            "height": 105.59
+          },
+          "bundle": "events",
+          "asset": "chest_gems",
+          "spriteRect": {
+            "x": 184.667,
+            "y": 1067.333,
+            "width": 100.0,
+            "height": 105.333
+          }
+        },
+        {
+          "id": "stageNode2",
+          "sourceLTRB": [
+            286,
+            1538,
+            325,
+            1579
+          ],
+          "rect": {
+            "x": 218.831,
+            "y": 1176.791,
+            "width": 29.841,
+            "height": 31.371
+          },
+          "bundle": "events",
+          "asset": "node_milestone",
+          "spriteRect": {
+            "x": 218.667,
+            "y": 1176.667,
+            "width": 30.0,
+            "height": 31.333
+          }
+        },
+        {
+          "id": "stageReward3",
+          "sourceLTRB": [
+            405,
+            1395,
+            536,
+            1533
+          ],
+          "rect": {
+            "x": 309.883,
+            "y": 1067.375,
+            "width": 100.234,
+            "height": 105.59
+          },
+          "bundle": "events",
+          "asset": "chest_produce",
+          "spriteRect": {
+            "x": 310.0,
+            "y": 1067.333,
+            "width": 100.0,
+            "height": 105.333
+          }
+        },
+        {
+          "id": "stageNode3",
+          "sourceLTRB": [
+            451,
+            1538,
+            490,
+            1579
+          ],
+          "rect": {
+            "x": 345.08,
+            "y": 1176.791,
+            "width": 29.841,
+            "height": 31.371
+          },
+          "bundle": "events",
+          "asset": "node_milestone",
+          "spriteRect": {
+            "x": 345.333,
+            "y": 1176.667,
+            "width": 29.333,
+            "height": 31.333
+          }
+        },
+        {
+          "id": "stageReward4",
+          "sourceLTRB": [
+            570,
+            1395,
+            701,
+            1533
+          ],
+          "rect": {
+            "x": 436.132,
+            "y": 1067.375,
+            "width": 100.234,
+            "height": 105.59
+          },
+          "bundle": "events",
+          "asset": "chest_gems",
+          "spriteRect": {
+            "x": 436.0,
+            "y": 1067.333,
+            "width": 100.667,
+            "height": 105.333
+          }
+        },
+        {
+          "id": "stageNode4",
+          "sourceLTRB": [
+            615,
+            1538,
+            654,
+            1579
+          ],
+          "rect": {
+            "x": 470.563,
+            "y": 1176.791,
+            "width": 29.841,
+            "height": 31.371
+          },
+          "bundle": "events",
+          "asset": "node_milestone",
+          "spriteRect": {
+            "x": 470.667,
+            "y": 1176.667,
+            "width": 30.0,
+            "height": 31.333
+          }
+        },
+        {
+          "id": "stageReward5",
+          "sourceLTRB": [
+            734,
+            1395,
+            865,
+            1533
+          ],
+          "rect": {
+            "x": 561.615,
+            "y": 1067.375,
+            "width": 100.234,
+            "height": 105.59
+          },
+          "bundle": "events",
+          "asset": "chest_shop",
+          "spriteRect": {
+            "x": 561.333,
+            "y": 1067.333,
+            "width": 100.667,
+            "height": 105.333
+          }
+        },
+        {
+          "id": "stageNode5",
+          "sourceLTRB": [
+            779,
+            1538,
+            818,
+            1579
+          ],
+          "rect": {
+            "x": 596.047,
+            "y": 1176.791,
+            "width": 29.841,
+            "height": 31.371
+          },
+          "bundle": "events",
+          "asset": "node_milestone",
+          "spriteRect": {
+            "x": 596.0,
+            "y": 1176.667,
+            "width": 30.0,
+            "height": 31.333
+          }
+        }
+      ],
+      "grid": {
+        "units": "720 宽设计 px",
+        "rows": [
+          {
+            "x": 36.727,
+            "y": 401.7,
+            "width": 645.781,
+            "height": 155.324
+          },
+          {
+            "x": 36.727,
+            "y": 564.676,
+            "width": 645.781,
+            "height": 150.733
+          },
+          {
+            "x": 36.727,
+            "y": 723.826,
+            "width": 645.781,
+            "height": 151.498
+          },
+          {
+            "x": 36.727,
+            "y": 883.741,
+            "width": 645.781,
+            "height": 153.794
+          }
+        ],
+        "rowPitch": [
+          162.976,
+          159.15,
+          159.915
+        ],
+        "clearGap": [
+          7.651,
+          8.417,
+          8.417
+        ],
+        "stageNodeCenters": [
+          [
+            107.12,
+            1192.476
+          ],
+          [
+            233.369,
+            1192.476
+          ],
+          [
+            359.617,
+            1192.476
+          ],
+          [
+            485.101,
+            1192.476
+          ],
+          [
+            610.584,
+            1192.476
+          ]
+        ]
+      }
+    },
+    "D3": {
+      "reference": "art/approved/v4/D3.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "panel",
+          "sourceLTRB": [
+            27,
+            132,
+            915,
+            1649
+          ],
+          "rect": {
+            "x": 20.659,
+            "y": 100.999,
+            "width": 679.447,
+            "height": 1160.723
+          },
+          "bundle": "dynasty",
+          "asset": "panel_dynasty",
+          "sliced": true,
+          "textureBorderLTRB": [
+            173,
+            175,
+            173,
+            175
+          ],
+          "spriteRect": {
+            "x": 20.667,
+            "y": 100.0,
+            "width": 680.0,
+            "height": 1162.667
+          }
+        },
+        {
+          "id": "clasp0",
+          "sourceLTRB": [
+            23,
+            300,
+            66,
+            341
+          ],
+          "rect": {
+            "x": 17.598,
+            "y": 229.543,
+            "width": 32.901,
+            "height": 31.371
+          },
+          "bundle": "popups",
+          "asset": "panel_clasp",
+          "mirrorX": false,
+          "spriteRect": {
+            "x": 17.333,
+            "y": 229.333,
+            "width": 33.333,
+            "height": 31.333
+          }
+        },
+        {
+          "id": "clasp1",
+          "sourceLTRB": [
+            22,
+            1402,
+            66,
+            1442
+          ],
+          "rect": {
+            "x": 16.833,
+            "y": 1072.731,
+            "width": 33.666,
+            "height": 30.606
+          },
+          "bundle": "popups",
+          "asset": "panel_clasp",
+          "mirrorX": false,
+          "spriteRect": {
+            "x": 16.667,
+            "y": 1072.667,
+            "width": 34.0,
+            "height": 30.667
+          }
+        },
+        {
+          "id": "clasp2",
+          "sourceLTRB": [
+            876,
+            1402,
+            918,
+            1442
+          ],
+          "rect": {
+            "x": 670.266,
+            "y": 1072.731,
+            "width": 32.136,
+            "height": 30.606
+          },
+          "bundle": "popups",
+          "asset": "panel_clasp",
+          "mirrorX": true,
+          "spriteRect": {
+            "x": 670.0,
+            "y": 1072.667,
+            "width": 32.667,
+            "height": 30.667
+          }
+        },
+        {
+          "id": "plate",
+          "sourceLTRB": [
+            175,
+            62,
+            767,
+            188
+          ],
+          "rect": {
+            "x": 133.9,
+            "y": 47.439,
+            "width": 452.965,
+            "height": 96.408
+          },
+          "bundle": "dynasty",
+          "asset": "plate_dynasty",
+          "sliced": true,
+          "textureBorderLTRB": [
+            196,
+            0,
+            196,
+            0
+          ],
+          "spriteRect": {
+            "x": 134.0,
+            "y": 47.333,
+            "width": 452.667,
+            "height": 96.667
+          }
+        },
+        {
+          "id": "title",
+          "sourceLTRB": [
+            339,
+            83,
+            622,
+            154
+          ],
+          "rect": {
+            "x": 259.384,
+            "y": 63.507,
+            "width": 216.536,
+            "height": 54.325
+          },
+          "text": "Dynasty",
+          "style": {
+            "fontSizeEstimate": 58.15,
+            "fillHex": "#FFF6DD",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.53,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "medalsCard",
+          "sourceLTRB": [
+            76,
+            222,
+            866,
+            407
+          ],
+          "rect": {
+            "x": 58.151,
+            "y": 169.862,
+            "width": 604.463,
+            "height": 141.552
+          },
+          "bundle": "dynasty",
+          "asset": "card_medals",
+          "sliced": true,
+          "textureBorderLTRB": [
+            50,
+            48,
+            50,
+            48
+          ],
+          "spriteRect": {
+            "x": 58.0,
+            "y": 170.0,
+            "width": 604.667,
+            "height": 141.333
+          }
+        },
+        {
+          "id": "medal",
+          "sourceLTRB": [
+            125,
+            227,
+            271,
+            395
+          ],
+          "rect": {
+            "x": 95.643,
+            "y": 173.688,
+            "width": 111.711,
+            "height": 128.544
+          },
+          "bundle": "dynasty",
+          "asset": "icon_medal",
+          "spriteRect": {
+            "x": 95.333,
+            "y": 174.0,
+            "width": 112.0,
+            "height": 128.0
+          }
+        },
+        {
+          "id": "medalsDivider",
+          "sourceLTRB": [
+            306,
+            245,
+            312,
+            378
+          ],
+          "rect": {
+            "x": 234.134,
+            "y": 187.46,
+            "width": 4.591,
+            "height": 101.764
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 234.0,
+            "y": 187.333,
+            "width": 4.667,
+            "height": 102.0
+          }
+        },
+        {
+          "id": "medalsLabel",
+          "sourceLTRB": [
+            336,
+            270,
+            747,
+            329
+          ],
+          "rect": {
+            "x": 257.088,
+            "y": 206.589,
+            "width": 314.474,
+            "height": 45.143
+          },
+          "text": "Dynasty Medals",
+          "style": {
+            "fontSizeEstimate": 42.08,
+            "fillHex": "#391909",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "medalCount",
+          "sourceLTRB": [
+            753,
+            249,
+            823,
+            347
+          ],
+          "rect": {
+            "x": 576.153,
+            "y": 190.521,
+            "width": 53.56,
+            "height": 74.984
+          },
+          "text": "3",
+          "style": {
+            "fontSizeEstimate": 83.4,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "actionCard",
+          "sourceLTRB": [
+            76,
+            426,
+            866,
+            614
+          ],
+          "rect": {
+            "x": 58.151,
+            "y": 325.951,
+            "width": 604.463,
+            "height": 143.847
+          },
+          "bundle": "dynasty",
+          "asset": "card_medals",
+          "sliced": true,
+          "textureBorderLTRB": [
+            50,
+            48,
+            50,
+            48
+          ],
+          "spriteRect": {
+            "x": 58.0,
+            "y": 326.0,
+            "width": 604.667,
+            "height": 144.0
+          }
+        },
+        {
+          "id": "actionDivider",
+          "sourceLTRB": [
+            326,
+            448,
+            332,
+            586
+          ],
+          "rect": {
+            "x": 249.437,
+            "y": 342.784,
+            "width": 4.591,
+            "height": 105.59
+          },
+          "bundle": "popups",
+          "asset": "setting_divider",
+          "spriteRect": {
+            "x": 249.333,
+            "y": 342.667,
+            "width": 4.667,
+            "height": 106.0
+          }
+        },
+        {
+          "id": "description",
+          "sourceLTRB": [
+            113,
+            446,
+            308,
+            585
+          ],
+          "rect": {
+            "x": 86.461,
+            "y": 341.254,
+            "width": 149.203,
+            "height": 106.355
+          },
+          "text": "Reset recipe\npoints for\npermanent\nbonuses.",
+          "style": {
+            "fontSizeEstimate": 26.01,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "foundButton",
+          "sourceLTRB": [
+            346,
+            460,
+            787,
+            573
+          ],
+          "rect": {
+            "x": 264.74,
+            "y": 351.966,
+            "width": 337.428,
+            "height": 86.461
+          },
+          "bundle": "dynasty",
+          "asset": "button_dynasty",
+          "sliced": true,
+          "textureBorderLTRB": [
+            73,
+            0,
+            73,
+            0
+          ],
+          "spriteRect": {
+            "x": 264.667,
+            "y": 352.0,
+            "width": 337.333,
+            "height": 86.667
+          }
+        },
+        {
+          "id": "foundLabel",
+          "sourceLTRB": [
+            383,
+            486,
+            754,
+            540
+          ],
+          "rect": {
+            "x": 293.05,
+            "y": 371.86,
+            "width": 283.868,
+            "height": 41.318
+          },
+          "text": "Found a Dynasty",
+          "style": {
+            "fontSizeEstimate": 37.49,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        },
+        {
+          "id": "helpButton",
+          "sourceLTRB": [
+            784,
+            430,
+            854,
+            499
+          ],
+          "rect": {
+            "x": 599.872,
+            "y": 329.012,
+            "width": 53.56,
+            "height": 52.795
+          },
+          "bundle": "popups",
+          "asset": "button_help",
+          "spriteRect": {
+            "x": 598.667,
+            "y": 328.0,
+            "width": 56.0,
+            "height": 55.333
+          }
+        },
+        {
+          "id": "helpLabel",
+          "sourceLTRB": [
+            803,
+            437,
+            837,
+            485
+          ],
+          "rect": {
+            "x": 614.41,
+            "y": 334.368,
+            "width": 26.015,
+            "height": 36.727
+          },
+          "text": "?",
+          "style": {
+            "fontSizeEstimate": 37.49,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "linkAcross1",
+          "sourceLTRB": [
+            438,
+            725,
+            500,
+            745
+          ],
+          "rect": {
+            "x": 335.133,
+            "y": 554.729,
+            "width": 47.439,
+            "height": 15.303
+          },
+          "bundle": "dynasty",
+          "asset": "link_gold",
+          "spriteRect": {
+            "x": 335.333,
+            "y": 554.0,
+            "width": 47.333,
+            "height": 16.667
+          }
+        },
+        {
+          "id": "linkDown1",
+          "sourceLTRB": [
+            458,
+            741,
+            478,
+            937
+          ],
+          "rect": {
+            "x": 350.436,
+            "y": 566.971,
+            "width": 15.303,
+            "height": 149.968
+          },
+          "bundle": "dynasty",
+          "asset": "link_gold",
+          "rotationDegrees": 90,
+          "spriteRect": {
+            "x": 350.0,
+            "y": 566.667,
+            "width": 16.667,
+            "height": 150.0
+          },
+          "unrotatedSize": {
+            "width": 150.0,
+            "height": 16.667
+          }
+        },
+        {
+          "id": "linkAcross2",
+          "sourceLTRB": [
+            438,
+            932,
+            500,
+            952
+          ],
+          "rect": {
+            "x": 335.133,
+            "y": 713.114,
+            "width": 47.439,
+            "height": 15.303
+          },
+          "bundle": "dynasty",
+          "asset": "link_gold",
+          "spriteRect": {
+            "x": 335.333,
+            "y": 712.667,
+            "width": 47.333,
+            "height": 16.667
+          }
+        },
+        {
+          "id": "linkDown2",
+          "sourceLTRB": [
+            458,
+            948,
+            478,
+            1143
+          ],
+          "rect": {
+            "x": 350.436,
+            "y": 725.356,
+            "width": 15.303,
+            "height": 149.203
+          },
+          "bundle": "dynasty",
+          "asset": "link_gold",
+          "rotationDegrees": 90,
+          "spriteRect": {
+            "x": 350.0,
+            "y": 725.333,
+            "width": 16.667,
+            "height": 149.333
+          },
+          "unrotatedSize": {
+            "width": 149.333,
+            "height": 16.667
+          }
+        },
+        {
+          "id": "linkAcross3",
+          "sourceLTRB": [
+            438,
+            1138,
+            500,
+            1158
+          ],
+          "rect": {
+            "x": 335.133,
+            "y": 870.733,
+            "width": 47.439,
+            "height": 15.303
+          },
+          "bundle": "dynasty",
+          "asset": "link_gold",
+          "spriteRect": {
+            "x": 335.333,
+            "y": 870.0,
+            "width": 47.333,
+            "height": 16.667
+          }
+        },
+        {
+          "id": "linkDown3",
+          "sourceLTRB": [
+            458,
+            1154,
+            478,
+            1349
+          ],
+          "rect": {
+            "x": 350.436,
+            "y": 882.976,
+            "width": 15.303,
+            "height": 149.203
+          },
+          "bundle": "dynasty",
+          "asset": "link_gold",
+          "rotationDegrees": 90,
+          "spriteRect": {
+            "x": 350.0,
+            "y": 882.667,
+            "width": 16.667,
+            "height": 149.333
+          },
+          "unrotatedSize": {
+            "width": 149.333,
+            "height": 16.667
+          }
+        },
+        {
+          "id": "linkAcross4",
+          "sourceLTRB": [
+            438,
+            1344,
+            500,
+            1364
+          ],
+          "rect": {
+            "x": 335.133,
+            "y": 1028.353,
+            "width": 47.439,
+            "height": 15.303
+          },
+          "bundle": "dynasty",
+          "asset": "link_gold",
+          "spriteRect": {
+            "x": 335.333,
+            "y": 1028.0,
+            "width": 47.333,
+            "height": 16.0
+          }
+        },
+        {
+          "id": "crownTile",
+          "sourceLTRB": [
+            109,
+            638,
+            441,
+            829
+          ],
+          "rect": {
+            "x": 83.401,
+            "y": 488.162,
+            "width": 254.028,
+            "height": 146.142
+          },
+          "bundle": "dynasty",
+          "asset": "dynasty_crown",
+          "spriteRect": {
+            "x": 83.333,
+            "y": 488.0,
+            "width": 254.0,
+            "height": 146.0
+          }
+        },
+        {
+          "id": "crownPriceBadge",
+          "sourceLTRB": [
+            186,
+            765,
+            360,
+            830
+          ],
+          "rect": {
+            "x": 142.317,
+            "y": 585.335,
+            "width": 133.135,
+            "height": 49.734
+          },
+          "bundle": "dynasty",
+          "asset": "badge_price",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            0,
+            31,
+            0
+          ],
+          "spriteRect": {
+            "x": 142.0,
+            "y": 585.333,
+            "width": 133.333,
+            "height": 50.0
+          }
+        },
+        {
+          "id": "crownMedal",
+          "sourceLTRB": [
+            217,
+            769,
+            263,
+            822
+          ],
+          "rect": {
+            "x": 166.036,
+            "y": 588.395,
+            "width": 35.197,
+            "height": 40.553
+          },
+          "bundle": "dynasty",
+          "asset": "icon_medal",
+          "spriteRect": {
+            "x": 166.0,
+            "y": 588.667,
+            "width": 35.333,
+            "height": 40.0
+          }
+        },
+        {
+          "id": "crownPrice",
+          "sourceLTRB": [
+            281,
+            772,
+            323,
+            821
+          ],
+          "rect": {
+            "x": 215.005,
+            "y": 590.691,
+            "width": 32.136,
+            "height": 37.492
+          },
+          "text": "1",
+          "style": {
+            "fontSizeEstimate": 37.49,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "castleTile",
+          "sourceLTRB": [
+            496,
+            638,
+            829,
+            829
+          ],
+          "rect": {
+            "x": 379.511,
+            "y": 488.162,
+            "width": 254.793,
+            "height": 146.142
+          },
+          "bundle": "dynasty",
+          "asset": "dynasty_castle",
+          "spriteRect": {
+            "x": 378.667,
+            "y": 488.0,
+            "width": 255.333,
+            "height": 146.0
+          }
+        },
+        {
+          "id": "castlePriceBadge",
+          "sourceLTRB": [
+            577,
+            765,
+            751,
+            830
+          ],
+          "rect": {
+            "x": 441.488,
+            "y": 585.335,
+            "width": 133.135,
+            "height": 49.734
+          },
+          "bundle": "dynasty",
+          "asset": "badge_price",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            0,
+            31,
+            0
+          ],
+          "spriteRect": {
+            "x": 441.333,
+            "y": 585.333,
+            "width": 133.333,
+            "height": 50.0
+          }
+        },
+        {
+          "id": "castleMedal",
+          "sourceLTRB": [
+            608,
+            769,
+            654,
+            822
+          ],
+          "rect": {
+            "x": 465.207,
+            "y": 588.395,
+            "width": 35.197,
+            "height": 40.553
+          },
+          "bundle": "dynasty",
+          "asset": "icon_medal",
+          "spriteRect": {
+            "x": 465.333,
+            "y": 588.667,
+            "width": 35.333,
+            "height": 40.0
+          }
+        },
+        {
+          "id": "castlePrice",
+          "sourceLTRB": [
+            672,
+            772,
+            714,
+            821
+          ],
+          "rect": {
+            "x": 514.176,
+            "y": 590.691,
+            "width": 32.136,
+            "height": 37.492
+          },
+          "text": "1",
+          "style": {
+            "fontSizeEstimate": 37.49,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "golden_keyTile",
+          "sourceLTRB": [
+            109,
+            848,
+            441,
+            1038
+          ],
+          "rect": {
+            "x": 83.401,
+            "y": 648.842,
+            "width": 254.028,
+            "height": 145.377
+          },
+          "bundle": "dynasty",
+          "asset": "dynasty_golden_key",
+          "spriteRect": {
+            "x": 83.333,
+            "y": 648.667,
+            "width": 254.0,
+            "height": 145.333
+          }
+        },
+        {
+          "id": "golden_keyPriceBadge",
+          "sourceLTRB": [
+            186,
+            972,
+            360,
+            1037
+          ],
+          "rect": {
+            "x": 142.317,
+            "y": 743.719,
+            "width": 133.135,
+            "height": 49.734
+          },
+          "bundle": "dynasty",
+          "asset": "badge_price",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            0,
+            31,
+            0
+          ],
+          "spriteRect": {
+            "x": 142.0,
+            "y": 744.0,
+            "width": 133.333,
+            "height": 49.333
+          }
+        },
+        {
+          "id": "golden_keyMedal",
+          "sourceLTRB": [
+            217,
+            976,
+            263,
+            1029
+          ],
+          "rect": {
+            "x": 166.036,
+            "y": 746.78,
+            "width": 35.197,
+            "height": 40.553
+          },
+          "bundle": "dynasty",
+          "asset": "icon_medal",
+          "spriteRect": {
+            "x": 166.0,
+            "y": 746.667,
+            "width": 35.333,
+            "height": 40.667
+          }
+        },
+        {
+          "id": "golden_keyPrice",
+          "sourceLTRB": [
+            281,
+            979,
+            323,
+            1028
+          ],
+          "rect": {
+            "x": 215.005,
+            "y": 749.075,
+            "width": 32.136,
+            "height": 37.492
+          },
+          "text": "2",
+          "style": {
+            "fontSizeEstimate": 37.49,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "globeTile",
+          "sourceLTRB": [
+            496,
+            848,
+            829,
+            1038
+          ],
+          "rect": {
+            "x": 379.511,
+            "y": 648.842,
+            "width": 254.793,
+            "height": 145.377
+          },
+          "bundle": "dynasty",
+          "asset": "dynasty_globe",
+          "spriteRect": {
+            "x": 379.333,
+            "y": 648.667,
+            "width": 254.667,
+            "height": 145.333
+          }
+        },
+        {
+          "id": "globePriceBadge",
+          "sourceLTRB": [
+            577,
+            972,
+            751,
+            1037
+          ],
+          "rect": {
+            "x": 441.488,
+            "y": 743.719,
+            "width": 133.135,
+            "height": 49.734
+          },
+          "bundle": "dynasty",
+          "asset": "badge_price",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            0,
+            31,
+            0
+          ],
+          "spriteRect": {
+            "x": 441.333,
+            "y": 744.0,
+            "width": 133.333,
+            "height": 49.333
+          }
+        },
+        {
+          "id": "globeMedal",
+          "sourceLTRB": [
+            608,
+            976,
+            654,
+            1029
+          ],
+          "rect": {
+            "x": 465.207,
+            "y": 746.78,
+            "width": 35.197,
+            "height": 40.553
+          },
+          "bundle": "dynasty",
+          "asset": "icon_medal",
+          "spriteRect": {
+            "x": 465.333,
+            "y": 746.667,
+            "width": 35.333,
+            "height": 40.667
+          }
+        },
+        {
+          "id": "globePrice",
+          "sourceLTRB": [
+            672,
+            979,
+            714,
+            1028
+          ],
+          "rect": {
+            "x": 514.176,
+            "y": 749.075,
+            "width": 32.136,
+            "height": 37.492
+          },
+          "text": "2",
+          "style": {
+            "fontSizeEstimate": 37.49,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "golden_peelTile",
+          "sourceLTRB": [
+            109,
+            1056,
+            441,
+            1243
+          ],
+          "rect": {
+            "x": 83.401,
+            "y": 807.991,
+            "width": 254.028,
+            "height": 143.082
+          },
+          "bundle": "dynasty",
+          "asset": "dynasty_golden_peel",
+          "spriteRect": {
+            "x": 83.333,
+            "y": 808.0,
+            "width": 254.0,
+            "height": 143.333
+          }
+        },
+        {
+          "id": "golden_peelPriceBadge",
+          "sourceLTRB": [
+            186,
+            1177,
+            360,
+            1242
+          ],
+          "rect": {
+            "x": 142.317,
+            "y": 900.574,
+            "width": 133.135,
+            "height": 49.734
+          },
+          "bundle": "dynasty",
+          "asset": "badge_price",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            0,
+            31,
+            0
+          ],
+          "spriteRect": {
+            "x": 142.0,
+            "y": 900.667,
+            "width": 133.333,
+            "height": 49.333
+          }
+        },
+        {
+          "id": "golden_peelMedal",
+          "sourceLTRB": [
+            217,
+            1181,
+            263,
+            1234
+          ],
+          "rect": {
+            "x": 166.036,
+            "y": 903.634,
+            "width": 35.197,
+            "height": 40.553
+          },
+          "bundle": "dynasty",
+          "asset": "icon_medal",
+          "spriteRect": {
+            "x": 166.0,
+            "y": 903.333,
+            "width": 35.333,
+            "height": 40.667
+          }
+        },
+        {
+          "id": "golden_peelPrice",
+          "sourceLTRB": [
+            281,
+            1184,
+            323,
+            1233
+          ],
+          "rect": {
+            "x": 215.005,
+            "y": 905.93,
+            "width": 32.136,
+            "height": 37.492
+          },
+          "text": "3",
+          "style": {
+            "fontSizeEstimate": 37.49,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "golden_truckTile",
+          "sourceLTRB": [
+            496,
+            1056,
+            829,
+            1243
+          ],
+          "rect": {
+            "x": 379.511,
+            "y": 807.991,
+            "width": 254.793,
+            "height": 143.082
+          },
+          "bundle": "dynasty",
+          "asset": "dynasty_golden_truck",
+          "spriteRect": {
+            "x": 379.333,
+            "y": 807.333,
+            "width": 254.667,
+            "height": 144.0
+          }
+        },
+        {
+          "id": "golden_truckPriceBadge",
+          "sourceLTRB": [
+            577,
+            1177,
+            751,
+            1242
+          ],
+          "rect": {
+            "x": 441.488,
+            "y": 900.574,
+            "width": 133.135,
+            "height": 49.734
+          },
+          "bundle": "dynasty",
+          "asset": "badge_price",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            0,
+            31,
+            0
+          ],
+          "spriteRect": {
+            "x": 441.333,
+            "y": 900.667,
+            "width": 133.333,
+            "height": 49.333
+          }
+        },
+        {
+          "id": "golden_truckMedal",
+          "sourceLTRB": [
+            608,
+            1181,
+            654,
+            1234
+          ],
+          "rect": {
+            "x": 465.207,
+            "y": 903.634,
+            "width": 35.197,
+            "height": 40.553
+          },
+          "bundle": "dynasty",
+          "asset": "icon_medal",
+          "spriteRect": {
+            "x": 465.333,
+            "y": 903.333,
+            "width": 35.333,
+            "height": 40.667
+          }
+        },
+        {
+          "id": "golden_truckPrice",
+          "sourceLTRB": [
+            672,
+            1184,
+            714,
+            1233
+          ],
+          "rect": {
+            "x": 514.176,
+            "y": 905.93,
+            "width": 32.136,
+            "height": 37.492
+          },
+          "text": "3",
+          "style": {
+            "fontSizeEstimate": 37.49,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "golden_toqueTile",
+          "sourceLTRB": [
+            109,
+            1260,
+            441,
+            1455
+          ],
+          "rect": {
+            "x": 83.401,
+            "y": 964.081,
+            "width": 254.028,
+            "height": 149.203
+          },
+          "bundle": "dynasty",
+          "asset": "dynasty_golden_toque",
+          "spriteRect": {
+            "x": 83.333,
+            "y": 964.0,
+            "width": 254.0,
+            "height": 149.333
+          }
+        },
+        {
+          "id": "golden_toquePriceBadge",
+          "sourceLTRB": [
+            186,
+            1391,
+            360,
+            1456
+          ],
+          "rect": {
+            "x": 142.317,
+            "y": 1064.315,
+            "width": 133.135,
+            "height": 49.734
+          },
+          "bundle": "dynasty",
+          "asset": "badge_price",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            0,
+            31,
+            0
+          ],
+          "spriteRect": {
+            "x": 142.0,
+            "y": 1064.0,
+            "width": 133.333,
+            "height": 50.0
+          }
+        },
+        {
+          "id": "golden_toqueMedal",
+          "sourceLTRB": [
+            217,
+            1395,
+            263,
+            1448
+          ],
+          "rect": {
+            "x": 166.036,
+            "y": 1067.375,
+            "width": 35.197,
+            "height": 40.553
+          },
+          "bundle": "dynasty",
+          "asset": "icon_medal",
+          "spriteRect": {
+            "x": 166.0,
+            "y": 1067.333,
+            "width": 35.333,
+            "height": 40.667
+          }
+        },
+        {
+          "id": "golden_toquePrice",
+          "sourceLTRB": [
+            281,
+            1398,
+            323,
+            1447
+          ],
+          "rect": {
+            "x": 215.005,
+            "y": 1069.671,
+            "width": 32.136,
+            "height": 37.492
+          },
+          "text": "4",
+          "style": {
+            "fontSizeEstimate": 37.49,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "golden_ovenTile",
+          "sourceLTRB": [
+            496,
+            1260,
+            829,
+            1455
+          ],
+          "rect": {
+            "x": 379.511,
+            "y": 964.081,
+            "width": 254.793,
+            "height": 149.203
+          },
+          "bundle": "dynasty",
+          "asset": "dynasty_golden_oven",
+          "spriteRect": {
+            "x": 379.333,
+            "y": 964.0,
+            "width": 254.667,
+            "height": 149.333
+          }
+        },
+        {
+          "id": "golden_ovenPriceBadge",
+          "sourceLTRB": [
+            577,
+            1391,
+            751,
+            1456
+          ],
+          "rect": {
+            "x": 441.488,
+            "y": 1064.315,
+            "width": 133.135,
+            "height": 49.734
+          },
+          "bundle": "dynasty",
+          "asset": "badge_price",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            0,
+            31,
+            0
+          ],
+          "spriteRect": {
+            "x": 441.333,
+            "y": 1064.0,
+            "width": 133.333,
+            "height": 50.0
+          }
+        },
+        {
+          "id": "golden_ovenMedal",
+          "sourceLTRB": [
+            608,
+            1395,
+            654,
+            1448
+          ],
+          "rect": {
+            "x": 465.207,
+            "y": 1067.375,
+            "width": 35.197,
+            "height": 40.553
+          },
+          "bundle": "dynasty",
+          "asset": "icon_medal",
+          "spriteRect": {
+            "x": 465.333,
+            "y": 1067.333,
+            "width": 35.333,
+            "height": 40.667
+          }
+        },
+        {
+          "id": "golden_ovenPrice",
+          "sourceLTRB": [
+            672,
+            1398,
+            714,
+            1447
+          ],
+          "rect": {
+            "x": 514.176,
+            "y": 1069.671,
+            "width": 32.136,
+            "height": 37.492
+          },
+          "text": "5",
+          "style": {
+            "fontSizeEstimate": 37.49,
+            "fillHex": "#391909",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "close",
+          "sourceLTRB": [
+            230,
+            1486,
+            697,
+            1607
+          ],
+          "rect": {
+            "x": 175.983,
+            "y": 1137.003,
+            "width": 357.322,
+            "height": 92.582
+          },
+          "bundle": "dynasty",
+          "asset": "button_close",
+          "sliced": true,
+          "textureBorderLTRB": [
+            95,
+            0,
+            95,
+            0
+          ],
+          "spriteRect": {
+            "x": 176.0,
+            "y": 1137.333,
+            "width": 357.333,
+            "height": 92.0
+          }
+        },
+        {
+          "id": "closeLabel",
+          "sourceLTRB": [
+            369,
+            1507,
+            570,
+            1578
+          ],
+          "rect": {
+            "x": 282.338,
+            "y": 1153.071,
+            "width": 153.794,
+            "height": 54.325
+          },
+          "text": "Close",
+          "style": {
+            "fontSizeEstimate": 52.03,
+            "fillHex": "#FFFAE7",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.91,
+            "outlineHex": "#391800"
+          }
+        }
+      ],
+      "grid": {
+        "units": "720 宽设计 px",
+        "nodes": [
+          {
+            "id": "crown",
+            "row": 0,
+            "column": 0,
+            "rect": {
+              "x": 83.401,
+              "y": 488.162,
+              "width": 254.028,
+              "height": 146.142
+            }
+          },
+          {
+            "id": "castle",
+            "row": 0,
+            "column": 1,
+            "rect": {
+              "x": 379.511,
+              "y": 488.162,
+              "width": 254.793,
+              "height": 146.142
+            }
+          },
+          {
+            "id": "golden_key",
+            "row": 1,
+            "column": 0,
+            "rect": {
+              "x": 83.401,
+              "y": 648.842,
+              "width": 254.028,
+              "height": 145.377
+            }
+          },
+          {
+            "id": "globe",
+            "row": 1,
+            "column": 1,
+            "rect": {
+              "x": 379.511,
+              "y": 648.842,
+              "width": 254.793,
+              "height": 145.377
+            }
+          },
+          {
+            "id": "golden_peel",
+            "row": 2,
+            "column": 0,
+            "rect": {
+              "x": 83.401,
+              "y": 807.991,
+              "width": 254.028,
+              "height": 143.082
+            }
+          },
+          {
+            "id": "golden_truck",
+            "row": 2,
+            "column": 1,
+            "rect": {
+              "x": 379.511,
+              "y": 807.991,
+              "width": 254.793,
+              "height": 143.082
+            }
+          },
+          {
+            "id": "golden_toque",
+            "row": 3,
+            "column": 0,
+            "rect": {
+              "x": 83.401,
+              "y": 964.081,
+              "width": 254.028,
+              "height": 149.203
+            }
+          },
+          {
+            "id": "golden_oven",
+            "row": 3,
+            "column": 1,
+            "rect": {
+              "x": 379.511,
+              "y": 964.081,
+              "width": 254.793,
+              "height": 149.203
+            }
+          }
+        ],
+        "columnPitch": 296.111,
+        "clearColumnGap": 42.083,
+        "rowPitch": [
+          160.68,
+          159.15,
+          156.089
+        ],
+        "clearRowGap": [
+          14.538,
+          13.773,
+          13.007
+        ],
+        "links": [
+          {
+            "x": 335.133,
+            "y": 554.729,
+            "width": 47.439,
+            "height": 15.303
+          },
+          {
+            "x": 350.436,
+            "y": 566.971,
+            "width": 15.303,
+            "height": 149.968
+          },
+          {
+            "x": 335.133,
+            "y": 713.114,
+            "width": 47.439,
+            "height": 15.303
+          },
+          {
+            "x": 350.436,
+            "y": 725.356,
+            "width": 15.303,
+            "height": 149.203
+          },
+          {
+            "x": 335.133,
+            "y": 870.733,
+            "width": 47.439,
+            "height": 15.303
+          },
+          {
+            "x": 350.436,
+            "y": 882.976,
+            "width": 15.303,
+            "height": 149.203
+          },
+          {
+            "x": 335.133,
+            "y": 1028.353,
+            "width": 47.439,
+            "height": 15.303
+          }
+        ]
+      }
+    }
+  },
+  "textures": {
+    "dynasty/badge_price": {
+      "path": "assets/bundles/dynasty/badge_price.png",
+      "texturePixels": [
+        67,
+        75
+      ],
+      "borderLTRB": [
+        31,
+        0,
+        31,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        67,
+        75
+      ],
+      "new": true
+    },
+    "dynasty/button_close": {
+      "path": "assets/bundles/dynasty/button_close.png",
+      "texturePixels": [
+        195,
+        139
+      ],
+      "borderLTRB": [
+        95,
+        0,
+        95,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        195,
+        139
+      ],
+      "new": true
+    },
+    "dynasty/button_dynasty": {
+      "path": "assets/bundles/dynasty/button_dynasty.png",
+      "texturePixels": [
+        506,
+        130
+      ],
+      "borderLTRB": [
+        73,
+        0,
+        73,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        506,
+        130
+      ],
+      "new": true
+    },
+    "dynasty/card_medals": {
+      "path": "assets/bundles/dynasty/card_medals.png",
+      "texturePixels": [
+        106,
+        101
+      ],
+      "borderLTRB": [
+        50,
+        48,
+        50,
+        48
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        106,
+        101
+      ],
+      "new": true
+    },
+    "dynasty/card_node": {
+      "path": "assets/bundles/dynasty/card_node.png",
+      "texturePixels": [
+        379,
+        218
+      ],
+      "borderLTRB": [
+        82,
+        72,
+        82,
+        72
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        379,
+        218
+      ],
+      "new": true
+    },
+    "dynasty/dynasty_castle": {
+      "path": "assets/bundles/dynasty/dynasty_castle.png",
+      "texturePixels": [
+        382,
+        221
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        1,
+        0,
+        382,
+        221
+      ],
+      "new": true
+    },
+    "dynasty/dynasty_crown": {
+      "path": "assets/bundles/dynasty/dynasty_crown.png",
+      "texturePixels": [
+        382,
+        221
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        382,
+        221
+      ],
+      "new": true
+    },
+    "dynasty/dynasty_globe": {
+      "path": "assets/bundles/dynasty/dynasty_globe.png",
+      "texturePixels": [
+        382,
+        221
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        382,
+        221
+      ],
+      "new": true
+    },
+    "dynasty/dynasty_golden_key": {
+      "path": "assets/bundles/dynasty/dynasty_golden_key.png",
+      "texturePixels": [
+        382,
+        221
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        382,
+        221
+      ],
+      "new": true
+    },
+    "dynasty/dynasty_golden_oven": {
+      "path": "assets/bundles/dynasty/dynasty_golden_oven.png",
+      "texturePixels": [
+        382,
+        221
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        382,
+        221
+      ],
+      "new": true
+    },
+    "dynasty/dynasty_golden_peel": {
+      "path": "assets/bundles/dynasty/dynasty_golden_peel.png",
+      "texturePixels": [
+        382,
+        221
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        382,
+        221
+      ],
+      "new": true
+    },
+    "dynasty/dynasty_golden_toque": {
+      "path": "assets/bundles/dynasty/dynasty_golden_toque.png",
+      "texturePixels": [
+        382,
+        221
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        382,
+        221
+      ],
+      "new": true
+    },
+    "dynasty/dynasty_golden_truck": {
+      "path": "assets/bundles/dynasty/dynasty_golden_truck.png",
+      "texturePixels": [
+        382,
+        221
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        1,
+        382,
+        221
+      ],
+      "new": true
+    },
+    "dynasty/icon_medal": {
+      "path": "assets/bundles/dynasty/icon_medal.png",
+      "texturePixels": [
+        168,
+        193
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        168,
+        193
+      ],
+      "new": true
+    },
+    "dynasty/link_gold": {
+      "path": "assets/bundles/dynasty/link_gold.png",
+      "texturePixels": [
+        20,
+        23
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        1,
+        20,
+        22
+      ],
+      "new": true
+    },
+    "dynasty/panel_dynasty": {
+      "path": "assets/bundles/dynasty/panel_dynasty.png",
+      "texturePixels": [
+        461,
+        518
+      ],
+      "borderLTRB": [
+        173,
+        175,
+        173,
+        175
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        1,
+        460,
+        517
+      ],
+      "new": true
+    },
+    "dynasty/plate_dynasty": {
+      "path": "assets/bundles/dynasty/plate_dynasty.png",
+      "texturePixels": [
+        679,
+        145
+      ],
+      "borderLTRB": [
+        196,
+        0,
+        196,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        679,
+        145
+      ],
+      "new": true
+    },
+    "events/arrow_page": {
+      "path": "assets/bundles/events/arrow_page.png",
+      "texturePixels": [
+        53,
+        62
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        1,
+        53,
+        62
+      ],
+      "new": true
+    },
+    "events/badge_level": {
+      "path": "assets/bundles/events/badge_level.png",
+      "texturePixels": [
+        250,
+        202
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        250,
+        202
+      ],
+      "new": true
+    },
+    "events/banner_istanbul": {
+      "path": "assets/bundles/events/banner_istanbul.png",
+      "texturePixels": [
+        980,
+        250
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        980,
+        250
+      ],
+      "new": true
+    },
+    "events/banner_italian_summer": {
+      "path": "assets/bundles/events/banner_italian_summer.png",
+      "texturePixels": [
+        976,
+        365
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        976,
+        365
+      ],
+      "new": true
+    },
+    "events/bar_stage_fill": {
+      "path": "assets/bundles/events/bar_stage_fill.png",
+      "texturePixels": [
+        31,
+        37
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        1,
+        31,
+        36
+      ],
+      "new": true
+    },
+    "events/bar_stage_track": {
+      "path": "assets/bundles/events/bar_stage_track.png",
+      "texturePixels": [
+        44,
+        49
+      ],
+      "borderLTRB": [
+        19,
+        0,
+        19,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        44,
+        49
+      ],
+      "new": true
+    },
+    "events/bar_xp_fill": {
+      "path": "assets/bundles/events/bar_xp_fill.png",
+      "texturePixels": [
+        83,
+        76
+      ],
+      "borderLTRB": [
+        39,
+        0,
+        39,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        83,
+        76
+      ],
+      "new": true
+    },
+    "events/bar_xp_track": {
+      "path": "assets/bundles/events/bar_xp_track.png",
+      "texturePixels": [
+        115,
+        102
+      ],
+      "borderLTRB": [
+        55,
+        0,
+        55,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        115,
+        102
+      ],
+      "new": true
+    },
+    "events/button_stall": {
+      "path": "assets/bundles/events/button_stall.png",
+      "texturePixels": [
+        298,
+        158
+      ],
+      "borderLTRB": [
+        51,
+        46,
+        51,
+        46
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        298,
+        158
+      ],
+      "new": true
+    },
+    "events/cell_free": {
+      "path": "assets/bundles/events/cell_free.png",
+      "texturePixels": [
+        67,
+        69
+      ],
+      "borderLTRB": [
+        31,
+        32,
+        31,
+        32
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        67,
+        69
+      ],
+      "new": true
+    },
+    "events/cell_premium": {
+      "path": "assets/bundles/events/cell_premium.png",
+      "texturePixels": [
+        155,
+        281
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        155,
+        281
+      ],
+      "new": true
+    },
+    "events/chest_closed": {
+      "path": "assets/bundles/events/chest_closed.png",
+      "texturePixels": [
+        149,
+        127
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        149,
+        127
+      ],
+      "new": true
+    },
+    "events/chest_flour": {
+      "path": "assets/bundles/events/chest_flour.png",
+      "texturePixels": [
+        150,
+        158
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        150,
+        158
+      ],
+      "new": true
+    },
+    "events/chest_gems": {
+      "path": "assets/bundles/events/chest_gems.png",
+      "texturePixels": [
+        150,
+        158
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        150,
+        158
+      ],
+      "new": true
+    },
+    "events/chest_open": {
+      "path": "assets/bundles/events/chest_open.png",
+      "texturePixels": [
+        149,
+        156
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        149,
+        156
+      ],
+      "new": true
+    },
+    "events/chest_produce": {
+      "path": "assets/bundles/events/chest_produce.png",
+      "texturePixels": [
+        150,
+        158
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        150,
+        158
+      ],
+      "new": true
+    },
+    "events/chest_shop": {
+      "path": "assets/bundles/events/chest_shop.png",
+      "texturePixels": [
+        150,
+        158
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        150,
+        158
+      ],
+      "new": true
+    },
+    "events/clock_festival": {
+      "path": "assets/bundles/events/clock_festival.png",
+      "texturePixels": [
+        60,
+        68
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        60,
+        68
+      ],
+      "new": true
+    },
+    "events/clock_season": {
+      "path": "assets/bundles/events/clock_season.png",
+      "texturePixels": [
+        83,
+        100
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        83,
+        99
+      ],
+      "new": true
+    },
+    "events/coin_festival": {
+      "path": "assets/bundles/events/coin_festival.png",
+      "texturePixels": [
+        142,
+        139
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        142,
+        139
+      ],
+      "new": true
+    },
+    "events/dot_page_off": {
+      "path": "assets/bundles/events/dot_page_off.png",
+      "texturePixels": [
+        29,
+        30
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        29,
+        30
+      ],
+      "new": true
+    },
+    "events/dot_page_on": {
+      "path": "assets/bundles/events/dot_page_on.png",
+      "texturePixels": [
+        30,
+        30
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        30,
+        30
+      ],
+      "new": true
+    },
+    "events/frame_current": {
+      "path": "assets/bundles/events/frame_current.png",
+      "texturePixels": [
+        164,
+        491
+      ],
+      "borderLTRB": [
+        34,
+        35,
+        34,
+        35
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        164,
+        491
+      ],
+      "new": true
+    },
+    "events/link_level": {
+      "path": "assets/bundles/events/link_level.png",
+      "texturePixels": [
+        37,
+        18
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        1,
+        37,
+        17
+      ],
+      "new": true
+    },
+    "events/lock_premium": {
+      "path": "assets/bundles/events/lock_premium.png",
+      "texturePixels": [
+        44,
+        56
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        44,
+        56
+      ],
+      "new": true
+    },
+    "events/node_milestone": {
+      "path": "assets/bundles/events/node_milestone.png",
+      "texturePixels": [
+        41,
+        41
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        41,
+        41
+      ],
+      "new": true
+    },
+    "events/reward_cart_skin": {
+      "path": "assets/bundles/events/reward_cart_skin.png",
+      "texturePixels": [
+        148,
+        165
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        148,
+        165
+      ],
+      "new": true
+    },
+    "events/reward_oven": {
+      "path": "assets/bundles/events/reward_oven.png",
+      "texturePixels": [
+        138,
+        141
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        138,
+        141
+      ],
+      "new": true
+    },
+    "events/reward_pizza_skin": {
+      "path": "assets/bundles/events/reward_pizza_skin.png",
+      "texturePixels": [
+        149,
+        148
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        149,
+        148
+      ],
+      "new": true
+    },
+    "events/reward_shop_deco": {
+      "path": "assets/bundles/events/reward_shop_deco.png",
+      "texturePixels": [
+        130,
+        162
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        130,
+        162
+      ],
+      "new": true
+    },
+    "events/reward_staff_outfit": {
+      "path": "assets/bundles/events/reward_staff_outfit.png",
+      "texturePixels": [
+        134,
+        203
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        134,
+        203
+      ],
+      "new": true
+    },
+    "events/row_stall": {
+      "path": "assets/bundles/events/row_stall.png",
+      "texturePixels": [
+        198,
+        184
+      ],
+      "borderLTRB": [
+        67,
+        60,
+        67,
+        60
+      ],
+      "visibleLTRBAtAlpha40": [
+        1,
+        0,
+        198,
+        183
+      ],
+      "new": true
+    },
+    "events/stall_baklava": {
+      "path": "assets/bundles/events/stall_baklava.png",
+      "texturePixels": [
+        310,
+        231
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        309,
+        231
+      ],
+      "new": true
+    },
+    "events/stall_pizza": {
+      "path": "assets/bundles/events/stall_pizza.png",
+      "texturePixels": [
+        303,
+        227
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        303,
+        227
+      ],
+      "new": true
+    },
+    "events/stall_potato": {
+      "path": "assets/bundles/events/stall_potato.png",
+      "texturePixels": [
+        305,
+        230
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        305,
+        230
+      ],
+      "new": true
+    },
+    "events/stall_simit": {
+      "path": "assets/bundles/events/stall_simit.png",
+      "texturePixels": [
+        279,
+        215
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        279,
+        215
+      ],
+      "new": true
+    },
+    "events/tag_free": {
+      "path": "assets/bundles/events/tag_free.png",
+      "texturePixels": [
+        80,
+        90
+      ],
+      "borderLTRB": [
+        38,
+        0,
+        38,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        80,
+        90
+      ],
+      "new": true
+    },
+    "events/tag_premium": {
+      "path": "assets/bundles/events/tag_premium.png",
+      "texturePixels": [
+        172,
+        102
+      ],
+      "borderLTRB": [
+        44,
+        0,
+        44,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        172,
+        102
+      ],
+      "new": true
+    },
+    "events/token_level": {
+      "path": "assets/bundles/events/token_level.png",
+      "texturePixels": [
+        83,
+        81
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        83,
+        81
+      ],
+      "new": true
+    },
+    "lab/button_research_start": {
+      "path": "assets/bundles/lab/button_research_start.png",
+      "texturePixels": [
+        103,
+        100
+      ],
+      "borderLTRB": [
+        49,
+        0,
+        49,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        103,
+        100
+      ],
+      "new": true
+    },
+    "lab/card_current": {
+      "path": "assets/bundles/lab/card_current.png",
+      "texturePixels": [
+        220,
+        208
+      ],
+      "borderLTRB": [
+        78,
+        72,
+        78,
+        72
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        1,
+        220,
+        208
+      ],
+      "new": true
+    },
+    "lab/icon_check": {
+      "path": "assets/bundles/lab/icon_check.png",
+      "texturePixels": [
+        121,
+        101
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        121,
+        101
+      ],
+      "new": true
+    },
+    "lab/icon_clock": {
+      "path": "assets/bundles/lab/icon_clock.png",
+      "texturePixels": [
+        70,
+        69
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        70,
+        69
+      ],
+      "new": true
+    },
+    "lab/icon_lock": {
+      "path": "assets/bundles/lab/icon_lock.png",
+      "texturePixels": [
+        96,
+        115
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        96,
+        115
+      ],
+      "new": true
+    },
+    "lab/research_cheese_cave": {
+      "path": "assets/bundles/lab/research_cheese_cave.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        1,
+        1,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_cold_chain": {
+      "path": "assets/bundles/lab/research_cold_chain.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_drone_nav": {
+      "path": "assets/bundles/lab/research_drone_nav.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_express": {
+      "path": "assets/bundles/lab/research_express.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_flavor_lab": {
+      "path": "assets/bundles/lab/research_flavor_lab.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_frozen_dough": {
+      "path": "assets/bundles/lab/research_frozen_dough.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        1,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_golden_crust": {
+      "path": "assets/bundles/lab/research_golden_crust.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        1,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_herb_blend": {
+      "path": "assets/bundles/lab/research_herb_blend.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_oven_control": {
+      "path": "assets/bundles/lab/research_oven_control.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_pizza_ai": {
+      "path": "assets/bundles/lab/research_pizza_ai.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_robot_arms": {
+      "path": "assets/bundles/lab/research_robot_arms.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_smart_orders": {
+      "path": "assets/bundles/lab/research_smart_orders.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        1,
+        255,
+        254
+      ],
+      "new": true
+    },
+    "lab/research_solar_bake": {
+      "path": "assets/bundles/lab/research_solar_bake.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_sourdough": {
+      "path": "assets/bundles/lab/research_sourdough.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_space_yeast": {
+      "path": "assets/bundles/lab/research_space_yeast.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/research_vacuum_pack": {
+      "path": "assets/bundles/lab/research_vacuum_pack.png",
+      "texturePixels": [
+        255,
+        255
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "new": true
+    },
+    "lab/row_locked": {
+      "path": "assets/bundles/lab/row_locked.png",
+      "texturePixels": [
+        186,
+        168
+      ],
+      "borderLTRB": [
+        61,
+        52,
+        61,
+        52
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        186,
+        168
+      ],
+      "new": true
+    },
+    "lab/row_research": {
+      "path": "assets/bundles/lab/row_research.png",
+      "texturePixels": [
+        186,
+        168
+      ],
+      "borderLTRB": [
+        61,
+        52,
+        61,
+        52
+      ],
+      "visibleLTRBAtAlpha40": [
+        1,
+        0,
+        186,
+        167
+      ],
+      "new": true
+    },
+    "pantry/ing_basil": {
+      "path": "assets/bundles/pantry/ing_basil.png",
+      "texturePixels": [
+        189,
+        189
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        3,
+        16,
+        186,
+        173
+      ],
+      "new": false
+    },
+    "popups/bar_task_fill": {
+      "path": "assets/bundles/popups/bar_task_fill.png",
+      "texturePixels": [
+        49,
+        44
+      ],
+      "borderLTRB": [
+        23,
+        2,
+        23,
+        2
+      ],
+      "visibleLTRBAtAlpha40": [
+        2,
+        2,
+        47,
+        42
+      ],
+      "new": false
+    },
+    "popups/bar_task_track": {
+      "path": "assets/bundles/popups/bar_task_track.png",
+      "texturePixels": [
+        49,
+        45
+      ],
+      "borderLTRB": [
+        23,
+        2,
+        23,
+        2
+      ],
+      "visibleLTRBAtAlpha40": [
+        2,
+        2,
+        47,
+        43
+      ],
+      "new": false
+    },
+    "popups/button_confirm": {
+      "path": "assets/bundles/popups/button_confirm.png",
+      "texturePixels": [
+        151,
+        125
+      ],
+      "borderLTRB": [
+        74,
+        0,
+        74,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        151,
+        125
+      ],
+      "new": false
+    },
+    "popups/button_help": {
+      "path": "assets/bundles/popups/button_help.png",
+      "texturePixels": [
+        85,
+        82
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        2,
+        2,
+        83,
+        80
+      ],
+      "new": false
+    },
+    "popups/button_restore": {
+      "path": "assets/bundles/popups/button_restore.png",
+      "texturePixels": [
+        95,
+        80
+      ],
+      "borderLTRB": [
+        46,
+        2,
+        46,
+        2
+      ],
+      "visibleLTRBAtAlpha40": [
+        2,
+        2,
+        93,
+        78
+      ],
+      "new": false
+    },
+    "popups/card_collection": {
+      "path": "assets/bundles/popups/card_collection.png",
+      "texturePixels": [
+        61,
+        52
+      ],
+      "borderLTRB": [
+        28,
+        24,
+        28,
+        24
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        61,
+        52
+      ],
+      "new": false
+    },
+    "popups/icon_day_reward_coins": {
+      "path": "assets/bundles/popups/icon_day_reward_coins.png",
+      "texturePixels": [
+        106,
+        89
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        2,
+        2,
+        104,
+        87
+      ],
+      "new": false
+    },
+    "popups/icon_gems_1": {
+      "path": "assets/bundles/popups/icon_gems_1.png",
+      "texturePixels": [
+        105,
+        84
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        2,
+        2,
+        103,
+        82
+      ],
+      "new": false
+    },
+    "popups/panel_clasp": {
+      "path": "assets/bundles/popups/panel_clasp.png",
+      "texturePixels": [
+        50,
+        42
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        50,
+        42
+      ],
+      "new": false
+    },
+    "popups/panel_green_gold": {
+      "path": "assets/bundles/popups/panel_green_gold.png",
+      "texturePixels": [
+        152,
+        123
+      ],
+      "borderLTRB": [
+        72,
+        68,
+        72,
+        47
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        152,
+        123
+      ],
+      "new": false
+    },
+    "popups/plate_heading": {
+      "path": "assets/bundles/popups/plate_heading.png",
+      "texturePixels": [
+        570,
+        127
+      ],
+      "borderLTRB": [
+        152,
+        0,
+        152,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        570,
+        127
+      ],
+      "new": false
+    },
+    "popups/scroll_legacy_thumb": {
+      "path": "assets/bundles/popups/scroll_legacy_thumb.png",
+      "texturePixels": [
+        29,
+        106
+      ],
+      "borderLTRB": [
+        10,
+        16,
+        10,
+        16
+      ],
+      "visibleLTRBAtAlpha40": [
+        2,
+        2,
+        27,
+        104
+      ],
+      "new": false
+    },
+    "popups/scroll_legacy_track": {
+      "path": "assets/bundles/popups/scroll_legacy_track.png",
+      "texturePixels": [
+        22,
+        34
+      ],
+      "borderLTRB": [
+        7,
+        12,
+        7,
+        12
+      ],
+      "visibleLTRBAtAlpha40": [
+        2,
+        2,
+        20,
+        32
+      ],
+      "new": false
+    },
+    "popups/setting_divider": {
+      "path": "assets/bundles/popups/setting_divider.png",
+      "texturePixels": [
+        8,
+        87
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        8,
+        87
+      ],
+      "new": false
+    },
+    "ui/icon_coin": {
+      "path": "assets/resources/ui/icon_coin.png",
+      "texturePixels": [
+        97,
+        94
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha40": [
+        0,
+        0,
+        96,
+        92
+      ],
+      "new": false
+    }
+  }
+}

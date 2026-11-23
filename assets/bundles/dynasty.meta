@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "5c5e122f-3759-4edd-898b-b61e0ce6a1b1",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "dynasty",
+    "priority": 1,
+    "bundleConfigID": "wechat-subpackage"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "8d78a799-d170-4ac4-9925-cfe3e8345fc8",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "lab",
+    "priority": 1,
+    "bundleConfigID": "wechat-subpackage"
+  }
+}
