@@ -79,6 +79,8 @@ export const FRAMES: readonly string[] = [
     'perks/ven_open', 'perks/ven_regulars', 'perks/ven_manual', 'perks/ven_reopen',
     'routes/takeout', 'routes/heritage', 'routes/export',
     'fx/golden', 'fx/golden_halo',
+    // Gift drone and its boxes (approved D1).
+    'fx/drone', 'fx/box_plain', 'fx/box_ad', 'fx/box_open',
     // Craft skill icons, 火力全开 button and settings button (approved A1).
     'craft/skill_double', 'craft/skill_blaze', 'craft/skill_shout', 'craft/skill_crit', 'craft/skill_combo',
     'craft/skill_helper', 'craft/skill_lucky', 'craft/skill_aroma', 'craft/skill_burst',
