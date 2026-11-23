@@ -1,0 +1,459 @@
+{
+  "bundle": "stage-global",
+  "units": "设计坐标左上为原点，x 向右，y 向下。纹理数值采用像素，右、下边界不含。",
+  "designCanvas": [
+    720,
+    1280
+  ],
+  "texturePixelsPerDesignPixel": 1.5,
+  "feetMarginDesign": 2.6666666666666665,
+  "visibleAlphaThreshold": 16,
+  "footMeasurement": "在可见高度最下方 8.5% 内取 Alpha≥64 的鞋底或触手水平外缘中点，贴近整数像素；脚点 y 取可见底边。",
+  "customers": [
+    {
+      "id": "astro_office",
+      "texturePx": [
+        98,
+        152
+      ],
+      "designSize": [
+        65.33333333333333,
+        101.33333333333333
+      ],
+      "visibleHeightDesign": 96.0,
+      "footAnchorTexturePx": [
+        49,
+        148
+      ],
+      "feetMarginTexturePx": 4,
+      "frames": {
+        "stand": {
+          "key": "customer_astro_office_stand",
+          "bytes": 7037,
+          "visibleBoundsTexturePx": [
+            20,
+            4,
+            81,
+            148
+          ],
+          "soleSpanTexturePx": [
+            30,
+            68
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        },
+        "walk": {
+          "key": "customer_astro_office_walk",
+          "bytes": 7492,
+          "visibleBoundsTexturePx": [
+            11,
+            4,
+            93,
+            148
+          ],
+          "soleSpanTexturePx": [
+            11,
+            87
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        }
+      }
+    },
+    {
+      "id": "astro_mom",
+      "texturePx": [
+        92,
+        152
+      ],
+      "designSize": [
+        61.333333333333336,
+        101.33333333333333
+      ],
+      "visibleHeightDesign": 96.0,
+      "footAnchorTexturePx": [
+        46,
+        148
+      ],
+      "feetMarginTexturePx": 4,
+      "frames": {
+        "stand": {
+          "key": "customer_astro_mom_stand",
+          "bytes": 6785,
+          "visibleBoundsTexturePx": [
+            13,
+            4,
+            85,
+            148
+          ],
+          "soleSpanTexturePx": [
+            28,
+            64
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        },
+        "walk": {
+          "key": "customer_astro_mom_walk",
+          "bytes": 7439,
+          "visibleBoundsTexturePx": [
+            10,
+            4,
+            86,
+            148
+          ],
+          "soleSpanTexturePx": [
+            10,
+            82
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        }
+      }
+    },
+    {
+      "id": "astro_granny",
+      "texturePx": [
+        90,
+        143
+      ],
+      "designSize": [
+        60.0,
+        95.33333333333333
+      ],
+      "visibleHeightDesign": 90.0,
+      "footAnchorTexturePx": [
+        45,
+        139
+      ],
+      "feetMarginTexturePx": 4,
+      "frames": {
+        "stand": {
+          "key": "customer_astro_granny_stand",
+          "bytes": 6079,
+          "visibleBoundsTexturePx": [
+            17,
+            4,
+            80,
+            139
+          ],
+          "soleSpanTexturePx": [
+            25,
+            65
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        },
+        "walk": {
+          "key": "customer_astro_granny_walk",
+          "bytes": 6849,
+          "visibleBoundsTexturePx": [
+            7,
+            4,
+            84,
+            139
+          ],
+          "soleSpanTexturePx": [
+            8,
+            82
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        }
+      }
+    },
+    {
+      "id": "astro_rider",
+      "texturePx": [
+        110,
+        158
+      ],
+      "designSize": [
+        73.33333333333333,
+        105.33333333333333
+      ],
+      "visibleHeightDesign": 100.0,
+      "footAnchorTexturePx": [
+        55,
+        154
+      ],
+      "feetMarginTexturePx": 4,
+      "frames": {
+        "stand": {
+          "key": "customer_astro_rider_stand",
+          "bytes": 6833,
+          "visibleBoundsTexturePx": [
+            27,
+            4,
+            105,
+            154
+          ],
+          "soleSpanTexturePx": [
+            36,
+            74
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        },
+        "walk": {
+          "key": "customer_astro_rider_walk",
+          "bytes": 7355,
+          "visibleBoundsTexturePx": [
+            10,
+            4,
+            103,
+            154
+          ],
+          "soleSpanTexturePx": [
+            11,
+            99
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        }
+      }
+    },
+    {
+      "id": "alien_green",
+      "texturePx": [
+        92,
+        113
+      ],
+      "designSize": [
+        61.333333333333336,
+        75.33333333333333
+      ],
+      "visibleHeightDesign": 70.0,
+      "footAnchorTexturePx": [
+        46,
+        109
+      ],
+      "feetMarginTexturePx": 4,
+      "frames": {
+        "stand": {
+          "key": "customer_alien_green_stand",
+          "bytes": 4539,
+          "visibleBoundsTexturePx": [
+            12,
+            4,
+            75,
+            109
+          ],
+          "soleSpanTexturePx": [
+            23,
+            69
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        },
+        "walk": {
+          "key": "customer_alien_green_walk",
+          "bytes": 4672,
+          "visibleBoundsTexturePx": [
+            11,
+            4,
+            86,
+            109
+          ],
+          "soleSpanTexturePx": [
+            14,
+            78
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        }
+      }
+    },
+    {
+      "id": "alien_purple",
+      "texturePx": [
+        160,
+        119
+      ],
+      "designSize": [
+        106.66666666666667,
+        79.33333333333333
+      ],
+      "visibleHeightDesign": 74.0,
+      "footAnchorTexturePx": [
+        80,
+        115
+      ],
+      "feetMarginTexturePx": 4,
+      "frames": {
+        "stand": {
+          "key": "customer_alien_purple_stand",
+          "bytes": 7616,
+          "visibleBoundsTexturePx": [
+            31,
+            4,
+            129,
+            115
+          ],
+          "soleSpanTexturePx": [
+            40,
+            120
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        },
+        "walk": {
+          "key": "customer_alien_purple_walk",
+          "bytes": 7665,
+          "visibleBoundsTexturePx": [
+            43,
+            4,
+            155,
+            115
+          ],
+          "soleSpanTexturePx": [
+            43,
+            117
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        }
+      }
+    },
+    {
+      "id": "alien_teal",
+      "texturePx": [
+        94,
+        158
+      ],
+      "designSize": [
+        62.666666666666664,
+        105.33333333333333
+      ],
+      "visibleHeightDesign": 100.0,
+      "footAnchorTexturePx": [
+        47,
+        154
+      ],
+      "feetMarginTexturePx": 4,
+      "frames": {
+        "stand": {
+          "key": "customer_alien_teal_stand",
+          "bytes": 4755,
+          "visibleBoundsTexturePx": [
+            12,
+            4,
+            74,
+            154
+          ],
+          "soleSpanTexturePx": [
+            27,
+            67
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        },
+        "walk": {
+          "key": "customer_alien_teal_walk",
+          "bytes": 5087,
+          "visibleBoundsTexturePx": [
+            5,
+            4,
+            89,
+            154
+          ],
+          "soleSpanTexturePx": [
+            5,
+            89
+          ],
+          "soleCenterErrorTexturePx": 0.0
+        }
+      }
+    }
+  ],
+  "scene": {
+    "background": "assets/bundles/stage-global/bg_space.jpg",
+    "backgroundRect": {
+      "x": 0,
+      "y": -210.4,
+      "w": 720,
+      "h": 1560
+    },
+    "queue": [
+      {
+        "id": "astro_office",
+        "pose": "stand",
+        "x": 494.67,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "id": "alien_green",
+        "pose": "stand",
+        "x": 535.87,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "id": "astro_mom",
+        "pose": "stand",
+        "x": 577.07,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "id": "alien_purple",
+        "pose": "stand",
+        "x": 618.27,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "id": "astro_rider",
+        "pose": "stand",
+        "x": 659.47,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "id": "astro_granny",
+        "pose": "stand",
+        "x": 700.67,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      }
+    ],
+    "door": {
+      "id": "alien_teal",
+      "pose": "stand",
+      "x": 520.0,
+      "y": 524.93,
+      "scale": 0.66
+    },
+    "ropes": [
+      {
+        "asset": "scene_rope",
+        "spriteRect": {
+          "x": 459.81,
+          "y": 540.63,
+          "w": 247.99,
+          "h": 60.34
+        },
+        "z": 70
+      }
+    ],
+    "pizzaBox": {
+      "asset": "stage-stall/pizza_box",
+      "z": 74,
+      "spriteRect": {
+        "x": 75.9,
+        "y": 585.0,
+        "w": 550.6666666666666,
+        "h": 211.33333333333334
+      },
+      "pizza": {
+        "asset": "stage-stall/shaobing_main",
+        "spriteRect": {
+          "x": 129.6,
+          "y": 591.6,
+          "w": 443.33,
+          "h": 192
+        },
+        "z": 75
+      },
+      "offsetFromPizza": [
+        -53.7,
+        -6.6
+      ]
+    }
+  }
+}
