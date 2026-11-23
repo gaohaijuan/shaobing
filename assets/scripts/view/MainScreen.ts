@@ -997,8 +997,12 @@ export class MainScreen {
             show();
             return;
         }
-        // The background, the counter, and the machines shown inside.
-        const inside = stage.tools.map(t => SCENE_TOOLS[t]?.sprite).filter((s): s is string => !!s && s.startsWith(`${stage.bundle}/`));
+        // The background, the counter, the machines shown inside and the
+        // stage's own customers.
+        const inside = [
+            ...stage.tools.map(t => SCENE_TOOLS[t]?.sprite),
+            ...(stage.customers ?? []).flatMap(c => [c.stand, c.walk]),
+        ].filter((s): s is string => !!s && s.startsWith(`${stage.bundle}/`));
         const paths = [stage.background, ...(stage.window ? [stage.window.sill] : []), ...inside.map(s => s.slice(stage.bundle!.length + 1))];
         void loadBundleFrames(stage.bundle, paths).then(missing => {
             if (missing.length === 0) {

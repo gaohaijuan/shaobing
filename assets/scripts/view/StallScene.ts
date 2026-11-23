@@ -110,6 +110,15 @@ export class StallScene {
     // Switches between the stall and the later buildings (config/scene
     // STAGES); the stage's sprites must already be loaded.
     setStage(stage: SceneStage, s: GameState): void {
+        // A new crowd for a stage with its own customers: the old one goes
+        // and the queue fills again from the right.
+        if (this.customers(stage) !== this.customers(this.stage)) {
+            for (const n of [...this.queueLayer.children, ...this.back.children]) {
+                for (const t of [n, ...n.children, n.getComponent(UIOpacity)]) if (t) Tween.stopAllByTarget(t);
+                n.destroy();
+            }
+            this.queue = [];
+        }
         this.stage = stage;
         this.showTool(sceneTool(s, stage), false);
         for (const n of this.cart) n.active = stage.cart;
@@ -174,7 +183,8 @@ export class StallScene {
 
     private join(): void {
         const L = SCENE_LAYOUT;
-        const kind = L.customers[this.kindIndex++ % L.customers.length];
+        const kinds = this.customers(this.stage);
+        const kind = kinds[this.kindIndex++ % kinds.length];
         const node = makeNode('Customer', this.queueLayer, { x: 0, y: 0, w: kind.w, h: kind.h });
         const sprite = addSprite(node, kind.stand);
         const c: Customer = { node, img: sprite.node, sprite, kind, arrived: false };
@@ -207,6 +217,10 @@ export class StallScene {
         const door = this.stage.door;
         if (door) fadeOut(door);
         else this.walk(c, behind, behind.scale, () => fadeOut(away));
+    }
+
+    private customers(stage: SceneStage): readonly CustomerKind[] {
+        return stage.customers ?? SCENE_LAYOUT.customers;
     }
 
     private walkToSlot(c: Customer, i: number): void {

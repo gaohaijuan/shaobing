@@ -137,7 +137,25 @@ export interface SceneStage {
     door: { x: number; y: number; scale: number } | null;
     // Staff behind a counter drawn in front of them, or not shown.
     window: { staff: LayoutRect[]; sill: string; sillRect: LayoutRect } | null;
+    // Who queues here, from the stage's subpackage; the street's customers
+    // when left out.
+    customers?: readonly CustomerKind[];
 }
+
+// On the moon everyone from Earth wears a space suit, and the neighbours
+// drop by (producer feedback 2026-11-23; approved C2, docs/work-log/space-crew).
+const moonCustomer = (kind: string, w: number, h: number): CustomerKind =>
+    ({ stand: `stage-global/customer_${kind}_stand`, walk: `stage-global/customer_${kind}_walk`, w, h });
+
+export const MOON_CUSTOMERS: readonly CustomerKind[] = [
+    moonCustomer('astro_office', 65.3333, 101.3333),
+    moonCustomer('alien_green', 61.3333, 75.3333),
+    moonCustomer('astro_mom', 61.3333, 101.3333),
+    moonCustomer('alien_teal', 62.6667, 105.3333),
+    moonCustomer('astro_rider', 73.3333, 105.3333),
+    moonCustomer('alien_purple', 106.6667, 79.3333),
+    moonCustomer('astro_granny', 60, 95.3333),
+];
 
 export const STAGES: readonly SceneStage[] = [
     { id: 'stall', fromTool: null, tools: ['oven', 'doubleOven'], bundle: null, background: 'stage-stall/bg_street', cart: true, door: null, window: null },
@@ -150,7 +168,7 @@ export const STAGES: readonly SceneStage[] = [
     { id: 'flagship', fromTool: 'fleet', tools: [], bundle: 'stage-factory', background: 'bg_flagship', cart: false, door: { x: 506, y: 518, scale: 0.64 }, window: null },
     { id: 'factory', fromTool: 'factory', tools: [], bundle: 'stage-factory', background: 'bg_factory', cart: false, door: { x: 500.67, y: 527.6, scale: 0.78 }, window: null },
     { id: 'global', fromTool: 'airship', tools: [], bundle: 'stage-global', background: 'bg_solar', cart: false, door: { x: 488.67, y: 538.27, scale: 0.64 }, window: null },
-    { id: 'space', fromTool: 'orbital', tools: [], bundle: 'stage-global', background: 'bg_space', cart: false, door: { x: 520, y: 524.93, scale: 0.66 }, window: null },
+    { id: 'space', fromTool: 'orbital', tools: [], bundle: 'stage-global', background: 'bg_space', cart: false, door: { x: 520, y: 524.93, scale: 0.66 }, window: null, customers: MOON_CUSTOMERS },
 ];
 
 // The scene's sprites besides the M1 ones, for preloading (config/slices).

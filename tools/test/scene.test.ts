@@ -104,6 +104,23 @@ describe('street scene', () => {
         expect(sceneStage(g.state).id).toBe('stall');
     });
 
+    it('queues astronauts and aliens on the moon, from the stage\'s own subpackage', () => {
+        const moon = STAGES.find(st => st.id === 'space')!;
+        const kinds = moon.customers!;
+        expect(kinds.some(k => k.stand.includes('astro_'))).toBe(true);
+        expect(kinds.some(k => k.stand.includes('alien_'))).toBe(true);
+        for (const st of STAGES) for (const k of st.customers ?? []) {
+            expect(k.stand.startsWith(`${st.bundle}/`), k.stand).toBe(true);
+            expect(k.walk.startsWith(`${st.bundle}/`), k.walk).toBe(true);
+            expect(k.w, k.stand).toBeGreaterThan(0);
+            // Heads stay under the goal block like the street's customers.
+            expect(k.h - SCENE_LAYOUT.feetMargin, k.stand).toBeLessThanOrEqual(SCENE_LAYOUT.personMaxH + 12);
+            expect(k.h, k.stand).toBeGreaterThan(SCENE_LAYOUT.feetMargin);
+        }
+        // Only the moon has a crowd of its own.
+        expect(STAGES.filter(st => st.customers).map(st => st.id)).toEqual(['space']);
+    });
+
     it('has a window spot for every staff member in stages that show staff', () => {
         for (const st of STAGES) if (st.window) expect(st.window.staff).toHaveLength(SCENE_LAYOUT.staff.length);
         expect(STAGES.filter(st => st.cart).map(st => st.id)).toEqual(['stall']);
