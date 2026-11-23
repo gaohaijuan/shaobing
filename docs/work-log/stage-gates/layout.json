@@ -1,0 +1,308 @@
+{
+  "designWidth": 720,
+  "designHeight": 1280,
+  "units": "设计像素",
+  "backgroundMapping": {
+    "x": "1.5*x",
+    "y": "1.5*(y+210.4)"
+  },
+  "coordinates": "设计坐标以原稿左上为原点，x 向右，y 向下。场景元素按 mainLayout 使用底部锚定。",
+  "measurement": "在交付 JPEG 的 1080 × 2340 纹理上量门槛和可通行区，再换算设计坐标。",
+  "commonRoute": {
+    "queue": [
+      {
+        "x": 494.67,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "x": 535.87,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "x": 577.07,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "x": 618.27,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "x": 659.47,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "x": 700.67,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      }
+    ],
+    "enter": {
+      "x": 759.79,
+      "y": 581.51,
+      "scale": 1
+    },
+    "payment": {
+      "x": 480.51,
+      "y": 581.51,
+      "scale": 1
+    }
+  },
+  "ropes": [
+    {
+      "asset": "scene_rope",
+      "spriteRect": {
+        "x": 459.81,
+        "y": 540.63,
+        "w": 247.99,
+        "h": 60.34
+      },
+      "z": 70
+    }
+  ],
+  "stages": {
+    "S3": {
+      "asset": "assets/bundles/stage-factory/bg_factory.jpg",
+      "bundle": "stage-factory",
+      "resourceKey": "bg_factory",
+      "spriteRect": {
+        "x": 0,
+        "y": -210.4,
+        "w": 720,
+        "h": 1560
+      },
+      "route": "commonRoute",
+      "paidDestination": {
+        "x": 500.67,
+        "y": 527.6,
+        "scale": 0.78
+      },
+      "accessibleGroundFromDesignY": 545.6,
+      "groundAfterPaid": "付款点至已打开的外门门槛为直线，末段穿过齐平铺装。",
+      "groundCheck": {
+        "queue": true,
+        "queuePerSlot": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "payment": true,
+        "visibleEntrySegment": true,
+        "entryNote": "进入点在画外 39.79 设计 px，画外段按同高地面延长推定。已核对右边界以内至付款点的整条通道。",
+        "entryPointOnCanvas": false,
+        "redRopeFeet": true,
+        "redRopeFeetPass": true,
+        "paidToDoor": true,
+        "doorNote": "人工标定门槛中点，脚底抵达后淡出。",
+        "queueBandGroundFromY": 545.6,
+        "clearanceDesignPx": 35.91,
+        "sampleCount": 449,
+        "visibleEntryToPaymentSamples": 361,
+        "paymentToDoorSamples": 88,
+        "thresholdTexturePx": [
+          751,
+          1107
+        ],
+        "walkableTexturePx": {
+          "fullVisibleWidthFromRow": 1134,
+          "doorApproachPolygon": [
+            [
+              684,
+              1107
+            ],
+            [
+              818,
+              1107
+            ],
+            [
+              833,
+              1134
+            ],
+            [
+              675,
+              1134
+            ]
+          ]
+        },
+        "sampleMethod": "人工标记可站地面后沿两段直线以不超过 1 个纹理 px 的间距取样，含两段端点。"
+      },
+      "personCheck": {
+        "doorGuest": "customer_granny_stand",
+        "doorGuestScale": 0.78,
+        "feetMarginDesign": 2.6667,
+        "maxVisibleGuestHeightDesign": 80.6
+      }
+    },
+    "S4": {
+      "asset": "assets/bundles/stage-global/bg_solar.jpg",
+      "bundle": "stage-global",
+      "resourceKey": "bg_solar",
+      "spriteRect": {
+        "x": 0,
+        "y": -210.4,
+        "w": 720,
+        "h": 1560
+      },
+      "route": "commonRoute",
+      "paidDestination": {
+        "x": 488.67,
+        "y": 538.27,
+        "scale": 0.64
+      },
+      "accessibleGroundFromDesignY": 545.6,
+      "groundAfterPaid": "付款点至已打开的外门门槛为直线，末段穿过齐平铺装。",
+      "groundCheck": {
+        "queue": true,
+        "queuePerSlot": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "payment": true,
+        "visibleEntrySegment": true,
+        "entryNote": "进入点在画外 39.79 设计 px，画外段按同高地面延长推定。已核对右边界以内至付款点的整条通道。",
+        "entryPointOnCanvas": false,
+        "redRopeFeet": true,
+        "redRopeFeetPass": true,
+        "paidToDoor": true,
+        "doorNote": "人工标定门槛中点，脚底抵达后淡出。",
+        "queueBandGroundFromY": 545.6,
+        "clearanceDesignPx": 35.91,
+        "sampleCount": 429,
+        "visibleEntryToPaymentSamples": 361,
+        "paymentToDoorSamples": 68,
+        "thresholdTexturePx": [
+          733,
+          1123
+        ],
+        "walkableTexturePx": {
+          "fullVisibleWidthFromRow": 1134,
+          "doorApproachPolygon": [
+            [
+              675,
+              1123
+            ],
+            [
+              790,
+              1123
+            ],
+            [
+              797,
+              1134
+            ],
+            [
+              670,
+              1134
+            ]
+          ]
+        },
+        "sampleMethod": "人工标记可站地面后沿两段直线以不超过 1 个纹理 px 的间距取样，含两段端点。"
+      },
+      "personCheck": {
+        "doorGuest": "customer_granny_stand",
+        "doorGuestScale": 0.64,
+        "feetMarginDesign": 2.6667,
+        "maxVisibleGuestHeightDesign": 66.13
+      }
+    },
+    "S5": {
+      "asset": "assets/bundles/stage-global/bg_space.jpg",
+      "bundle": "stage-global",
+      "resourceKey": "bg_space",
+      "spriteRect": {
+        "x": 0,
+        "y": -210.4,
+        "w": 720,
+        "h": 1560
+      },
+      "route": "commonRoute",
+      "paidDestination": {
+        "x": 520.0,
+        "y": 524.93,
+        "scale": 0.66
+      },
+      "accessibleGroundFromDesignY": 559.6,
+      "groundAfterPaid": "付款点至已打开的外门门槛为直线，末段沿斜坡上行。",
+      "groundCheck": {
+        "queue": true,
+        "queuePerSlot": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "payment": true,
+        "visibleEntrySegment": true,
+        "entryNote": "进入点在画外 39.79 设计 px，画外段按同高地面延长推定。已核对右边界以内至付款点的整条通道。",
+        "entryPointOnCanvas": false,
+        "redRopeFeet": true,
+        "redRopeFeetPass": true,
+        "paidToDoor": true,
+        "doorNote": "人工标定门槛中点，脚底抵达后淡出。",
+        "queueBandGroundFromY": 559.6,
+        "clearanceDesignPx": 21.91,
+        "sampleCount": 466,
+        "visibleEntryToPaymentSamples": 361,
+        "paymentToDoorSamples": 105,
+        "thresholdTexturePx": [
+          780,
+          1103
+        ],
+        "walkableTexturePx": {
+          "fullVisibleWidthFromRow": 1155,
+          "doorApproachPolygon": [
+            [
+              711,
+              1103
+            ],
+            [
+              848,
+              1103
+            ],
+            [
+              880,
+              1143
+            ],
+            [
+              885,
+              1155
+            ],
+            [
+              675,
+              1155
+            ],
+            [
+              681,
+              1143
+            ]
+          ]
+        },
+        "sampleMethod": "人工标记可站地面后沿两段直线以不超过 1 个纹理 px 的间距取样，含两段端点。"
+      },
+      "personCheck": {
+        "doorGuest": "customer_granny_stand",
+        "doorGuestScale": 0.66,
+        "feetMarginDesign": 2.6667,
+        "maxVisibleGuestHeightDesign": 68.2
+      }
+    }
+  }
+}
