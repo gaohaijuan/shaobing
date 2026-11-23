@@ -205,7 +205,11 @@ export class PantryPanel {
         const frame = addSprite(card, `${PANTRY_BUNDLE}/frame_${def.rarity}`);
         frame.type = Sprite.Type.SLICED;
         const owned = level > 0;
-        addSprite(makeNode('Icon', card, owned ? P.icon : P.lockedIcon), `${PANTRY_BUNDLE}/${owned ? `ing_${def.id}` : 'ingredient_locked'}`);
+        const icon = addSprite(makeNode('Icon', card, P.icon), `${PANTRY_BUNDLE}/ing_${def.id}`);
+        if (!owned) {
+            icon.color = hex(P.lockedTint);
+            addSprite(makeNode('Lock', card, P.lock), 'ui/badge_lock');
+        }
         addSprite(makeNode('Rule', card, P.rule), 'popups/setting_divider');
         addLabel(makeNode('Name', card, P.name), def.name, S.name, 'left').overflow = Label.Overflow.SHRINK;
         const track = addSprite(makeNode('Track', card, P.track), owned ? 'popups/bar_task_track' : `${PANTRY_BUNDLE}/bar_locked`);

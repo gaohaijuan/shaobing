@@ -2,7 +2,7 @@ import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacit
 import { ADS, BOOST } from '../config/ads';
 import { DRONE_FX } from '../config/drone';
 import { ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
-import { POPUP_FX, POPUP_STYLE } from '../config/popups';
+import { CHOICE_BODY, POPUP_FX, POPUP_STYLE } from '../config/popups';
 import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
 import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_LAYOUT, COLLECTION_STYLE, COLLECTION_TEXT, LOCK_ICON, SHAOBING_KINDS } from '../config/collection';
 import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
@@ -28,7 +28,7 @@ import { breakthroughsCrossed, buildPanel, Panel, PanelCard, PanelRow, PanelTab 
 import { affordableLevels, currentLevel, levelCost, nextBreakthrough, rankIndex, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
 import { tutorialStep, TutorialStep } from '../core/tutorial';
-import { Dialogs } from './Dialog';
+import { bold, Dialogs } from './Dialog';
 import { Feedback } from './Feedback';
 import { AchievementsPanel } from './AchievementsPanel';
 import { PantryPanel } from './PantryPanel';
@@ -984,17 +984,19 @@ export class MainScreen {
             return true;
         };
         if (this.popupsReady) {
-            const [intro, fee, consequence] = this.choiceBody(choice, colored(price, POPUP_STYLE.price)).split('\n');
+            const body = this.choiceBody(choice, colored(price, POPUP_STYLE.price));
             // P2 holds two pictures; the newer events draw theirs in the first.
             const art = `popups/art_${choice}`;
             this.dialogs.show({
                 elements: POPUP_PAGES.news,
-                texts: { title: T.title, intro, fee, consequence, accept: T.accept(price), decline: T.decline },
-                hide: [choice === 'poach' ? 'art_influencer' : 'art_poach'],
+                texts: { title: T.title, intro: '', accept: T.accept(price), decline: T.decline },
+                hide: [choice === 'poach' ? 'art_influencer' : 'art_poach', 'fee', 'consequence'],
                 taps: { button_news_accept: answer('accept'), button_news_decline: answer('decline') },
                 decorate: nodes => {
                     const picture = nodes.get('art_influencer')?.getComponentInChildren(Sprite);
                     if (picture && choice !== 'influencer' && choice !== 'poach' && frame(art)) setSprite(picture, art);
+                    const intro = nodes.get('intro');
+                    if (intro) addRichText(makeNode('Body', intro, CHOICE_BODY.rect), CHOICE_BODY.style).string = bold(body);
                 },
             });
             return;

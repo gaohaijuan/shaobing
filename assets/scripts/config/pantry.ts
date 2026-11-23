@@ -123,7 +123,9 @@ export const PANTRY_PAGE = {
     rowPitch: 149,
     // Inside a card.
     icon: { x: 5.3, y: 4, w: 127.3, h: 128.7 },
-    lockedIcon: { x: 14.7, y: 17.3, w: 114.7, h: 106.7 },
+    // Not found yet: the picture as a dark silhouette, a lock on it.
+    lockedTint: '#3A2A22',
+    lock: { x: 84, y: 84, w: 40, h: 42 },
     rule: { x: 132, y: 14.7, w: 3.3, h: 107.3 },
     name: { x: 145.3, y: 4, w: 150, h: 36 },
     levelPill: { x: 146.6, y: 42, w: 61.3, h: 24 },
@@ -187,7 +189,7 @@ export const PANTRY_BUNDLE = 'pantry';
 
 // The pantry's own sprites, loaded from its bundle on first open.
 export const PANTRY_FRAMES: readonly string[] = [
-    'crate', 'ingredient_locked', 'bar_locked', 'level_pill', 'market_card',
+    'crate', 'bar_locked', 'level_pill', 'market_card',
     'frame_common', 'frame_rare', 'frame_legendary', 'ribbon_common', 'ribbon_rare', 'ribbon_legendary', 'ribbon_market',
     ...INGREDIENTS.map(i => `ing_${i.id}`),
 ];

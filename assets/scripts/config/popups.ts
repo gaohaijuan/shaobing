@@ -12,6 +12,14 @@ export const POPUP_STYLE = {
     lockedText: '#9A8C80',
 };
 
+// A choice event's text (approved P2): one block from the intro slot down
+// to the buttons, wrapping at one size, instead of P2's three single-line
+// slots that each shrank to fit (page tour 2026-11-23).
+export const CHOICE_BODY = {
+    rect: { x: 0, y: -4, w: 486, h: 128 },
+    style: { size: 20, color: '#50250F', bold: true },
+};
+
 export const POPUP_FX = {
     // World-richest celebration.
     raysTurnSec: 24,
