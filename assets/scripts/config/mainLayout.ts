@@ -132,6 +132,48 @@ export const ROW_LAYOUT = {
     lockedHint: { x: 306, y: 20, w: 370, h: 66 },
 } satisfies Record<string, LocalRect>;
 
+// Upgrade card strip at the top of the list (approved U1). Parts are in U1's
+// design pixels relative to the strip (or the bubble) and drawn scaled, so the
+// strip and two rows fit the collapsed list: tapping a card opens its bubble
+// under the strip, with the Buy button (docs/work-log/v3-slices layout.json U1).
+export const CARD_STRIP = {
+    scale: 0.7,
+    // The strip texture's height in U1; it stretches across the list.
+    h: 258,
+    title: { y: 6, w: 351, h: 55 },
+    titleStyle: { size: 44, color: '#552009', bold: true },
+    cardTop: 71,
+    card: { w: 142, h: 170 },
+    cardGap: 9,
+    // Inside a card: the picture, then the price pill along the bottom.
+    icon: { x: 17, y: 34, w: 108, h: 80 },
+    price: { x: 12, y: 119, w: 118, h: 40 },
+    coin: { x: 8, y: 6, w: 28, h: 28 },
+    amount: { x: 36, y: 3, w: 78, h: 34 },
+    amountStyle: { size: 26, color: '#49200D', bold: true },
+    // A chosen card grows a little.
+    chosenScale: 1.06,
+    bubbleScale: 0.85,
+    bubble: { w: 580, h: 159 },
+    // Gap between the strip and the bubble, and the arrow bridging it.
+    bubbleGap: 24,
+    arrow: { w: 54, h: 41 },
+    bubbleIcon: { x: 32, y: 25, w: 122, h: 94 },
+    bubbleRule: { x: 168, y: 21, w: 3, h: 116 },
+    bubbleName: { x: 191, y: 8, w: 372, h: 36 },
+    bubbleNameStyle: { size: 30, color: '#49200D', bold: true },
+    bubbleText: { x: 192, y: 42, w: 372, h: 56 },
+    bubbleTextStyle: { size: 23, color: '#41200F', bold: true },
+    bubbleCost: { x: 229, y: 99, w: 154, h: 50 },
+    bubbleCoin: { x: 15, y: 7, w: 37, h: 35 },
+    bubbleAmount: { x: 54, y: 5, w: 94, h: 38 },
+    bubbleAmountStyle: { size: 28, color: '#47200D', bold: true },
+    bubbleBuy: { x: 394, y: 99, w: 156, h: 50 },
+    bubbleBuyStyle: { size: 30, color: '#FFFCF2', bold: true, outline: '#163E0C', outlineWidth: 1.5 },
+    // Space under the strip (or the bubble) before the first row.
+    after: 8,
+};
+
 // Text styles sampled from M1 (layout.json "texts").
 export const TEXT_STYLE = {
     hud: { size: 29, color: '#522306', bold: true },

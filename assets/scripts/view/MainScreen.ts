@@ -9,7 +9,7 @@ import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/
 import { DIALOG_FRAME, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
-import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_COST, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BACKGROUND, CARD_STRIP, DISABLED_TINT, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_COST, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
@@ -17,7 +17,7 @@ import {
 import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, V3_HUD, V3_PAGES } from '../config/popupPages';
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES } from '../config/scene';
-import { CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
+import { CARD_FRAME, CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { achievementList } from '../core/achievements';
 import { reviewStars } from '../core/cards';
 import { collectionCards, kindById } from '../core/collection';
@@ -64,6 +64,16 @@ function iconRect(slot: Rect, sprite: string): Rect {
     const sy = slot.h / ICON_SLOT.h;
     return { x: slot.x + f.x * sx, y: slot.y + f.y * sy, w: f.w * sx, h: f.h * sy };
 }
+// A child filling `parent` whose own coordinates are `w` x `h` design pixels
+// drawn at `scale`, so parts measured on an approved page keep their layout.
+function scaledBox(parent: Node, w: number, h: number, scale: number): Node {
+    const t = parent.getComponent(UITransform)!;
+    const box = makeNode('Inner', parent, { x: 0, y: 0, w: t.width, h: t.height });
+    box.getComponent(UITransform)!.setContentSize(w, h);
+    box.setScale(scale, scale, 1);
+    return box;
+}
+
 const HERITAGE_TAB = 3;
 const BADGE_TEXT_ANGLE = 10;
 
@@ -82,12 +92,19 @@ interface Row {
 }
 
 // An upgrade card row (gameplay-v3 §5) above the item rows.
-interface CardRow {
+// The chosen card's bubble under the strip.
+interface CardBubble {
     id: string;
     effect: RichText;
     button: Sprite;
     affordable?: boolean;
     shown?: string;
+}
+
+interface CardView {
+    id: string;
+    pill: Sprite;
+    affordable?: boolean;
 }
 
 export class MainScreen {
@@ -122,7 +139,10 @@ export class MainScreen {
     private listChevron!: Node;
     private listExpanded = false;
     private rows: Row[] = [];
-    private cardRows: CardRow[] = [];
+    private cardViews: CardView[] = [];
+    private cardBubble: CardBubble | null = null;
+    // The card whose bubble is open, if any.
+    private chosenCard: string | null = null;
     private rowsKey = '';
     private tab = 0;
     private tabButtons: Sprite[] = [];
@@ -454,6 +474,7 @@ export class MainScreen {
         this.heritage.close();
         if (i === this.tab) return;
         this.tab = i;
+        this.chosenCard = null;
         this.listOffset = 0;
         this.rowsKey = '';
     }
@@ -1308,21 +1329,28 @@ export class MainScreen {
 
     private refreshRows(): void {
         const panel = this.panel();
-        const key = `${this.tab}|${panel.cards.map(c => c.id).join(',')}|${panel.rows.map(r => r.target).join(',')}|${panel.locked?.hint ?? ''}`;
+        const key = `${this.tab}|${panel.cards.map(c => c.id).join(',')}|${this.chosenCard ?? ''}|${panel.rows.map(r => r.target).join(',')}|${panel.locked?.hint ?? ''}`;
         if (key !== this.rowsKey) this.rebuildRows(panel, key);
 
         panel.cards.forEach((c, i) => {
-            const row = this.cardRows[i];
-            const text = this.cardText(c);
-            if (text !== row.shown) {
-                row.shown = text;
-                row.effect.string = text;
-            }
-            if (c.affordable !== row.affordable) {
-                row.affordable = c.affordable;
-                setSprite(row.button, c.affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
-            }
+            const view = this.cardViews[i];
+            if (c.affordable === view.affordable) return;
+            view.affordable = c.affordable;
+            view.pill.color = hex(c.affordable ? '#FFFFFF' : DISABLED_TINT);
         });
+        const bubble = this.cardBubble;
+        const chosen = bubble && panel.cards.find(c => c.id === bubble.id);
+        if (bubble && chosen) {
+            const text = this.cardText(chosen);
+            if (text !== bubble.shown) {
+                bubble.shown = text;
+                bubble.effect.string = text;
+            }
+            if (chosen.affordable !== bubble.affordable) {
+                bubble.affordable = chosen.affordable;
+                setSprite(bubble.button, chosen.affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
+            }
+        }
 
         panel.rows.forEach((r, i) => {
             const row = this.rows[i];
@@ -1386,40 +1414,25 @@ export class MainScreen {
         const grew = this.rowsKey.startsWith(`${this.tab}|`) && panel.rows.length > this.rows.length;
         this.listContent.removeAllChildren();
         this.rows = [];
-        this.cardRows = [];
         this.rowsKey = key;
         const L = MAIN_LAYOUT;
-        const top = panel.cards.length;
-        const count = top + panel.rows.length + (panel.locked ? 1 : 0);
-        const contentH = Math.max(this.listHeight, count * (L.rowHeight + L.rowGap));
+        const S = CARD_STRIP;
+        const chosen = panel.cards.findIndex(c => c.id === this.chosenCard);
+        const stripH = panel.cards.length > 0 ? S.h * S.scale : 0;
+        const bubbleH = chosen >= 0 ? S.bubbleGap + S.bubble.h * S.bubbleScale : 0;
+        const top = panel.cards.length > 0 ? stripH + bubbleH + S.after : 0;
+        const count = panel.rows.length + (panel.locked ? 1 : 0);
+        const contentH = Math.max(this.listHeight, top + count * (L.rowHeight + L.rowGap));
         const listW = this.listContent.getComponent(UITransform)!.width;
         placeNode(this.listContent, { x: 0, y: 0, w: listW, h: contentH });
+        this.buildCardStrip(panel.cards, chosen, listW);
 
-        const rowRect = (i: number): Rect => ({ x: 0, y: i * (L.rowHeight + L.rowGap), w: listW, h: L.rowHeight });
-        // Placeholder look (the item row) until the U1 card strip is sliced.
-        panel.cards.forEach((c, i) => {
-            const node = makeNode(`Card_${c.id}`, this.listContent, rowRect(i));
-            addSprite(node, 'ui/card_row');
-            const cardIcon = CARD_ICON[c.icon] ?? iconOf(c.icon as Target);
-            addSprite(makeNode('Icon', node, iconRect(ROW_LAYOUT.icon, cardIcon)), cardIcon);
-            addLabel(makeNode('Name', node, ROW_LAYOUT.name), c.name, TEXT_STYLE.rowName, 'left');
-            addLabel(makeNode('Level', node, ROW_LAYOUT.level), ROW_TEXT.card, TEXT_STYLE.rowLevel, 'left');
-            addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
-            const effect = addRichText(makeNode('Effect', node, ROW_LAYOUT.effect), TEXT_STYLE.effect);
-            const buttonNode = makeNode('Buy', node, ROW_LAYOUT.button);
-            const button = addSprite(buttonNode, 'ui/button_buy');
-            addLabel(makeNode('Title', buttonNode, ROW_LAYOUT.buttonTitle), ROW_TEXT.buy, TEXT_STYLE.buttonTitle);
-            const coin = makeNode('Coin', buttonNode, ROW_LAYOUT.buttonCoin);
-            addSprite(coin, 'ui/icon_coin');
-            this.setCost(coin, addLabel(makeNode('Cost', buttonNode, ROW_LAYOUT.buttonCost), '', TEXT_STYLE.buttonCost, 'left'), formatNumber(c.cost));
-            onTap(buttonNode, () => this.buyCard(c.id));
-            this.cardRows.push({ id: c.id, effect, button });
-        });
+        const rowRect = (i: number): Rect => ({ x: 0, y: top + i * (L.rowHeight + L.rowGap), w: listW, h: L.rowHeight });
         // The next item to unlock sits above the newest one; in Craft, under
         // the craft row itself.
         const lockedAfter = this.tab === 0 ? Math.min(1, panel.rows.length) : 0;
-        const lockedAt = top + lockedAfter;
-        const slot = (i: number) => top + i + (panel.locked && i >= lockedAfter ? 1 : 0);
+        const lockedAt = lockedAfter;
+        const slot = (i: number) => i + (panel.locked && i >= lockedAfter ? 1 : 0);
         panel.rows.forEach((r, i) => {
             const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(slot(i)));
             addSprite(node, 'ui/card_row');
@@ -1459,6 +1472,72 @@ export class MainScreen {
         }
         // A newly revealed item appears at the top: scroll there.
         this.scrollListTo(grew ? 0 : this.listOffset);
+    }
+
+    // U1's strip of cards on offer, drawn at CARD_STRIP.scale; the chosen
+    // card's bubble opens under it with the Buy button.
+    private buildCardStrip(cards: readonly PanelCard[], chosen: number, listW: number): void {
+        const S = CARD_STRIP;
+        this.cardViews = [];
+        this.cardBubble = null;
+        if (cards.length === 0) return;
+        const k = S.scale;
+        const strip = makeNode('CardStrip', this.listContent, { x: 0, y: 0, w: listW, h: S.h * k });
+        const inner = scaledBox(strip, listW / k, S.h, k);
+        const W = listW / k;
+        addSprite(makeNode('Bg', inner, { x: 0, y: 0, w: W, h: S.h }), 'ui/card_strip');
+        addLabel(makeNode('Title', inner, { x: (W - S.title.w) / 2, ...S.title }), ROW_TEXT.cards, S.titleStyle);
+        const x0 = (W - (cards.length * S.card.w + (cards.length - 1) * S.cardGap)) / 2;
+        const cardX = (i: number) => x0 + i * (S.card.w + S.cardGap);
+        cards.forEach((c, i) => {
+            const node = makeNode(`Card_${c.id}`, inner, { x: cardX(i), y: S.cardTop, ...S.card });
+            addSprite(node, CARD_FRAME[c.kind]);
+            const icon = CARD_ICON[c.icon] ?? iconOf(c.icon as Target);
+            addSprite(makeNode('Icon', node, iconRect(S.icon, icon)), icon);
+            const price = makeNode('Price', node, S.price);
+            const pill = addSprite(price, 'ui/card_price');
+            addSprite(makeNode('Coin', price, S.coin), 'ui/icon_coin');
+            addLabel(makeNode('Amount', price, S.amount), formatNumber(c.cost), S.amountStyle);
+            if (i === chosen) node.setScale(S.chosenScale, S.chosenScale, 1);
+            onTap(node, () => this.chooseCard(c.id));
+            this.cardViews.push({ id: c.id, pill });
+        });
+        if (chosen < 0) return;
+
+        const c = cards[chosen];
+        const kb = S.bubbleScale;
+        const bw = S.bubble.w * kb;
+        const bh = S.bubble.h * kb;
+        const by = S.h * k + S.bubbleGap;
+        const bubble = makeNode('CardBubble', this.listContent, { x: (listW - bw) / 2, y: by, w: bw, h: bh });
+        const b = scaledBox(bubble, S.bubble.w, S.bubble.h, kb);
+        addSprite(makeNode('Bg', b, { x: 0, y: 0, ...S.bubble }), 'ui/card_bubble');
+        const icon = CARD_ICON[c.icon] ?? iconOf(c.icon as Target);
+        addSprite(makeNode('Icon', b, iconRect(S.bubbleIcon, icon)), icon);
+        addSprite(makeNode('Rule', b, S.bubbleRule), 'ui/divider');
+        addLabel(makeNode('Name', b, S.bubbleName), c.name, S.bubbleNameStyle, 'left');
+        const effect = addRichText(makeNode('Text', b, S.bubbleText), S.bubbleTextStyle);
+        const cost = makeNode('Cost', b, S.bubbleCost);
+        addSprite(cost, 'ui/card_price');
+        addSprite(makeNode('Coin', cost, S.bubbleCoin), 'ui/icon_coin');
+        addLabel(makeNode('Amount', cost, S.bubbleAmount), formatNumber(c.cost), S.bubbleAmountStyle);
+        const buy = makeNode('Buy', b, S.bubbleBuy);
+        const button = addSprite(buy, 'ui/button_buy');
+        addLabel(makeNode('Title', buy, { x: 0, y: 0, w: S.bubbleBuy.w, h: S.bubbleBuy.h }), ROW_TEXT.buy, S.bubbleBuyStyle);
+        onTap(buy, () => this.buyCard(c.id));
+        // The arrow points up at the chosen card, over the bubble's edge.
+        const aw = S.arrow.w * kb;
+        const ah = S.arrow.h * kb;
+        const ax = (cardX(chosen) + S.card.w / 2) * k - aw / 2;
+        addSprite(makeNode('Arrow', this.listContent, { x: ax, y: by - ah + 4, w: aw, h: ah }), 'ui/card_bubble_arrow');
+        this.cardBubble = { id: c.id, effect, button };
+    }
+
+    // Opens a card's bubble, or closes it when tapped again.
+    private chooseCard(id: string): void {
+        this.fx.on('button');
+        this.chosenCard = this.chosenCard === id ? null : id;
+        this.refreshRows();
     }
 
     // Rows sit inside the frame's top band (with the handle) and bottom edge.

@@ -191,5 +191,6 @@ export function cardDef(id: string): CardDef | undefined {
     return BY_ID.get(id);
 }
 
-// Card rows shown at the top of each panel, cheapest first.
-export const CARDS_SHOWN = 3;
+// Cards shown in the strip at the top of each panel, cheapest first
+// (approved U1 shows five).
+export const CARDS_SHOWN = 5;

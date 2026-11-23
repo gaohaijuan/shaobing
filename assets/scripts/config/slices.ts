@@ -3,6 +3,7 @@
 // from docs/work-log/main-screen-slices/slices.md.
 
 import { PERKS } from './perks';
+import { CardEffect } from './upgrades';
 import { SCENE_FRAMES } from './scene';
 
 export const TEXTURE_SCALE = 1.5;
@@ -49,6 +50,9 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/card_route': b(48, 48, 48, 48),
     'ui/card_route_selected': b(48, 48, 48, 48),
     'ui/pill_route_name': b(35, 35, 46, 46),
+    // Upgrade card strip and bubble (docs/work-log/v3-slices/slices.md).
+    'ui/card_strip': b(103, 32, 315, 315),
+    'ui/card_bubble': b(46, 46, 47, 47),
 };
 
 export const FRAMES: readonly string[] = [
@@ -69,6 +73,8 @@ export const FRAMES: readonly string[] = [
     'icons/scientist', 'icons/astronaut',
     'icons/boss_1', 'icons/boss_2', 'icons/boss_3', 'icons/boss_4', 'icons/boss_5', 'icons/boss_6',
     'cards/peel', 'cards/training', 'cards/recipe', 'cards/stars', 'cards/drone', 'cards/research',
+    'ui/card_strip', 'ui/card_bubble', 'ui/card_bubble_arrow', 'ui/card_price',
+    'ui/card_frame_1', 'ui/card_frame_2', 'ui/card_frame_3', 'ui/card_frame_4', 'ui/card_frame_5',
     'ui/list_frame', 'ui/list_handle', 'ui/list_chevron',
     // Heritage panel, start-over dialog and golden shaobing (approved H3 / R2 / J2).
     'ui/panel_heritage', 'ui/ribbon_title', 'ui/icon_scroll', 'ui/button_close', 'ui/pill_points', 'ui/pill_bonus',
@@ -107,6 +113,20 @@ export const ITEM_ICON: Record<string, string> = {
 
 // Upgrade-card row icons: an item's own icon, or a category (approved I3;
 // the menu and family-recipe cards use the recipe book).
+// U1's five card frames, one per kind of card: copper for taps, silver for
+// machines, gold for staff, emerald for the whole shop, amethyst for drones
+// and the legacy.
+export const CARD_FRAME: Record<CardEffect['kind'], string> = {
+    tapCps: 'ui/card_frame_1',
+    item: 'ui/card_frame_2',
+    training: 'ui/card_frame_3',
+    bond: 'ui/card_frame_3',
+    reviews: 'ui/card_frame_4',
+    global: 'ui/card_frame_4',
+    drone: 'ui/card_frame_5',
+    legacy: 'ui/card_frame_5',
+};
+
 export const CARD_ICON: Record<string, string> = {
     peel: 'cards/peel', recipe: 'cards/recipe', menu: 'cards/recipe', stars: 'cards/stars',
     drone: 'cards/drone', legacy: 'cards/recipe', training: 'cards/training', research: 'cards/research',

@@ -1,7 +1,7 @@
 import { BLAZE, SKILLS, SkillDef } from '../config/craft';
 import { BONDS, BOND_TIERS, ItemDef, ItemId, STAFF, TAP, TOOLS } from '../config/items';
 import { t } from '../config/locale';
-import { CARDS_SHOWN } from '../config/upgrades';
+import { CardEffect, CARDS_SHOWN } from '../config/upgrades';
 import { availableCards } from './cards';
 import { formatDuration, formatNumber } from './format';
 import {
@@ -45,6 +45,8 @@ export interface LockedRow {
 export interface PanelCard {
     id: string;
     icon: string;
+    // Which of U1's frames (config/slices CARD_FRAME) by kind of card.
+    kind: CardEffect['kind'];
     name: string;
     // What it does, the extra income it brings, and how soon it pays back.
     desc: string;
@@ -199,7 +201,7 @@ function cardRows(state: GameState, ctx: RateContext, tab: PanelTab): PanelCard[
             gain = t(`每次点击 +${formatNumber(click)}`, `Per tap +${formatNumber(click)}`);
         }
         return {
-            id: def.id, icon: def.icon, name: def.name, desc: def.desc, gain, payback,
+            id: def.id, icon: def.icon, kind: def.effect.kind, name: def.name, desc: def.desc, gain, payback,
             cost: def.price, affordable: def.price <= state.run.coins,
         };
     });
