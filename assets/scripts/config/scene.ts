@@ -118,7 +118,9 @@ export const SCENE_TOOLS: Partial<Record<ToolId, { sprite: string; rect: LayoutR
 // The business moves with its equipment (producer feedback 2026-11-22 and
 // 2026-11-23; gameplay-v3 3): the stall, then a shop in the same row of
 // shops with the machine inside; from the flagship on our building stands on
-// its own with floor-to-ceiling glass (approved S1-S5). A restart resets the
+// its own with floor-to-ceiling glass (approved S1-S5), and customers walk in
+// through its own front door: glass doors, the factory's visitor lobby, the
+// moon base's airlock (approved S3G-S5G, docs/work-log/stage-gates). A restart resets the
 // equipment, so the stall comes back.
 export interface SceneStage {
     id: string;
@@ -146,9 +148,9 @@ export const STAGES: readonly SceneStage[] = [
         window: { staff: [B(401, 452, 63, 72.7), B(319, 445, 83, 73)], sill: 'shop_counter', sillRect: B(246, 500, 224, 44) },
     },
     { id: 'flagship', fromTool: 'fleet', tools: [], bundle: 'stage-factory', background: 'bg_flagship', cart: false, door: { x: 506, y: 518, scale: 0.64 }, window: null },
-    { id: 'factory', fromTool: 'factory', tools: [], bundle: 'stage-factory', background: 'bg_factory', cart: false, door: { x: 496, y: 530, scale: 0.63 }, window: null },
-    { id: 'global', fromTool: 'airship', tools: [], bundle: 'stage-global', background: 'bg_solar', cart: false, door: { x: 487, y: 534, scale: 0.62 }, window: null },
-    { id: 'space', fromTool: 'orbital', tools: [], bundle: 'stage-global', background: 'bg_space', cart: false, door: { x: 510, y: 543, scale: 0.64 }, window: null },
+    { id: 'factory', fromTool: 'factory', tools: [], bundle: 'stage-factory', background: 'bg_factory', cart: false, door: { x: 500.67, y: 527.6, scale: 0.78 }, window: null },
+    { id: 'global', fromTool: 'airship', tools: [], bundle: 'stage-global', background: 'bg_solar', cart: false, door: { x: 488.67, y: 538.27, scale: 0.64 }, window: null },
+    { id: 'space', fromTool: 'orbital', tools: [], bundle: 'stage-global', background: 'bg_space', cart: false, door: { x: 520, y: 524.93, scale: 0.66 }, window: null },
 ];
 
 // The scene's sprites besides the M1 ones, for preloading (config/slices).
