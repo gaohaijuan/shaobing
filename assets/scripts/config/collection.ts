@@ -1,4 +1,4 @@
-// Pizza collection (decisions.md §6, theme.md §4): kinds unlock as the
+// Pizza collection (decisions.md §6, gameplay-v3 12): kinds unlock as the
 // business grows (lifetime sales, like the ranks) and stay for good. A kind
 // only changes how the big pizza looks, never production. Opened from the rank
 // badge (decisions.md v1.2); the dialog also leads to the achievements.
@@ -21,16 +21,16 @@ export interface ShaobingKind {
 export const COLLECTION_BUNDLE = 'collection';
 const kind = (id: string) => `${COLLECTION_BUNDLE}/kind_${id}`;
 
-// Pizzas of the world (docs/design/theme.md §4). Until their art is drawn
-// the kinds borrow the old shaobing pictures in the bundle.
+// Pizzas of the world's cities (gameplay-v3 12: no pork, each tied to a
+// city for the franchise map later; approved art from pizza-redraw).
 export const SHAOBING_KINDS: readonly ShaobingKind[] = [
-    { id: 'plain', name: t('玛格丽特', 'Margherita'), intro: t('番茄、芝士、罗勒，最经典的那一张。', 'Tomato, mozzarella, basil. The classic.'), at: 0, sprite: 'stage-stall/shaobing_main' },
-    { id: 'pepperoni', name: t('意式辣香肠', 'Pepperoni'), intro: t('铺满辣香肠片，边缘烤得微微卷起。', 'Covered in pepperoni, edges curled and crisp.'), at: 1e5, sprite: kind('huangqiao') },
-    { id: 'hawaiian', name: t('夏威夷', 'Hawaiian'), intro: t('菠萝配火腿，争议很大，卖得很好。', 'Pineapple and ham. Controversial. Sells great.'), at: 1e8, sprite: kind('jinyun') },
-    { id: 'newyork', name: t('纽约大片', 'New York Slice'), intro: t('又大又薄，对折着边走边吃。', 'Big and thin. Fold it and eat on the go.'), at: 1e11, sprite: kind('meigancai') },
-    { id: 'chicago', name: t('芝加哥深盘', 'Chicago Deep-Dish'), intro: t('厚得像蛋糕，芝士在下、番茄酱在上。', 'Thick as a pie, cheese below, sauce on top.'), at: 1e15, sprite: kind('diaolu') },
-    { id: 'detroit', name: t('底特律方形', 'Detroit Square'), intro: t('方形厚底，四边烤出焦脆的芝士边。', 'Square and thick, with crispy caramelized cheese edges.'), at: 1e20, sprite: kind('zhimajiang') },
-    { id: 'gold', name: t('首富金箔披萨', 'Gold-Leaf Pizza'), intro: t('盖着一层金箔。好不好吃不重要，重要的是贵。', 'Topped with gold leaf. Taste is optional. Price is not.'), at: 'tycoon', sprite: kind('niushe') },
+    { id: 'plain', name: t('那不勒斯玛格丽特', 'Naples Margherita'), intro: t('番茄、芝士、罗勒，最经典的那一张。', 'Tomato, mozzarella, basil. The classic.'), at: 0, sprite: 'stage-stall/shaobing_main' },
+    { id: 'newyork', name: t('纽约大片', 'New York Slice'), intro: t('又大又薄，对折着边走边吃。', 'Big and thin. Fold it and eat on the go.'), at: 1e5, sprite: kind('newyork') },
+    { id: 'chicago', name: t('芝加哥深盘', 'Chicago Deep-Dish'), intro: t('厚得像蛋糕，芝士在下、番茄酱在上。', 'Thick as a pie, cheese below, sauce on top.'), at: 1e8, sprite: kind('chicago') },
+    { id: 'detroit', name: t('底特律方形', 'Detroit Square'), intro: t('方形厚底，四边烤出焦脆的芝士边。', 'Square and thick, with crispy cheese edges.'), at: 1e11, sprite: kind('detroit') },
+    { id: 'saopaulo', name: t('圣保罗玉米奶酪', 'São Paulo Corn'), intro: t('甜玉米配软白奶酪，巴西人的最爱。', 'Sweet corn and creamy cheese, a Brazilian favorite.'), at: 1e15, sprite: kind('saopaulo') },
+    { id: 'tokyo', name: t('东京照烧鸡肉', 'Tokyo Teriyaki'), intro: t('照烧鸡肉、海苔丝、美乃滋线。', 'Teriyaki chicken, seaweed and a drizzle of mayo.'), at: 1e20, sprite: kind('tokyo') },
+    { id: 'gold', name: t('首富金箔披萨', 'Gold-Leaf Pizza'), intro: t('盖着一层金箔。好不好吃不重要，重要的是贵。', 'Topped with gold leaf. Taste is optional. Price is not.'), at: 'tycoon', sprite: kind('gold') },
 ];
 
 // Bundle contents, as paths inside it.

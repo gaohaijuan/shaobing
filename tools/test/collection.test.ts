@@ -18,7 +18,7 @@ describe('pizza collection', () => {
         const g = new Game({ now: T0, hourOf: () => 10 });
         g.state.perm.lifetimeEarned = 2e8;
         g.tap(T0);
-        expect(collected(g)).toEqual(['pepperoni', 'hawaiian']);
+        expect(collected(g)).toEqual(['newyork', 'chicago']);
         g.tap(T0 + 100);
         expect(collected(g)).toEqual([]);
         const cards = collectionCards(g.state);
@@ -36,11 +36,11 @@ describe('pizza collection', () => {
 
     it('wears only unlocked kinds', () => {
         const g = new Game({ now: T0, hourOf: () => 10 });
-        expect(g.wear('pepperoni')).toBe(false);
+        expect(g.wear('newyork')).toBe(false);
         g.state.perm.lifetimeEarned = 2e5;
         g.tap(T0);
-        expect(g.wear('pepperoni')).toBe(true);
-        expect(g.wear('pepperoni')).toBe(false);
+        expect(g.wear('newyork')).toBe(true);
+        expect(g.wear('newyork')).toBe(false);
         expect(collectionCards(g.state).slice(0, 2).map(c => c.status)).toEqual(['wear', 'inUse']);
     });
 
@@ -51,5 +51,17 @@ describe('pizza collection', () => {
         expect(L.card.x + L.columns * L.card.w + (L.columns - 1) * L.gapX).toBeLessThanOrEqual(45 + 630);
         expect(gridBottom).toBeLessThanOrEqual(L.note.y);
         expect(L.note.y + L.note.h).toBeLessThanOrEqual(445.8 + L.bodyHeight);
+    });
+});
+
+describe('collection saves', () => {
+    it('drops kinds that no longer exist and falls back to the plain pizza', async () => {
+        const { deserialize, serialize } = await import('../../assets/scripts/core/save');
+        const g = new Game({ now: T0, hourOf: () => 10 });
+        g.state.perm.collection = ['plain', 'huangqiao', 'pepperoni', 'newyork'];
+        g.state.perm.skin = 'pepperoni';
+        const back = deserialize(serialize(g.state), T0)!;
+        expect(back.perm.collection).toEqual(['plain', 'newyork']);
+        expect(back.perm.skin).toBe('plain');
     });
 });

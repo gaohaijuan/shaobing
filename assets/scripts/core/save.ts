@@ -3,6 +3,7 @@ import { ITEMS } from '../config/items';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
 import { cardDef } from '../config/upgrades';
+import { SHAOBING_KINDS } from '../config/collection';
 import { DAILY_TASKS, GEM_SHOP, LOGIN_REWARDS, TaskKind } from '../config/shop';
 import { BUFF_KINDS, GameState, newGame, SAVE_VERSION } from './state';
 
@@ -56,9 +57,12 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.perm.prestigeCount = Math.floor(num(perm.prestigeCount, 0));
     s.perm.perks = strArray(perm.perks);
     s.perm.achievements = strArray(perm.achievements);
-    const collection = strArray(perm.collection);
+    // Kinds that no longer exist (the shaobing and first pizza sets) drop
+    // out; earning unlocks the current ones again by lifetime sales.
+    const known = new Set(SHAOBING_KINDS.map(k => k.id));
+    const collection = strArray(perm.collection).filter(id => known.has(id));
     if (collection.length > 0) s.perm.collection = collection;
-    if (typeof perm.skin === 'string') s.perm.skin = perm.skin;
+    if (typeof perm.skin === 'string' && known.has(perm.skin)) s.perm.skin = perm.skin;
     s.perm.tycoonAt = typeof perm.tycoonAt === 'number' ? perm.tycoonAt : null;
     s.perm.lastRunEarned = num(perm.lastRunEarned, 0);
     s.perm.dronesCaught = Math.floor(num(perm.dronesCaught, 0));
