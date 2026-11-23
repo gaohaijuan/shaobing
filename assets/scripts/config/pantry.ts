@@ -89,3 +89,105 @@ export const INGREDIENT_KIND_TEXT: Record<IngredientKind, (pct: string) => strin
 export function ingredientDef(id: string): IngredientDef | undefined {
     return INGREDIENTS.find(i => i.id === id);
 }
+
+// Approved I4 (docs/work-log/v4-slices-a layout.json I4), design pixels on
+// the 720-wide sheet: the daily crate on top, the ingredients by rarity in a
+// scrolling list of two columns, the market at the bottom.
+export const PANTRY_PAGE = {
+    panel: { x: 10, y: 126.7, w: 700, h: 1133.3 },
+    clasps: [{ x: 10, y: 257.3, w: 32, h: 25.3 }, { x: 674, y: 257.3, w: 32, h: 25.3 }],
+    plate: { x: 130, y: 76, w: 462, h: 96 },
+    title: { x: 230, y: 84, w: 260, h: 68 },
+    close: { x: 628, y: 84, w: 66, h: 66 },
+    cratePanel: { x: 50.7, y: 185.3, w: 619.3, h: 189.3 },
+    crate: { x: 69.3, y: 182, w: 224, h: 186 },
+    crateRule: { x: 305.3, y: 208, w: 4.7, h: 137.3 },
+    crateTitle: { x: 320, y: 194, w: 336, h: 52 },
+    crateOpen: { x: 357.3, y: 249.3, w: 258.7, h: 66.7 },
+    crateOpenText: { x: 365, y: 252, w: 243, h: 60 },
+    pity: { x: 316, y: 316, w: 342, h: 36 },
+    // The scrolling list of ingredients, and inside it each rarity's
+    // ribbon over its band of cards.
+    viewport: { x: 40, y: 378, w: 640, h: 634 },
+    ribbon: { x: 200, w: 240, h: 47.3 },
+    bandX: 6,
+    bandW: 628.7,
+    // Ribbon top to band top, band top to the first card, last card to
+    // band bottom, band bottom to the next ribbon.
+    ribbonToBand: 18.6,
+    bandToCard: 30.7,
+    cardToBandEnd: 13.3,
+    bandToRibbon: 6,
+    card: { w: 300, h: 139 },
+    columns: [14.7, 325.3],
+    rowPitch: 149,
+    // Inside a card.
+    icon: { x: 5.3, y: 4, w: 127.3, h: 128.7 },
+    lockedIcon: { x: 14.7, y: 17.3, w: 114.7, h: 106.7 },
+    rule: { x: 132, y: 14.7, w: 3.3, h: 107.3 },
+    name: { x: 145.3, y: 4, w: 150, h: 36 },
+    levelPill: { x: 146.6, y: 42, w: 61.3, h: 24 },
+    level: { x: 146.6, y: 43, w: 61.3, h: 22 },
+    bonus: { x: 149.3, y: 66, w: 146, h: 26 },
+    track: { x: 142.6, y: 96.7, w: 146, h: 28.7 },
+    fill: { x: 145.3, y: 98.7, w: 140.7, h: 24.7 },
+    shards: { x: 145.3, y: 98, w: 140.7, h: 26 },
+    marketPanel: { x: 45.3, y: 1036, w: 630.7, h: 198.7 },
+    marketRibbon: { x: 225.3, y: 1014, w: 268, h: 48 },
+    marketTitle: { x: 236, y: 1014, w: 246, h: 42 },
+    offers: [54.7, 209.3, 362, 517.3],
+    offerY: 1062.7,
+    offer: { w: 148, h: 158.7 },
+    offerIcon: { x: 14, y: 2, w: 120, h: 106 },
+    offerPrice: { x: 6, y: 105.3, w: 135.3, h: 45.3 },
+    offerGem: { x: 38.6, y: 112, w: 35.3, h: 32 },
+    offerCost: { x: 74, y: 110, w: 56, h: 34 },
+    // Bought today.
+    soldTint: '#A9A39C',
+};
+
+export const PANTRY_STYLE = {
+    title: { size: 50, color: '#FFF3D8', bold: true, outline: '#1E4A1A', outlineWidth: 2 },
+    crateTitle: { size: 32, color: '#35150C', bold: true },
+    open: { size: 36, color: '#FFF6E2', bold: true, outline: '#1D5A12', outlineWidth: 2 },
+    pity: { size: 19, color: '#35150C', bold: true },
+    ribbon: { size: 28, color: '#FFF6E3', bold: true, outline: '#3B240E', outlineWidth: 1.5 },
+    name: { size: 21, color: '#35150C', bold: true },
+    level: { size: 16, color: '#FFF8DE', bold: true },
+    bonus: { size: 18, color: '#35150C', bold: true },
+    shards: { size: 16, color: '#FFF7E5', bold: true, outline: '#2C5A16', outlineWidth: 1.5 },
+    cost: { size: 24, color: '#FFFBE9', bold: true, outline: '#1D5A12', outlineWidth: 1.5 },
+};
+
+export const PANTRY_TEXT = {
+    title: t('秘制配料', 'Pantry'),
+    crate: t('每日免费配料箱', 'Daily Free Crate'),
+    open: t('打开', 'Open'),
+    opened: t('明天再来', 'Come back tomorrow'),
+    pity: (days: number) => t(`${days} 天内必出传奇`, `Legendary guaranteed in ${days} days`),
+    odds: (c: number, r: number, l: number) => t(`配料箱概率：普通 ${c}% · 稀有 ${r}% · 传奇 ${l}%`, `Crate odds: Common ${c}% · Rare ${r}% · Legendary ${l}%`),
+    market: t('每日市场', 'Daily Market'),
+    level: (n: number) => `Lv.${n}`,
+    maxed: t('满级', 'MAX'),
+    drops: (list: string) => t(`配料箱：${list}`, `From the crate: ${list}`),
+    dropNew: (name: string) => t(`${name}（新）`, `${name} (new)`),
+    dropShards: (name: string, n: number) => `${name} +${n}`,
+    upgraded: (name: string, level: number) => t(`${name} 升到 Lv.${level}！`, `${name} reached Lv.${level}!`),
+    needShards: (name: string, n: number) => t(`${name} 还差 ${n} 个碎片升级`, `${n} more ${name} shards to level up`),
+    notFound: (name: string) => t(`${name}：每日配料箱和市场里能找到`, `${name}: find it in the daily crate or the market`),
+    bought: (name: string) => t(`买到了 ${name}！`, `Bought ${name}!`),
+    soldOut: t('今天已经买过了', 'Already bought today'),
+    noGems: t('钻石不够', 'Not enough gems'),
+    // The entry button's label (approved M2).
+    entry: t('配料', 'Pantry'),
+    unlocked: t('秘制配料开放了！每天可以免费开一次配料箱。', 'The Pantry is open! Open a free crate of ingredients every day.'),
+};
+
+export const PANTRY_BUNDLE = 'pantry';
+
+// The pantry's own sprites, loaded from its bundle on first open.
+export const PANTRY_FRAMES: readonly string[] = [
+    'crate', 'ingredient_locked', 'bar_locked', 'level_pill', 'market_card',
+    'frame_common', 'frame_rare', 'frame_legendary', 'ribbon_common', 'ribbon_rare', 'ribbon_legendary', 'ribbon_market',
+    ...INGREDIENTS.map(i => `ing_${i.id}`),
+];

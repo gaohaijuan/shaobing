@@ -9,7 +9,7 @@ import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/
 import { DIALOG_FRAME, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
-import { BACKGROUND, CARD_STRIP, DISABLED_TINT, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_COST, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BACKGROUND, CARD_STRIP, DISABLED_TINT, ENTRY_LAYOUT, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_COST, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
@@ -17,7 +17,7 @@ import {
 import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, V3_HUD, V3_PAGES } from '../config/popupPages';
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES } from '../config/scene';
-import { CARD_FRAME, CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
+import { CARD_FRAME, CARD_ICON, EXTRA_POPUP_FRAMES, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { collectionCards, kindById } from '../core/collection';
 import { formatClock, formatDuration, formatHms, formatNumber } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
@@ -31,10 +31,13 @@ import { tutorialStep, TutorialStep } from '../core/tutorial';
 import { Dialogs } from './Dialog';
 import { Feedback } from './Feedback';
 import { AchievementsPanel } from './AchievementsPanel';
+import { PantryPanel } from './PantryPanel';
 import { HeritagePanel } from './HeritagePanel';
 import { StallScene } from './StallScene';
 import { addLabel, addRichText, addSprite, colored, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
+import { INGREDIENTS, PANTRY_TEXT } from '../config/pantry';
+import { levelUpCost, pantryUnlocked } from '../core/pantry';
 
 // Taps shorter than this are single taps; longer presses start "hold to bake".
 const HOLD_AFTER_MS = 400;
@@ -91,6 +94,19 @@ interface Row {
 }
 
 // An upgrade card row (gameplay-v3 §5) above the item rows.
+// One button of the entry column: what it opens and when it shows.
+interface Entry {
+    id: string;
+    label: string;
+    unlockNews: string;
+    unlocked: () => boolean;
+    // Something to collect or do inside: the red dot.
+    alert: () => boolean;
+    open: () => void;
+    node: Node;
+    dot: Node;
+}
+
 // The chosen card's bubble under the strip.
 interface CardBubble {
     id: string;
@@ -148,6 +164,10 @@ export class MainScreen {
     private shownTab = 0;
     private heritage!: HeritagePanel;
     private achievements!: AchievementsPanel;
+    private pantry!: PantryPanel;
+    // The entry column under the goal block (approved M2).
+    private entries: Entry[] = [];
+    private entriesShown: string | null = null;
     private repeatTarget: Target | null = null;
     private repeatAt = 0;
     // The gift drone (approved D1) with the box it carries.
@@ -205,7 +225,7 @@ export class MainScreen {
         const bg = makeNode('Background', this.root, resolveRect({ x: 0, y: -BACKGROUND.mockupOffsetY, w: BACKGROUND.w, h: BACKGROUND.h, anchor: 'bottom' }, this.m));
         this.background = addSprite(bg, STAGES[0].background);
 
-        this.popupsLoad = loadBundleFrames(POPUP_BUNDLE, [...POPUP_FRAMES, ...PERK_TILE_FRAMES]).then(missing => {
+        this.popupsLoad = loadBundleFrames(POPUP_BUNDLE, [...POPUP_FRAMES, ...PERK_TILE_FRAMES, ...EXTRA_POPUP_FRAMES]).then(missing => {
             if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
             this.popupsReady = missing.length === 0;
             if (this.popupsReady) this.buildV3Hud();
@@ -328,6 +348,12 @@ export class MainScreen {
             feedback: id => this.fx.on(id),
         });
         this.achievements = new AchievementsPanel(this.root, () => this.game.state, this.m, id => this.fx.on(id));
+        this.pantry = new PantryPanel(this.root, this.game, this.m, {
+            toast: (text, mode) => this.toast(text, mode),
+            feedback: id => this.fx.on(id),
+            save: this.save,
+        });
+        this.buildEntries();
         // Added last so dialogs cover everything, the heritage panel included.
         this.dialogs = new Dialogs(this.root, this.m, id => this.fx.on(id));
     }
@@ -1266,6 +1292,70 @@ export class MainScreen {
 
         this.refreshGoal();
         this.refreshRows();
+        this.refreshEntries();
+    }
+
+    // ---- Entry column (approved M2) ----
+
+    private buildEntries(): void {
+        const s = this.game.state;
+        const now = () => Platform.now();
+        const defs: Omit<Entry, 'node' | 'dot'>[] = [
+            {
+                id: 'pantry', label: PANTRY_TEXT.entry, unlockNews: PANTRY_TEXT.unlocked,
+                unlocked: () => pantryUnlocked(s),
+                alert: () => this.game.crateReady(now()) || INGREDIENTS.some(i => {
+                    const cost = levelUpCost(s, i.id);
+                    return cost !== null && (s.perm.pantry.shards[i.id] ?? 0) >= cost;
+                }),
+                open: () => this.pantry.open(this.popupsLoad),
+            },
+        ];
+        const E = ENTRY_LAYOUT;
+        const column = makeNode('Entries', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        column.setSiblingIndex(this.floatLayer.getSiblingIndex());
+        this.entries = defs.map(d => {
+            const node = makeNode(`Entry_${d.id}`, column, { x: E.x, y: 0, w: E.button.w, h: E.tag.y + E.tag.h });
+            addSprite(makeNode('Button', node, { x: 0, y: 0, ...E.button }), `ui/entry_${d.id}`);
+            addSprite(makeNode('Tag', node, E.tag), 'ui/entry_label');
+            addLabel(makeNode('Label', node, E.label), d.label, E.labelStyle).overflow = Label.Overflow.SHRINK;
+            const dot = makeNode('Dot', node, E.dot);
+            addSprite(dot, 'ui/dot_red');
+            onTap(node, () => {
+                this.fx.on('button');
+                d.open();
+            });
+            node.active = false;
+            return { ...d, node, dot };
+        });
+    }
+
+    // Shows the unlocked entries one under the other from the goal block
+    // down, closing up on short screens; a new one is announced.
+    private refreshEntries(): void {
+        const shown = this.entries.filter(e => e.unlocked());
+        const key = shown.map(e => e.id).join(',');
+        if (key !== this.entriesShown) {
+            const before = this.entriesShown;
+            this.entriesShown = key;
+            const E = ENTRY_LAYOUT;
+            const goal = this.at(MAIN_LAYOUT.goalCard);
+            const top = goal.y + goal.h + E.gap;
+            const bottom = this.at(MAIN_LAYOUT.list).y - E.bottomGap;
+            const h = E.tag.y + E.tag.h;
+            const pitch = shown.length > 1 ? Math.min(E.pitch, (bottom - top - h) / (shown.length - 1)) : E.pitch;
+            for (const e of this.entries) e.node.active = false;
+            shown.forEach((e, i) => {
+                e.node.active = true;
+                placeNode(e.node, { x: E.x, y: top + i * pitch, w: E.button.w, h });
+                if (before !== null && !before.split(',').includes(e.id)) {
+                    this.toast(e.unlockNews);
+                    e.node.setScale(0.2, 0.2, 1);
+                    tween(e.node).to(0.25, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: ONE }).start();
+                }
+            });
+        }
+        for (const e of shown) e.dot.active = e.alert();
     }
 
     private refreshGoal(): void {

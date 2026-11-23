@@ -132,6 +132,24 @@ export const ROW_LAYOUT = {
     lockedHint: { x: 306, y: 20, w: 370, h: 66 },
 } satisfies Record<string, LocalRect>;
 
+// The entry column under the goal block (approved M2, docs/work-log/
+// v4-slices-a layout.json M2): round buttons with a label under each, shown
+// as each system unlocks, one under the other from the goal block down;
+// they close up on short screens to stay above the upgrade list.
+export const ENTRY_LAYOUT = {
+    x: 626,
+    button: { w: 80, h: 80 },
+    tag: { x: 0.7, y: 60, w: 78.7, h: 30 },
+    label: { x: 6, y: 62, w: 68, h: 25 },
+    labelStyle: { size: 16, color: '#35150C', bold: true },
+    dot: { x: 56, y: 0, w: 24, h: 24 },
+    // Below the goal block, then every pitch (at most).
+    gap: 10,
+    pitch: 94,
+    // Room kept above the upgrade list.
+    bottomGap: 6,
+};
+
 // Upgrade card strip at the top of the list (approved U1). Parts are in U1's
 // design pixels relative to the strip (or the bubble) and drawn scaled, so the
 // strip and two rows fit the collapsed list: tapping a card opens its bubble

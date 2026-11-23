@@ -52,6 +52,7 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/pill_route_name': b(35, 35, 46, 46),
     // Upgrade card strip and bubble (docs/work-log/v3-slices/slices.md).
     'ui/card_strip': b(103, 32, 315, 315),
+    'ui/entry_label': b(0, 0, 23, 23),
     'ui/card_bubble': b(46, 46, 47, 47),
 };
 
@@ -74,6 +75,8 @@ export const FRAMES: readonly string[] = [
     'icons/boss_1', 'icons/boss_2', 'icons/boss_3', 'icons/boss_4', 'icons/boss_5', 'icons/boss_6',
     'cards/peel', 'cards/training', 'cards/recipe', 'cards/stars', 'cards/drone', 'cards/research',
     'ui/card_strip', 'ui/card_bubble', 'ui/card_bubble_arrow', 'ui/card_price', 'ui/star_big',
+    'ui/entry_world', 'ui/entry_lab', 'ui/entry_pantry', 'ui/entry_pass', 'ui/entry_festival', 'ui/entry_label', 'ui/dot_red',
+    'ui/toggle_on', 'ui/toggle_off', 'ui/arrow_right',
     'badges/cat_oven', 'badges/cat_staff', 'badges/cat_money', 'badges/cat_tap',
     'badges/cat_drone', 'badges/cat_legacy', 'badges/cat_globe', 'badges/cat_pizza',
     'ui/card_frame_1', 'ui/card_frame_2', 'ui/card_frame_3', 'ui/card_frame_4', 'ui/card_frame_5',
@@ -189,3 +192,12 @@ export const routeIcon = (id: string): string => `routes/${id}`;
 
 // Sky colour above the background on screens taller than 9:19.5.
 export const SKY_COLOR = '#8EC9F2';
+
+// Popups-bundle sprites drawn by code rather than by a generated page
+// (docs/work-log/v4-slices-a): loaded with the rest of the bundle.
+export const EXTRA_POPUP_FRAMES: readonly string[] = [
+    'art_critic', 'art_rain', 'art_gamenight', 'art_streetfest', 'art_full_blast',
+    'panel_green_gold', 'panel_clasp', 'plate_heading', 'row_settings', 'setting_divider', 'button_confirm', 'button_deep_green',
+    'card_collection', 'collection_locked', 'card_reopen', 'card_reopen_active', 'route_classic', 'route_delivery', 'route_global', 'route_rule',
+    'setting_music', 'setting_sound', 'setting_vibration', 'setting_language', 'setting_avatar', 'setting_portrait',
+];
