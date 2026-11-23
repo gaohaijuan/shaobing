@@ -1,0 +1,2927 @@
+{
+  "designWidth": 720,
+  "designHeight": 1280,
+  "units": "设计像素",
+  "coordinates": "左上原点，x 向右、y 向下。场景 spriteRect 使用 x/y/w/h，与 pizza-stall-slices 一致；pages 元素的 rect/spriteRect 使用 x/y/width/height，与 v3b-slices 一致。B 沿用 mainLayout 的底部锚定。",
+  "measurement": "PNG 完整框含保护边；H4 rect 为 Alpha≥50 可见框或 Label 区；sourceLTRB 是正本左闭右开像素；1 设计 px = 1.5 纹理 px。",
+  "backgroundMapping": {
+    "x": "1.5*x",
+    "y": "1.5*(y+210.4)"
+  },
+  "commonRoute": {
+    "queue": [
+      {
+        "x": 494.67,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "x": 581.89,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "x": 630.48,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "x": 674.86,
+        "y": 581.51,
+        "scale": 1,
+        "z": 60
+      },
+      {
+        "x": 651.9,
+        "y": 572.33,
+        "scale": 0.95,
+        "z": 50
+      },
+      {
+        "x": 606.76,
+        "y": 573.09,
+        "scale": 0.95,
+        "z": 50
+      },
+      {
+        "x": 559.04,
+        "y": 573.86,
+        "scale": 0.95,
+        "z": 50
+      },
+      {
+        "x": 517.24,
+        "y": 564.68,
+        "scale": 0.95,
+        "z": 50
+      }
+    ],
+    "enter": {
+      "x": 759.79,
+      "y": 581.51,
+      "scale": 1
+    },
+    "payment": {
+      "x": 480.51,
+      "y": 581.51,
+      "scale": 1
+    }
+  },
+  "ropes": [
+    {
+      "asset": "scene_rope",
+      "z": 70,
+      "spriteRect": {
+        "x": 16.82299,
+        "y": 545.26641,
+        "w": 239.51024,
+        "h": 59.4778
+      },
+      "parts": [
+        {
+          "sourceClipLTRB": [
+            0,
+            0,
+            54,
+            89
+          ],
+          "spriteRect": {
+            "x": 16.82299,
+            "y": 545.26641,
+            "w": 24.90048,
+            "h": 59.4778
+          }
+        },
+        {
+          "sourceClipLTRB": [
+            54,
+            0,
+            158,
+            89
+          ],
+          "spriteRect": {
+            "x": 41.72347,
+            "y": 545.26641,
+            "w": 189.70928,
+            "h": 59.4778
+          }
+        },
+        {
+          "sourceClipLTRB": [
+            315,
+            0,
+            369,
+            89
+          ],
+          "spriteRect": {
+            "x": 231.43275,
+            "y": 545.26641,
+            "w": 24.90048,
+            "h": 59.4778
+          }
+        }
+      ]
+    },
+    {
+      "asset": "scene_rope",
+      "z": 70,
+      "spriteRect": {
+        "x": 459.80764,
+        "y": 540.62712,
+        "w": 247.99365,
+        "h": 60.33979
+      },
+      "parts": [
+        {
+          "sourceClipLTRB": [
+            0,
+            0,
+            54,
+            89
+          ],
+          "spriteRect": {
+            "x": 459.80764,
+            "y": 540.62712,
+            "w": 25.26136,
+            "h": 60.33979
+          }
+        },
+        {
+          "sourceClipLTRB": [
+            54,
+            0,
+            158,
+            89
+          ],
+          "spriteRect": {
+            "x": 485.069,
+            "y": 540.62712,
+            "w": 197.47094,
+            "h": 60.33979
+          }
+        },
+        {
+          "sourceClipLTRB": [
+            315,
+            0,
+            369,
+            89
+          ],
+          "spriteRect": {
+            "x": 682.53993,
+            "y": 540.62712,
+            "w": 25.26136,
+            "h": 60.33979
+          }
+        }
+      ]
+    }
+  ],
+  "stages": {
+    "street": {
+      "asset": "assets/resources/stage-stall/bg_street.jpg",
+      "spriteRect": {
+        "x": 0,
+        "y": -210.4,
+        "w": 720,
+        "h": 1560
+      },
+      "accessibleGroundFromDesignY": 556,
+      "route": "commonRoute",
+      "groundCheck": {
+        "queue": true,
+        "payment": true,
+        "visibleEntrySegment": true,
+        "redRopeFeet": true,
+        "entryNote": "屏外进入点位于右侧地面延长线上",
+        "sampleCount": 850,
+        "clearanceDesignPx": 8.68,
+        "queueBandGroundFromY": 556,
+        "redRopeFeetPass": true,
+        "doorNote": "退场段以门槛或取餐窗基脚为终点，独立于整条队列的统一地面线。"
+      },
+      "paidDestination": {
+        "x": 384.1,
+        "y": 563.91,
+        "scale": 0.58
+      },
+      "groundAfterPaid": "柜台或门口的前沿；摊位沿原双段退场路线缩小。",
+      "leaveWaypoints": [
+        {
+          "x": 456.03,
+          "y": 573.86,
+          "scale": 0.76
+        },
+        {
+          "x": 384.1,
+          "y": 563.91,
+          "scale": 0.58
+        }
+      ],
+      "bundle": "resources",
+      "resourceKey": "stage-stall/bg_street"
+    },
+    "S1": {
+      "asset": "assets/bundles/stage-shop/bg_shop.jpg",
+      "spriteRect": {
+        "x": 0,
+        "y": -210.4,
+        "w": 720,
+        "h": 1560
+      },
+      "accessibleGroundFromDesignY": 558,
+      "route": "commonRoute",
+      "groundCheck": {
+        "queue": true,
+        "payment": true,
+        "visibleEntrySegment": true,
+        "redRopeFeet": true,
+        "entryNote": "屏外进入点位于右侧地面延长线上",
+        "sampleCount": 850,
+        "clearanceDesignPx": 6.68,
+        "queueBandGroundFromY": 558,
+        "redRopeFeetPass": true,
+        "doorNote": "退场段以门槛或取餐窗基脚为终点，独立于整条队列的统一地面线。"
+      },
+      "paidDestination": {
+        "x": 460,
+        "y": 540,
+        "scale": 0.68
+      },
+      "groundAfterPaid": "柜台或门口的前沿；摊位沿原双段退场路线缩小。",
+      "interior": {
+        "equipment": {
+          "mixer": {
+            "asset": "shop_mixer",
+            "spriteRect": {
+              "x": 250.6667,
+              "y": 455.3333,
+              "w": 70.6667,
+              "h": 56.0
+            },
+            "z": 25
+          },
+          "stoneOven": {
+            "asset": "shop_stoneOven",
+            "spriteRect": {
+              "x": 243.3333,
+              "y": 443.3333,
+              "w": 85.3333,
+              "h": 68.0
+            },
+            "z": 25
+          },
+          "tunnel": {
+            "asset": "shop_tunnel",
+            "spriteRect": {
+              "x": 243.3333,
+              "y": 443.3333,
+              "w": 85.3333,
+              "h": 68.0
+            },
+            "z": 25
+          },
+          "line": {
+            "asset": "shop_line",
+            "spriteRect": {
+              "x": 243.3333,
+              "y": 443.3333,
+              "w": 85.3333,
+              "h": 68.0
+            },
+            "z": 25
+          }
+        },
+        "equipmentVisibleFootY": 510,
+        "staff": {
+          "master": {
+            "assets": [
+              "staff_master_1",
+              "staff_master_2"
+            ],
+            "spriteRect": {
+              "x": 319,
+              "y": 445,
+              "w": 83,
+              "h": 73
+            },
+            "z": 31
+          },
+          "apprentice": {
+            "assets": [
+              "staff_apprentice_1",
+              "staff_apprentice_2"
+            ],
+            "spriteRect": {
+              "x": 401,
+              "y": 452,
+              "w": 63,
+              "h": 72.7
+            },
+            "z": 31
+          }
+        },
+        "counter": {
+          "asset": "shop_counter",
+          "spriteRect": {
+            "x": 246,
+            "y": 500,
+            "w": 224,
+            "h": 44
+          },
+          "z": 33
+        }
+      },
+      "bundle": "stage-shop",
+      "resourceKey": "bg_shop"
+    },
+    "S2": {
+      "asset": "assets/bundles/stage-factory/bg_flagship.jpg",
+      "spriteRect": {
+        "x": 0,
+        "y": -210.4,
+        "w": 720,
+        "h": 1560
+      },
+      "accessibleGroundFromDesignY": 546,
+      "route": "commonRoute",
+      "groundCheck": {
+        "queue": true,
+        "payment": true,
+        "visibleEntrySegment": true,
+        "redRopeFeet": true,
+        "entryNote": "屏外进入点位于右侧地面延长线上",
+        "sampleCount": 850,
+        "clearanceDesignPx": 18.68,
+        "queueBandGroundFromY": 546,
+        "redRopeFeetPass": true,
+        "doorNote": "退场段以门槛或取餐窗基脚为终点，独立于整条队列的统一地面线。"
+      },
+      "paidDestination": {
+        "x": 506,
+        "y": 518,
+        "scale": 0.64
+      },
+      "groundAfterPaid": "柜台或门口的前沿；摊位沿原双段退场路线缩小。",
+      "bundle": "stage-factory",
+      "resourceKey": "bg_flagship"
+    },
+    "S3": {
+      "asset": "assets/bundles/stage-factory/bg_factory.jpg",
+      "spriteRect": {
+        "x": 0,
+        "y": -210.4,
+        "w": 720,
+        "h": 1560
+      },
+      "accessibleGroundFromDesignY": 544,
+      "route": "commonRoute",
+      "groundCheck": {
+        "queue": true,
+        "payment": true,
+        "visibleEntrySegment": true,
+        "redRopeFeet": true,
+        "entryNote": "屏外进入点位于右侧地面延长线上",
+        "sampleCount": 850,
+        "clearanceDesignPx": 20.68,
+        "queueBandGroundFromY": 544,
+        "redRopeFeetPass": true,
+        "doorNote": "退场段以门槛或取餐窗基脚为终点，独立于整条队列的统一地面线。"
+      },
+      "paidDestination": {
+        "x": 496,
+        "y": 530,
+        "scale": 0.63
+      },
+      "groundAfterPaid": "柜台或门口的前沿；摊位沿原双段退场路线缩小。",
+      "bundle": "stage-factory",
+      "resourceKey": "bg_factory"
+    },
+    "S4": {
+      "asset": "assets/bundles/stage-global/bg_solar.jpg",
+      "spriteRect": {
+        "x": 0,
+        "y": -210.4,
+        "w": 720,
+        "h": 1560
+      },
+      "accessibleGroundFromDesignY": 543,
+      "route": "commonRoute",
+      "groundCheck": {
+        "queue": true,
+        "payment": true,
+        "visibleEntrySegment": true,
+        "redRopeFeet": true,
+        "entryNote": "屏外进入点位于右侧地面延长线上",
+        "sampleCount": 850,
+        "clearanceDesignPx": 21.68,
+        "queueBandGroundFromY": 543,
+        "redRopeFeetPass": true,
+        "doorNote": "退场段以门槛或取餐窗基脚为终点，独立于整条队列的统一地面线。"
+      },
+      "paidDestination": {
+        "x": 487,
+        "y": 534,
+        "scale": 0.62
+      },
+      "groundAfterPaid": "柜台或门口的前沿；摊位沿原双段退场路线缩小。",
+      "bundle": "stage-global",
+      "resourceKey": "bg_solar"
+    },
+    "S5": {
+      "asset": "assets/bundles/stage-global/bg_space.jpg",
+      "spriteRect": {
+        "x": 0,
+        "y": -210.4,
+        "w": 720,
+        "h": 1560
+      },
+      "accessibleGroundFromDesignY": 550,
+      "route": "commonRoute",
+      "groundCheck": {
+        "queue": true,
+        "payment": true,
+        "visibleEntrySegment": true,
+        "redRopeFeet": true,
+        "entryNote": "屏外进入点位于右侧地面延长线上",
+        "sampleCount": 850,
+        "clearanceDesignPx": 14.68,
+        "queueBandGroundFromY": 550,
+        "redRopeFeetPass": true,
+        "doorNote": "退场段以门槛或取餐窗基脚为终点，独立于整条队列的统一地面线。"
+      },
+      "paidDestination": {
+        "x": 510,
+        "y": 543,
+        "scale": 0.64
+      },
+      "groundAfterPaid": "柜台或门口的前沿；摊位沿原双段退场路线缩小。",
+      "bundle": "stage-global",
+      "resourceKey": "bg_space"
+    }
+  },
+  "shop": {
+    "equipment": {
+      "mixer": {
+        "asset": "shop_mixer",
+        "spriteRect": {
+          "x": 250.6667,
+          "y": 455.3333,
+          "w": 70.6667,
+          "h": 56.0
+        },
+        "z": 25
+      },
+      "stoneOven": {
+        "asset": "shop_stoneOven",
+        "spriteRect": {
+          "x": 243.3333,
+          "y": 443.3333,
+          "w": 85.3333,
+          "h": 68.0
+        },
+        "z": 25
+      },
+      "tunnel": {
+        "asset": "shop_tunnel",
+        "spriteRect": {
+          "x": 243.3333,
+          "y": 443.3333,
+          "w": 85.3333,
+          "h": 68.0
+        },
+        "z": 25
+      },
+      "line": {
+        "asset": "shop_line",
+        "spriteRect": {
+          "x": 243.3333,
+          "y": 443.3333,
+          "w": 85.3333,
+          "h": 68.0
+        },
+        "z": 25
+      }
+    },
+    "equipmentVisibleFootY": 510,
+    "staff": {
+      "master": {
+        "assets": [
+          "staff_master_1",
+          "staff_master_2"
+        ],
+        "spriteRect": {
+          "x": 319,
+          "y": 445,
+          "w": 83,
+          "h": 73
+        },
+        "z": 31
+      },
+      "apprentice": {
+        "assets": [
+          "staff_apprentice_1",
+          "staff_apprentice_2"
+        ],
+        "spriteRect": {
+          "x": 401,
+          "y": 452,
+          "w": 63,
+          "h": 72.7
+        },
+        "z": 31
+      }
+    },
+    "counter": {
+      "asset": "shop_counter",
+      "spriteRect": {
+        "x": 246,
+        "y": 500,
+        "w": 224,
+        "h": 44
+      },
+      "z": 33
+    }
+  },
+  "pizzaBox": {
+    "asset": "stage-stall/pizza_box",
+    "z": 74,
+    "spriteRect": {
+      "x": 75.9,
+      "y": 585.0,
+      "w": 550.6666666666666,
+      "h": 211.33333333333334
+    },
+    "pizza": {
+      "asset": "stage-stall/shaobing_main",
+      "spriteRect": {
+        "x": 129.6,
+        "y": 591.6,
+        "w": 443.33,
+        "h": 192
+      },
+      "z": 75
+    },
+    "offsetFromPizza": [
+      -53.7,
+      -6.6
+    ]
+  },
+  "listPanel": {
+    "frameAsset": "ui/list_frame",
+    "handleAsset": "ui/list_handle",
+    "chevronAsset": "ui/list_chevron",
+    "outsetLTRB": [
+      11.8,
+      8,
+      11.8,
+      10
+    ],
+    "collapsed": {
+      "viewport": {
+        "x": 11.8,
+        "y": 782,
+        "width": 696.4,
+        "height": 352.8
+      },
+      "contentRect": {
+        "x": 11.8,
+        "y": 809,
+        "width": 696.4,
+        "height": 317.8
+      },
+      "contentInsetsLTRB": [
+        0,
+        27,
+        0,
+        8
+      ],
+      "frame": {
+        "x": 0,
+        "y": 774,
+        "width": 720,
+        "height": 370.8
+      },
+      "handle": {
+        "x": 302,
+        "y": 764,
+        "width": 116,
+        "height": 41
+      },
+      "chevron": {
+        "x": 345,
+        "y": 775,
+        "width": 30,
+        "height": 17
+      },
+      "hitHandle": {
+        "x": 294,
+        "y": 761,
+        "width": 132,
+        "height": 48
+      },
+      "note": "frame / handle / chevron 为含透明边纹理的完整摆放框。",
+      "frameHitRects": {
+        "top": {
+          "x": 0,
+          "y": 774,
+          "width": 720,
+          "height": 8
+        },
+        "left": {
+          "x": 0,
+          "y": 782,
+          "width": 11.8,
+          "height": 352.8
+        },
+        "right": {
+          "x": 708.2,
+          "y": 782,
+          "width": 11.8,
+          "height": 352.8
+        },
+        "bottom": {
+          "x": 0,
+          "y": 1134.8,
+          "width": 720,
+          "height": 1.0
+        }
+      }
+    },
+    "expandedAt1280": {
+      "viewport": {
+        "x": 11.8,
+        "y": 640,
+        "width": 696.4,
+        "height": 494.8
+      },
+      "contentRect": {
+        "x": 11.8,
+        "y": 667,
+        "width": 696.4,
+        "height": 459.8
+      },
+      "contentInsetsLTRB": [
+        0,
+        27,
+        0,
+        8
+      ],
+      "frame": {
+        "x": 0,
+        "y": 632,
+        "width": 720,
+        "height": 512.8
+      },
+      "handle": {
+        "x": 302,
+        "y": 622,
+        "width": 116,
+        "height": 41
+      },
+      "chevron": {
+        "x": 345,
+        "y": 633,
+        "width": 30,
+        "height": 17
+      },
+      "hitHandle": {
+        "x": 294,
+        "y": 619,
+        "width": 132,
+        "height": 48
+      },
+      "note": "frame / handle / chevron 为含透明边纹理的完整摆放框。",
+      "frameHitRects": {
+        "top": {
+          "x": 0,
+          "y": 632,
+          "width": 720,
+          "height": 8
+        },
+        "left": {
+          "x": 0,
+          "y": 640,
+          "width": 11.8,
+          "height": 494.8
+        },
+        "right": {
+          "x": 708.2,
+          "y": 640,
+          "width": 11.8,
+          "height": 494.8
+        },
+        "bottom": {
+          "x": 0,
+          "y": 1134.8,
+          "width": 720,
+          "height": 1.0
+        }
+      }
+    },
+    "expandedTop": "min(782, visibleHeight / 2)",
+    "arrow": "纹理朝下供展开态；收起态围绕中心翻转 Y。",
+    "hitTest": "优先判断当前状态 hitHandle；frameHitRects 的四条边切换展开状态。底边命中截至 tabbar.y=1135.8，列表内容接收滚动与购买。",
+    "sourceReference": {
+      "frame": {
+        "x": 0,
+        "y": 674,
+        "width": 720,
+        "height": 455
+      },
+      "viewport": {
+        "x": 11.8,
+        "y": 682,
+        "width": 696.4,
+        "height": 437
+      },
+      "handle": {
+        "x": 302,
+        "y": 664,
+        "width": 116,
+        "height": 41
+      },
+      "chevron": {
+        "x": 345,
+        "y": 675,
+        "width": 30,
+        "height": 17
+      },
+      "frameSpriteRect": {
+        "x": -1.333,
+        "y": 672.667,
+        "width": 722.667,
+        "height": 457.333
+      },
+      "handleSpriteRect": {
+        "x": 300.667,
+        "y": 662.667,
+        "width": 118.667,
+        "height": 44.0
+      },
+      "chevronSpriteRect": {
+        "x": 344.0,
+        "y": 673.333,
+        "width": 32.667,
+        "height": 20.0
+      }
+    }
+  },
+  "pages": {
+    "H4": {
+      "reference": "art/approved/v3/H4.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "pageFrame",
+          "rect": {
+            "x": 16.8332,
+            "y": 101.7641,
+            "width": 687.0988,
+            "height": 1159.1923
+          },
+          "sourceLTRB": [
+            22,
+            133,
+            920,
+            1648
+          ],
+          "asset": "panel_achievements",
+          "spriteRect": {
+            "x": 15.333,
+            "y": 100.667,
+            "width": 690.0,
+            "height": 1162.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "titlePlate",
+          "rect": {
+            "x": 133.9001,
+            "y": 48.204,
+            "width": 452.1998,
+            "height": 97.9384
+          },
+          "sourceLTRB": [
+            175,
+            63,
+            766,
+            191
+          ],
+          "asset": "plate_achievements",
+          "spriteRect": {
+            "x": 132.0,
+            "y": 46.0,
+            "width": 456.0,
+            "height": 101.333
+          }
+        },
+        {
+          "id": "title",
+          "rect": {
+            "x": 256.3231,
+            "y": 58.916,
+            "width": 210.4145,
+            "height": 67.3326
+          },
+          "sourceLTRB": [
+            335,
+            77,
+            610,
+            165
+          ],
+          "text": "Legacy",
+          "style": {
+            "fontSizeEstimate": 67,
+            "fillHex": "#FFF2D7",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#522A0A",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "infoCard",
+          "rect": {
+            "x": 55.8555,
+            "y": 172.1573,
+            "width": 608.2891,
+            "height": 170.627
+          },
+          "sourceLTRB": [
+            73,
+            225,
+            868,
+            448
+          ],
+          "asset": "card_legacy_info",
+          "spriteRect": {
+            "x": 52.667,
+            "y": 170.0,
+            "width": 614.667,
+            "height": 175.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "pointsIcon",
+          "rect": {
+            "x": 82.6355,
+            "y": 192.051,
+            "width": 121.6578,
+            "height": 130.0744
+          },
+          "sourceLTRB": [
+            108,
+            251,
+            267,
+            421
+          ],
+          "asset": "icon_recipe_points",
+          "spriteRect": {
+            "x": 80.667,
+            "y": 190.0,
+            "width": 125.333,
+            "height": 134.0
+          }
+        },
+        {
+          "id": "infoDivider",
+          "rect": {
+            "x": 222.6567,
+            "y": 198.9373,
+            "width": 5.356,
+            "height": 114.7715
+          },
+          "sourceLTRB": [
+            291,
+            260,
+            298,
+            410
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 221.333,
+            "y": 197.333,
+            "width": 8.667,
+            "height": 118.0
+          }
+        },
+        {
+          "id": "pointsLabel",
+          "rect": {
+            "x": 247.9065,
+            "y": 207.3539,
+            "width": 276.9819,
+            "height": 51.2646
+          },
+          "sourceLTRB": [
+            324,
+            271,
+            686,
+            338
+          ],
+          "text": "Recipe points",
+          "style": {
+            "fontSizeEstimate": 47,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "points",
+          "rect": {
+            "x": 534.0701,
+            "y": 195.8767,
+            "width": 95.6429,
+            "height": 71.1583
+          },
+          "sourceLTRB": [
+            698,
+            256,
+            823,
+            349
+          ],
+          "text": "45",
+          "style": {
+            "fontSizeEstimate": 81,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "bonus",
+          "rect": {
+            "x": 247.9065,
+            "y": 270.8608,
+            "width": 371.8597,
+            "height": 39.0223
+          },
+          "sourceLTRB": [
+            324,
+            354,
+            810,
+            405
+          ],
+          "text": "All production +135%",
+          "style": {
+            "fontSizeEstimate": 39,
+            "fillHex": "#146419",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "restartCard",
+          "rect": {
+            "x": 55.8555,
+            "y": 358.0871,
+            "width": 609.0542,
+            "height": 260.1488
+          },
+          "sourceLTRB": [
+            73,
+            468,
+            869,
+            808
+          ],
+          "asset": "card_legacy_restart",
+          "spriteRect": {
+            "x": 52.667,
+            "y": 356.0,
+            "width": 616.0,
+            "height": 266.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "restartDivider",
+          "rect": {
+            "x": 292.2848,
+            "y": 387.9277,
+            "width": 3.8257,
+            "height": 109.4155
+          },
+          "sourceLTRB": [
+            382,
+            507,
+            387,
+            650
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 290.667,
+            "y": 386.667,
+            "width": 6.0,
+            "height": 112.667
+          }
+        },
+        {
+          "id": "restartPoints",
+          "rect": {
+            "x": 93.3475,
+            "y": 372.6249,
+            "width": 160.6801,
+            "height": 72.6886
+          },
+          "sourceLTRB": [
+            122,
+            487,
+            332,
+            582
+          ],
+          "text": "+12",
+          "style": {
+            "fontSizeEstimate": 84,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "restartWhat",
+          "rect": {
+            "x": 81.8704,
+            "y": 450.6695,
+            "width": 198.1722,
+            "height": 21.424
+          },
+          "sourceLTRB": [
+            107,
+            589,
+            366,
+            617
+          ],
+          "text": "points if you start",
+          "style": {
+            "fontSizeEstimate": 24,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "restartWhen",
+          "rect": {
+            "x": 104.0595,
+            "y": 473.6238,
+            "width": 152.2635,
+            "height": 21.424
+          },
+          "sourceLTRB": [
+            136,
+            619,
+            335,
+            647
+          ],
+          "text": "over now",
+          "style": {
+            "fontSizeEstimate": 24,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "start",
+          "rect": {
+            "x": 309.118,
+            "y": 403.9957,
+            "width": 336.6631,
+            "height": 97.9384
+          },
+          "sourceLTRB": [
+            404,
+            528,
+            844,
+            656
+          ],
+          "asset": "button_start",
+          "spriteRect": {
+            "x": 308.0,
+            "y": 402.667,
+            "width": 339.333,
+            "height": 100.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "startLabel",
+          "rect": {
+            "x": 352.7311,
+            "y": 423.8895,
+            "width": 254.0276,
+            "height": 45.9086
+          },
+          "sourceLTRB": [
+            461,
+            554,
+            793,
+            614
+          ],
+          "text": "Start Over",
+          "style": {
+            "fontSizeEstimate": 51,
+            "fillHex": "#FFF7DA",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#64200D",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "help",
+          "rect": {
+            "x": 603.6982,
+            "y": 355.7917,
+            "width": 54.3252,
+            "height": 52.0298
+          },
+          "sourceLTRB": [
+            789,
+            465,
+            860,
+            533
+          ],
+          "asset": "button_help",
+          "spriteRect": {
+            "x": 602.667,
+            "y": 354.667,
+            "width": 56.667,
+            "height": 54.667
+          }
+        },
+        {
+          "id": "helpLabel",
+          "rect": {
+            "x": 619.0011,
+            "y": 361.9129,
+            "width": 23.7194,
+            "height": 35.9617
+          },
+          "sourceLTRB": [
+            809,
+            473,
+            840,
+            520
+          ],
+          "text": "?",
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "progressDivider",
+          "rect": {
+            "x": 82.6355,
+            "y": 523.3581,
+            "width": 555.4942,
+            "height": 2.2954
+          },
+          "sourceLTRB": [
+            108,
+            684,
+            834,
+            687
+          ],
+          "asset": "rule_news",
+          "spriteRect": {
+            "x": 81.333,
+            "y": 522.667,
+            "width": 558.0,
+            "height": 3.333
+          }
+        },
+        {
+          "id": "nextPoint",
+          "rect": {
+            "x": 254.7928,
+            "y": 531.7747,
+            "width": 210.4145,
+            "height": 30.6057
+          },
+          "sourceLTRB": [
+            333,
+            695,
+            608,
+            735
+          ],
+          "text": "Next point: 2.3B",
+          "style": {
+            "fontSizeEstimate": 27,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "progressTrack",
+          "rect": {
+            "x": 82.6355,
+            "y": 564.6759,
+            "width": 554.729,
+            "height": 35.9617
+          },
+          "sourceLTRB": [
+            108,
+            738,
+            833,
+            785
+          ],
+          "asset": "bar_task_track",
+          "spriteRect": {
+            "x": 81.333,
+            "y": 563.333,
+            "width": 557.333,
+            "height": 38.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "progressFill",
+          "rect": {
+            "x": 87.2264,
+            "y": 567.7365,
+            "width": 410.882,
+            "height": 27.5452
+          },
+          "sourceLTRB": [
+            114,
+            742,
+            651,
+            778
+          ],
+          "asset": "bar_task_fill",
+          "spriteRect": {
+            "x": 86.0,
+            "y": 566.667,
+            "width": 413.333,
+            "height": 30.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "branch0",
+          "rect": {
+            "x": 59.6812,
+            "y": 637.3645,
+            "width": 207.3539,
+            "height": 65.8023
+          },
+          "sourceLTRB": [
+            78,
+            833,
+            349,
+            919
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 58.667,
+            "y": 636.0,
+            "width": 210.0,
+            "height": 68.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "branchLabel0",
+          "rect": {
+            "x": 69.6281,
+            "y": 645.7811,
+            "width": 187.4601,
+            "height": 44.3783
+          },
+          "sourceLTRB": [
+            91,
+            844,
+            336,
+            902
+          ],
+          "text": "Craft",
+          "style": {
+            "fontSizeEstimate": 37,
+            "fillHex": "#FFF7DB",
+            "outlineWidthEstimate": 1.8,
+            "outlineHex": "#164218",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "branch1",
+          "rect": {
+            "x": 269.3305,
+            "y": 638.8948,
+            "width": 195.8767,
+            "height": 60.4463
+          },
+          "sourceLTRB": [
+            352,
+            835,
+            608,
+            914
+          ],
+          "asset": "button_restore",
+          "spriteRect": {
+            "x": 268.0,
+            "y": 637.333,
+            "width": 198.667,
+            "height": 63.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "branchLabel1",
+          "rect": {
+            "x": 279.2774,
+            "y": 648.0765,
+            "width": 175.983,
+            "height": 38.2572
+          },
+          "sourceLTRB": [
+            365,
+            847,
+            595,
+            897
+          ],
+          "text": "Industry",
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#48220D",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "branch2",
+          "rect": {
+            "x": 466.7375,
+            "y": 638.8948,
+            "width": 194.3464,
+            "height": 60.4463
+          },
+          "sourceLTRB": [
+            610,
+            835,
+            864,
+            914
+          ],
+          "asset": "button_restore",
+          "spriteRect": {
+            "x": 465.333,
+            "y": 637.333,
+            "width": 197.333,
+            "height": 63.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "branchLabel2",
+          "rect": {
+            "x": 476.6844,
+            "y": 648.0765,
+            "width": 174.4527,
+            "height": 38.2572
+          },
+          "sourceLTRB": [
+            623,
+            847,
+            851,
+            897
+          ],
+          "text": "Venture",
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#48220D",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "link0",
+          "rect": {
+            "x": 335.1328,
+            "y": 840.8927,
+            "width": 13.7726,
+            "height": 16.8332
+          },
+          "sourceLTRB": [
+            438,
+            1099,
+            456,
+            1121
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 331.333,
+            "y": 840.667,
+            "width": 22.0,
+            "height": 17.333
+          }
+        },
+        {
+          "id": "link1",
+          "rect": {
+            "x": 335.1328,
+            "y": 977.0882,
+            "width": 13.7726,
+            "height": 16.8332
+          },
+          "sourceLTRB": [
+            438,
+            1277,
+            456,
+            1299
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 331.333,
+            "y": 977.333,
+            "width": 22.0,
+            "height": 17.333
+          }
+        },
+        {
+          "id": "link2",
+          "rect": {
+            "x": 335.1328,
+            "y": 1114.0489,
+            "width": 13.7726,
+            "height": 16.8332
+          },
+          "sourceLTRB": [
+            438,
+            1456,
+            456,
+            1478
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 331.333,
+            "y": 1114.0,
+            "width": 22.0,
+            "height": 17.333
+          }
+        },
+        {
+          "id": "node0",
+          "rect": {
+            "x": 56.6206,
+            "y": 720.0,
+            "width": 584.5696,
+            "height": 123.9532
+          },
+          "sourceLTRB": [
+            74,
+            941,
+            838,
+            1103
+          ],
+          "asset": "card_legacy_node",
+          "spriteRect": {
+            "x": 53.333,
+            "y": 718.667,
+            "width": 591.333,
+            "height": 129.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "nodeIcon0",
+          "rect": {
+            "x": 81.8704,
+            "y": 726.8863,
+            "width": 120.1275,
+            "height": 104.0595
+          },
+          "sourceLTRB": [
+            107,
+            950,
+            264,
+            1086
+          ],
+          "asset": "icon_node_hands",
+          "spriteRect": {
+            "x": 80.667,
+            "y": 725.333,
+            "width": 122.667,
+            "height": 106.667
+          }
+        },
+        {
+          "id": "nodeName0",
+          "rect": {
+            "x": 220.3613,
+            "y": 752.136,
+            "width": 245.6111,
+            "height": 46.6738
+          },
+          "sourceLTRB": [
+            288,
+            983,
+            609,
+            1044
+          ],
+          "text": "Nimble Hands",
+          "style": {
+            "fontSizeEstimate": 37,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "nodePrice0",
+          "rect": {
+            "x": 476.6844,
+            "y": 752.9012,
+            "width": 147.6727,
+            "height": 60.4463
+          },
+          "sourceLTRB": [
+            623,
+            984,
+            816,
+            1063
+          ],
+          "asset": "button_vip",
+          "spriteRect": {
+            "x": 475.333,
+            "y": 751.333,
+            "width": 150.667,
+            "height": 63.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "nodeCurrency0",
+          "rect": {
+            "x": 498.8735,
+            "y": 758.2572,
+            "width": 48.9692,
+            "height": 44.3783
+          },
+          "sourceLTRB": [
+            652,
+            991,
+            716,
+            1049
+          ],
+          "asset": "icon_recipe_price",
+          "spriteRect": {
+            "x": 496.667,
+            "y": 756.0,
+            "width": 52.667,
+            "height": 48.667
+          }
+        },
+        {
+          "id": "nodeCost0",
+          "rect": {
+            "x": 554.729,
+            "y": 761.3177,
+            "width": 50.4995,
+            "height": 42.848
+          },
+          "sourceLTRB": [
+            725,
+            995,
+            791,
+            1051
+          ],
+          "text": "5",
+          "style": {
+            "fontSizeEstimate": 37,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "node1",
+          "rect": {
+            "x": 56.6206,
+            "y": 856.1955,
+            "width": 584.5696,
+            "height": 123.9532
+          },
+          "sourceLTRB": [
+            74,
+            1119,
+            838,
+            1281
+          ],
+          "asset": "card_legacy_node",
+          "spriteRect": {
+            "x": 53.333,
+            "y": 854.667,
+            "width": 591.333,
+            "height": 129.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "nodeIcon1",
+          "rect": {
+            "x": 81.8704,
+            "y": 863.0818,
+            "width": 120.1275,
+            "height": 104.0595
+          },
+          "sourceLTRB": [
+            107,
+            1128,
+            264,
+            1264
+          ],
+          "asset": "icon_node_star",
+          "spriteRect": {
+            "x": 80.667,
+            "y": 862.0,
+            "width": 122.667,
+            "height": 106.667
+          }
+        },
+        {
+          "id": "nodeName1",
+          "rect": {
+            "x": 220.3613,
+            "y": 888.3316,
+            "width": 245.6111,
+            "height": 46.6738
+          },
+          "sourceLTRB": [
+            288,
+            1161,
+            609,
+            1222
+          ],
+          "text": "Lucky Star",
+          "style": {
+            "fontSizeEstimate": 37,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "nodePrice1",
+          "rect": {
+            "x": 476.6844,
+            "y": 889.0967,
+            "width": 147.6727,
+            "height": 59.6812
+          },
+          "sourceLTRB": [
+            623,
+            1162,
+            816,
+            1240
+          ],
+          "asset": "button_vip",
+          "spriteRect": {
+            "x": 475.333,
+            "y": 888.0,
+            "width": 150.667,
+            "height": 62.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "nodeCurrency1",
+          "rect": {
+            "x": 498.8735,
+            "y": 893.6876,
+            "width": 48.9692,
+            "height": 45.1435
+          },
+          "sourceLTRB": [
+            652,
+            1168,
+            716,
+            1227
+          ],
+          "asset": "icon_recipe_price",
+          "spriteRect": {
+            "x": 496.667,
+            "y": 892.0,
+            "width": 52.667,
+            "height": 49.333
+          }
+        },
+        {
+          "id": "nodeCost1",
+          "rect": {
+            "x": 554.729,
+            "y": 896.7481,
+            "width": 50.4995,
+            "height": 43.6132
+          },
+          "sourceLTRB": [
+            725,
+            1172,
+            791,
+            1229
+          ],
+          "text": "15",
+          "style": {
+            "fontSizeEstimate": 37,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "node2",
+          "rect": {
+            "x": 56.6206,
+            "y": 993.9214,
+            "width": 584.5696,
+            "height": 123.9532
+          },
+          "sourceLTRB": [
+            74,
+            1299,
+            838,
+            1461
+          ],
+          "asset": "card_legacy_node",
+          "spriteRect": {
+            "x": 53.333,
+            "y": 992.667,
+            "width": 591.333,
+            "height": 129.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "nodeIcon2",
+          "rect": {
+            "x": 81.8704,
+            "y": 1000.8077,
+            "width": 120.1275,
+            "height": 104.0595
+          },
+          "sourceLTRB": [
+            107,
+            1308,
+            264,
+            1444
+          ],
+          "asset": "icon_node_clover",
+          "spriteRect": {
+            "x": 80.667,
+            "y": 999.333,
+            "width": 122.667,
+            "height": 106.667
+          }
+        },
+        {
+          "id": "nodeName2",
+          "rect": {
+            "x": 220.3613,
+            "y": 1026.0574,
+            "width": 245.6111,
+            "height": 46.6738
+          },
+          "sourceLTRB": [
+            288,
+            1341,
+            609,
+            1402
+          ],
+          "text": "Lucky Streak",
+          "style": {
+            "fontSizeEstimate": 37,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "nodePrice2",
+          "rect": {
+            "x": 476.6844,
+            "y": 1026.8225,
+            "width": 147.6727,
+            "height": 60.4463
+          },
+          "sourceLTRB": [
+            623,
+            1342,
+            816,
+            1421
+          ],
+          "asset": "button_vip",
+          "spriteRect": {
+            "x": 475.333,
+            "y": 1025.333,
+            "width": 150.667,
+            "height": 63.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "nodeCurrency2",
+          "rect": {
+            "x": 498.8735,
+            "y": 1032.1785,
+            "width": 48.9692,
+            "height": 45.1435
+          },
+          "sourceLTRB": [
+            652,
+            1349,
+            716,
+            1408
+          ],
+          "asset": "icon_recipe_price",
+          "spriteRect": {
+            "x": 496.667,
+            "y": 1030.0,
+            "width": 52.667,
+            "height": 49.333
+          }
+        },
+        {
+          "id": "nodeCost2",
+          "rect": {
+            "x": 554.729,
+            "y": 1035.2391,
+            "width": 50.4995,
+            "height": 42.848
+          },
+          "sourceLTRB": [
+            725,
+            1353,
+            791,
+            1409
+          ],
+          "text": "40",
+          "style": {
+            "fontSizeEstimate": 37,
+            "fillHex": "#41200F",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "scrollTrack",
+          "rect": {
+            "x": 648.8417,
+            "y": 717.7046,
+            "width": 13.0074,
+            "height": 408.5866
+          },
+          "sourceLTRB": [
+            848,
+            938,
+            865,
+            1472
+          ],
+          "asset": "scroll_legacy_track",
+          "spriteRect": {
+            "x": 647.333,
+            "y": 716.667,
+            "width": 16.0,
+            "height": 411.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "scrollThumb",
+          "rect": {
+            "x": 646.5462,
+            "y": 714.644,
+            "width": 17.5983,
+            "height": 68.0978
+          },
+          "sourceLTRB": [
+            845,
+            934,
+            868,
+            1023
+          ],
+          "asset": "scroll_legacy_thumb",
+          "spriteRect": {
+            "x": 645.333,
+            "y": 713.333,
+            "width": 20.0,
+            "height": 70.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "close",
+          "rect": {
+            "x": 175.983,
+            "y": 1137.0032,
+            "width": 358.8523,
+            "height": 93.3475
+          },
+          "sourceLTRB": [
+            230,
+            1486,
+            699,
+            1608
+          ],
+          "asset": "button_achievements",
+          "spriteRect": {
+            "x": 174.0,
+            "y": 1136.0,
+            "width": 362.0,
+            "height": 96.667
+          }
+        },
+        {
+          "id": "closeLabel",
+          "rect": {
+            "x": 277.7471,
+            "y": 1150.7758,
+            "width": 165.271,
+            "height": 57.3858
+          },
+          "sourceLTRB": [
+            363,
+            1504,
+            579,
+            1579
+          ],
+          "text": "Close",
+          "style": {
+            "fontSizeEstimate": 58,
+            "fillHex": "#FFF8E2",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#154118",
+            "align": "center",
+            "weight": "bold"
+          }
+        }
+      ],
+      "regions": [
+        {
+          "id": "nodeViewport",
+          "rect": {
+            "x": 56,
+            "y": 714,
+            "width": 609,
+            "height": 415
+          }
+        },
+        {
+          "id": "nodeTemplate",
+          "rect": {
+            "x": 57,
+            "y": 720,
+            "width": 584,
+            "height": 124
+          },
+          "rowPitch": 137,
+          "rowGap": 13,
+          "observedRowTops": [
+            720,
+            856,
+            994
+          ]
+        }
+      ]
+    }
+  },
+  "aliases": {
+    "infoCard": "card_legacy_info",
+    "restartCard": "card_legacy_restart",
+    "branch_selected": "button_gem",
+    "branch_unselected": "button_restore",
+    "priceBadge": "button_vip",
+    "close": "button_achievements",
+    "pageFrame": "panel_achievements",
+    "titlePlate": "plate_achievements",
+    "progressTrack": "bar_task_track",
+    "progressFill": "bar_task_fill"
+  },
+  "textures": {
+    "shop_mixer": {
+      "path": "assets/bundles/stage-shop/shop_mixer.png",
+      "texturePixels": [
+        106,
+        84
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "I2 → 已入库 icons/mixer，按店内位置重采样",
+      "bytes": 5203,
+      "visibleLTRB": [
+        2,
+        2,
+        104,
+        82
+      ],
+      "new": true
+    },
+    "shop_stoneOven": {
+      "path": "assets/bundles/stage-shop/shop_stoneOven.png",
+      "texturePixels": [
+        128,
+        102
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "I2 → 已入库 icons/stoneOven，按店内位置重采样",
+      "bytes": 7902,
+      "visibleLTRB": [
+        2,
+        2,
+        126,
+        100
+      ],
+      "new": true
+    },
+    "shop_tunnel": {
+      "path": "assets/bundles/stage-shop/shop_tunnel.png",
+      "texturePixels": [
+        128,
+        102
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "I2 → 已入库 icons/tunnel，按店内位置重采样",
+      "bytes": 6369,
+      "visibleLTRB": [
+        2,
+        2,
+        126,
+        100
+      ],
+      "new": true
+    },
+    "shop_line": {
+      "path": "assets/bundles/stage-shop/shop_line.png",
+      "texturePixels": [
+        128,
+        102
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "I2 → 已入库 icons/line，按店内位置重采样",
+      "bytes": 6351,
+      "visibleLTRB": [
+        2,
+        2,
+        126,
+        100
+      ],
+      "new": true
+    },
+    "shop_counter": {
+      "path": "assets/bundles/stage-shop/shop_counter.png",
+      "texturePixels": [
+        318,
+        58
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "S1 柜台正面与无人遮挡的台沿窄条",
+      "bytes": 7175,
+      "visibleLTRB": [
+        2,
+        2,
+        316,
+        56
+      ],
+      "new": true
+    },
+    "icon_recipe_points": {
+      "path": "assets/bundles/popups/icon_recipe_points.png",
+      "texturePixels": [
+        184,
+        197
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "H4 正本卷轴轮廓",
+      "bytes": 13292,
+      "visibleLTRB": [
+        3,
+        3,
+        181,
+        194
+      ],
+      "new": true
+    },
+    "icon_node_hands": {
+      "path": "assets/bundles/popups/icon_node_hands.png",
+      "texturePixels": [
+        184,
+        160
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "H4 正本节点图标去边",
+      "bytes": 14996,
+      "visibleLTRB": [
+        2,
+        2,
+        182,
+        158
+      ],
+      "new": true
+    },
+    "icon_node_star": {
+      "path": "assets/bundles/popups/icon_node_star.png",
+      "texturePixels": [
+        184,
+        162
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "H4 正本节点图标去边",
+      "bytes": 15240,
+      "visibleLTRB": [
+        2,
+        2,
+        182,
+        160
+      ],
+      "new": true
+    },
+    "icon_node_clover": {
+      "path": "assets/bundles/popups/icon_node_clover.png",
+      "texturePixels": [
+        184,
+        162
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "H4 正本节点图标去边",
+      "bytes": 15648,
+      "visibleLTRB": [
+        2,
+        2,
+        182,
+        160
+      ],
+      "new": true
+    },
+    "icon_recipe_price": {
+      "path": "assets/bundles/popups/icon_recipe_price.png",
+      "texturePixels": [
+        75,
+        70
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "H4 正本价格卷轴",
+      "bytes": 3427,
+      "visibleLTRB": [
+        3,
+        3,
+        72,
+        67
+      ],
+      "new": true
+    },
+    "scroll_legacy_track": {
+      "path": "assets/bundles/popups/scroll_legacy_track.png",
+      "texturePixels": [
+        22,
+        34
+      ],
+      "borderLTRB": [
+        7,
+        12,
+        7,
+        12
+      ],
+      "origin": "H4 槽下端与直边，对称端帽",
+      "bytes": 1492,
+      "visibleLTRB": [
+        2,
+        2,
+        20,
+        32
+      ],
+      "new": true
+    },
+    "scroll_legacy_thumb": {
+      "path": "assets/bundles/popups/scroll_legacy_thumb.png",
+      "texturePixels": [
+        29,
+        106
+      ],
+      "borderLTRB": [
+        10,
+        16,
+        10,
+        16
+      ],
+      "origin": "H4 滑块轮廓",
+      "bytes": 2750,
+      "visibleLTRB": [
+        2,
+        2,
+        27,
+        104
+      ],
+      "new": true
+    },
+    "customer_rider_stand": {
+      "path": "assets/resources/stage-stall/customer_rider_stand.png",
+      "texturePixels": [
+        102,
+        163
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · C1 双帧稿",
+      "bytes": 7113,
+      "visibleLTRB": [
+        11,
+        4,
+        90,
+        159
+      ],
+      "new": false
+    },
+    "customer_rider_walk": {
+      "path": "assets/resources/stage-stall/customer_rider_walk.png",
+      "texturePixels": [
+        102,
+        163
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · C1 双帧稿",
+      "bytes": 7730,
+      "visibleLTRB": [
+        4,
+        4,
+        98,
+        159
+      ],
+      "new": false
+    },
+    "pizza_box": {
+      "path": "assets/resources/stage-stall/pizza_box.png",
+      "texturePixels": [
+        826,
+        317
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · S1 空盒，按现有大披萨纸托深度缩放",
+      "bytes": 159345,
+      "visibleLTRB": [
+        2,
+        2,
+        824,
+        315
+      ],
+      "new": true
+    },
+    "card_legacy_info": {
+      "path": "assets/bundles/popups/card_legacy_info.png",
+      "texturePixels": [
+        248,
+        232
+      ],
+      "borderLTRB": [
+        109,
+        103,
+        109,
+        103
+      ],
+      "origin": "image_gen · H4 空卡底，中段九宫压缩",
+      "bytes": 23837,
+      "visibleLTRB": [
+        3,
+        3,
+        245,
+        229
+      ],
+      "new": true
+    },
+    "card_legacy_restart": {
+      "path": "assets/bundles/popups/card_legacy_restart.png",
+      "texturePixels": [
+        250,
+        254
+      ],
+      "borderLTRB": [
+        110,
+        114,
+        110,
+        114
+      ],
+      "origin": "image_gen · H4 空卡底，中段九宫压缩",
+      "bytes": 24917,
+      "visibleLTRB": [
+        2,
+        3,
+        248,
+        252
+      ],
+      "new": true
+    },
+    "card_legacy_node": {
+      "path": "assets/bundles/popups/card_legacy_node.png",
+      "texturePixels": [
+        212,
+        182
+      ],
+      "borderLTRB": [
+        91,
+        78,
+        91,
+        78
+      ],
+      "origin": "image_gen · H4 空卡底，中段九宫压缩",
+      "bytes": 18827,
+      "visibleLTRB": [
+        2,
+        2,
+        209,
+        179
+      ],
+      "new": true
+    },
+    "button_start": {
+      "path": "assets/bundles/popups/button_start.png",
+      "texturePixels": [
+        222,
+        147
+      ],
+      "borderLTRB": [
+        96,
+        71,
+        96,
+        71
+      ],
+      "origin": "image_gen · H4 橙金开始按钮",
+      "bytes": 13930,
+      "visibleLTRB": [
+        2,
+        2,
+        220,
+        145
+      ],
+      "new": true
+    },
+    "button_help": {
+      "path": "assets/bundles/popups/button_help.png",
+      "texturePixels": [
+        85,
+        82
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · H4 无字帮助按钮；问号为 Label",
+      "bytes": 4989,
+      "visibleLTRB": [
+        2,
+        2,
+        83,
+        80
+      ],
+      "new": true
+    },
+    "list_handle": {
+      "path": "assets/resources/ui/list_handle.png",
+      "texturePixels": [
+        178,
+        65
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · E1 无字把手",
+      "bytes": 6520,
+      "visibleLTRB": [
+        2,
+        2,
+        176,
+        63
+      ],
+      "new": true
+    },
+    "list_chevron": {
+      "path": "assets/resources/ui/list_chevron.png",
+      "texturePixels": [
+        49,
+        30
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · E1 朝下箭头",
+      "bytes": 1924,
+      "visibleLTRB": [
+        2,
+        2,
+        47,
+        28
+      ],
+      "new": true
+    },
+    "list_frame": {
+      "path": "assets/resources/ui/list_frame.png",
+      "texturePixels": [
+        302,
+        258
+      ],
+      "borderLTRB": [
+        127,
+        108,
+        127,
+        108
+      ],
+      "origin": "image_gen · E1 空外框，中段九宫压缩",
+      "bytes": 35173,
+      "visibleLTRB": [
+        2,
+        2,
+        300,
+        256
+      ],
+      "new": true
+    },
+    "bg_street": {
+      "path": "assets/resources/stage-stall/bg_street.jpg",
+      "texturePixels": [
+        1080,
+        2340
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · W2",
+      "bytes": 275237,
+      "visibleLTRB": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "new": false
+    },
+    "bg_shop": {
+      "path": "assets/bundles/stage-shop/bg_shop.jpg",
+      "texturePixels": [
+        1080,
+        2340
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · S1",
+      "bytes": 275602,
+      "visibleLTRB": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "new": false
+    },
+    "bg_flagship": {
+      "path": "assets/bundles/stage-factory/bg_flagship.jpg",
+      "texturePixels": [
+        1080,
+        2340
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · S2",
+      "bytes": 295015,
+      "visibleLTRB": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "new": true
+    },
+    "bg_factory": {
+      "path": "assets/bundles/stage-factory/bg_factory.jpg",
+      "texturePixels": [
+        1080,
+        2340
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · S3",
+      "bytes": 298325,
+      "visibleLTRB": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "new": true
+    },
+    "bg_solar": {
+      "path": "assets/bundles/stage-global/bg_solar.jpg",
+      "texturePixels": [
+        1080,
+        2340
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · S4",
+      "bytes": 297927,
+      "visibleLTRB": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "new": true
+    },
+    "bg_space": {
+      "path": "assets/bundles/stage-global/bg_space.jpg",
+      "texturePixels": [
+        1080,
+        2340
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": "image_gen · S5",
+      "bytes": 299298,
+      "visibleLTRB": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "new": true
+    },
+    "panel_achievements": {
+      "path": "assets/bundles/popups/panel_achievements.png",
+      "texturePixels": [
+        207,
+        456
+      ],
+      "borderLTRB": [
+        90,
+        195,
+        90,
+        245
+      ],
+      "bytes": 22626,
+      "new": false
+    },
+    "plate_achievements": {
+      "path": "assets/bundles/popups/plate_achievements.png",
+      "texturePixels": [
+        495,
+        112
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 17194,
+      "new": false
+    },
+    "rule_popup_vertical": {
+      "path": "assets/bundles/popups/rule_popup_vertical.png",
+      "texturePixels": [
+        11,
+        145
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 1377,
+      "new": false
+    },
+    "rule_news": {
+      "path": "assets/bundles/popups/rule_news.png",
+      "texturePixels": [
+        751,
+        9
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 1469,
+      "new": false
+    },
+    "bar_task_track": {
+      "path": "assets/bundles/popups/bar_task_track.png",
+      "texturePixels": [
+        49,
+        45
+      ],
+      "borderLTRB": [
+        23,
+        2,
+        23,
+        2
+      ],
+      "bytes": 2455,
+      "new": false
+    },
+    "bar_task_fill": {
+      "path": "assets/bundles/popups/bar_task_fill.png",
+      "texturePixels": [
+        49,
+        44
+      ],
+      "borderLTRB": [
+        23,
+        2,
+        23,
+        2
+      ],
+      "bytes": 2280,
+      "new": false
+    },
+    "button_gem": {
+      "path": "assets/bundles/popups/button_gem.png",
+      "texturePixels": [
+        83,
+        74
+      ],
+      "borderLTRB": [
+        40,
+        2,
+        40,
+        2
+      ],
+      "bytes": 3879,
+      "new": false
+    },
+    "button_restore": {
+      "path": "assets/bundles/popups/button_restore.png",
+      "texturePixels": [
+        95,
+        80
+      ],
+      "borderLTRB": [
+        46,
+        2,
+        46,
+        2
+      ],
+      "bytes": 4599,
+      "new": false
+    },
+    "button_vip": {
+      "path": "assets/bundles/popups/button_vip.png",
+      "texturePixels": [
+        102,
+        84
+      ],
+      "borderLTRB": [
+        49,
+        2,
+        49,
+        2
+      ],
+      "bytes": 4692,
+      "new": false
+    },
+    "button_achievements": {
+      "path": "assets/bundles/popups/button_achievements.png",
+      "texturePixels": [
+        409,
+        122
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 11251,
+      "new": false
+    }
+  },
+  "referenceHashes": {
+    "C1": {
+      "path": "art/approved/v3/C1.png",
+      "sha256": "f98cc9de91c580fd8655e61e7eeb97cc4172ee88cde80d45a981c6ef27e6ed5a",
+      "pixels": [
+        941,
+        1672
+      ]
+    },
+    "E1": {
+      "path": "art/approved/v3/E1.png",
+      "sha256": "1f7f12cfd81e8df321c8361fb641eb59541ceeb1e31a3fdf01ab03d85eae5845",
+      "pixels": [
+        941,
+        1672
+      ]
+    },
+    "H4": {
+      "path": "art/approved/v3/H4.png",
+      "sha256": "3282ebc1e6f625e4a066da186fa3f940653a5b69d9e246cdab0d9f0a055769d6",
+      "pixels": [
+        941,
+        1672
+      ]
+    },
+    "I2": {
+      "path": "art/approved/v3/I2.png",
+      "sha256": "14d37ff0517d6bb1f62cc734cb53cc80827c5a8d84c34484c0968e334c1ae3e7",
+      "pixels": [
+        941,
+        1672
+      ]
+    },
+    "S1": {
+      "path": "art/approved/v3/S1.png",
+      "sha256": "fdbb47127ba25ca20211aa1087a64395c8c3f411234be029676c61fa82285810",
+      "pixels": [
+        941,
+        1672
+      ]
+    },
+    "S2": {
+      "path": "art/approved/v3/S2.png",
+      "sha256": "a1c6861389bf7e7131923e5a6321a45d55432ca2c882eb19cec6afa73ecd12fe",
+      "pixels": [
+        941,
+        1672
+      ]
+    },
+    "S3": {
+      "path": "art/approved/v3/S3.png",
+      "sha256": "02c89350a5899514c244cb87b452bdbcc9c80845b9cfa0342dd76fb27407a176",
+      "pixels": [
+        941,
+        1672
+      ]
+    },
+    "S4": {
+      "path": "art/approved/v3/S4.png",
+      "sha256": "9aa474dd0b78fb8e38ec9bf7a69f23a1a6b0576024f11dd5627b155ab2de6e99",
+      "pixels": [
+        941,
+        1672
+      ]
+    },
+    "S5": {
+      "path": "art/approved/v3/S5.png",
+      "sha256": "4da27a5688001c46f9bb0da9ddbf56899667cf1212654684630402000f0c3bb7",
+      "pixels": [
+        941,
+        1672
+      ]
+    },
+    "W2": {
+      "path": "art/approved/pizza/W2.png",
+      "sha256": "526ec9f3283a750ea572b97c543e0d744c87002cfd440349d10fcf71a127d837",
+      "pixels": [
+        941,
+        1672
+      ]
+    },
+    "street": {
+      "path": "assets/resources/stage-stall/bg_street.jpg",
+      "sha256": "266eecd70875c40dfcf25f2241579fa80bc85bd705745af3ea7b7c2bf149ed32",
+      "pixels": [
+        1080,
+        2340
+      ],
+      "scope": "起点 7d79d45 中的背景原文件，覆盖前哈希。"
+    }
+  }
+}
