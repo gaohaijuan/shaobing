@@ -441,7 +441,10 @@ export class MainScreen {
 
     private selectTab(i: number): void {
         if (i === HERITAGE_TAB) {
-            if (!this.heritage.isOpen) this.heritage.open();
+            // The page's art comes with the popups bundle.
+            void this.popupsLoad.then(() => {
+                if (!this.heritage.isOpen) this.heritage.open();
+            });
             return;
         }
         if (i >= PANEL_TABS.length) {

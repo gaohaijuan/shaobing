@@ -53,10 +53,12 @@ export class HeritagePanel {
     private branch = 0;
     private perks = new Map<string, PerkView>();
     private route: RouteId | null = null;
+    private built = false;
 
+    // Built on first open: the page's art is in the popups bundle, which is
+    // still loading when the main screen starts.
     constructor(parent: Node, private readonly game: Game, private readonly m: ScreenMetrics, private readonly host: HeritageHost) {
         this.root = makeNode('Heritage', parent, { x: 0, y: 0, w: 720, h: m.visibleHeight });
-        this.build();
         this.root.active = false;
     }
 
@@ -65,6 +67,10 @@ export class HeritagePanel {
     }
 
     open(): void {
+        if (!this.built) {
+            this.build();
+            this.built = true;
+        }
         this.root.active = true;
         this.rebuildTree();
         this.refresh();
@@ -76,7 +82,7 @@ export class HeritagePanel {
     }
 
     update(): void {
-        if (this.root.active) this.refresh();
+        if (this.root.active && this.built) this.refresh();
     }
 
     // ---- Build ----
