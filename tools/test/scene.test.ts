@@ -35,19 +35,25 @@ describe('street scene', () => {
             const m = { visibleHeight: s.visibleHeight, safeTop: s.top, safeBottom: s.bottom };
             const goal = resolveRect(MAIN_LAYOUT.goalCard, m);
             const shaobing = resolveRect(MAIN_LAYOUT.shaobing, m);
-            SCENE_LAYOUT.queue.forEach((q, i) => {
+            SCENE_LAYOUT.queue.forEach(q => {
                 const feet = resolveRect({ x: q.x, y: q.y, w: 0, h: 0, anchor: 'bottom' }, m);
-                const scale = i >= SCENE_LAYOUT.farFrom ? SCENE_LAYOUT.farScale : 1;
-                expect(feet.y - (SCENE_LAYOUT.personMaxH * scale + QUEUE.stepHeight)).toBeGreaterThanOrEqual(goal.y + goal.h);
+                expect(feet.y - (SCENE_LAYOUT.personMaxH + QUEUE.stepHeight)).toBeGreaterThanOrEqual(goal.y + goal.h);
                 expect(feet.y).toBeLessThan(shaobing.y + shaobing.h / 2);
             });
         }
     });
 
-    it('moves everyone only a short step forward when the queue advances', () => {
-        const Q = SCENE_LAYOUT.queue;
+    it('moves everyone only a short step towards the counter when the queue advances', () => {
+        const L = SCENE_LAYOUT;
+        const Q = L.queue;
+        // One file: newcomers come from the right and every step, paying
+        // included, goes left.
+        for (const q of Q) expect(q.y).toBe(Q[0].y);
+        expect(L.counter.x).toBeLessThan(Q[0].x);
+        expect(L.enter.x).toBeGreaterThan(Q[Q.length - 1].x);
         for (let i = 1; i < Q.length; i++) {
-            const step = Math.hypot(Q[i].x - Q[i - 1].x, Q[i].y - Q[i - 1].y);
+            const step = Q[i].x - Q[i - 1].x;
+            expect(step, `slot ${i} to ${i - 1}`).toBeGreaterThan(0);
             expect(step, `slot ${i} to ${i - 1}`).toBeLessThanOrEqual(100);
         }
     });

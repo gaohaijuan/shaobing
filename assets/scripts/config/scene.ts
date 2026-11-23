@@ -47,18 +47,16 @@ export const SCENE_LAYOUT = {
     // In front of the whole queue, and in front of the equipment at the stall.
     rope: B(459.8076, 540.6271, 247.9937, 60.3398),
     ropeLeft: B(16.823, 545.2664, 239.5102, 59.4778),
-    // Where a customer's feet are, front of the queue first: a row behind the
-    // rope from the counter outwards, then a snake back along a second row
-    // behind it, starting at the end of the first (producer feedback
-    // 2026-11-23: people must only ever step forward). Low enough that heads
-    // stay under the goal block on a 16:9 phone (tools/test/scene).
+    // Where a customer's feet are, front of the queue first: one file behind
+    // the rope from the counter outwards, the last one at the rope's end
+    // post. Everyone only ever steps towards the counter (producer feedback
+    // 2026-11-23: a second row read as a second queue walking backwards).
+    // Low enough that heads stay under the goal block on a 16:9 phone
+    // (tools/test/scene).
     queue: [
-        { x: 494.67, y: 581.51 }, { x: 581.89, y: 581.51 }, { x: 630.48, y: 581.51 }, { x: 674.86, y: 581.51 },
-        { x: 651.9, y: 572.33 }, { x: 606.76, y: 573.09 }, { x: 559.04, y: 573.86 }, { x: 517.24, y: 564.68 },
+        { x: 494.67, y: 581.51 }, { x: 535.87, y: 581.51 }, { x: 577.07, y: 581.51 },
+        { x: 618.27, y: 581.51 }, { x: 659.47, y: 581.51 }, { x: 700.67, y: 581.51 },
     ],
-    // Queue slots from this one on are the deeper row, drawn smaller.
-    farFrom: 4,
-    farScale: 0.95,
     // Customers walk in from beyond the right edge.
     enter: { x: 759.79, y: 581.51 },
     // The counter where the front customer pays.
