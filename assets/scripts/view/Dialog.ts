@@ -67,6 +67,8 @@ export interface PageSpec {
     taps: Record<string, () => boolean | void>;
     // Animation once built, given the nodes by element id.
     decorate?: (nodes: Map<string, Node>) => void;
+    // Shortens an element from the right to this share of its width (bars).
+    widths?: Record<string, number>;
 }
 
 type Spec = DialogSpec | PageSpec;
@@ -165,7 +167,9 @@ export class Dialogs {
         const hidden = new Set(spec.hide ?? []);
         const shown = spec.elements.filter(e => !hidden.has(e.id)).map(e => {
             const d = spec.shift?.[e.id];
-            return d ? { ...e, rect: { ...e.rect, x: e.rect.x + d.x, y: e.rect.y + d.y } } : e;
+            const share = spec.widths?.[e.id];
+            const r = share === undefined ? e.rect : { ...e.rect, w: e.rect.w * Math.max(0, Math.min(1, share)) };
+            return { ...e, rect: d ? { ...r, x: r.x + d.x, y: r.y + d.y } : r };
         });
         const top = Math.min(...shown.map(e => e.rect.y));
         const bottom = Math.max(...shown.map(e => e.rect.y + e.rect.h));

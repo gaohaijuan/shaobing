@@ -115,7 +115,7 @@ describe('daily login and tasks', () => {
         expect(first.coins).toBeCloseTo(g.rates(T0).baseCps * LOGIN_REWARDS[0].cpsSec!);
         expect(g.claimLogin(T0 + 1000)).toBeNull();
         expect(g.loginAvailable(T0 + DAY)).toBe(true);
-        expect(g.claimLogin(T0 + DAY)!.gems).toBe(LOGIN_REWARDS[1].gems);
+        expect(g.claimLogin(T0 + DAY)!.gems).toBe(LOGIN_REWARDS[1].gems ?? 0);
         // Missing days does not reset the calendar.
         expect(g.loginReward().index).toBe(2);
     });

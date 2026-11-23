@@ -1,5 +1,6 @@
 import { game, Game as CCGame, sys, view } from 'cc';
 import { ADS } from '../config/ads';
+import { IAP } from '../config/shop';
 import { Vibration, VIBRATION_MS } from '../config/audio';
 import { MOCKUP } from '../config/mainLayout';
 import { computeSafeInsets, previewInsets, SafeInsets } from '../core/safeArea';
@@ -44,6 +45,13 @@ export const Platform = {
                 resolve(false);
             }
         });
+    },
+
+    // Resolves true once the store confirms the purchase. Only the browser
+    // simulation exists so far; native billing comes with the store release.
+    purchase(productId: string): Promise<boolean> {
+        if (isWeChat() || !IAP.simulateInBrowser || !productId) return Promise.resolve(false);
+        return new Promise(resolve => setTimeout(() => resolve(true), IAP.simulatedMs));
     },
 
     now(): number {

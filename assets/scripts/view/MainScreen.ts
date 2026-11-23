@@ -11,10 +11,11 @@ import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
 import { BACKGROUND, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
 import {
-    ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DRONE_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
+    ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
 } from '../config/news';
-import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES } from '../config/popupPages';
+import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, V3_HUD, V3_PAGES } from '../config/popupPages';
+import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SCENE_LAYOUT, SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON } from '../config/slices';
 import { achievementList } from '../core/achievements';
@@ -129,6 +130,10 @@ export class MainScreen {
     private goldenBody!: Node;
     private goldenBox!: Node;
     private boostLabel!: Label;
+    private boostNode!: Node;
+    private settingsNode!: Node;
+    // B1's side buttons and gem pill, once the popups bundle is in.
+    private hudV3: Map<string, Node> | null = null;
     private sparks: Node[] = [];
     private floatLayer!: Node;
     private floats: Node[] = [];
@@ -178,6 +183,7 @@ export class MainScreen {
         this.popupsLoad = loadBundleFrames(POPUP_BUNDLE, POPUP_FRAMES).then(missing => {
             if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
             this.popupsReady = missing.length === 0;
+            if (this.popupsReady) this.buildV3Hud();
             return this.popupsReady;
         });
 
@@ -213,11 +219,13 @@ export class MainScreen {
         // The title badge opens the collection, which leads on to the achievements.
         onTap(badge, () => this.openCollection());
         const boost = makeNode('BoostButton', this.root, this.at(L.boostButton));
+        this.boostNode = boost;
         addSprite(boost, 'ui/badge_breakthrough');
         addLabel(makeNode('Text', boost, { x: 0, y: 0, w: L.boostButton.w, h: L.boostButton.h }), BOOST_TEXT.badge, TEXT_STYLE.badge);
         onTap(boost, () => this.showBoost());
         this.boostLabel = addLabel(makeNode('BoostLeft', this.root, this.at(L.boostLabel)), '', TEXT_STYLE.blaze);
         const settings = makeNode('SettingsButton', this.root, this.at(L.settingsButton));
+        this.settingsNode = settings;
         addSprite(settings, 'craft/button_settings');
         onTap(settings, () => {
             this.fx.on('button');
@@ -533,7 +541,7 @@ export class MainScreen {
         });
     }
 
-    // An ad box's offer, on the P1 card until the A1 art is sliced.
+    // An ad box's offer (approved A1).
     private showAdBox(reward: AdReward): void {
         const T = DRONE_TEXT;
         const claim = (watched: boolean) => {
@@ -554,23 +562,19 @@ export class MainScreen {
             this.dialogs.show({ title: T.title, body: `${T.reward[reward]}\n${T.consolation}`, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
             return;
         }
-        const button = POPUP_PAGES.welcome.find(e => e.id === 'button_welcome_collect')!.rect;
-        const centre = { x: 360 - (button.x + button.w / 2), y: 0 };
+        // Approved A1.
         this.dialogs.show({
-            elements: POPUP_PAGES.welcome,
-            texts: { title: T.title, offlineDuration: T.reward[reward], offlineSales: T.consolation, collect: T.decline, adCopy: T.watch },
-            hide: ad ? [] : ['button_welcome_ad', 'icon_ad', 'adCopy'],
-            shift: ad ? {} : { button_welcome_collect: centre, collect: centre },
-            taps: { button_welcome_collect: () => claim(false), button_welcome_ad: watch },
+            elements: V3_PAGES.giftbox,
+            texts: { title: T.title, reward: T.reward[reward], watchLabel: T.watch, declineLabel: T.decline, fallbackIncome: T.consolation },
+            hide: ad ? [] : ['watch', 'watchTV', 'watchLabel'],
+            taps: { decline: () => claim(false), watch },
         });
     }
 
-    // Business boost: each ad adds time, up to the cap (placeholder dialog
-    // until the B1 art is sliced).
+    // Business boost (approved B1): each ad adds time, up to the cap.
     private showBoost(): void {
         const T = BOOST_TEXT;
-        const now = Platform.now();
-        const body = T.body(formatHms(this.game.boostLeftSec(now)), formatHms(BOOST.maxSec));
+        const left = this.game.boostLeftSec(Platform.now());
         const add = () => {
             if (this.game.boostLeftSec(Platform.now()) + BOOST.perAdSec > BOOST.maxSec) {
                 this.toast(T.full, 'now');
@@ -580,9 +584,183 @@ export class MainScreen {
                 if (ok && this.game.addBoost(Platform.now())) this.toast(T.added(formatHms(this.game.boostLeftSec(Platform.now()))), 'now');
             });
         };
-        const buttons = [{ text: T.close }];
-        if (Platform.rewardedAdAvailable()) buttons.push({ text: T.watch, primary: true, onTap: add } as never);
-        this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
+        if (!this.popupsReady) {
+            const buttons = [{ text: T.close }];
+            if (Platform.rewardedAdAvailable()) buttons.push({ text: T.watch, primary: true, onTap: add } as never);
+            this.dialogs.show({ title: T.title, body: T.body(formatHms(left), formatHms(BOOST.maxSec)), bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
+            return;
+        }
+        const ad = Platform.rewardedAdAvailable();
+        this.dialogs.show({
+            elements: V3_PAGES.boost,
+            texts: { boostTitle: T.title, boostEffect: T.effect, time: `${formatHms(left)} / ${formatHms(BOOST.maxSec)}`, boostWatchLabel: T.watch },
+            hide: [...(left > 0 ? [] : ['bar_boost_fill']), ...(ad ? [] : ['boostWatch', 'boostTV', 'boostWatchLabel'])],
+            widths: { bar_boost_fill: left / BOOST.maxSec },
+            taps: { button_close: () => undefined, boostWatch: add },
+        });
+    }
+
+    // ---- Side buttons, gems, shop and daily (approved B1, G1, T1) ----
+
+    // Replaces the placeholder settings and boost buttons with B1's column.
+    private buildV3Hud(): void {
+        const bar = makeNode('SideBar', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        bar.setSiblingIndex(this.settingsNode.getSiblingIndex());
+        const nodes = new Map<string, Node>();
+        for (const e of V3_HUD) {
+            const n = makeNode(e.id, bar, this.at({ ...e.rect, anchor: 'top' }));
+            nodes.set(e.id, n);
+            if (e.kind === 'text') {
+                addLabel(n, '', e.style, e.align);
+                continue;
+            }
+            const sprite = addSprite(n, e.sprite);
+            if (e.sliced) sprite.type = Sprite.Type.SLICED;
+        }
+        const open: Record<string, () => void> = {
+            settings: () => this.openSettings(), shop: () => this.showShop(), daily: () => this.showDaily(), boost: () => this.showBoost(),
+        };
+        for (const [key, f] of Object.entries(open)) {
+            for (const id of [`sideButton_${key}`, `sideIcon_${key}`]) {
+                const n = nodes.get(id);
+                if (n) onTap(n, () => {
+                    this.fx.on('button');
+                    f();
+                });
+            }
+        }
+        nodes.get('badgeText')?.getComponent(Label)!.string !== undefined && (nodes.get('badgeText')!.getComponent(Label)!.string = BOOST_TEXT.badge);
+        this.settingsNode.active = false;
+        this.boostNode.active = false;
+        this.boostLabel.node.active = false;
+        this.hudV3 = nodes;
+        if (this.game.loginAvailable(Platform.now())) this.toast(DAILY_TEXT.got(DAILY_TEXT.title));
+    }
+
+    private gemsOk(gems: number): boolean {
+        if (this.game.state.perm.gems >= gems) return true;
+        this.toast(SHOP_TEXT.noGems, 'now');
+        return false;
+    }
+
+    // Shop (approved G1). Every action re-opens the page with the new state.
+    private showShop(): void {
+        if (!this.popupsReady) return;
+        const T = SHOP_TEXT;
+        const g = this.game;
+        const perm = g.state.perm;
+        const again = () => this.showShop();
+        const texts: Record<string, string> = {
+            title: T.title, balance: formatNumber(perm.gems),
+            consumable3Name: T.refill, consumable3Price: String(GEM_SHOP.blazeRefillGems),
+            vipTitle: T.vip, vipPrice: perm.vip ? T.owned : PRODUCTS.displayPrice[PRODUCTS.vip.id],
+            starterTitle: T.starter, starterPrice: perm.starter ? T.owned : PRODUCTS.displayPrice[PRODUCTS.starter.id],
+            restoreLabel: T.restore,
+        };
+        const tint: Record<string, string> = {};
+        const taps: Record<string, () => boolean | void> = {};
+        GEM_SHOP.warps.forEach((w, i) => {
+            texts[`consumable${i + 1}Name`] = T.warp(w.seconds / 3600);
+            texts[`consumable${i + 1}Price`] = formatNumber(w.gems);
+            taps[`consumable${i + 1}Buy`] = () => {
+                const now = Platform.now();
+                if (g.warpsLeft(now) <= 0) this.toast(T.noWarps, 'now');
+                else if (this.gemsOk(w.gems)) this.toast(T.warped(formatNumber(g.buyWarp(now, w.id))), 'now');
+                again();
+            };
+        });
+        taps.consumable3Buy = () => {
+            if (this.gemsOk(GEM_SHOP.blazeRefillGems) && !g.refillBlaze(Platform.now())) this.toast(T.notNow, 'now');
+            again();
+        };
+        const roman = ['I', 'II', 'III'];
+        GEM_SHOP.licences.forEach((l, i) => {
+            const id = `license${i + 1}`;
+            texts[`${id}Name`] = T.licence(roman[i]);
+            texts[`${id}Bonus`] = T.licenceBonus(Math.round((l.mult - 1) * 100));
+            const owned = i < perm.licences;
+            texts[`${id}Price`] = owned ? T.owned : formatNumber(l.gems);
+            if (owned || i > perm.licences) tint[`${id}Buy`] = LOCKED_TINT;
+            if (i === perm.licences) taps[`${id}Buy`] = () => {
+                if (this.gemsOk(l.gems) && g.buyLicence()) this.toast(T.bought, 'now');
+                again();
+            };
+        });
+        const buy = (productId: string) => () => {
+            Platform.purchase(productId).then(ok => {
+                this.toast(ok && g.applyPurchase(productId) ? T.bought : T.failed, 'now');
+                this.save();
+            });
+        };
+        if (!perm.vip) taps.vipBuy = buy(PRODUCTS.vip.id);
+        else tint.vipBuy = LOCKED_TINT;
+        if (!perm.starter) taps.starterBuy = buy(PRODUCTS.starter.id);
+        else tint.starterBuy = LOCKED_TINT;
+        PRODUCTS.gemPacks.forEach((p, i) => {
+            texts[`gemPack${i + 1}Quantity`] = formatNumber(p.gems);
+            texts[`gemPack${i + 1}Price`] = PRODUCTS.displayPrice[p.id];
+            taps[`gemPack${i + 1}Buy`] = buy(p.id);
+        });
+        taps.button_restore = () => this.toast(T.restored, 'now');
+        // Tapping the frame outside the items closes the page.
+        taps.panel_shop = () => undefined;
+        this.dialogs.show({ elements: V3_PAGES.shop, texts, tint, taps });
+    }
+
+    // Daily login and tasks (approved T1).
+    private showDaily(): void {
+        if (!this.popupsReady) return;
+        const T = DAILY_TEXT;
+        const g = this.game;
+        const now = Platform.now();
+        const d = g.state.daily;
+        const canLogin = g.loginAvailable(now);
+        const again = () => this.showDaily();
+        const texts: Record<string, string> = { title: T.title, claimLabel: T.claim };
+        const hide: string[] = [];
+        const widths: Record<string, number> = {};
+        const taps: Record<string, () => boolean | void> = {};
+        for (let i = 1; i <= 7; i++) {
+            texts[`day${i}Title`] = T.day(i);
+            const slot = i - 1;
+            if (!(canLogin && slot === d.loginIndex)) hide.push(`day${i}Today`);
+            else taps[`day${i}Today`] = () => {
+                const got = g.claimLogin(Platform.now());
+                if (got) this.toast(T.got(T.login(got.gems, got.coins > 0 ? formatNumber(got.coins) : '')), 'now');
+                again();
+            };
+            if (slot >= d.loginIndex) hide.push(`day${i}Check`);
+        }
+        g.dailyTasks(now).forEach((task, k) => {
+            const i = k + 1;
+            const target = task.kind === 'earned' ? formatNumber(task.target) : formatNumber(task.target);
+            texts[`task${i}Title`] = T.task[task.kind](target);
+            texts[`task${i}Progress`] = `${formatNumber(Math.min(task.progress, task.target))}/${target}`;
+            texts[`task${i}Reward`] = `+${task.gems}`;
+            texts[`claim${i}Label`] = T.claim;
+            const share = Math.min(1, task.progress / task.target);
+            if (share <= 0) hide.push(`task${i}Fill`);
+            widths[`task${i}Fill`] = share;
+            const ready = share >= 1 && !task.claimed;
+            if (!ready) hide.push(`claim${i}`, `claim${i}Label`);
+            else taps[`claim${i}`] = () => {
+                const gems = g.claimTask(Platform.now(), task.kind);
+                if (gems > 0) this.toast(T.got(T.gems(gems)), 'now');
+                again();
+            };
+            if (!task.claimed) hide.push(`done${i}`);
+        });
+        texts.weeklyProgress = T.weekly(Math.min(d.weekDays, WEEKLY.days), WEEKLY.days);
+        const week = Math.min(1, d.weekDays / WEEKLY.days);
+        if (week <= 0) hide.push('weeklyFill');
+        widths.weeklyFill = week;
+        taps.chest_weekly = () => {
+            const gems = g.claimWeekly();
+            if (gems > 0) this.toast(T.got(T.gems(gems)), 'now');
+            if (gems > 0) again();
+        };
+        taps.pageFrame = () => undefined;
+        this.dialogs.show({ elements: V3_PAGES.daily, texts, hide, widths, taps });
     }
 
     // ---- Per frame ----
@@ -1060,6 +1238,13 @@ export class MainScreen {
         this.rankLabel.string = RANKS[rankIndex(s.perm.lifetimeEarned)].name;
         const boostLeft = this.game.boostLeftSec(now);
         this.boostLabel.string = boostLeft > 0 ? formatHms(boostLeft) : '';
+        if (this.hudV3) {
+            const H = this.hudV3;
+            H.get('balance')!.getComponent(Label)!.string = formatNumber(s.perm.gems);
+            H.get('boostTimerPill')!.active = boostLeft > 0;
+            H.get('boostTimer')!.active = boostLeft > 0;
+            if (boostLeft > 0) H.get('boostTimer')!.getComponent(Label)!.string = BOOST_TEXT.timer(formatHms(boostLeft));
+        }
         this.scene.update(this.frameDt, s, now, rates.cps);
         if (rates.rush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
         this.wasMorning = rates.rush;

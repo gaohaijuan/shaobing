@@ -1,15 +1,20 @@
-"""Writes assets/scripts/config/popupPages.ts from the popup-fx-slices layout.
+"""Writes assets/scripts/config/popupPages.ts from the popup slice layouts.
 
 Usage: python3 tools/popups/gen_pages.py
-Reads docs/work-log/popup-fx-slices/layout.json (measured by Codex on the
-approved P1-P4 and F1 art) and keeps only what the game draws: sprites with
-their full sprite rects, and Label slots with an estimated style.
+Reads docs/work-log/popup-fx-slices/layout.json (approved P1-P4 and F1) and
+docs/work-log/v3b-slices/layout.json (approved A1, B1, G1, T1), measured by
+Codex, and keeps only what the game draws: sprites with their full sprite
+rects, and Label slots with an estimated style. The daily page gets a slot
+for every state the art shows on only some rows (ticks, today, claim).
 """
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'docs/work-log/popup-fx-slices/layout.json'
+SRC_V3 = ROOT / 'docs/work-log/v3b-slices/layout.json'
+# B1's side buttons and gem pill belong to the main screen, not the dialog.
+HUD_IDS = ('pill_gems', 'balanceGem', 'balance', 'sideButton_', 'sideIcon_', 'badge_x2', 'badgeText', 'boostTimer')
 OUT = ROOT / 'assets/scripts/config/popupPages.ts'
 PAGES = {'welcome': 'P1', 'news': 'P2', 'tycoon': 'P3', 'achievements': 'P4'}
 # Measured ink height to font size.
@@ -127,13 +132,77 @@ def main():
         '    row: [', *[f'        {s},' for s in row], '    ],',
         '    bread: [', *[f'        {s},' for s in bread], '    ],',
         '};',
-        '',
+    ]
+    out += v3_pages(assets)
+    out += [
         'export const POPUP_FRAMES: readonly string[] = [',
         *[f"    '{a}'," for a in sorted(assets)],
         '];',
         '',
     ]
     OUT.write_text('\n'.join(out), encoding='utf-8')
+
+
+def clone(e, new_id, dx=0.0, dy=0.0, asset=None):
+    c = json.loads(json.dumps(e))
+    c['id'] = new_id
+    if asset:
+        c['asset'] = asset
+    for k in ('rect', 'spriteRect'):
+        if k in c:
+            c[k]['x'] += dx
+            c[k]['y'] += dy
+    return c
+
+
+def daily_slots(elements):
+    """Every day gets a base cell, a 'today' cell and a tick; every task row a
+    fill, a claim button with its label and a 'claimed' tick."""
+    by = {e['id']: e for e in elements}
+    out = [e for e in elements if e['id'] not in ('day4Cell', 'button_claim', 'claimLabel', 'collected')]
+    base, today = by['day1Cell'], by['day4Cell']
+    shift = lambda i: by[f'day{i}Title']['rect']['x'] - by['day1Title']['rect']['x']
+    for i in range(1, 8):
+        title = by[f'day{i}Title']
+        at = out.index(title)
+        cells = [clone(base, 'day4Cell', shift(4))] if i == 4 else []
+        # The highlighted cell sits on the base cell, under the day's title.
+        cells.append(clone(today, f'day{i}Today', shift(i) - shift(4)))
+        out[at:at] = cells
+        if f'day{i}Check' not in by:
+            out.append(clone(by['day1Check'], f'day{i}Check', shift(i)))
+    first = by['task1Row']['spriteRect']['y']
+    claim, label, done = by['button_claim'], by['claimLabel'], by['collected']
+    claim_row = by['task2Row']['spriteRect']['y']
+    for i in range(1, 6):
+        dy = by[f'task{i}Row']['spriteRect']['y'] - first
+        if f'task{i}Fill' not in by:
+            out.append(clone(by['task1Fill'], f'task{i}Fill', 0, dy))
+        out.append(clone(claim, f'claim{i}', 0, by[f'task{i}Row']['spriteRect']['y'] - claim_row))
+        out.append(clone(label, f'claim{i}Label', 0, by[f'task{i}Row']['spriteRect']['y'] - claim_row))
+        out.append(clone(done, f'done{i}', 0, by[f'task{i}Row']['spriteRect']['y'] - by['task5Row']['spriteRect']['y']))
+    elements[:] = out
+
+
+def v3_pages(assets):
+    pages = json.loads(SRC_V3.read_text(encoding='utf-8'))['pages']
+    daily_slots(pages['T1']['elements'])
+    is_hud = lambda e: e['id'].startswith(HUD_IDS)
+    out = ['', '// Gameplay v3 pages (approved A1, B1, G1, T1; docs/work-log/v3b-slices).', 'export const V3_PAGES: Record<string, PageElement[]> = {']
+    hud = []
+    for name, key in (('giftbox', 'A1'), ('boost', 'B1'), ('shop', 'G1'), ('daily', 'T1')):
+        out.append(f'    {name}: [')
+        for e in pages[key]['elements']:
+            target = hud if is_hud(e) else out
+            if 'asset' in e:
+                assets.add(e['asset'])
+                target.append(f'        {sprite_slot(e)},')
+            elif 'text' in e:
+                target.append(f'        {text_slot(e)},')
+        out.append('    ],')
+    out.append('};')
+    out += ['', "// The main screen's side buttons and gem pill (B1), top-anchored mock-up coordinates.", 'export const V3_HUD: PageElement[] = [', *hud, '];', '']
+    return out
 
 
 main()

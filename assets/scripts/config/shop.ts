@@ -37,11 +37,16 @@ export const PRODUCTS = {
 };
 
 // Seven-day login calendar: one claim per local day, advancing a day per
-// claim (missing a day does not reset it), then starting over.
+// claim (missing a day does not reset it), then starting over. Matches the
+// T1 icons: pizza, coins, gift, gem, pizza, coins, chest.
 export type DailyReward = { gems?: number; cpsSec?: number };
 export const LOGIN_REWARDS: readonly DailyReward[] = [
-    { cpsSec: 1800 }, { gems: 10 }, { cpsSec: 7200 }, { gems: 20 }, { cpsSec: 3600 }, { gems: 30 }, { gems: 50, cpsSec: 14400 },
+    { cpsSec: 1800 }, { cpsSec: 3600 }, { gems: 10, cpsSec: 7200 }, { gems: 20 }, { cpsSec: 7200 }, { cpsSec: 10800 }, { gems: 50, cpsSec: 14400 },
 ];
+
+// Store purchases are simulated in the browser play package until the
+// native billing integration (monetization.md 4).
+export const IAP = { simulateInBrowser: true, simulatedMs: 800 };
 
 // Daily tasks, the same five each day; each pays `gems` once done.
 export type TaskKind = 'taps' | 'levels' | 'drones' | 'cards' | 'earned';

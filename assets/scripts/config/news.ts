@@ -81,6 +81,8 @@ export const BOOST_TEXT = t({
     added: (left: string) => `营业加速！全部产量 ×2，剩余 ${left}`,
     close: '关闭',
     badge: '×2',
+    effect: '全部产量 ×2',
+    timer: (left: string) => `×2 ${left}`,
 }, {
     title: 'Business Boost',
     body: (left: string, max: string) => `All production ×2, even while away.\n${left} left (up to ${max})`,
@@ -89,6 +91,77 @@ export const BOOST_TEXT = t({
     added: (left: string) => `Business boost! All production ×2, ${left} left`,
     close: 'Close',
     badge: '×2',
+    effect: 'All production ×2',
+    timer: (left: string) => `×2 ${left}`,
+});
+
+// Gem shop and daily page (approved G1 / T1).
+export const SHOP_TEXT = t({
+    title: '商店',
+    warp: (h: number) => `时间跳跃 ${h} 小时`,
+    refill: '火力全开冷却',
+    licence: (n: string) => `营业执照 ${n}`,
+    licenceBonus: (pct: number) => `全部产量 +${pct}%`,
+    owned: '已拥有',
+    vip: '免广告 VIP',
+    starter: '新手礼包',
+    restore: '恢复购买',
+    noGems: '钻石不够。',
+    noWarps: '今天的时间跳跃次数用完了。',
+    notNow: '现在用不上。',
+    warped: (coins: string) => `时间跳跃！进账 ${coins}`,
+    bought: '购买成功！',
+    failed: '购买没有完成。',
+    restored: '已恢复购买。',
+}, {
+    title: 'Shop',
+    warp: (h: number) => `Time Warp ${h} h`,
+    refill: 'Full Blast Refill',
+    licence: (n: string) => `Business License ${n}`,
+    licenceBonus: (pct: number) => `+${pct}% production`,
+    owned: 'Owned',
+    vip: 'No Ads VIP',
+    starter: 'Starter Pack',
+    restore: 'Restore Purchases',
+    noGems: 'Not enough gems.',
+    noWarps: 'No more time warps today.',
+    notNow: 'Nothing to refill right now.',
+    warped: (coins: string) => `Time warp! +${coins}`,
+    bought: 'Purchase complete!',
+    failed: 'The purchase did not go through.',
+    restored: 'Purchases restored.',
+});
+
+export const DAILY_TEXT = t({
+    title: '每日',
+    day: (n: number) => `第 ${n} 天`,
+    task: {
+        taps: (n: string) => `点大披萨 ${n} 次`,
+        levels: (n: string) => `升级 ${n} 次`,
+        drones: (n: string) => `点中 ${n} 架礼物无人机`,
+        cards: (n: string) => `买 ${n} 张升级卡`,
+        earned: (n: string) => `今天赚 ${n}`,
+    },
+    claim: '领取',
+    weekly: (n: number, of: number) => `每周 ${n}/${of}`,
+    login: (gems: number, coins: string) => [gems > 0 ? `${gems} 颗钻石` : '', coins ? `进账 ${coins}` : ''].filter(Boolean).join('，'),
+    got: (what: string) => `每日奖励：${what}！`,
+    gems: (n: number) => `+${n} 钻石`,
+}, {
+    title: 'Daily',
+    day: (n: number) => `Day ${n}`,
+    task: {
+        taps: (n: string) => `Tap the pizza ${n} times`,
+        levels: (n: string) => `Buy ${n} upgrades`,
+        drones: (n: string) => `Catch ${n} gift drones`,
+        cards: (n: string) => `Buy ${n} upgrade cards`,
+        earned: (n: string) => `Earn ${n}`,
+    },
+    claim: 'Claim',
+    weekly: (n: number, of: number) => `Weekly ${n}/${of}`,
+    login: (gems: number, coins: string) => [gems > 0 ? `${gems} gems` : '', coins ? `+${coins}` : ''].filter(Boolean).join(', '),
+    got: (what: string) => `Daily reward: ${what}!`,
+    gems: (n: number) => `+${n} gems`,
 });
 
 // 火力全开 button and its dialog.
