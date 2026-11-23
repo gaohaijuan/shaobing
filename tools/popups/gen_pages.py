@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'docs/work-log/popup-fx-slices/layout.json'
 SRC_V3 = ROOT / 'docs/work-log/v3b-slices/layout.json'
+SRC_V3C = ROOT / 'docs/work-log/v3c-slices/layout.json'
 # B1's side buttons and gem pill belong to the main screen, not the dialog.
 HUD_IDS = ('pill_gems', 'balanceGem', 'balance', 'sideButton_', 'sideIcon_', 'badge_x2', 'badgeText', 'boostTimer')
 OUT = ROOT / 'assets/scripts/config/popupPages.ts'
@@ -134,6 +135,7 @@ def main():
         '};',
     ]
     out += v3_pages(assets)
+    out += legacy_page(assets)
     out += [
         'export const POPUP_FRAMES: readonly string[] = [',
         *[f"    '{a}'," for a in sorted(assets)],
@@ -202,6 +204,52 @@ def v3_pages(assets):
         out.append('    ],')
     out.append('};')
     out += ['', "// The main screen's side buttons and gem pill (B1), top-anchored mock-up coordinates.", 'export const V3_HUD: PageElement[] = [', *hud, '];', '']
+    return out
+
+
+def legacy_page(assets):
+    """H4: the static page, one perk node as a template (relative to its
+    card) and the scrolling list's geometry; the game fills in the nodes."""
+    page = json.loads(SRC_V3C.read_text(encoding='utf-8'))['pages']['H4']
+    regions = {r['id']: r for r in page['regions']}
+    by = {e['id']: e for e in page['elements']}
+    node_ids = ('node0', 'nodeIcon0', 'nodeName0', 'nodePrice0', 'nodeCurrency0', 'nodeCost0')
+    skip = lambda i: i.startswith(('node', 'link', 'scrollThumb'))
+    out = ['', '// Legacy page (approved H4; docs/work-log/v3c-slices). Perk nodes are built', '// from LEGACY_NODE, which is relative to the node card.', 'export const LEGACY_PAGE: PageElement[] = [']
+    for e in page['elements']:
+        if skip(e['id']):
+            continue
+        if 'asset' in e:
+            assets.add(e['asset'])
+            out.append(f'    {sprite_slot(e)},')
+        elif 'text' in e:
+            out.append(f'    {text_slot(e)},')
+    out.append('];')
+    card = by['node0']['spriteRect']
+    out.append('export const LEGACY_NODE: PageElement[] = [')
+    for i in node_ids:
+        e = clone(by[i], i[:-1], -card['x'], -card['y'])
+        if 'asset' in e:
+            assets.add(e['asset'])
+            out.append(f'    {sprite_slot(e)},')
+        else:
+            out.append(f'    {text_slot(e)},')
+    out.append('];')
+    view, tpl = regions['nodeViewport']['rect'], regions['nodeTemplate']
+    link = by['link0']['spriteRect']
+    thumb = by['scrollThumb']
+    assets.add(thumb['asset'])
+    out += [
+        'export const LEGACY_LIST = {',
+        f'    viewport: {rect(view)},',
+        f'    card: {rect(card)},',
+        f"    pitch: {num(tpl['rowPitch'])},",
+        f'    // Link from one card to the next, relative to the upper card.',
+        f"    link: {{ x: {num(link['x'] - card['x'])}, y: {num(link['y'] - card['y'])}, w: {num(link['width'])}, h: {num(link['height'])} }},",
+        f"    thumb: {sprite_slot(thumb)} as PageElement,",
+        '};',
+        '',
+    ]
     return out
 
 

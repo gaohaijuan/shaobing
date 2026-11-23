@@ -68,6 +68,7 @@ export const FRAMES: readonly string[] = [
     'icons/scientist', 'icons/astronaut',
     'icons/boss_1', 'icons/boss_2', 'icons/boss_3', 'icons/boss_4', 'icons/boss_5', 'icons/boss_6',
     'cards/peel', 'cards/training', 'cards/recipe', 'cards/stars', 'cards/drone', 'cards/research',
+    'ui/list_frame', 'ui/list_handle', 'ui/list_chevron',
     // Heritage panel, start-over dialog and golden shaobing (approved H3 / R2 / J2).
     'ui/panel_heritage', 'ui/ribbon_title', 'ui/icon_scroll', 'ui/button_close', 'ui/pill_points', 'ui/pill_bonus',
     'ui/card_restart', 'ui/box_keep', 'ui/box_reset', 'ui/button_primary', 'ui/button_secondary', 'ui/panel_tree',

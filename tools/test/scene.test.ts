@@ -15,7 +15,9 @@ describe('street scene', () => {
 
     it('puts equipment left of the stall and the queue right of it', () => {
         const c = SCENE_LAYOUT.stallCart;
-        for (const t of Object.values(SCENE_TOOLS)) expect(t!.rect.x + t!.rect.w / 2).toBeLessThan(c.x);
+        // At the stall the machines stand on the pavement left of the cart; in
+        // the shop they stand inside it.
+        for (const id of STAGES[0].tools) expect(SCENE_TOOLS[id]!.rect.x + SCENE_TOOLS[id]!.rect.w / 2).toBeLessThan(c.x);
         for (const q of SCENE_LAYOUT.queue) expect(q.x).toBeGreaterThan(c.x + c.w);
         // The rope runs in front of the whole queue.
         const r = SCENE_LAYOUT.rope;
@@ -77,18 +79,20 @@ describe('street scene', () => {
         expect(sceneBusy(g.state, 1500)).toBe(false);
     });
 
-    it('moves with the equipment: stall, shop, factory, solar field, orbit', () => {
+    it('moves with the equipment: stall, shop, flagship, factory, global, space', () => {
         const g = new Game({ now: 0, hourOf: () => 10 });
         const buy = (id: ToolId) => {
             g.state.run.levels[id] = 1;
             const stage = sceneStage(g.state);
             return `${stage.id}:${sceneTool(g.state, stage)}`;
         };
-        const seen = (['oven', 'doubleOven', 'mixer', 'tunnel', 'line', 'factory', 'solar', 'orbital'] as ToolId[]).map(buy);
+        const seen = (['oven', 'doubleOven', 'mixer', 'stoneOven', 'tunnel', 'line', 'fleet', 'kitchen', 'factory', 'farm', 'airship', 'solar', 'orbital'] as ToolId[]).map(buy);
         expect(seen).toEqual([
-            'stall:oven', 'stall:doubleOven', 'shop:mixer', 'shop:tunnel', 'shop:line',
-            'factory:null', 'solar:null', 'orbital:null',
+            'stall:oven', 'stall:doubleOven', 'shop:mixer', 'shop:stoneOven', 'shop:tunnel', 'shop:line',
+            'flagship:null', 'flagship:null', 'factory:null', 'factory:null', 'global:null', 'global:null', 'space:null',
         ]);
+        // Every machine shown in a scene has its picture.
+        for (const st of STAGES) for (const id of st.tools) expect(SCENE_TOOLS[id], id).toBeDefined();
         // A restart resets the equipment, so the stall comes back.
         for (const id of Object.keys(g.state.run.levels) as ToolId[]) g.state.run.levels[id] = 0;
         expect(sceneStage(g.state).id).toBe('stall');

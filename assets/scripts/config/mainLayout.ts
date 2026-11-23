@@ -54,6 +54,9 @@ export const MAIN_LAYOUT = {
     // The stall, equipment, staff and queue are laid out in config/scene.
     // The W2 pizza, lifted 7 px so the list does not cover its crust.
     shaobing: B(129.6, 591.6, 443.3333, 192),
+    // The open pizza box under it (approved S1; v3c-slices), replacing the
+    // board: the same offset from the pizza as measured.
+    pizzaBox: B(75.9, 585, 550.6667, 211.3333),
     steams: [B(236.6, 537.3, 59, 83.3), B(332.5, 574.2, 56.6, 40.1), B(452, 582.9, 42.4, 49.5)],
     sparkLeft: B(110, 615.1, 56.6, 59),
     sparkRight: B(560, 579, 25.2, 40.9),
@@ -88,11 +91,12 @@ export const MAIN_LAYOUT = {
     // rows are stacked inside it and scroll.
     list: B(11.8, 782, 696.4, 352.8),
     // The list can grow up to this share of the screen height (producer
-    // feedback 2026-11-23), with a handle on its top edge to toggle it and a
-    // backing panel behind the rows while it is tall (placeholder look until
-    // the E1 art is sliced).
+    // feedback 2026-11-23), inside a frame with a handle on its top edge
+    // (approved E1; v3c-slices listPanel). Measured from the list viewport:
+    // the frame's outset, the rows' inset, and the handle and chevron.
     listExpandedTop: 0.5,
-    listHandle: { w: 132, h: 40, overlap: 18 },
+    listFrame: { outset: { l: 11.8, t: 8, r: 11.8, b: 10 }, inset: { t: 27, b: 8 } },
+    listHandle: { w: 116, h: 41, above: 18, chevron: { w: 30, h: 17, below: 1 } },
     rowHeight: 106,
     rowGap: 6,
 

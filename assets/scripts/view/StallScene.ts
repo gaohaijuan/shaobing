@@ -29,8 +29,9 @@ const CART = 'stage-stall/stall_cart';
 // behind the rope that grows with production. Customers walk in, pay at the
 // counter and walk off behind the stall, without end.
 export class StallScene {
-    // Layers, back to front: leaving customers, the stall, staff, the stall's
-    // awning and counter again, equipment, the queue, the rope.
+    // Layers, back to front: leaving customers, the stall, equipment, staff,
+    // the stall's awning and counter (or the shop counter) again, the queue,
+    // the ropes.
     private readonly back: Node;
     private readonly queueLayer: Node;
     // The cart and the bands of it drawn over the staff.
@@ -56,15 +57,16 @@ export class StallScene {
         const cart = makeNode('StallCart', parent, resolveRect(L.stallCart, m));
         addSprite(cart, CART);
         this.cart.push(cart);
+        // Equipment stands behind the staff and the shop counter.
+        this.tool = makeNode('SceneTool', parent, full);
+        addSprite(this.tool, CART);
+        this.tool.active = false;
         this.staffLayer = makeNode('SceneStaff', parent, full);
         L.staff.forEach(p => this.addProp(this.staffLayer, p));
         L.cartFront.forEach(([top, bottom], i) => this.addCartBand(parent, i, top, bottom));
         this.sill = makeNode('SceneSill', parent, full);
         addSprite(this.sill, CART);
         this.sill.active = false;
-        this.tool = makeNode('SceneTool', parent, full);
-        addSprite(this.tool, CART);
-        this.tool.active = false;
         this.ropeLeft = makeNode('SceneRopeLeft', parent, resolveRect(L.ropeLeft, m));
         addSprite(this.ropeLeft, 'stage-stall/scene_rope');
         this.queueLayer = makeNode('SceneQueue', parent, full);

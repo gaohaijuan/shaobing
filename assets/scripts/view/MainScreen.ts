@@ -16,7 +16,7 @@ import {
 } from '../config/news';
 import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, V3_HUD, V3_PAGES } from '../config/popupPages';
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
-import { SCENE_LAYOUT, SceneStage, STAGES } from '../config/scene';
+import { SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON } from '../config/slices';
 import { achievementList } from '../core/achievements';
 import { reviewStars } from '../core/cards';
@@ -117,9 +117,9 @@ export class MainScreen {
     private listContent!: Node;
     private listHeight = 0;
     private listViewport!: Node;
-    private listBacking!: Node;
+    private listFrame!: Node;
     private listHandle!: Node;
-    private listHandleLabel!: Label;
+    private listChevron!: Node;
     private listExpanded = false;
     private rows: Row[] = [];
     private cardRows: CardRow[] = [];
@@ -198,6 +198,7 @@ export class MainScreen {
 
         // Steam rises from behind the shaobing, so it is added first.
         L.steams.forEach((r, i) => this.addSteam(this.at(r), i));
+        addSprite(makeNode('PizzaBox', this.root, this.at(L.pizzaBox)), 'stage-stall/pizza_box');
         this.shaobing = makeNode('Shaobing', this.root, this.at(L.shaobing));
         this.shaobingSprite = addSprite(this.shaobing, 'stage-stall/shaobing_main');
         this.showKind();
@@ -255,11 +256,10 @@ export class MainScreen {
         this.goalProgressLabel = addLabel(makeNode('ProgressLabel', this.root, this.at(L.goalLabel)), '', TEXT_STYLE.progress);
 
         // Facility list
-        const listRect = this.at(L.list);
+        const listRect = this.listRows(this.at(L.list));
         this.listHeight = listRect.h;
-        this.listBacking = makeNode('ListBacking', this.root, listRect);
-        addSprite(this.listBacking, 'ui/tabbar_bg');
-        this.listBacking.active = false;
+        this.listFrame = makeNode('ListFrame', this.root, this.at(L.list));
+        addSprite(this.listFrame, 'ui/list_frame').type = Sprite.Type.SLICED;
         const viewport = makeNode('List', this.root, listRect);
         this.listViewport = viewport;
         viewport.addComponent(Mask);
@@ -275,10 +275,12 @@ export class MainScreen {
             this.scrollListTo(this.dragStartOffset + dy);
         });
 
-        this.listHandle = makeNode('ListHandle', this.root, this.handleRect(listRect));
-        addSprite(this.listHandle, 'ui/button_secondary');
-        this.listHandleLabel = addLabel(makeNode('Text', this.listHandle, { x: 0, y: 0, w: L.listHandle.w, h: L.listHandle.h }), '▲', TEXT_STYLE.rowName);
+        this.listHandle = makeNode('ListHandle', this.root, { x: 0, y: 0, w: L.listHandle.w, h: L.listHandle.h });
+        addSprite(this.listHandle, 'ui/list_handle');
+        this.listChevron = makeNode('ListChevron', this.root, { x: 0, y: 0, w: L.listHandle.chevron.w, h: L.listHandle.chevron.h });
+        addSprite(this.listChevron, 'ui/list_chevron');
         onTap(this.listHandle, () => this.toggleList());
+        this.placeListFrame(this.at(L.list));
 
         // Tab bar
         const tabbar = this.at(L.tabbar);
@@ -992,7 +994,9 @@ export class MainScreen {
             show();
             return;
         }
-        const paths = [stage.background, ...(stage.window ? [stage.window.sill] : [])];
+        // The background, the counter, and the machines shown inside.
+        const inside = stage.tools.map(t => SCENE_TOOLS[t]?.sprite).filter((s): s is string => !!s && s.startsWith(`${stage.bundle}/`));
+        const paths = [stage.background, ...(stage.window ? [stage.window.sill] : []), ...inside.map(s => s.slice(stage.bundle!.length + 1))];
         void loadBundleFrames(stage.bundle, paths).then(missing => {
             if (missing.length === 0) {
                 show();
@@ -1448,9 +1452,23 @@ export class MainScreen {
         this.scrollListTo(grew ? 0 : this.listOffset);
     }
 
-    private handleRect(list: Rect): Rect {
+    // Rows sit inside the frame's top band (with the handle) and bottom edge.
+    private listRows(viewport: Rect): Rect {
+        const I = MAIN_LAYOUT.listFrame.inset;
+        return { ...viewport, y: viewport.y + I.t, h: viewport.h - I.t - I.b };
+    }
+
+    // The frame round the list viewport, the handle on its top edge, and the
+    // chevron pointing the way the list will go (the texture points down).
+    private placeListFrame(viewport: Rect): void {
+        const O = MAIN_LAYOUT.listFrame.outset;
         const H = MAIN_LAYOUT.listHandle;
-        return { x: list.x + (list.w - H.w) / 2, y: list.y - H.h + H.overlap, w: H.w, h: H.h };
+        const frame = { x: viewport.x - O.l, y: viewport.y - O.t, w: viewport.w + O.l + O.r, h: viewport.h + O.t + O.b };
+        placeNode(this.listFrame, frame);
+        resizeSprite(this.listFrame, frame.w, frame.h);
+        placeNode(this.listHandle, { x: 360 - H.w / 2, y: frame.y - H.h + H.above, w: H.w, h: H.h });
+        placeNode(this.listChevron, { x: 360 - H.chevron.w / 2, y: frame.y + H.chevron.below, w: H.chevron.w, h: H.chevron.h });
+        this.listChevron.setScale(1, this.listExpanded ? 1 : -1, 1);
     }
 
     // Grows the upgrade list to half the screen, or back.
@@ -1460,12 +1478,10 @@ export class MainScreen {
         const base = this.at(MAIN_LAYOUT.list);
         const bottom = base.y + base.h;
         const top = this.listExpanded ? Math.min(base.y, this.m.visibleHeight * MAIN_LAYOUT.listExpandedTop) : base.y;
-        const rect = { ...base, y: top, h: bottom - top };
+        const viewport = { ...base, y: top, h: bottom - top };
+        const rect = this.listRows(viewport);
         placeNode(this.listViewport, rect);
-        placeNode(this.listBacking, { ...rect, x: 0, w: 720, h: rect.h + 12 });
-        this.listBacking.active = this.listExpanded;
-        placeNode(this.listHandle, this.handleRect(rect));
-        this.listHandleLabel.string = this.listExpanded ? '▼' : '▲';
+        this.placeListFrame(viewport);
         this.listHeight = rect.h;
         this.rowsKey = '';
         this.refreshRows();
