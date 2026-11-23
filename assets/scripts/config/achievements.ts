@@ -100,25 +100,53 @@ export const ACHIEVEMENT_LIST_TEXT = {
     progress: (stars: number, total: number) => t(`好评星 ${stars}/${total}`, `Review stars ${stars}/${total}`),
     open: t('成就', 'Achievements'),
     ok: t('知道了', 'OK'),
+    stars: (n: number) => `★ ${n}`,
+    nextReview: (at: number) => t(`集齐 ${at} ★ 解锁下一张好评卡`, `Next review upgrade at ${at} ★`),
+    allReviews: t('好评卡已全部解锁', 'Every review upgrade unlocked'),
+    bonus: (pct: number) => t(`五星好评：全部产量 +${pct}%`, `Five-Star Reviews: +${pct}% production`),
+    noBonus: t('买好评卡，好评星就能加产量', 'Buy review upgrades to turn stars into production'),
+    // A tapped badge, shown in the bottom bar.
+    detail: (name: string, desc: string, done: boolean) => `${name}: ${desc}${done ? t('（已达成）', ' (done)') : ''}`,
 };
 
-export const ACHIEVEMENT_LIST_LAYOUT = {
-    progress: { x: 45, y: 448, w: 630, h: 34 },
-    // First row; the rest follow every rowStep.
-    row: { x: 45, y: 488, w: 630, h: 62 },
-    rowStep: 68,
-    // Inside a row, relative to its top-left.
-    badge: { x: 14, y: 9, w: 44, h: 44 },
-    name: { x: 72, y: 4, w: 540, h: 30 },
-    desc: { x: 72, y: 34, w: 540, h: 24 },
-    bodyHeight: 590,
-    // Not reached yet: a greyed card with readable grey text.
-    lockedCard: '#CFC7BF',
-    lockedText: '#8C7B6B',
+// Approved U2 (docs/work-log/v3-slices layout.json U2), in design pixels on
+// the 720-wide screen: every achievement as a badge in a scrolling grid of
+// four, the review stars on top and what they add at the bottom.
+export const ACHIEVEMENTS_PAGE = {
+    panel: { x: 20.1, y: 158.8, w: 679.1, h: 1050.6 },
+    plate: { x: 122.8, y: 116.4, w: 473.6, h: 85 },
+    title: { x: 192, y: 122, w: 337, h: 72 },
+    infoBar: { x: 61.4, y: 219.3, w: 595.7, h: 113.7 },
+    bigStar: { x: 83.6, y: 235.4, w: 83, h: 77 },
+    infoRule: { x: 264.7, y: 239, w: 3.8, h: 73.5 },
+    starCount: { x: 160, y: 240, w: 104, h: 66 },
+    nextReview: { x: 280, y: 224, w: 366, h: 46 },
+    track: { x: 280.8, y: 272.7, w: 356.6, h: 38.3 },
+    fill: { x: 282.3, y: 274.2, w: 353.6, h: 34.5 },
+    viewport: { x: 61.4, y: 348.5, w: 583.4, h: 622.8 },
+    scrollTrack: { x: 644.3, y: 348.5, w: 15.3, h: 613.6 },
+    thumb: { w: 10.7, h: 36.8 },
+    // One row of four, then every rowPitch; inside a row, badges every
+    // colPitch from `badge`, the lock over a badge not reached yet.
+    row: { w: 583.4, h: 149.7 },
+    rowPitch: 157.8,
+    badge: { x: 15.3, y: 8.4, w: 132.5, h: 127 },
+    colPitch: 140.2,
+    lock: { x: 43, y: 81, w: 45.5, h: 47.6 },
+    lockedTint: '#8C8C8C',
+    bonusBar: { x: 61.4, y: 986, w: 595.7, h: 80.8 },
+    bonusStar: { x: 79.8, y: 1009, w: 35.6, h: 34.1 },
+    bonusStarPitch: 32.9,
+    bonusRule: { x: 251, y: 1003.5, w: 3.1, h: 46 },
+    bonusText: { x: 260.1, y: 996, w: 387.2, h: 64 },
+    ok: { x: 195.1, y: 1078.5, w: 325.3, h: 93.5 },
+    okText: { x: 214, y: 1086, w: 288, h: 72 },
 };
 
-export const ACHIEVEMENT_LIST_STYLE = {
-    progress: { size: 24, color: '#552306', bold: true },
-    name: { size: 23, color: '#552306', bold: true },
-    desc: { size: 18, color: '#7A5A3A', bold: true },
+export const ACHIEVEMENTS_STYLE = {
+    title: { size: 38, color: '#FFF1D9', bold: true, outline: '#3B240E', outlineWidth: 1.5 },
+    starCount: { size: 32, color: '#3C2213', bold: true },
+    nextReview: { size: 23, color: '#3B2115', bold: true },
+    bonus: { size: 22, color: '#402314', bold: true },
+    ok: { size: 48, color: '#FFFDF1', bold: true, outline: '#1D5A12', outlineWidth: 2 },
 };

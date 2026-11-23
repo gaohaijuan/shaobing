@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'fs';
 import { BREAKTHROUGH_FX, POPUP_FRAMES, POPUP_PAGES } from '../../assets/scripts/config/popupPages';
-import { ACHIEVEMENTS, ACHIEVEMENT_LIST_LAYOUT, STORY_ACHIEVEMENTS } from '../../assets/scripts/config/achievements';
-import { achievementList } from '../../assets/scripts/core/achievements';
+import { ACHIEVEMENTS, STORY_ACHIEVEMENTS } from '../../assets/scripts/config/achievements';
+import { CARDS, REVIEWS } from '../../assets/scripts/config/upgrades';
+import { achievementsView, badgeOf } from '../../assets/scripts/core/achievements';
 import { CHOICE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../../assets/scripts/config/balance';
 import { Game, Rng } from '../../assets/scripts/core/game';
 import { tutorialStep } from '../../assets/scripts/core/tutorial';
@@ -202,18 +203,31 @@ describe('audio wiring', () => {
     });
 });
 
-describe('achievement list', () => {
-    it('lists every achievement in order with its state', () => {
+describe('achievements page', () => {
+    it('shows every achievement as a badge, with the review stars', () => {
         const g = game();
         g.state.perm.achievements = ['firstSale', 'heritage'];
-        const list = achievementList(g.state);
-        expect(list.map(a => a.def.id)).toEqual(STORY_ACHIEVEMENTS.map(a => a.id));
-        expect(list.filter(a => a.done).map(a => a.def.id)).toEqual(['firstSale', 'heritage']);
+        const v = achievementsView(g.state);
+        expect(v.badges.map(b => b.def.id)).toEqual(ACHIEVEMENTS.map(a => a.id));
+        expect(v.badges.filter(b => b.done).map(b => b.def.id)).toEqual(['firstSale', 'heritage']);
+        expect(v.stars).toBe(2);
+        expect(v.total).toBe(ACHIEVEMENTS.length);
+        expect(v.nextReview).toEqual({ at: REVIEWS[0].stars, from: 0 });
+        expect(v.reviewBonusPct).toBe(0);
     });
 
-    it('fits all rows in the dialog body', () => {
-        const L = ACHIEVEMENT_LIST_LAYOUT;
-        expect(L.row.y + (STORY_ACHIEVEMENTS.length - 1) * L.rowStep + L.row.h).toBeLessThanOrEqual(445.8 + L.bodyHeight);
+    it('gives every achievement one of the eight badges', () => {
+        const kinds = new Set(ACHIEVEMENTS.map(badgeOf));
+        expect([...kinds].sort()).toEqual(['drone', 'globe', 'legacy', 'money', 'oven', 'pizza', 'staff', 'tap']);
+    });
+
+    it('counts what bought review cards add', () => {
+        const g = game();
+        g.state.perm.achievements = ACHIEVEMENTS.slice(0, 20).map(a => a.id);
+        const first = CARDS.find(c => c.effect.kind === 'reviews')!;
+        g.state.run.cards.push(first.id);
+        const per = (first.effect as { perStar: number }).perStar;
+        expect(achievementsView(g.state).reviewBonusPct).toBe(Math.round(20 * per * 100));
     });
 });
 

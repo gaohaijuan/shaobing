@@ -73,7 +73,9 @@ export const FRAMES: readonly string[] = [
     'icons/scientist', 'icons/astronaut',
     'icons/boss_1', 'icons/boss_2', 'icons/boss_3', 'icons/boss_4', 'icons/boss_5', 'icons/boss_6',
     'cards/peel', 'cards/training', 'cards/recipe', 'cards/stars', 'cards/drone', 'cards/research',
-    'ui/card_strip', 'ui/card_bubble', 'ui/card_bubble_arrow', 'ui/card_price',
+    'ui/card_strip', 'ui/card_bubble', 'ui/card_bubble_arrow', 'ui/card_price', 'ui/star_big',
+    'badges/cat_oven', 'badges/cat_staff', 'badges/cat_money', 'badges/cat_tap',
+    'badges/cat_drone', 'badges/cat_legacy', 'badges/cat_globe', 'badges/cat_pizza',
     'ui/card_frame_1', 'ui/card_frame_2', 'ui/card_frame_3', 'ui/card_frame_4', 'ui/card_frame_5',
     'ui/list_frame', 'ui/list_handle', 'ui/list_chevron',
     // Heritage panel, start-over dialog and golden shaobing (approved H3 / R2 / J2).

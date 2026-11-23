@@ -1,7 +1,7 @@
 import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { ADS, BOOST } from '../config/ads';
 import { DRONE_FX } from '../config/drone';
-import { ACHIEVEMENT_LIST_LAYOUT, ACHIEVEMENT_LIST_STYLE, ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
+import { ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
 import { POPUP_FX, POPUP_STYLE } from '../config/popups';
 import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
 import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_LAYOUT, COLLECTION_STYLE, COLLECTION_TEXT, LOCK_ICON, SHAOBING_KINDS } from '../config/collection';
@@ -18,8 +18,6 @@ import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, 
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES } from '../config/scene';
 import { CARD_FRAME, CARD_ICON, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
-import { achievementList } from '../core/achievements';
-import { reviewStars } from '../core/cards';
 import { collectionCards, kindById } from '../core/collection';
 import { formatClock, formatDuration, formatHms, formatNumber } from '../core/format';
 import { AdReward, ChoiceId, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
@@ -32,6 +30,7 @@ import { Buff } from '../core/state';
 import { tutorialStep, TutorialStep } from '../core/tutorial';
 import { Dialogs } from './Dialog';
 import { Feedback } from './Feedback';
+import { AchievementsPanel } from './AchievementsPanel';
 import { HeritagePanel } from './HeritagePanel';
 import { StallScene } from './StallScene';
 import { addLabel, addRichText, addSprite, colored, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
@@ -148,6 +147,7 @@ export class MainScreen {
     private tabButtons: Sprite[] = [];
     private shownTab = 0;
     private heritage!: HeritagePanel;
+    private achievements!: AchievementsPanel;
     private repeatTarget: Target | null = null;
     private repeatAt = 0;
     // The gift drone (approved D1) with the box it carries.
@@ -327,6 +327,7 @@ export class MainScreen {
             },
             feedback: id => this.fx.on(id),
         });
+        this.achievements = new AchievementsPanel(this.root, () => this.game.state, this.m, id => this.fx.on(id));
         // Added last so dialogs cover everything, the heritage panel included.
         this.dialogs = new Dialogs(this.root, this.m, id => this.fx.on(id));
     }
@@ -1094,57 +1095,10 @@ export class MainScreen {
         });
     }
 
+    // Approved U2; its art comes with the popups bundle.
     private openAchievements(): void {
-        if (this.popupsReady) this.showAchievementsPage();
-        else this.showAchievementsFallback();
-    }
-
-    // Approved P4: reached ones keep their colour and get a tick.
-    private showAchievementsPage(): void {
-        const T = ACHIEVEMENT_LIST_TEXT;
-        const list = achievementList(this.game.state);
-        const texts: Record<string, string> = {
-            title: T.title, progress: T.progress(reviewStars(this.game.state), ACHIEVEMENTS.length), confirm: T.ok,
-        };
-        const hide: string[] = [];
-        const tint: Record<string, string> = {};
-        for (const { def, done } of list) {
-            texts[`name_${def.id}`] = def.name;
-            texts[`desc_${def.id}`] = def.desc;
-            if (done) continue;
-            hide.push(`done_${def.id}`);
-            tint[`badge_${def.id}`] = POPUP_STYLE.lockedBadge;
-            tint[`row_${def.id}`] = POPUP_STYLE.lockedRow;
-            tint[`name_${def.id}`] = POPUP_STYLE.lockedText;
-            tint[`desc_${def.id}`] = POPUP_STYLE.lockedText;
-        }
-        this.dialogs.show({ elements: POPUP_PAGES.achievements, texts, hide, tint, taps: { button_achievements: () => undefined } });
-    }
-
-    private showAchievementsFallback(): void {
-        const T = ACHIEVEMENT_LIST_TEXT;
-        const L = ACHIEVEMENT_LIST_LAYOUT;
-        const S = ACHIEVEMENT_LIST_STYLE;
-        const list = achievementList(this.game.state);
-        this.dialogs.show({
-            title: T.title,
-            bodyHeight: L.bodyHeight,
-            content: (sheet, at) => {
-                addLabel(makeNode('Progress', sheet, at(L.progress)), T.progress(reviewStars(this.game.state), ACHIEVEMENTS.length), S.progress);
-                list.forEach(({ def, done }, i) => {
-                    const row = makeNode(`Achievement_${def.id}`, sheet, at({ ...L.row, y: L.row.y + i * L.rowStep }));
-                    const card = addSprite(row, 'ui/card_route');
-                    addSprite(makeNode('Badge', row, L.badge), done ? 'ui/badge_check' : 'ui/badge_lock');
-                    const name = addLabel(makeNode('Name', row, L.name), def.name, S.name, 'left');
-                    const desc = addLabel(makeNode('Desc', row, L.desc), def.desc, S.desc, 'left');
-                                    if (!done) {
-                        card.color = hex(L.lockedCard);
-                        name.color = hex(L.lockedText);
-                        desc.color = hex(L.lockedText);
-                    }
-                });
-            },
-            buttons: [{ text: T.ok, primary: true }],
+        void this.popupsLoad.then(ready => {
+            if (ready) this.achievements.open();
         });
     }
 
