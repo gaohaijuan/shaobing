@@ -1,0 +1,6269 @@
+{
+  "designWidth": 720,
+  "designHeight": 1280,
+  "units": "设计像素",
+  "coordinates": "页面左上原点，向右、向下为正。sourceLTRB 为 941×1672 正本的左、上、右、下开边界。",
+  "measurement": "rect 为可见框或 Label 区，spriteRect 含透明边；elements 为绘制顺序。B1 侧栏的 sourceLTRB 和 referenceRect 保留原稿，rect、spriteRect、hitRect 均为要求调整后的设计坐标。",
+  "aliases": {
+    "panel_shop": "panel_achievements",
+    "plate_shop": "plate_achievements",
+    "plate_daily": "plate_achievements",
+    "button_claim": "button_gem",
+    "icon_day_reward_gem": "icon_gem",
+    "day_cell_claimed": "day_cell",
+    "day_cell_upcoming": "day_cell",
+    "button_watch": "button_gem",
+    "button_decline": "button_restore",
+    "icon_watch": "icon_ad"
+  },
+  "pages": {
+    "A1": {
+      "reference": "art/approved/v3/A1.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "panel_giftbox",
+          "rect": {
+            "x": 156.089,
+            "y": 495.311,
+            "width": 405.526,
+            "height": 429.474
+          },
+          "sourceLTRB": [
+            204,
+            647,
+            734,
+            1208
+          ],
+          "asset": "panel_giftbox",
+          "spriteRect": {
+            "x": 154.667,
+            "y": 494.0,
+            "width": 408.0,
+            "height": 432.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "art_giftbox",
+          "rect": {
+            "x": 232.604,
+            "y": 525.167,
+            "width": 244.081,
+            "height": 146.986
+          },
+          "sourceLTRB": [
+            304,
+            686,
+            623,
+            878
+          ],
+          "asset": "art_giftbox",
+          "spriteRect": {
+            "x": 231.333,
+            "y": 524.0,
+            "width": 246.667,
+            "height": 149.333
+          }
+        },
+        {
+          "id": "plate_giftbox",
+          "rect": {
+            "x": 219.596,
+            "y": 656.077,
+            "width": 272.391,
+            "height": 50.526
+          },
+          "sourceLTRB": [
+            287,
+            857,
+            643,
+            923
+          ],
+          "asset": "plate_giftbox",
+          "spriteRect": {
+            "x": 218.0,
+            "y": 654.667,
+            "width": 275.333,
+            "height": 53.333
+          }
+        },
+        {
+          "id": "title",
+          "rect": {
+            "x": 270.861,
+            "y": 659.139,
+            "width": 179.809,
+            "height": 39.043
+          },
+          "sourceLTRB": [
+            354,
+            861,
+            589,
+            912
+          ],
+          "text": "Gift Box!",
+          "style": {
+            "fontSizeEstimate": 36.73,
+            "fillHex": "#FFF4CB",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#6C2705",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "icon_reward_coins",
+          "rect": {
+            "x": 202.763,
+            "y": 705.837,
+            "width": 103.294,
+            "height": 74.258
+          },
+          "sourceLTRB": [
+            265,
+            922,
+            400,
+            1019
+          ],
+          "asset": "icon_reward_coins",
+          "spriteRect": {
+            "x": 201.333,
+            "y": 704.667,
+            "width": 106.0,
+            "height": 76.667
+          }
+        },
+        {
+          "id": "rewardDivider",
+          "rect": {
+            "x": 322.125,
+            "y": 719.617,
+            "width": 3.061,
+            "height": 49.761
+          },
+          "sourceLTRB": [
+            421,
+            940,
+            425,
+            1005
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 321.333,
+            "y": 718.667,
+            "width": 5.333,
+            "height": 51.333
+          }
+        },
+        {
+          "id": "reward",
+          "rect": {
+            "x": 337.428,
+            "y": 722.679,
+            "width": 179.809,
+            "height": 39.809
+          },
+          "sourceLTRB": [
+            441,
+            944,
+            676,
+            996
+          ],
+          "text": "+2 h of sales",
+          "style": {
+            "fontSizeEstimate": 30.61,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "watch",
+          "rect": {
+            "x": 221.892,
+            "y": 783.158,
+            "width": 273.156,
+            "height": 52.823
+          },
+          "sourceLTRB": [
+            290,
+            1023,
+            647,
+            1092
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 220.667,
+            "y": 782.0,
+            "width": 276.0,
+            "height": 55.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "watchTV",
+          "rect": {
+            "x": 257.853,
+            "y": 781.627,
+            "width": 48.204,
+            "height": 47.464
+          },
+          "sourceLTRB": [
+            337,
+            1021,
+            400,
+            1083
+          ],
+          "asset": "icon_ad",
+          "spriteRect": {
+            "x": 256.0,
+            "y": 779.333,
+            "width": 51.333,
+            "height": 50.667
+          }
+        },
+        {
+          "id": "watchLabel",
+          "rect": {
+            "x": 312.179,
+            "y": 789.282,
+            "width": 149.968,
+            "height": 37.512
+          },
+          "sourceLTRB": [
+            408,
+            1031,
+            604,
+            1080
+          ],
+          "text": "Watch ad",
+          "style": {
+            "fontSizeEstimate": 30.61,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.14,
+            "outlineHex": "#4A220C",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "decline",
+          "rect": {
+            "x": 234.899,
+            "y": 840.574,
+            "width": 247.906,
+            "height": 39.809
+          },
+          "sourceLTRB": [
+            307,
+            1098,
+            631,
+            1150
+          ],
+          "asset": "button_restore",
+          "spriteRect": {
+            "x": 233.333,
+            "y": 839.333,
+            "width": 250.667,
+            "height": 42.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "declineLabel",
+          "rect": {
+            "x": 280.808,
+            "y": 845.167,
+            "width": 163.741,
+            "height": 30.622
+          },
+          "sourceLTRB": [
+            367,
+            1104,
+            581,
+            1144
+          ],
+          "text": "No thanks",
+          "style": {
+            "fontSizeEstimate": 26.78,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "fallbackIncome",
+          "rect": {
+            "x": 276.217,
+            "y": 880.383,
+            "width": 168.332,
+            "height": 26.029
+          },
+          "sourceLTRB": [
+            361,
+            1150,
+            581,
+            1184
+          ],
+          "text": "(+5 min of sales)",
+          "style": {
+            "fontSizeEstimate": 19.89,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        }
+      ],
+      "regions": [
+        {
+          "id": "awningBuiltIntoFrame",
+          "sourceLTRB": [
+            214,
+            647,
+            718,
+            758
+          ],
+          "rect": {
+            "x": 163.741,
+            "y": 495.311,
+            "width": 385.632,
+            "height": 84.976
+          }
+        }
+      ]
+    },
+    "B1": {
+      "reference": "art/approved/v3/B1.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "pill_gems",
+          "rect": {
+            "x": 159.15,
+            "y": 160.0,
+            "width": 94.878,
+            "height": 35.215
+          },
+          "sourceLTRB": [
+            208,
+            209,
+            332,
+            255
+          ],
+          "asset": "pill_gems",
+          "spriteRect": {
+            "x": 158.0,
+            "y": 158.667,
+            "width": 97.333,
+            "height": 38.0
+          }
+        },
+        {
+          "id": "balanceGem",
+          "rect": {
+            "x": 169.097,
+            "y": 167.656,
+            "width": 28.31,
+            "height": 22.967
+          },
+          "sourceLTRB": [
+            221,
+            219,
+            258,
+            249
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 168.667,
+            "y": 166.0,
+            "width": 30.0,
+            "height": 24.667
+          }
+        },
+        {
+          "id": "balance",
+          "rect": {
+            "x": 198.172,
+            "y": 165.359,
+            "width": 45.143,
+            "height": 26.029
+          },
+          "sourceLTRB": [
+            259,
+            216,
+            318,
+            250
+          ],
+          "text": "120",
+          "style": {
+            "fontSizeEstimate": 21.42,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "sideButton_settings",
+          "rect": {
+            "x": 24,
+            "y": 290,
+            "width": 60,
+            "height": 60
+          },
+          "sourceLTRB": [
+            47,
+            322,
+            100,
+            372
+          ],
+          "asset": "button_side",
+          "hitRect": {
+            "x": 24,
+            "y": 290,
+            "width": 60,
+            "height": 60
+          },
+          "referenceRect": {
+            "x": 35.962,
+            "y": 246.507,
+            "width": 40.553,
+            "height": 38.278
+          },
+          "spriteRect": {
+            "x": 22.667,
+            "y": 288.667,
+            "width": 62.667,
+            "height": 62.667
+          }
+        },
+        {
+          "id": "sideIcon_settings",
+          "rect": {
+            "x": 34.0,
+            "y": 301.335,
+            "width": 40,
+            "height": 37.33
+          },
+          "sourceLTRB": [
+            55,
+            331,
+            92,
+            364
+          ],
+          "asset": "icon_side_settings",
+          "referenceRect": {
+            "x": 42.083,
+            "y": 253.397,
+            "width": 28.31,
+            "height": 25.263
+          },
+          "spriteRect": {
+            "x": 32.667,
+            "y": 300.0,
+            "width": 42.667,
+            "height": 40.0
+          }
+        },
+        {
+          "id": "sideButton_shop",
+          "rect": {
+            "x": 24,
+            "y": 356,
+            "width": 60,
+            "height": 60
+          },
+          "sourceLTRB": [
+            48,
+            374,
+            100,
+            421
+          ],
+          "asset": "button_side",
+          "hitRect": {
+            "x": 24,
+            "y": 356,
+            "width": 60,
+            "height": 60
+          },
+          "referenceRect": {
+            "x": 36.727,
+            "y": 286.316,
+            "width": 39.787,
+            "height": 35.981
+          },
+          "spriteRect": {
+            "x": 22.667,
+            "y": 354.667,
+            "width": 62.667,
+            "height": 62.667
+          }
+        },
+        {
+          "id": "sideIcon_shop",
+          "rect": {
+            "x": 35.0,
+            "y": 367.335,
+            "width": 38,
+            "height": 37.33
+          },
+          "sourceLTRB": [
+            56,
+            380,
+            92,
+            413
+          ],
+          "asset": "icon_side_shop",
+          "referenceRect": {
+            "x": 42.848,
+            "y": 290.909,
+            "width": 27.545,
+            "height": 25.263
+          },
+          "spriteRect": {
+            "x": 33.333,
+            "y": 366.0,
+            "width": 40.667,
+            "height": 40.0
+          }
+        },
+        {
+          "id": "sideButton_daily",
+          "rect": {
+            "x": 24,
+            "y": 422,
+            "width": 60,
+            "height": 60
+          },
+          "sourceLTRB": [
+            47,
+            424,
+            100,
+            472
+          ],
+          "asset": "button_side",
+          "hitRect": {
+            "x": 24,
+            "y": 422,
+            "width": 60,
+            "height": 60
+          },
+          "referenceRect": {
+            "x": 35.962,
+            "y": 324.593,
+            "width": 40.553,
+            "height": 36.746
+          },
+          "spriteRect": {
+            "x": 22.667,
+            "y": 420.667,
+            "width": 62.667,
+            "height": 62.667
+          }
+        },
+        {
+          "id": "sideIcon_daily",
+          "rect": {
+            "x": 35.665,
+            "y": 434.0,
+            "width": 36.67,
+            "height": 36
+          },
+          "sourceLTRB": [
+            56,
+            431,
+            90,
+            463
+          ],
+          "asset": "icon_side_daily",
+          "referenceRect": {
+            "x": 42.848,
+            "y": 329.952,
+            "width": 26.015,
+            "height": 24.498
+          },
+          "spriteRect": {
+            "x": 34.0,
+            "y": 432.667,
+            "width": 39.333,
+            "height": 38.667
+          }
+        },
+        {
+          "id": "sideButton_boost",
+          "rect": {
+            "x": 24,
+            "y": 488,
+            "width": 60,
+            "height": 60
+          },
+          "sourceLTRB": [
+            47,
+            476,
+            100,
+            526
+          ],
+          "asset": "button_side",
+          "hitRect": {
+            "x": 24,
+            "y": 488,
+            "width": 60,
+            "height": 60
+          },
+          "referenceRect": {
+            "x": 35.962,
+            "y": 364.402,
+            "width": 40.553,
+            "height": 38.278
+          },
+          "spriteRect": {
+            "x": 22.667,
+            "y": 486.667,
+            "width": 62.667,
+            "height": 62.667
+          }
+        },
+        {
+          "id": "sideIcon_boost",
+          "rect": {
+            "x": 32.665,
+            "y": 497.335,
+            "width": 42.67,
+            "height": 41.33
+          },
+          "sourceLTRB": [
+            53,
+            482,
+            92,
+            519
+          ],
+          "asset": "icon_side_boost",
+          "referenceRect": {
+            "x": 40.553,
+            "y": 368.995,
+            "width": 29.841,
+            "height": 28.325
+          },
+          "spriteRect": {
+            "x": 31.333,
+            "y": 496.0,
+            "width": 45.333,
+            "height": 44.0
+          }
+        },
+        {
+          "id": "badge_x2",
+          "rect": {
+            "x": 62,
+            "y": 522,
+            "width": 31.33,
+            "height": 24.67
+          },
+          "sourceLTRB": [
+            80,
+            501,
+            109,
+            526
+          ],
+          "asset": "badge_x2",
+          "referenceRect": {
+            "x": 61.211,
+            "y": 383.541,
+            "width": 22.189,
+            "height": 19.139
+          },
+          "spriteRect": {
+            "x": 60.667,
+            "y": 520.667,
+            "width": 34.0,
+            "height": 27.333
+          }
+        },
+        {
+          "id": "badgeText",
+          "rect": {
+            "x": 64,
+            "y": 524,
+            "width": 27,
+            "height": 19
+          },
+          "sourceLTRB": [
+            83,
+            505,
+            105,
+            523
+          ],
+          "text": "×2",
+          "style": {
+            "fontSizeEstimate": 16,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 1.3,
+            "outlineHex": "#8D1A09",
+            "align": "center",
+            "weight": "bold"
+          },
+          "referenceRect": {
+            "x": 63.507,
+            "y": 386.603,
+            "width": 16.833,
+            "height": 13.78
+          }
+        },
+        {
+          "id": "boostTimerPill",
+          "rect": {
+            "x": 12,
+            "y": 550,
+            "width": 86,
+            "height": 23
+          },
+          "sourceLTRB": [
+            32,
+            527,
+            120,
+            550
+          ],
+          "asset": "button_restore",
+          "referenceRect": {
+            "x": 24.485,
+            "y": 403.445,
+            "width": 67.333,
+            "height": 17.608
+          },
+          "spriteRect": {
+            "x": 10.667,
+            "y": 548.667,
+            "width": 88.667,
+            "height": 25.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "boostTimer",
+          "rect": {
+            "x": 13,
+            "y": 551,
+            "width": 84,
+            "height": 20
+          },
+          "sourceLTRB": [
+            36,
+            528,
+            116,
+            547
+          ],
+          "text": "×2 1:45:00",
+          "style": {
+            "fontSizeEstimate": 15,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          },
+          "referenceRect": {
+            "x": 27.545,
+            "y": 404.211,
+            "width": 61.211,
+            "height": 14.545
+          }
+        },
+        {
+          "id": "panel_boost",
+          "rect": {
+            "x": 133.135,
+            "y": 513.684,
+            "width": 455.26,
+            "height": 349.091
+          },
+          "sourceLTRB": [
+            174,
+            671,
+            769,
+            1127
+          ],
+          "asset": "panel_boost",
+          "spriteRect": {
+            "x": 132.0,
+            "y": 512.667,
+            "width": 458.0,
+            "height": 352.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "boostTitle",
+          "rect": {
+            "x": 248.672,
+            "y": 521.34,
+            "width": 244.081,
+            "height": 39.809
+          },
+          "sourceLTRB": [
+            325,
+            681,
+            644,
+            733
+          ],
+          "text": "Business Boost",
+          "style": {
+            "fontSizeEstimate": 31.37,
+            "fillHex": "#FFF4CB",
+            "outlineWidthEstimate": 1.53,
+            "outlineHex": "#80220B",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "button_close",
+          "rect": {
+            "x": 540.191,
+            "y": 517.512,
+            "width": 51.265,
+            "height": 48.23
+          },
+          "sourceLTRB": [
+            706,
+            676,
+            773,
+            739
+          ],
+          "asset": "button_close",
+          "spriteRect": {
+            "x": 538.667,
+            "y": 516.0,
+            "width": 54.0,
+            "height": 50.667
+          }
+        },
+        {
+          "id": "art_rocket",
+          "rect": {
+            "x": 268.565,
+            "y": 574.928,
+            "width": 182.104,
+            "height": 92.632
+          },
+          "sourceLTRB": [
+            351,
+            751,
+            589,
+            872
+          ],
+          "asset": "art_rocket",
+          "spriteRect": {
+            "x": 267.333,
+            "y": 573.333,
+            "width": 184.667,
+            "height": 96.0
+          }
+        },
+        {
+          "id": "boostEffect",
+          "rect": {
+            "x": 205.058,
+            "y": 664.498,
+            "width": 309.883,
+            "height": 39.043
+          },
+          "sourceLTRB": [
+            268,
+            868,
+            673,
+            919
+          ],
+          "text": "All production ×2",
+          "style": {
+            "fontSizeEstimate": 35.96,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "bar_boost_track",
+          "rect": {
+            "x": 174.453,
+            "y": 710.431,
+            "width": 373.39,
+            "height": 41.34
+          },
+          "sourceLTRB": [
+            228,
+            928,
+            716,
+            982
+          ],
+          "asset": "bar_boost_track",
+          "spriteRect": {
+            "x": 173.333,
+            "y": 709.333,
+            "width": 376.0,
+            "height": 44.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "bar_boost_fill",
+          "rect": {
+            "x": 177.513,
+            "y": 714.258,
+            "width": 76.514,
+            "height": 32.919
+          },
+          "sourceLTRB": [
+            232,
+            933,
+            332,
+            976
+          ],
+          "asset": "bar_boost_fill",
+          "spriteRect": {
+            "x": 176.0,
+            "y": 712.667,
+            "width": 79.333,
+            "height": 35.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "time",
+          "rect": {
+            "x": 261.679,
+            "y": 717.321,
+            "width": 205.058,
+            "height": 26.794
+          },
+          "sourceLTRB": [
+            342,
+            937,
+            610,
+            972
+          ],
+          "text": "1:45:00 / 8:00:00",
+          "style": {
+            "fontSizeEstimate": 24.48,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "boostWatch",
+          "rect": {
+            "x": 189.756,
+            "y": 763.254,
+            "width": 342.784,
+            "height": 68.134
+          },
+          "sourceLTRB": [
+            248,
+            997,
+            696,
+            1086
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 188.667,
+            "y": 762.0,
+            "width": 345.333,
+            "height": 70.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "boostTV",
+          "rect": {
+            "x": 225.717,
+            "y": 763.254,
+            "width": 58.151,
+            "height": 60.478
+          },
+          "sourceLTRB": [
+            295,
+            997,
+            371,
+            1076
+          ],
+          "asset": "icon_ad",
+          "spriteRect": {
+            "x": 224.0,
+            "y": 761.333,
+            "width": 62.667,
+            "height": 65.333
+          }
+        },
+        {
+          "id": "boostWatchLabel",
+          "rect": {
+            "x": 291.52,
+            "y": 772.44,
+            "width": 220.361,
+            "height": 45.167
+          },
+          "sourceLTRB": [
+            381,
+            1009,
+            669,
+            1068
+          ],
+          "text": "Watch ad +2 h",
+          "style": {
+            "fontSizeEstimate": 32.14,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#3B220C",
+            "align": "center",
+            "weight": "bold"
+          }
+        }
+      ],
+      "regions": [
+        {
+          "id": "boostTitlePlateBuiltIntoFrame",
+          "sourceLTRB": [
+            251,
+            672,
+            708,
+            757
+          ],
+          "rect": {
+            "x": 192.051,
+            "y": 514.45,
+            "width": 349.671,
+            "height": 65.072
+          }
+        }
+      ]
+    },
+    "G1": {
+      "reference": "art/approved/v3/G1.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "panel_shop",
+          "rect": {
+            "x": 3.061,
+            "y": 49.761,
+            "width": 713.879,
+            "height": 1218.756
+          },
+          "sourceLTRB": [
+            4,
+            65,
+            937,
+            1657
+          ],
+          "asset": "panel_achievements",
+          "spriteRect": {
+            "x": 2.0,
+            "y": 48.667,
+            "width": 716.667,
+            "height": 1221.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "plate_shop",
+          "rect": {
+            "x": 117.832,
+            "y": 23.732,
+            "width": 384.102,
+            "height": 89.569
+          },
+          "sourceLTRB": [
+            154,
+            31,
+            656,
+            148
+          ],
+          "asset": "plate_achievements",
+          "spriteRect": {
+            "x": 116.667,
+            "y": 22.667,
+            "width": 387.333,
+            "height": 92.667
+          }
+        },
+        {
+          "id": "title",
+          "rect": {
+            "x": 230.308,
+            "y": 31.388,
+            "width": 165.271,
+            "height": 69.665
+          },
+          "sourceLTRB": [
+            301,
+            41,
+            517,
+            132
+          ],
+          "text": "Shop",
+          "style": {
+            "fontSizeEstimate": 61.98,
+            "fillHex": "#FFF4CB",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#62230A",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "balancePill",
+          "rect": {
+            "x": 521.828,
+            "y": 58.182,
+            "width": 153.794,
+            "height": 49.761
+          },
+          "sourceLTRB": [
+            682,
+            76,
+            883,
+            141
+          ],
+          "asset": "button_restore",
+          "spriteRect": {
+            "x": 520.667,
+            "y": 56.667,
+            "width": 156.667,
+            "height": 52.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "balanceGem",
+          "rect": {
+            "x": 540.191,
+            "y": 68.134,
+            "width": 39.787,
+            "height": 31.388
+          },
+          "sourceLTRB": [
+            706,
+            89,
+            758,
+            130
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 538.667,
+            "y": 66.667,
+            "width": 42.667,
+            "height": 34.0
+          }
+        },
+        {
+          "id": "balance",
+          "rect": {
+            "x": 590.691,
+            "y": 66.603,
+            "width": 65.037,
+            "height": 32.153
+          },
+          "sourceLTRB": [
+            772,
+            87,
+            857,
+            129
+          ],
+          "text": "120",
+          "style": {
+            "fontSizeEstimate": 27.55,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "consumable1Card",
+          "rect": {
+            "x": 42.083,
+            "y": 129.378,
+            "width": 207.354,
+            "height": 231.196
+          },
+          "sourceLTRB": [
+            55,
+            169,
+            326,
+            471
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 40.667,
+            "y": 128.0,
+            "width": 210.0,
+            "height": 234.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "consumable1Icon",
+          "rect": {
+            "x": 97.173,
+            "y": 137.799,
+            "width": 97.938,
+            "height": 128.612
+          },
+          "sourceLTRB": [
+            127,
+            180,
+            255,
+            348
+          ],
+          "asset": "icon_warp4",
+          "spriteRect": {
+            "x": 96.0,
+            "y": 136.667,
+            "width": 100.667,
+            "height": 131.333
+          }
+        },
+        {
+          "id": "consumable1Name",
+          "rect": {
+            "x": 49.734,
+            "y": 264.115,
+            "width": 192.051,
+            "height": 31.388
+          },
+          "sourceLTRB": [
+            65,
+            345,
+            316,
+            386
+          ],
+          "text": "Time Warp 4 h",
+          "style": {
+            "fontSizeEstimate": 25.25,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "consumable1Buy",
+          "rect": {
+            "x": 65.802,
+            "y": 301.627,
+            "width": 160.68,
+            "height": 46.699
+          },
+          "sourceLTRB": [
+            86,
+            394,
+            296,
+            455
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 64.667,
+            "y": 300.0,
+            "width": 163.333,
+            "height": 49.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "consumable1Gem",
+          "rect": {
+            "x": 102.529,
+            "y": 310.048,
+            "width": 38.257,
+            "height": 30.622
+          },
+          "sourceLTRB": [
+            134,
+            405,
+            184,
+            445
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 101.333,
+            "y": 308.667,
+            "width": 40.667,
+            "height": 33.333
+          }
+        },
+        {
+          "id": "consumable1Price",
+          "rect": {
+            "x": 145.377,
+            "y": 305.455,
+            "width": 45.143,
+            "height": 38.278
+          },
+          "sourceLTRB": [
+            190,
+            399,
+            249,
+            449
+          ],
+          "text": "40",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "consumable2Card",
+          "rect": {
+            "x": 257.853,
+            "y": 129.378,
+            "width": 206.589,
+            "height": 231.196
+          },
+          "sourceLTRB": [
+            337,
+            169,
+            607,
+            471
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 256.667,
+            "y": 128.0,
+            "width": 209.333,
+            "height": 234.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "consumable2Icon",
+          "rect": {
+            "x": 310.648,
+            "y": 138.565,
+            "width": 115.537,
+            "height": 127.081
+          },
+          "sourceLTRB": [
+            406,
+            181,
+            557,
+            347
+          ],
+          "asset": "icon_warp24",
+          "spriteRect": {
+            "x": 309.333,
+            "y": 137.333,
+            "width": 118.0,
+            "height": 130.0
+          }
+        },
+        {
+          "id": "consumable2Name",
+          "rect": {
+            "x": 265.505,
+            "y": 264.115,
+            "width": 191.286,
+            "height": 31.388
+          },
+          "sourceLTRB": [
+            347,
+            345,
+            597,
+            386
+          ],
+          "text": "Time Warp 24 h",
+          "style": {
+            "fontSizeEstimate": 25.25,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "consumable2Buy",
+          "rect": {
+            "x": 280.043,
+            "y": 301.627,
+            "width": 162.21,
+            "height": 46.699
+          },
+          "sourceLTRB": [
+            366,
+            394,
+            578,
+            455
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 278.667,
+            "y": 300.0,
+            "width": 164.667,
+            "height": 49.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "consumable2Gem",
+          "rect": {
+            "x": 309.118,
+            "y": 309.282,
+            "width": 38.257,
+            "height": 31.388
+          },
+          "sourceLTRB": [
+            404,
+            404,
+            454,
+            445
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 308.0,
+            "y": 308.0,
+            "width": 40.667,
+            "height": 34.0
+          }
+        },
+        {
+          "id": "consumable2Price",
+          "rect": {
+            "x": 349.671,
+            "y": 305.455,
+            "width": 64.272,
+            "height": 38.278
+          },
+          "sourceLTRB": [
+            457,
+            399,
+            541,
+            449
+          ],
+          "text": "180",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "consumable3Card",
+          "rect": {
+            "x": 473.624,
+            "y": 129.378,
+            "width": 206.589,
+            "height": 231.196
+          },
+          "sourceLTRB": [
+            619,
+            169,
+            889,
+            471
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 472.0,
+            "y": 128.0,
+            "width": 209.333,
+            "height": 234.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "consumable3Icon",
+          "rect": {
+            "x": 514.942,
+            "y": 138.565,
+            "width": 124.718,
+            "height": 127.081
+          },
+          "sourceLTRB": [
+            673,
+            181,
+            836,
+            347
+          ],
+          "asset": "icon_refill",
+          "spriteRect": {
+            "x": 513.333,
+            "y": 137.333,
+            "width": 127.333,
+            "height": 130.0
+          }
+        },
+        {
+          "id": "consumable3Name",
+          "rect": {
+            "x": 481.275,
+            "y": 264.115,
+            "width": 191.286,
+            "height": 31.388
+          },
+          "sourceLTRB": [
+            629,
+            345,
+            879,
+            386
+          ],
+          "text": "Full Blast Refill",
+          "style": {
+            "fontSizeEstimate": 25.25,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "consumable3Buy",
+          "rect": {
+            "x": 495.048,
+            "y": 301.627,
+            "width": 162.21,
+            "height": 46.699
+          },
+          "sourceLTRB": [
+            647,
+            394,
+            859,
+            455
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 494.0,
+            "y": 300.0,
+            "width": 164.667,
+            "height": 49.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "consumable3Gem",
+          "rect": {
+            "x": 531.01,
+            "y": 310.048,
+            "width": 38.257,
+            "height": 30.622
+          },
+          "sourceLTRB": [
+            694,
+            405,
+            744,
+            445
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 530.0,
+            "y": 308.667,
+            "width": 40.667,
+            "height": 33.333
+          }
+        },
+        {
+          "id": "consumable3Price",
+          "rect": {
+            "x": 572.327,
+            "y": 305.455,
+            "width": 51.265,
+            "height": 38.278
+          },
+          "sourceLTRB": [
+            748,
+            399,
+            815,
+            449
+          ],
+          "text": "10",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "license1Card",
+          "rect": {
+            "x": 42.083,
+            "y": 374.354,
+            "width": 638.13,
+            "height": 97.99
+          },
+          "sourceLTRB": [
+            55,
+            489,
+            889,
+            617
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 40.667,
+            "y": 373.333,
+            "width": 640.667,
+            "height": 100.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "license1Icon",
+          "rect": {
+            "x": 64.272,
+            "y": 378.947,
+            "width": 151.498,
+            "height": 88.804
+          },
+          "sourceLTRB": [
+            84,
+            495,
+            282,
+            611
+          ],
+          "asset": "icon_license_1",
+          "spriteRect": {
+            "x": 62.667,
+            "y": 377.333,
+            "width": 154.0,
+            "height": 91.333
+          }
+        },
+        {
+          "id": "license1Divider",
+          "rect": {
+            "x": 228.778,
+            "y": 391.962,
+            "width": 4.591,
+            "height": 63.541
+          },
+          "sourceLTRB": [
+            299,
+            512,
+            305,
+            595
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 227.333,
+            "y": 391.333,
+            "width": 7.333,
+            "height": 65.333
+          }
+        },
+        {
+          "id": "license1Name",
+          "rect": {
+            "x": 247.141,
+            "y": 387.368,
+            "width": 257.853,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            323,
+            506,
+            660,
+            554
+          ],
+          "text": "Business License I",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "license1Bonus",
+          "rect": {
+            "x": 247.141,
+            "y": 422.584,
+            "width": 257.853,
+            "height": 29.091
+          },
+          "sourceLTRB": [
+            323,
+            552,
+            660,
+            590
+          ],
+          "text": "+20% production",
+          "style": {
+            "fontSizeEstimate": 25.25,
+            "fillHex": "#753F1D",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "license1Buy",
+          "rect": {
+            "x": 514.176,
+            "y": 397.321,
+            "width": 155.324,
+            "height": 51.292
+          },
+          "sourceLTRB": [
+            672,
+            519,
+            875,
+            586
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 512.667,
+            "y": 396.0,
+            "width": 158.0,
+            "height": 54.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "license1Gem",
+          "rect": {
+            "x": 539.426,
+            "y": 407.273,
+            "width": 37.492,
+            "height": 30.622
+          },
+          "sourceLTRB": [
+            705,
+            532,
+            754,
+            572
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 538.0,
+            "y": 406.0,
+            "width": 40.0,
+            "height": 33.333
+          }
+        },
+        {
+          "id": "license1Price",
+          "rect": {
+            "x": 575.388,
+            "y": 401.148,
+            "width": 84.166,
+            "height": 42.871
+          },
+          "sourceLTRB": [
+            752,
+            524,
+            862,
+            580
+          ],
+          "text": "500",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "license2Card",
+          "rect": {
+            "x": 42.083,
+            "y": 480.766,
+            "width": 638.13,
+            "height": 97.99
+          },
+          "sourceLTRB": [
+            55,
+            628,
+            889,
+            756
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 40.667,
+            "y": 479.333,
+            "width": 640.667,
+            "height": 100.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "license2Icon",
+          "rect": {
+            "x": 64.272,
+            "y": 485.359,
+            "width": 151.498,
+            "height": 88.804
+          },
+          "sourceLTRB": [
+            84,
+            634,
+            282,
+            750
+          ],
+          "asset": "icon_license_2",
+          "spriteRect": {
+            "x": 62.667,
+            "y": 484.0,
+            "width": 154.0,
+            "height": 91.333
+          }
+        },
+        {
+          "id": "license2Divider",
+          "rect": {
+            "x": 228.778,
+            "y": 498.373,
+            "width": 4.591,
+            "height": 63.541
+          },
+          "sourceLTRB": [
+            299,
+            651,
+            305,
+            734
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 227.333,
+            "y": 498.0,
+            "width": 7.333,
+            "height": 65.333
+          }
+        },
+        {
+          "id": "license2Name",
+          "rect": {
+            "x": 247.141,
+            "y": 493.78,
+            "width": 257.853,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            323,
+            645,
+            660,
+            693
+          ],
+          "text": "Business License II",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "license2Bonus",
+          "rect": {
+            "x": 247.141,
+            "y": 528.995,
+            "width": 257.853,
+            "height": 29.091
+          },
+          "sourceLTRB": [
+            323,
+            691,
+            660,
+            729
+          ],
+          "text": "+20% production",
+          "style": {
+            "fontSizeEstimate": 25.25,
+            "fillHex": "#753F1D",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "license2Buy",
+          "rect": {
+            "x": 514.176,
+            "y": 503.732,
+            "width": 155.324,
+            "height": 51.292
+          },
+          "sourceLTRB": [
+            672,
+            658,
+            875,
+            725
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 512.667,
+            "y": 502.667,
+            "width": 158.0,
+            "height": 54.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "license2Gem",
+          "rect": {
+            "x": 533.305,
+            "y": 513.684,
+            "width": 38.257,
+            "height": 30.622
+          },
+          "sourceLTRB": [
+            697,
+            671,
+            747,
+            711
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 532.0,
+            "y": 512.667,
+            "width": 40.667,
+            "height": 33.333
+          }
+        },
+        {
+          "id": "license2Price",
+          "rect": {
+            "x": 575.388,
+            "y": 507.56,
+            "width": 84.166,
+            "height": 42.871
+          },
+          "sourceLTRB": [
+            752,
+            663,
+            862,
+            719
+          ],
+          "text": "1,500",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "license3Card",
+          "rect": {
+            "x": 42.083,
+            "y": 587.177,
+            "width": 638.13,
+            "height": 97.99
+          },
+          "sourceLTRB": [
+            55,
+            767,
+            889,
+            895
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 40.667,
+            "y": 586.0,
+            "width": 640.667,
+            "height": 100.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "license3Icon",
+          "rect": {
+            "x": 64.272,
+            "y": 591.77,
+            "width": 151.498,
+            "height": 88.804
+          },
+          "sourceLTRB": [
+            84,
+            773,
+            282,
+            889
+          ],
+          "asset": "icon_license_3",
+          "spriteRect": {
+            "x": 62.667,
+            "y": 590.667,
+            "width": 154.0,
+            "height": 91.333
+          }
+        },
+        {
+          "id": "license3Divider",
+          "rect": {
+            "x": 228.778,
+            "y": 604.785,
+            "width": 4.591,
+            "height": 63.541
+          },
+          "sourceLTRB": [
+            299,
+            790,
+            305,
+            873
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 227.333,
+            "y": 604.0,
+            "width": 7.333,
+            "height": 65.333
+          }
+        },
+        {
+          "id": "license3Name",
+          "rect": {
+            "x": 247.141,
+            "y": 600.191,
+            "width": 257.853,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            323,
+            784,
+            660,
+            832
+          ],
+          "text": "Business License III",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "license3Bonus",
+          "rect": {
+            "x": 247.141,
+            "y": 635.407,
+            "width": 257.853,
+            "height": 29.091
+          },
+          "sourceLTRB": [
+            323,
+            830,
+            660,
+            868
+          ],
+          "text": "+20% production",
+          "style": {
+            "fontSizeEstimate": 25.25,
+            "fillHex": "#753F1D",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "license3Buy",
+          "rect": {
+            "x": 514.176,
+            "y": 610.144,
+            "width": 155.324,
+            "height": 51.292
+          },
+          "sourceLTRB": [
+            672,
+            797,
+            875,
+            864
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 512.667,
+            "y": 608.667,
+            "width": 158.0,
+            "height": 54.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "license3Gem",
+          "rect": {
+            "x": 533.305,
+            "y": 620.096,
+            "width": 38.257,
+            "height": 30.622
+          },
+          "sourceLTRB": [
+            697,
+            810,
+            747,
+            850
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 532.0,
+            "y": 618.667,
+            "width": 40.667,
+            "height": 33.333
+          }
+        },
+        {
+          "id": "license3Price",
+          "rect": {
+            "x": 575.388,
+            "y": 613.971,
+            "width": 84.166,
+            "height": 42.871
+          },
+          "sourceLTRB": [
+            752,
+            802,
+            862,
+            858
+          ],
+          "text": "4,500",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "card_vip",
+          "rect": {
+            "x": 42.083,
+            "y": 701.244,
+            "width": 374.155,
+            "height": 225.072
+          },
+          "sourceLTRB": [
+            55,
+            916,
+            544,
+            1210
+          ],
+          "asset": "card_vip",
+          "spriteRect": {
+            "x": 40.667,
+            "y": 700.0,
+            "width": 376.667,
+            "height": 228.0
+          }
+        },
+        {
+          "id": "icon_vip",
+          "rect": {
+            "x": 95.643,
+            "y": 709.665,
+            "width": 267.035,
+            "height": 108.708
+          },
+          "sourceLTRB": [
+            125,
+            927,
+            474,
+            1069
+          ],
+          "asset": "icon_vip",
+          "spriteRect": {
+            "x": 93.333,
+            "y": 708.0,
+            "width": 270.667,
+            "height": 111.333
+          }
+        },
+        {
+          "id": "vipTitle",
+          "rect": {
+            "x": 110.946,
+            "y": 818.373,
+            "width": 235.664,
+            "height": 40.574
+          },
+          "sourceLTRB": [
+            145,
+            1069,
+            453,
+            1122
+          ],
+          "text": "No Ads VIP",
+          "style": {
+            "fontSizeEstimate": 41.32,
+            "fillHex": "#FFF4CB",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#5D2109",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "vipBuy",
+          "rect": {
+            "x": 120.128,
+            "y": 859.713,
+            "width": 218.066,
+            "height": 53.589
+          },
+          "sourceLTRB": [
+            157,
+            1123,
+            442,
+            1193
+          ],
+          "asset": "button_vip",
+          "spriteRect": {
+            "x": 118.667,
+            "y": 858.667,
+            "width": 220.667,
+            "height": 56.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "vipPrice",
+          "rect": {
+            "x": 165.271,
+            "y": 865.072,
+            "width": 126.249,
+            "height": 41.34
+          },
+          "sourceLTRB": [
+            216,
+            1130,
+            381,
+            1184
+          ],
+          "text": "$6.99",
+          "style": {
+            "fontSizeEstimate": 36.73,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "card_starter",
+          "rect": {
+            "x": 425.42,
+            "y": 702.775,
+            "width": 254.793,
+            "height": 225.837
+          },
+          "sourceLTRB": [
+            556,
+            918,
+            889,
+            1213
+          ],
+          "asset": "card_starter",
+          "spriteRect": {
+            "x": 424.0,
+            "y": 701.333,
+            "width": 257.333,
+            "height": 228.667
+          }
+        },
+        {
+          "id": "icon_starter",
+          "rect": {
+            "x": 446.079,
+            "y": 711.196,
+            "width": 204.293,
+            "height": 114.833
+          },
+          "sourceLTRB": [
+            583,
+            929,
+            850,
+            1079
+          ],
+          "asset": "icon_starter",
+          "spriteRect": {
+            "x": 444.667,
+            "y": 710.0,
+            "width": 206.667,
+            "height": 117.333
+          }
+        },
+        {
+          "id": "starterTitle",
+          "rect": {
+            "x": 446.844,
+            "y": 819.139,
+            "width": 211.945,
+            "height": 41.34
+          },
+          "sourceLTRB": [
+            584,
+            1070,
+            861,
+            1124
+          ],
+          "text": "Starter Pack",
+          "style": {
+            "fontSizeEstimate": 33.67,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "starterBuy",
+          "rect": {
+            "x": 458.321,
+            "y": 859.713,
+            "width": 187.46,
+            "height": 52.823
+          },
+          "sourceLTRB": [
+            599,
+            1123,
+            844,
+            1192
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 456.667,
+            "y": 858.667,
+            "width": 190.0,
+            "height": 55.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "starterPrice",
+          "rect": {
+            "x": 494.283,
+            "y": 863.541,
+            "width": 122.423,
+            "height": 41.34
+          },
+          "sourceLTRB": [
+            646,
+            1128,
+            806,
+            1182
+          ],
+          "text": "$2.99",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "gemPack1Card",
+          "rect": {
+            "x": 41.318,
+            "y": 943.923,
+            "width": 119.362,
+            "height": 195.215
+          },
+          "sourceLTRB": [
+            54,
+            1233,
+            210,
+            1488
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 40.0,
+            "y": 942.667,
+            "width": 122.0,
+            "height": 198.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "gemPack1Icon",
+          "rect": {
+            "x": 68.863,
+            "y": 979.139,
+            "width": 67.333,
+            "height": 53.589
+          },
+          "sourceLTRB": [
+            90,
+            1279,
+            178,
+            1349
+          ],
+          "asset": "icon_gems_1",
+          "spriteRect": {
+            "x": 67.333,
+            "y": 978.0,
+            "width": 70.0,
+            "height": 56.0
+          }
+        },
+        {
+          "id": "gemPack1Quantity",
+          "rect": {
+            "x": 43.613,
+            "y": 1041.914,
+            "width": 114.772,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            57,
+            1361,
+            207,
+            1409
+          ],
+          "text": "80",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "gemPack1Buy",
+          "rect": {
+            "x": 47.439,
+            "y": 1082.488,
+            "width": 107.12,
+            "height": 42.871
+          },
+          "sourceLTRB": [
+            62,
+            1414,
+            202,
+            1470
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 46.0,
+            "y": 1081.333,
+            "width": 110.0,
+            "height": 45.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "gemPack1Price",
+          "rect": {
+            "x": 52.03,
+            "y": 1085.55,
+            "width": 97.938,
+            "height": 33.684
+          },
+          "sourceLTRB": [
+            68,
+            1418,
+            196,
+            1462
+          ],
+          "text": "$0.99",
+          "style": {
+            "fontSizeEstimate": 24.48,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "gemPack2Card",
+          "rect": {
+            "x": 166.801,
+            "y": 943.923,
+            "width": 119.362,
+            "height": 195.215
+          },
+          "sourceLTRB": [
+            218,
+            1233,
+            374,
+            1488
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 165.333,
+            "y": 942.667,
+            "width": 122.0,
+            "height": 198.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "gemPack2Icon",
+          "rect": {
+            "x": 184.4,
+            "y": 973.78,
+            "width": 86.461,
+            "height": 61.244
+          },
+          "sourceLTRB": [
+            241,
+            1272,
+            354,
+            1352
+          ],
+          "asset": "icon_gems_2",
+          "spriteRect": {
+            "x": 183.333,
+            "y": 972.667,
+            "width": 89.333,
+            "height": 64.0
+          }
+        },
+        {
+          "id": "gemPack2Quantity",
+          "rect": {
+            "x": 169.097,
+            "y": 1041.914,
+            "width": 114.772,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            221,
+            1361,
+            371,
+            1409
+          ],
+          "text": "500",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "gemPack2Buy",
+          "rect": {
+            "x": 172.922,
+            "y": 1082.488,
+            "width": 107.12,
+            "height": 42.871
+          },
+          "sourceLTRB": [
+            226,
+            1414,
+            366,
+            1470
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 171.333,
+            "y": 1081.333,
+            "width": 110.0,
+            "height": 45.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "gemPack2Price",
+          "rect": {
+            "x": 177.513,
+            "y": 1085.55,
+            "width": 97.938,
+            "height": 33.684
+          },
+          "sourceLTRB": [
+            232,
+            1418,
+            360,
+            1462
+          ],
+          "text": "$4.99",
+          "style": {
+            "fontSizeEstimate": 24.48,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "gemPack3Card",
+          "rect": {
+            "x": 292.285,
+            "y": 943.923,
+            "width": 119.362,
+            "height": 195.215
+          },
+          "sourceLTRB": [
+            382,
+            1233,
+            538,
+            1488
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 290.667,
+            "y": 942.667,
+            "width": 122.0,
+            "height": 198.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "gemPack3Icon",
+          "rect": {
+            "x": 307.588,
+            "y": 966.89,
+            "width": 90.287,
+            "height": 68.9
+          },
+          "sourceLTRB": [
+            402,
+            1263,
+            520,
+            1353
+          ],
+          "asset": "icon_gems_3",
+          "spriteRect": {
+            "x": 306.0,
+            "y": 965.333,
+            "width": 92.667,
+            "height": 71.333
+          }
+        },
+        {
+          "id": "gemPack3Quantity",
+          "rect": {
+            "x": 294.58,
+            "y": 1041.914,
+            "width": 114.772,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            385,
+            1361,
+            535,
+            1409
+          ],
+          "text": "1,100",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "gemPack3Buy",
+          "rect": {
+            "x": 298.406,
+            "y": 1082.488,
+            "width": 107.12,
+            "height": 42.871
+          },
+          "sourceLTRB": [
+            390,
+            1414,
+            530,
+            1470
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 297.333,
+            "y": 1081.333,
+            "width": 110.0,
+            "height": 45.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "gemPack3Price",
+          "rect": {
+            "x": 302.997,
+            "y": 1085.55,
+            "width": 97.938,
+            "height": 33.684
+          },
+          "sourceLTRB": [
+            396,
+            1418,
+            524,
+            1462
+          ],
+          "text": "$9.99",
+          "style": {
+            "fontSizeEstimate": 24.48,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "gemPack4Card",
+          "rect": {
+            "x": 417.768,
+            "y": 943.923,
+            "width": 121.658,
+            "height": 195.215
+          },
+          "sourceLTRB": [
+            546,
+            1233,
+            705,
+            1488
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 416.667,
+            "y": 942.667,
+            "width": 124.0,
+            "height": 198.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "gemPack4Icon",
+          "rect": {
+            "x": 428.48,
+            "y": 963.828,
+            "width": 103.294,
+            "height": 75.789
+          },
+          "sourceLTRB": [
+            560,
+            1259,
+            695,
+            1358
+          ],
+          "asset": "icon_gems_4",
+          "spriteRect": {
+            "x": 427.333,
+            "y": 962.667,
+            "width": 106.0,
+            "height": 78.667
+          }
+        },
+        {
+          "id": "gemPack4Quantity",
+          "rect": {
+            "x": 420.064,
+            "y": 1041.914,
+            "width": 117.067,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            549,
+            1361,
+            702,
+            1409
+          ],
+          "text": "2,400",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "gemPack4Buy",
+          "rect": {
+            "x": 423.889,
+            "y": 1082.488,
+            "width": 109.416,
+            "height": 42.871
+          },
+          "sourceLTRB": [
+            554,
+            1414,
+            697,
+            1470
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 422.667,
+            "y": 1081.333,
+            "width": 112.0,
+            "height": 45.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "gemPack4Price",
+          "rect": {
+            "x": 428.48,
+            "y": 1085.55,
+            "width": 100.234,
+            "height": 33.684
+          },
+          "sourceLTRB": [
+            560,
+            1418,
+            691,
+            1462
+          ],
+          "text": "$19.99",
+          "style": {
+            "fontSizeEstimate": 24.48,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "gemPack5Card",
+          "rect": {
+            "x": 544.782,
+            "y": 943.923,
+            "width": 135.43,
+            "height": 195.215
+          },
+          "sourceLTRB": [
+            712,
+            1233,
+            889,
+            1488
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 543.333,
+            "y": 942.667,
+            "width": 138.0,
+            "height": 198.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "gemPack5Icon",
+          "rect": {
+            "x": 551.668,
+            "y": 952.344,
+            "width": 122.423,
+            "height": 92.632
+          },
+          "sourceLTRB": [
+            721,
+            1244,
+            881,
+            1365
+          ],
+          "asset": "icon_gems_5",
+          "spriteRect": {
+            "x": 550.0,
+            "y": 951.333,
+            "width": 126.0,
+            "height": 95.333
+          }
+        },
+        {
+          "id": "gemPack5Quantity",
+          "rect": {
+            "x": 547.078,
+            "y": 1041.914,
+            "width": 130.84,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            715,
+            1361,
+            886,
+            1409
+          ],
+          "text": "6,500",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "gemPack5Buy",
+          "rect": {
+            "x": 550.903,
+            "y": 1082.488,
+            "width": 123.188,
+            "height": 42.871
+          },
+          "sourceLTRB": [
+            720,
+            1414,
+            881,
+            1470
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 549.333,
+            "y": 1081.333,
+            "width": 126.0,
+            "height": 45.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "gemPack5Price",
+          "rect": {
+            "x": 555.494,
+            "y": 1085.55,
+            "width": 114.006,
+            "height": 33.684
+          },
+          "sourceLTRB": [
+            726,
+            1418,
+            875,
+            1462
+          ],
+          "text": "$49.99",
+          "style": {
+            "fontSizeEstimate": 24.48,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "button_restore",
+          "rect": {
+            "x": 193.581,
+            "y": 1165.933,
+            "width": 331.307,
+            "height": 50.526
+          },
+          "sourceLTRB": [
+            253,
+            1523,
+            686,
+            1589
+          ],
+          "asset": "button_restore",
+          "spriteRect": {
+            "x": 192.0,
+            "y": 1164.667,
+            "width": 334.0,
+            "height": 53.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "restoreLabel",
+          "rect": {
+            "x": 224.952,
+            "y": 1170.526,
+            "width": 269.33,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            294,
+            1529,
+            646,
+            1577
+          ],
+          "text": "Restore Purchases",
+          "style": {
+            "fontSizeEstimate": 29.08,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        }
+      ],
+      "regions": [
+        {
+          "id": "consumables",
+          "sourceLTRB": [
+            54,
+            168,
+            890,
+            472
+          ],
+          "rect": {
+            "x": 41.318,
+            "y": 128.612,
+            "width": 639.66,
+            "height": 232.727
+          }
+        },
+        {
+          "id": "licenses",
+          "sourceLTRB": [
+            54,
+            489,
+            890,
+            896
+          ],
+          "rect": {
+            "x": 41.318,
+            "y": 374.354,
+            "width": 639.66,
+            "height": 311.579
+          }
+        },
+        {
+          "id": "offers",
+          "sourceLTRB": [
+            54,
+            916,
+            890,
+            1214
+          ],
+          "rect": {
+            "x": 41.318,
+            "y": 701.244,
+            "width": 639.66,
+            "height": 228.134
+          }
+        },
+        {
+          "id": "gemPacks",
+          "sourceLTRB": [
+            54,
+            1232,
+            890,
+            1490
+          ],
+          "rect": {
+            "x": 41.318,
+            "y": 943.158,
+            "width": 639.66,
+            "height": 197.512
+          }
+        },
+        {
+          "id": "restore",
+          "sourceLTRB": [
+            252,
+            1522,
+            686,
+            1590
+          ],
+          "rect": {
+            "x": 192.816,
+            "y": 1165.167,
+            "width": 332.072,
+            "height": 52.057
+          }
+        }
+      ]
+    },
+    "T1": {
+      "reference": "art/approved/v3/T1.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "elements": [
+        {
+          "id": "pageFrame",
+          "rect": {
+            "x": 10.712,
+            "y": 125.55,
+            "width": 699.341,
+            "height": 1133.78
+          },
+          "sourceLTRB": [
+            14,
+            164,
+            928,
+            1645
+          ],
+          "asset": "panel_achievements",
+          "spriteRect": {
+            "x": 9.333,
+            "y": 124.0,
+            "width": 702.0,
+            "height": 1136.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "plate_daily",
+          "rect": {
+            "x": 130.074,
+            "y": 78.086,
+            "width": 459.851,
+            "height": 91.1
+          },
+          "sourceLTRB": [
+            170,
+            102,
+            771,
+            221
+          ],
+          "asset": "plate_achievements",
+          "spriteRect": {
+            "x": 128.0,
+            "y": 76.0,
+            "width": 464.0,
+            "height": 94.667
+          }
+        },
+        {
+          "id": "title",
+          "rect": {
+            "x": 266.27,
+            "y": 81.914,
+            "width": 187.46,
+            "height": 76.555
+          },
+          "sourceLTRB": [
+            348,
+            107,
+            593,
+            207
+          ],
+          "text": "Daily",
+          "style": {
+            "fontSizeEstimate": 67.33,
+            "fillHex": "#FFF4CB",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#62230A",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "calendarGroup",
+          "rect": {
+            "x": 50.499,
+            "y": 196.746,
+            "width": 620.531,
+            "height": 160.0
+          },
+          "sourceLTRB": [
+            66,
+            257,
+            877,
+            466
+          ],
+          "asset": "card_shop",
+          "spriteRect": {
+            "x": 49.333,
+            "y": 195.333,
+            "width": 623.333,
+            "height": 162.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "day1Cell",
+          "rect": {
+            "x": 55.855,
+            "y": 207.464,
+            "width": 89.522,
+            "height": 132.44
+          },
+          "sourceLTRB": [
+            73,
+            271,
+            190,
+            444
+          ],
+          "asset": "day_cell",
+          "state": "claimed",
+          "spriteRect": {
+            "x": 54.667,
+            "y": 206.0,
+            "width": 92.0,
+            "height": 135.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "day1Title",
+          "rect": {
+            "x": 59.681,
+            "y": 212.823,
+            "width": 81.87,
+            "height": 28.325
+          },
+          "sourceLTRB": [
+            78,
+            278,
+            185,
+            315
+          ],
+          "text": "Day 1",
+          "style": {
+            "fontSizeEstimate": 22.19,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "day1Reward",
+          "rect": {
+            "x": 61.211,
+            "y": 252.632,
+            "width": 78.045,
+            "height": 55.12
+          },
+          "sourceLTRB": [
+            80,
+            330,
+            182,
+            402
+          ],
+          "asset": "icon_day_reward_pizza",
+          "opacity": 1,
+          "spriteRect": {
+            "x": 60.0,
+            "y": 251.333,
+            "width": 80.667,
+            "height": 58.0
+          }
+        },
+        {
+          "id": "day1Check",
+          "rect": {
+            "x": 83.401,
+            "y": 302.392,
+            "width": 40.553,
+            "height": 32.919
+          },
+          "sourceLTRB": [
+            109,
+            395,
+            162,
+            438
+          ],
+          "asset": "check_day",
+          "spriteRect": {
+            "x": 82.0,
+            "y": 301.333,
+            "width": 43.333,
+            "height": 35.333
+          }
+        },
+        {
+          "id": "day2Cell",
+          "rect": {
+            "x": 145.377,
+            "y": 207.464,
+            "width": 85.696,
+            "height": 132.44
+          },
+          "sourceLTRB": [
+            190,
+            271,
+            302,
+            444
+          ],
+          "asset": "day_cell",
+          "state": "claimed",
+          "spriteRect": {
+            "x": 144.0,
+            "y": 206.0,
+            "width": 88.667,
+            "height": 135.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "day2Title",
+          "rect": {
+            "x": 149.203,
+            "y": 212.823,
+            "width": 78.045,
+            "height": 28.325
+          },
+          "sourceLTRB": [
+            195,
+            278,
+            297,
+            315
+          ],
+          "text": "Day 2",
+          "style": {
+            "fontSizeEstimate": 22.19,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "day2Reward",
+          "rect": {
+            "x": 153.794,
+            "y": 251.1,
+            "width": 67.333,
+            "height": 55.12
+          },
+          "sourceLTRB": [
+            201,
+            328,
+            289,
+            400
+          ],
+          "asset": "icon_day_reward_coins",
+          "opacity": 1,
+          "spriteRect": {
+            "x": 152.667,
+            "y": 250.0,
+            "width": 70.0,
+            "height": 58.0
+          }
+        },
+        {
+          "id": "day2Check",
+          "rect": {
+            "x": 169.862,
+            "y": 302.392,
+            "width": 40.553,
+            "height": 32.919
+          },
+          "sourceLTRB": [
+            222,
+            395,
+            275,
+            438
+          ],
+          "asset": "check_day",
+          "spriteRect": {
+            "x": 168.667,
+            "y": 301.333,
+            "width": 43.333,
+            "height": 35.333
+          }
+        },
+        {
+          "id": "day3Cell",
+          "rect": {
+            "x": 231.073,
+            "y": 207.464,
+            "width": 85.696,
+            "height": 132.44
+          },
+          "sourceLTRB": [
+            302,
+            271,
+            414,
+            444
+          ],
+          "asset": "day_cell",
+          "state": "claimed",
+          "spriteRect": {
+            "x": 230.0,
+            "y": 206.0,
+            "width": 88.667,
+            "height": 135.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "day3Title",
+          "rect": {
+            "x": 234.899,
+            "y": 212.823,
+            "width": 78.045,
+            "height": 28.325
+          },
+          "sourceLTRB": [
+            307,
+            278,
+            409,
+            315
+          ],
+          "text": "Day 3",
+          "style": {
+            "fontSizeEstimate": 22.19,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "day3Reward",
+          "rect": {
+            "x": 239.49,
+            "y": 247.273,
+            "width": 69.628,
+            "height": 60.478
+          },
+          "sourceLTRB": [
+            313,
+            323,
+            404,
+            402
+          ],
+          "asset": "icon_day_reward_gift",
+          "opacity": 1,
+          "spriteRect": {
+            "x": 238.0,
+            "y": 246.0,
+            "width": 72.0,
+            "height": 63.333
+          }
+        },
+        {
+          "id": "day3Check",
+          "rect": {
+            "x": 254.793,
+            "y": 301.627,
+            "width": 40.553,
+            "height": 33.684
+          },
+          "sourceLTRB": [
+            333,
+            394,
+            386,
+            438
+          ],
+          "asset": "check_day",
+          "spriteRect": {
+            "x": 253.333,
+            "y": 300.0,
+            "width": 43.333,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "day4Cell",
+          "rect": {
+            "x": 316.769,
+            "y": 207.464,
+            "width": 87.991,
+            "height": 132.44
+          },
+          "sourceLTRB": [
+            414,
+            271,
+            529,
+            444
+          ],
+          "asset": "day_cell_today",
+          "state": "today",
+          "spriteRect": {
+            "x": 315.333,
+            "y": 206.0,
+            "width": 90.667,
+            "height": 135.333
+          }
+        },
+        {
+          "id": "day4Title",
+          "rect": {
+            "x": 320.595,
+            "y": 212.823,
+            "width": 80.34,
+            "height": 28.325
+          },
+          "sourceLTRB": [
+            419,
+            278,
+            524,
+            315
+          ],
+          "text": "Day 4",
+          "style": {
+            "fontSizeEstimate": 22.19,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "day4Reward",
+          "rect": {
+            "x": 329.777,
+            "y": 260.287,
+            "width": 62.742,
+            "height": 49.761
+          },
+          "sourceLTRB": [
+            431,
+            340,
+            513,
+            405
+          ],
+          "asset": "icon_gem",
+          "opacity": 1,
+          "spriteRect": {
+            "x": 328.0,
+            "y": 258.0,
+            "width": 66.667,
+            "height": 54.667
+          }
+        },
+        {
+          "id": "day5Cell",
+          "rect": {
+            "x": 404.761,
+            "y": 207.464,
+            "width": 84.166,
+            "height": 132.44
+          },
+          "sourceLTRB": [
+            529,
+            271,
+            639,
+            444
+          ],
+          "asset": "day_cell",
+          "state": "upcoming",
+          "spriteRect": {
+            "x": 403.333,
+            "y": 206.0,
+            "width": 86.667,
+            "height": 135.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "day5Title",
+          "rect": {
+            "x": 408.587,
+            "y": 212.823,
+            "width": 76.514,
+            "height": 28.325
+          },
+          "sourceLTRB": [
+            534,
+            278,
+            634,
+            315
+          ],
+          "text": "Day 5",
+          "style": {
+            "fontSizeEstimate": 22.19,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "day5Reward",
+          "rect": {
+            "x": 409.352,
+            "y": 252.632,
+            "width": 74.984,
+            "height": 55.12
+          },
+          "sourceLTRB": [
+            535,
+            330,
+            633,
+            402
+          ],
+          "asset": "icon_day_reward_pizza",
+          "opacity": 0.68,
+          "spriteRect": {
+            "x": 408.0,
+            "y": 251.333,
+            "width": 77.333,
+            "height": 58.0
+          }
+        },
+        {
+          "id": "day6Cell",
+          "rect": {
+            "x": 488.927,
+            "y": 207.464,
+            "width": 84.166,
+            "height": 132.44
+          },
+          "sourceLTRB": [
+            639,
+            271,
+            749,
+            444
+          ],
+          "asset": "day_cell",
+          "state": "upcoming",
+          "spriteRect": {
+            "x": 487.333,
+            "y": 206.0,
+            "width": 86.667,
+            "height": 135.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "day6Title",
+          "rect": {
+            "x": 492.752,
+            "y": 212.823,
+            "width": 76.514,
+            "height": 28.325
+          },
+          "sourceLTRB": [
+            644,
+            278,
+            744,
+            315
+          ],
+          "text": "Day 6",
+          "style": {
+            "fontSizeEstimate": 22.19,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "day6Reward",
+          "rect": {
+            "x": 496.578,
+            "y": 252.632,
+            "width": 68.098,
+            "height": 53.589
+          },
+          "sourceLTRB": [
+            649,
+            330,
+            738,
+            400
+          ],
+          "asset": "icon_day_reward_coins",
+          "opacity": 1,
+          "spriteRect": {
+            "x": 495.333,
+            "y": 251.333,
+            "width": 70.667,
+            "height": 56.0
+          }
+        },
+        {
+          "id": "day7Cell",
+          "rect": {
+            "x": 573.092,
+            "y": 207.464,
+            "width": 93.348,
+            "height": 132.44
+          },
+          "sourceLTRB": [
+            749,
+            271,
+            871,
+            444
+          ],
+          "asset": "day_cell",
+          "state": "upcoming",
+          "spriteRect": {
+            "x": 572.0,
+            "y": 206.0,
+            "width": 96.0,
+            "height": 135.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "day7Title",
+          "rect": {
+            "x": 576.918,
+            "y": 212.823,
+            "width": 85.696,
+            "height": 28.325
+          },
+          "sourceLTRB": [
+            754,
+            278,
+            866,
+            315
+          ],
+          "text": "Day 7",
+          "style": {
+            "fontSizeEstimate": 22.19,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "day7Reward",
+          "rect": {
+            "x": 576.918,
+            "y": 249.569,
+            "width": 86.461,
+            "height": 72.727
+          },
+          "sourceLTRB": [
+            754,
+            326,
+            867,
+            421
+          ],
+          "asset": "icon_day_reward_chest",
+          "opacity": 1,
+          "spriteRect": {
+            "x": 575.333,
+            "y": 248.0,
+            "width": 89.333,
+            "height": 75.333
+          }
+        },
+        {
+          "id": "task1Row",
+          "rect": {
+            "x": 51.265,
+            "y": 370.526,
+            "width": 618.236,
+            "height": 122.488
+          },
+          "sourceLTRB": [
+            67,
+            484,
+            875,
+            644
+          ],
+          "asset": "row_task",
+          "spriteRect": {
+            "x": 50.0,
+            "y": 369.333,
+            "width": 620.667,
+            "height": 125.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "task1Icon",
+          "rect": {
+            "x": 62.742,
+            "y": 373.589,
+            "width": 130.074,
+            "height": 111.77
+          },
+          "sourceLTRB": [
+            82,
+            488,
+            252,
+            634
+          ],
+          "asset": "icon_task_tap",
+          "spriteRect": {
+            "x": 61.333,
+            "y": 371.333,
+            "width": 132.667,
+            "height": 115.333
+          }
+        },
+        {
+          "id": "task1Divider",
+          "rect": {
+            "x": 204.293,
+            "y": 384.306,
+            "width": 4.591,
+            "height": 92.632
+          },
+          "sourceLTRB": [
+            267,
+            502,
+            273,
+            623
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 202.667,
+            "y": 382.667,
+            "width": 7.333,
+            "height": 95.333
+          }
+        },
+        {
+          "id": "task1RewardDivider",
+          "rect": {
+            "x": 507.29,
+            "y": 385.072,
+            "width": 2.295,
+            "height": 88.804
+          },
+          "sourceLTRB": [
+            663,
+            503,
+            666,
+            619
+          ],
+          "asset": "rule_popup_vertical",
+          "opacity": 0.32,
+          "spriteRect": {
+            "x": 506.667,
+            "y": 384.0,
+            "width": 3.333,
+            "height": 91.333
+          }
+        },
+        {
+          "id": "task1Title",
+          "rect": {
+            "x": 221.892,
+            "y": 377.416,
+            "width": 280.043,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            290,
+            493,
+            656,
+            541
+          ],
+          "text": "Tap the pizza 500 times",
+          "style": {
+            "fontSizeEstimate": 26.78,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task1Progress",
+          "rect": {
+            "x": 224.952,
+            "y": 412.632,
+            "width": 277.747,
+            "height": 32.919
+          },
+          "sourceLTRB": [
+            294,
+            539,
+            657,
+            582
+          ],
+          "text": "320/500",
+          "style": {
+            "fontSizeEstimate": 23.72,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task1Track",
+          "rect": {
+            "x": 221.892,
+            "y": 447.081,
+            "width": 274.687,
+            "height": 26.794
+          },
+          "sourceLTRB": [
+            290,
+            584,
+            649,
+            619
+          ],
+          "asset": "bar_task_track",
+          "spriteRect": {
+            "x": 220.667,
+            "y": 446.0,
+            "width": 277.333,
+            "height": 29.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "task1Fill",
+          "rect": {
+            "x": 222.657,
+            "y": 447.847,
+            "width": 186.695,
+            "height": 25.263
+          },
+          "sourceLTRB": [
+            291,
+            585,
+            535,
+            618
+          ],
+          "asset": "bar_task_fill",
+          "spriteRect": {
+            "x": 221.333,
+            "y": 446.667,
+            "width": 189.333,
+            "height": 28.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "task1Gem",
+          "rect": {
+            "x": 525.654,
+            "y": 405.742,
+            "width": 54.325,
+            "height": 42.105
+          },
+          "sourceLTRB": [
+            687,
+            530,
+            758,
+            585
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 523.333,
+            "y": 404.0,
+            "width": 57.333,
+            "height": 46.0
+          }
+        },
+        {
+          "id": "task1Reward",
+          "rect": {
+            "x": 582.274,
+            "y": 401.914,
+            "width": 70.393,
+            "height": 45.933
+          },
+          "sourceLTRB": [
+            761,
+            525,
+            853,
+            585
+          ],
+          "text": "+10",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task2Row",
+          "rect": {
+            "x": 51.265,
+            "y": 502.967,
+            "width": 618.236,
+            "height": 124.785
+          },
+          "sourceLTRB": [
+            67,
+            657,
+            875,
+            820
+          ],
+          "asset": "row_task",
+          "spriteRect": {
+            "x": 50.0,
+            "y": 501.333,
+            "width": 620.667,
+            "height": 127.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "task2Icon",
+          "rect": {
+            "x": 62.742,
+            "y": 506.029,
+            "width": 128.544,
+            "height": 113.301
+          },
+          "sourceLTRB": [
+            82,
+            661,
+            250,
+            809
+          ],
+          "asset": "icon_task_upgrade",
+          "spriteRect": {
+            "x": 61.333,
+            "y": 504.667,
+            "width": 131.333,
+            "height": 116.0
+          }
+        },
+        {
+          "id": "task2Divider",
+          "rect": {
+            "x": 204.293,
+            "y": 516.746,
+            "width": 4.591,
+            "height": 94.928
+          },
+          "sourceLTRB": [
+            267,
+            675,
+            273,
+            799
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 202.667,
+            "y": 515.333,
+            "width": 7.333,
+            "height": 97.333
+          }
+        },
+        {
+          "id": "task2RewardDivider",
+          "rect": {
+            "x": 507.29,
+            "y": 517.512,
+            "width": 2.295,
+            "height": 91.1
+          },
+          "sourceLTRB": [
+            663,
+            676,
+            666,
+            795
+          ],
+          "asset": "rule_popup_vertical",
+          "opacity": 0.32,
+          "spriteRect": {
+            "x": 506.667,
+            "y": 516.0,
+            "width": 3.333,
+            "height": 94.0
+          }
+        },
+        {
+          "id": "task2Title",
+          "rect": {
+            "x": 221.892,
+            "y": 509.856,
+            "width": 280.043,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            290,
+            666,
+            656,
+            714
+          ],
+          "text": "Buy 20 upgrades",
+          "style": {
+            "fontSizeEstimate": 26.78,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task2Progress",
+          "rect": {
+            "x": 224.952,
+            "y": 545.072,
+            "width": 277.747,
+            "height": 32.919
+          },
+          "sourceLTRB": [
+            294,
+            712,
+            657,
+            755
+          ],
+          "text": "20/20",
+          "style": {
+            "fontSizeEstimate": 23.72,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task2Track",
+          "rect": {
+            "x": 221.892,
+            "y": 579.522,
+            "width": 274.687,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            290,
+            757,
+            649,
+            793
+          ],
+          "asset": "bar_task_track",
+          "spriteRect": {
+            "x": 220.667,
+            "y": 578.0,
+            "width": 277.333,
+            "height": 30.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "task2Fill",
+          "rect": {
+            "x": 222.657,
+            "y": 580.287,
+            "width": 273.156,
+            "height": 26.029
+          },
+          "sourceLTRB": [
+            291,
+            758,
+            648,
+            792
+          ],
+          "asset": "bar_task_fill",
+          "spriteRect": {
+            "x": 221.333,
+            "y": 578.667,
+            "width": 276.0,
+            "height": 28.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "task2Gem",
+          "rect": {
+            "x": 525.654,
+            "y": 515.215,
+            "width": 54.325,
+            "height": 42.105
+          },
+          "sourceLTRB": [
+            687,
+            673,
+            758,
+            728
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 523.333,
+            "y": 513.333,
+            "width": 57.333,
+            "height": 46.0
+          }
+        },
+        {
+          "id": "task2Reward",
+          "rect": {
+            "x": 582.274,
+            "y": 511.388,
+            "width": 70.393,
+            "height": 45.933
+          },
+          "sourceLTRB": [
+            761,
+            668,
+            853,
+            728
+          ],
+          "text": "+10",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "button_claim",
+          "rect": {
+            "x": 518.767,
+            "y": 561.914,
+            "width": 143.082,
+            "height": 51.292
+          },
+          "sourceLTRB": [
+            678,
+            734,
+            865,
+            801
+          ],
+          "asset": "button_gem",
+          "spriteRect": {
+            "x": 517.333,
+            "y": 560.667,
+            "width": 146.0,
+            "height": 54.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "claimLabel",
+          "rect": {
+            "x": 543.252,
+            "y": 565.742,
+            "width": 97.173,
+            "height": 40.574
+          },
+          "sourceLTRB": [
+            710,
+            739,
+            837,
+            792
+          ],
+          "text": "Claim",
+          "style": {
+            "fontSizeEstimate": 29.84,
+            "fillHex": "#FFFFFF",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#41200F",
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task3Row",
+          "rect": {
+            "x": 51.265,
+            "y": 637.703,
+            "width": 618.236,
+            "height": 124.785
+          },
+          "sourceLTRB": [
+            67,
+            833,
+            875,
+            996
+          ],
+          "asset": "row_task",
+          "spriteRect": {
+            "x": 50.0,
+            "y": 636.667,
+            "width": 620.667,
+            "height": 127.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "task3Icon",
+          "rect": {
+            "x": 58.151,
+            "y": 640.0,
+            "width": 140.021,
+            "height": 116.364
+          },
+          "sourceLTRB": [
+            76,
+            836,
+            259,
+            988
+          ],
+          "asset": "icon_task_drone",
+          "spriteRect": {
+            "x": 56.667,
+            "y": 638.667,
+            "width": 142.667,
+            "height": 119.333
+          }
+        },
+        {
+          "id": "task3Divider",
+          "rect": {
+            "x": 204.293,
+            "y": 651.483,
+            "width": 4.591,
+            "height": 94.928
+          },
+          "sourceLTRB": [
+            267,
+            851,
+            273,
+            975
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 202.667,
+            "y": 650.0,
+            "width": 7.333,
+            "height": 97.333
+          }
+        },
+        {
+          "id": "task3RewardDivider",
+          "rect": {
+            "x": 507.29,
+            "y": 652.249,
+            "width": 2.295,
+            "height": 91.1
+          },
+          "sourceLTRB": [
+            663,
+            852,
+            666,
+            971
+          ],
+          "asset": "rule_popup_vertical",
+          "opacity": 0.32,
+          "spriteRect": {
+            "x": 506.667,
+            "y": 650.667,
+            "width": 3.333,
+            "height": 94.0
+          }
+        },
+        {
+          "id": "task3Title",
+          "rect": {
+            "x": 221.892,
+            "y": 644.593,
+            "width": 280.043,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            290,
+            842,
+            656,
+            890
+          ],
+          "text": "Catch 3 gift drones",
+          "style": {
+            "fontSizeEstimate": 26.78,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task3Progress",
+          "rect": {
+            "x": 224.952,
+            "y": 679.809,
+            "width": 277.747,
+            "height": 32.919
+          },
+          "sourceLTRB": [
+            294,
+            888,
+            657,
+            931
+          ],
+          "text": "1/3",
+          "style": {
+            "fontSizeEstimate": 23.72,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task3Track",
+          "rect": {
+            "x": 221.892,
+            "y": 714.258,
+            "width": 274.687,
+            "height": 26.794
+          },
+          "sourceLTRB": [
+            290,
+            933,
+            649,
+            968
+          ],
+          "asset": "bar_task_track",
+          "spriteRect": {
+            "x": 220.667,
+            "y": 712.667,
+            "width": 277.333,
+            "height": 29.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "task3Fill",
+          "rect": {
+            "x": 222.657,
+            "y": 715.024,
+            "width": 93.348,
+            "height": 25.263
+          },
+          "sourceLTRB": [
+            291,
+            934,
+            413,
+            967
+          ],
+          "asset": "bar_task_fill",
+          "spriteRect": {
+            "x": 221.333,
+            "y": 714.0,
+            "width": 96.0,
+            "height": 28.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "task3Gem",
+          "rect": {
+            "x": 525.654,
+            "y": 675.981,
+            "width": 54.325,
+            "height": 42.105
+          },
+          "sourceLTRB": [
+            687,
+            883,
+            758,
+            938
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 523.333,
+            "y": 674.0,
+            "width": 57.333,
+            "height": 46.0
+          }
+        },
+        {
+          "id": "task3Reward",
+          "rect": {
+            "x": 582.274,
+            "y": 672.153,
+            "width": 70.393,
+            "height": 45.933
+          },
+          "sourceLTRB": [
+            761,
+            878,
+            853,
+            938
+          ],
+          "text": "+10",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task4Row",
+          "rect": {
+            "x": 51.265,
+            "y": 771.675,
+            "width": 618.236,
+            "height": 124.785
+          },
+          "sourceLTRB": [
+            67,
+            1008,
+            875,
+            1171
+          ],
+          "asset": "row_task",
+          "spriteRect": {
+            "x": 50.0,
+            "y": 770.667,
+            "width": 620.667,
+            "height": 127.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "task4Icon",
+          "rect": {
+            "x": 59.681,
+            "y": 774.737,
+            "width": 136.961,
+            "height": 117.129
+          },
+          "sourceLTRB": [
+            78,
+            1012,
+            257,
+            1165
+          ],
+          "asset": "icon_task_cards",
+          "spriteRect": {
+            "x": 58.667,
+            "y": 773.333,
+            "width": 139.333,
+            "height": 120.0
+          }
+        },
+        {
+          "id": "task4Divider",
+          "rect": {
+            "x": 204.293,
+            "y": 785.455,
+            "width": 4.591,
+            "height": 94.928
+          },
+          "sourceLTRB": [
+            267,
+            1026,
+            273,
+            1150
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 202.667,
+            "y": 784.0,
+            "width": 7.333,
+            "height": 97.333
+          }
+        },
+        {
+          "id": "task4RewardDivider",
+          "rect": {
+            "x": 507.29,
+            "y": 786.22,
+            "width": 2.295,
+            "height": 91.1
+          },
+          "sourceLTRB": [
+            663,
+            1027,
+            666,
+            1146
+          ],
+          "asset": "rule_popup_vertical",
+          "opacity": 0.32,
+          "spriteRect": {
+            "x": 506.667,
+            "y": 784.667,
+            "width": 3.333,
+            "height": 94.0
+          }
+        },
+        {
+          "id": "task4Title",
+          "rect": {
+            "x": 221.892,
+            "y": 778.565,
+            "width": 280.043,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            290,
+            1017,
+            656,
+            1065
+          ],
+          "text": "Buy 2 upgrade cards",
+          "style": {
+            "fontSizeEstimate": 26.78,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task4Progress",
+          "rect": {
+            "x": 224.952,
+            "y": 813.78,
+            "width": 277.747,
+            "height": 32.919
+          },
+          "sourceLTRB": [
+            294,
+            1063,
+            657,
+            1106
+          ],
+          "text": "0/2",
+          "style": {
+            "fontSizeEstimate": 23.72,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task4Track",
+          "rect": {
+            "x": 221.892,
+            "y": 848.995,
+            "width": 274.687,
+            "height": 26.794
+          },
+          "sourceLTRB": [
+            290,
+            1109,
+            649,
+            1144
+          ],
+          "asset": "bar_task_track",
+          "spriteRect": {
+            "x": 220.667,
+            "y": 847.333,
+            "width": 277.333,
+            "height": 29.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "task4Gem",
+          "rect": {
+            "x": 525.654,
+            "y": 810.718,
+            "width": 54.325,
+            "height": 42.105
+          },
+          "sourceLTRB": [
+            687,
+            1059,
+            758,
+            1114
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 523.333,
+            "y": 808.667,
+            "width": 57.333,
+            "height": 46.0
+          }
+        },
+        {
+          "id": "task4Reward",
+          "rect": {
+            "x": 582.274,
+            "y": 806.89,
+            "width": 70.393,
+            "height": 45.933
+          },
+          "sourceLTRB": [
+            761,
+            1054,
+            853,
+            1114
+          ],
+          "text": "+10",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task5Row",
+          "rect": {
+            "x": 51.265,
+            "y": 906.411,
+            "width": 618.236,
+            "height": 124.785
+          },
+          "sourceLTRB": [
+            67,
+            1184,
+            875,
+            1347
+          ],
+          "asset": "row_task",
+          "spriteRect": {
+            "x": 50.0,
+            "y": 905.333,
+            "width": 620.667,
+            "height": 127.333
+          },
+          "sliced": true
+        },
+        {
+          "id": "task5Icon",
+          "rect": {
+            "x": 61.211,
+            "y": 910.239,
+            "width": 132.37,
+            "height": 113.301
+          },
+          "sourceLTRB": [
+            80,
+            1189,
+            253,
+            1337
+          ],
+          "asset": "icon_task_coins",
+          "spriteRect": {
+            "x": 60.0,
+            "y": 908.667,
+            "width": 135.333,
+            "height": 116.0
+          }
+        },
+        {
+          "id": "task5Divider",
+          "rect": {
+            "x": 204.293,
+            "y": 920.191,
+            "width": 4.591,
+            "height": 94.928
+          },
+          "sourceLTRB": [
+            267,
+            1202,
+            273,
+            1326
+          ],
+          "asset": "rule_popup_vertical",
+          "spriteRect": {
+            "x": 202.667,
+            "y": 918.667,
+            "width": 7.333,
+            "height": 97.333
+          }
+        },
+        {
+          "id": "task5RewardDivider",
+          "rect": {
+            "x": 478.98,
+            "y": 920.957,
+            "width": 2.295,
+            "height": 91.1
+          },
+          "sourceLTRB": [
+            626,
+            1203,
+            629,
+            1322
+          ],
+          "asset": "rule_popup_vertical",
+          "opacity": 0.32,
+          "spriteRect": {
+            "x": 478.0,
+            "y": 919.333,
+            "width": 3.333,
+            "height": 94.0
+          }
+        },
+        {
+          "id": "task5Title",
+          "rect": {
+            "x": 221.892,
+            "y": 913.301,
+            "width": 251.732,
+            "height": 36.746
+          },
+          "sourceLTRB": [
+            290,
+            1193,
+            619,
+            1241
+          ],
+          "text": "Earn 1M",
+          "style": {
+            "fontSizeEstimate": 26.78,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task5Progress",
+          "rect": {
+            "x": 224.952,
+            "y": 948.517,
+            "width": 249.437,
+            "height": 32.919
+          },
+          "sourceLTRB": [
+            294,
+            1239,
+            620,
+            1282
+          ],
+          "text": "1M/1M",
+          "style": {
+            "fontSizeEstimate": 23.72,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "task5Track",
+          "rect": {
+            "x": 221.892,
+            "y": 984.498,
+            "width": 246.376,
+            "height": 27.56
+          },
+          "sourceLTRB": [
+            290,
+            1286,
+            612,
+            1322
+          ],
+          "asset": "bar_task_track",
+          "spriteRect": {
+            "x": 220.667,
+            "y": 983.333,
+            "width": 249.333,
+            "height": 30.0
+          },
+          "sliced": true
+        },
+        {
+          "id": "task5Fill",
+          "rect": {
+            "x": 222.657,
+            "y": 985.263,
+            "width": 244.846,
+            "height": 26.029
+          },
+          "sourceLTRB": [
+            291,
+            1287,
+            611,
+            1321
+          ],
+          "asset": "bar_task_fill",
+          "spriteRect": {
+            "x": 221.333,
+            "y": 984.0,
+            "width": 247.333,
+            "height": 28.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "task5Gem",
+          "rect": {
+            "x": 491.222,
+            "y": 943.923,
+            "width": 54.325,
+            "height": 42.105
+          },
+          "sourceLTRB": [
+            642,
+            1233,
+            713,
+            1288
+          ],
+          "asset": "icon_gem",
+          "spriteRect": {
+            "x": 489.333,
+            "y": 942.0,
+            "width": 57.333,
+            "height": 46.0
+          }
+        },
+        {
+          "id": "task5Reward",
+          "rect": {
+            "x": 547.843,
+            "y": 940.096,
+            "width": 70.393,
+            "height": 45.933
+          },
+          "sourceLTRB": [
+            716,
+            1228,
+            808,
+            1288
+          ],
+          "text": "+10",
+          "style": {
+            "fontSizeEstimate": 35.2,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "center",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "collected",
+          "rect": {
+            "x": 619.766,
+            "y": 947.751,
+            "width": 41.318,
+            "height": 35.981
+          },
+          "sourceLTRB": [
+            810,
+            1238,
+            864,
+            1285
+          ],
+          "asset": "check_task",
+          "spriteRect": {
+            "x": 618.667,
+            "y": 946.667,
+            "width": 44.0,
+            "height": 38.667
+          }
+        },
+        {
+          "id": "weeklyCard",
+          "rect": {
+            "x": 52.03,
+            "y": 1056.459,
+            "width": 617.471,
+            "height": 147.751
+          },
+          "sourceLTRB": [
+            68,
+            1380,
+            875,
+            1573
+          ],
+          "asset": "row_task",
+          "spriteRect": {
+            "x": 50.667,
+            "y": 1055.333,
+            "width": 620.0,
+            "height": 150.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "weeklyProgress",
+          "rect": {
+            "x": 81.105,
+            "y": 1077.895,
+            "width": 280.043,
+            "height": 53.589
+          },
+          "sourceLTRB": [
+            106,
+            1408,
+            472,
+            1478
+          ],
+          "text": "Weekly 3/7",
+          "style": {
+            "fontSizeEstimate": 41.32,
+            "fillHex": "#411C0C",
+            "outlineWidthEstimate": 0.0,
+            "outlineHex": null,
+            "align": "left",
+            "weight": "bold"
+          }
+        },
+        {
+          "id": "weeklyTrack",
+          "rect": {
+            "x": 78.81,
+            "y": 1140.67,
+            "width": 357.322,
+            "height": 33.684
+          },
+          "sourceLTRB": [
+            103,
+            1490,
+            570,
+            1534
+          ],
+          "asset": "bar_task_track",
+          "spriteRect": {
+            "x": 77.333,
+            "y": 1139.333,
+            "width": 360.0,
+            "height": 36.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "weeklyFill",
+          "rect": {
+            "x": 79.575,
+            "y": 1141.435,
+            "width": 155.324,
+            "height": 32.153
+          },
+          "sourceLTRB": [
+            104,
+            1491,
+            307,
+            1533
+          ],
+          "asset": "bar_task_fill",
+          "spriteRect": {
+            "x": 78.0,
+            "y": 1140.0,
+            "width": 158.0,
+            "height": 34.667
+          },
+          "sliced": true
+        },
+        {
+          "id": "chest_weekly",
+          "rect": {
+            "x": 452.2,
+            "y": 1067.943,
+            "width": 190.521,
+            "height": 132.44
+          },
+          "sourceLTRB": [
+            591,
+            1395,
+            840,
+            1568
+          ],
+          "asset": "chest_weekly",
+          "spriteRect": {
+            "x": 450.667,
+            "y": 1066.667,
+            "width": 193.333,
+            "height": 135.333
+          }
+        }
+      ],
+      "regions": [
+        {
+          "id": "calendar",
+          "sourceLTRB": [
+            65,
+            256,
+            878,
+            467
+          ],
+          "rect": {
+            "x": 49.734,
+            "y": 195.981,
+            "width": 622.062,
+            "height": 161.531
+          }
+        },
+        {
+          "id": "tasks",
+          "sourceLTRB": [
+            67,
+            484,
+            876,
+            1348
+          ],
+          "rect": {
+            "x": 51.265,
+            "y": 370.526,
+            "width": 619.001,
+            "height": 661.435
+          }
+        },
+        {
+          "id": "weekly",
+          "sourceLTRB": [
+            68,
+            1379,
+            876,
+            1575
+          ],
+          "rect": {
+            "x": 52.03,
+            "y": 1055.694,
+            "width": 618.236,
+            "height": 150.048
+          }
+        }
+      ]
+    }
+  },
+  "textures": {
+    "panel_giftbox": {
+      "path": "assets/bundles/popups/panel_giftbox.png",
+      "texturePixels": [
+        612,
+        360
+      ],
+      "borderLTRB": [
+        67,
+        258,
+        67,
+        70
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        610,
+        358
+      ],
+      "new": true
+    },
+    "art_giftbox": {
+      "path": "assets/bundles/popups/art_giftbox.png",
+      "texturePixels": [
+        370,
+        224
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        368,
+        222
+      ],
+      "new": true
+    },
+    "plate_giftbox": {
+      "path": "assets/bundles/popups/plate_giftbox.png",
+      "texturePixels": [
+        413,
+        80
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        411,
+        78
+      ],
+      "new": true
+    },
+    "icon_reward_coins": {
+      "path": "assets/bundles/popups/icon_reward_coins.png",
+      "texturePixels": [
+        159,
+        115
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        157,
+        113
+      ],
+      "new": true
+    },
+    "rule_popup_vertical": {
+      "path": "assets/bundles/popups/rule_popup_vertical.png",
+      "texturePixels": [
+        11,
+        145
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        9,
+        143
+      ],
+      "new": true
+    },
+    "button_gem": {
+      "path": "assets/bundles/popups/button_gem.png",
+      "texturePixels": [
+        83,
+        74
+      ],
+      "borderLTRB": [
+        40,
+        2,
+        40,
+        2
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        81,
+        72
+      ],
+      "new": true
+    },
+    "icon_ad": {
+      "path": "assets/bundles/popups/icon_ad.png",
+      "texturePixels": [
+        85,
+        89
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        3,
+        3,
+        82,
+        86
+      ],
+      "new": false
+    },
+    "button_restore": {
+      "path": "assets/bundles/popups/button_restore.png",
+      "texturePixels": [
+        95,
+        80
+      ],
+      "borderLTRB": [
+        46,
+        2,
+        46,
+        2
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        93,
+        78
+      ],
+      "new": true
+    },
+    "pill_gems": {
+      "path": "assets/bundles/popups/pill_gems.png",
+      "texturePixels": [
+        146,
+        57
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        144,
+        55
+      ],
+      "new": true
+    },
+    "icon_gem": {
+      "path": "assets/bundles/popups/icon_gem.png",
+      "texturePixels": [
+        63,
+        49
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        61,
+        47
+      ],
+      "new": true
+    },
+    "button_side": {
+      "path": "assets/bundles/popups/button_side.png",
+      "texturePixels": [
+        94,
+        94
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        92,
+        92
+      ],
+      "new": true
+    },
+    "icon_side_settings": {
+      "path": "assets/bundles/popups/icon_side_settings.png",
+      "texturePixels": [
+        64,
+        60
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        62,
+        58
+      ],
+      "new": true
+    },
+    "icon_side_shop": {
+      "path": "assets/bundles/popups/icon_side_shop.png",
+      "texturePixels": [
+        61,
+        60
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        59,
+        58
+      ],
+      "new": true
+    },
+    "icon_side_daily": {
+      "path": "assets/bundles/popups/icon_side_daily.png",
+      "texturePixels": [
+        59,
+        58
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        57,
+        56
+      ],
+      "new": true
+    },
+    "icon_side_boost": {
+      "path": "assets/bundles/popups/icon_side_boost.png",
+      "texturePixels": [
+        68,
+        66
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        66,
+        64
+      ],
+      "new": true
+    },
+    "badge_x2": {
+      "path": "assets/bundles/popups/badge_x2.png",
+      "texturePixels": [
+        51,
+        41
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        49,
+        39
+      ],
+      "new": true
+    },
+    "panel_boost": {
+      "path": "assets/bundles/popups/panel_boost.png",
+      "texturePixels": [
+        687,
+        282
+      ],
+      "borderLTRB": [
+        79,
+        184,
+        79,
+        66
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        685,
+        280
+      ],
+      "new": true
+    },
+    "button_close": {
+      "path": "assets/bundles/popups/button_close.png",
+      "texturePixels": [
+        81,
+        76
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        79,
+        74
+      ],
+      "new": true
+    },
+    "art_rocket": {
+      "path": "assets/bundles/popups/art_rocket.png",
+      "texturePixels": [
+        277,
+        143
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        275,
+        140
+      ],
+      "new": true
+    },
+    "bar_boost_track": {
+      "path": "assets/bundles/popups/bar_boost_track.png",
+      "texturePixels": [
+        80,
+        66
+      ],
+      "borderLTRB": [
+        38,
+        13,
+        38,
+        13
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        78,
+        64
+      ],
+      "new": true
+    },
+    "bar_boost_fill": {
+      "path": "assets/bundles/popups/bar_boost_fill.png",
+      "texturePixels": [
+        119,
+        53
+      ],
+      "borderLTRB": [
+        27,
+        7,
+        10,
+        7
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        117,
+        51
+      ],
+      "new": true
+    },
+    "panel_achievements": {
+      "path": "assets/bundles/popups/panel_achievements.png",
+      "texturePixels": [
+        207,
+        456
+      ],
+      "borderLTRB": [
+        90,
+        195,
+        90,
+        245
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        205,
+        454
+      ],
+      "new": false
+    },
+    "plate_achievements": {
+      "path": "assets/bundles/popups/plate_achievements.png",
+      "texturePixels": [
+        495,
+        112
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        493,
+        110
+      ],
+      "new": false
+    },
+    "card_shop": {
+      "path": "assets/bundles/popups/card_shop.png",
+      "texturePixels": [
+        315,
+        351
+      ],
+      "borderLTRB": [
+        46,
+        47,
+        46,
+        47
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        313,
+        349
+      ],
+      "new": true
+    },
+    "icon_warp4": {
+      "path": "assets/bundles/popups/icon_warp4.png",
+      "texturePixels": [
+        151,
+        197
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        149,
+        195
+      ],
+      "new": true
+    },
+    "icon_warp24": {
+      "path": "assets/bundles/popups/icon_warp24.png",
+      "texturePixels": [
+        177,
+        195
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        175,
+        193
+      ],
+      "new": true
+    },
+    "icon_refill": {
+      "path": "assets/bundles/popups/icon_refill.png",
+      "texturePixels": [
+        191,
+        195
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        189,
+        193
+      ],
+      "new": true
+    },
+    "icon_license_1": {
+      "path": "assets/bundles/popups/icon_license_1.png",
+      "texturePixels": [
+        231,
+        137
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        229,
+        135
+      ],
+      "new": true
+    },
+    "icon_license_2": {
+      "path": "assets/bundles/popups/icon_license_2.png",
+      "texturePixels": [
+        231,
+        137
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        229,
+        135
+      ],
+      "new": true
+    },
+    "icon_license_3": {
+      "path": "assets/bundles/popups/icon_license_3.png",
+      "texturePixels": [
+        231,
+        137
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        229,
+        135
+      ],
+      "new": true
+    },
+    "card_vip": {
+      "path": "assets/bundles/popups/card_vip.png",
+      "texturePixels": [
+        565,
+        341
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        563,
+        339
+      ],
+      "new": true
+    },
+    "icon_vip": {
+      "path": "assets/bundles/popups/icon_vip.png",
+      "texturePixels": [
+        405,
+        167
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        3,
+        2,
+        403,
+        165
+      ],
+      "new": true
+    },
+    "button_vip": {
+      "path": "assets/bundles/popups/button_vip.png",
+      "texturePixels": [
+        102,
+        84
+      ],
+      "borderLTRB": [
+        49,
+        2,
+        49,
+        2
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        100,
+        82
+      ],
+      "new": true
+    },
+    "card_starter": {
+      "path": "assets/bundles/popups/card_starter.png",
+      "texturePixels": [
+        386,
+        343
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        384,
+        341
+      ],
+      "new": true
+    },
+    "icon_starter": {
+      "path": "assets/bundles/popups/icon_starter.png",
+      "texturePixels": [
+        310,
+        176
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        308,
+        174
+      ],
+      "new": true
+    },
+    "icon_gems_1": {
+      "path": "assets/bundles/popups/icon_gems_1.png",
+      "texturePixels": [
+        105,
+        84
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        103,
+        82
+      ],
+      "new": true
+    },
+    "icon_gems_2": {
+      "path": "assets/bundles/popups/icon_gems_2.png",
+      "texturePixels": [
+        134,
+        96
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        132,
+        94
+      ],
+      "new": true
+    },
+    "icon_gems_3": {
+      "path": "assets/bundles/popups/icon_gems_3.png",
+      "texturePixels": [
+        139,
+        107
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        137,
+        105
+      ],
+      "new": true
+    },
+    "icon_gems_4": {
+      "path": "assets/bundles/popups/icon_gems_4.png",
+      "texturePixels": [
+        159,
+        118
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        157,
+        116
+      ],
+      "new": true
+    },
+    "icon_gems_5": {
+      "path": "assets/bundles/popups/icon_gems_5.png",
+      "texturePixels": [
+        188,
+        143
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        3,
+        2,
+        186,
+        141
+      ],
+      "new": true
+    },
+    "day_cell": {
+      "path": "assets/bundles/popups/day_cell.png",
+      "texturePixels": [
+        138,
+        203
+      ],
+      "borderLTRB": [
+        31,
+        32,
+        31,
+        32
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        136,
+        201
+      ],
+      "new": true
+    },
+    "icon_day_reward_pizza": {
+      "path": "assets/bundles/popups/icon_day_reward_pizza.png",
+      "texturePixels": [
+        121,
+        87
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        119,
+        85
+      ],
+      "new": true
+    },
+    "check_day": {
+      "path": "assets/bundles/popups/check_day.png",
+      "texturePixels": [
+        64,
+        51
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        62,
+        49
+      ],
+      "new": true
+    },
+    "icon_day_reward_coins": {
+      "path": "assets/bundles/popups/icon_day_reward_coins.png",
+      "texturePixels": [
+        106,
+        89
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        104,
+        87
+      ],
+      "new": true
+    },
+    "icon_day_reward_gift": {
+      "path": "assets/bundles/popups/icon_day_reward_gift.png",
+      "texturePixels": [
+        108,
+        95
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        106,
+        93
+      ],
+      "new": true
+    },
+    "day_cell_today": {
+      "path": "assets/bundles/popups/day_cell_today.png",
+      "texturePixels": [
+        137,
+        203
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        135,
+        201
+      ],
+      "new": true
+    },
+    "icon_day_reward_chest": {
+      "path": "assets/bundles/popups/icon_day_reward_chest.png",
+      "texturePixels": [
+        135,
+        113
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        133,
+        111
+      ],
+      "new": true
+    },
+    "row_task": {
+      "path": "assets/bundles/popups/row_task.png",
+      "texturePixels": [
+        136,
+        188
+      ],
+      "borderLTRB": [
+        52,
+        47,
+        52,
+        47
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        134,
+        186
+      ],
+      "new": true
+    },
+    "icon_task_tap": {
+      "path": "assets/bundles/popups/icon_task_tap.png",
+      "texturePixels": [
+        199,
+        172
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        3,
+        197,
+        170
+      ],
+      "new": true
+    },
+    "bar_task_track": {
+      "path": "assets/bundles/popups/bar_task_track.png",
+      "texturePixels": [
+        49,
+        45
+      ],
+      "borderLTRB": [
+        23,
+        2,
+        23,
+        2
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        47,
+        43
+      ],
+      "new": true
+    },
+    "bar_task_fill": {
+      "path": "assets/bundles/popups/bar_task_fill.png",
+      "texturePixels": [
+        49,
+        44
+      ],
+      "borderLTRB": [
+        23,
+        2,
+        23,
+        2
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        47,
+        42
+      ],
+      "new": true
+    },
+    "icon_task_upgrade": {
+      "path": "assets/bundles/popups/icon_task_upgrade.png",
+      "texturePixels": [
+        197,
+        174
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        195,
+        172
+      ],
+      "new": true
+    },
+    "icon_task_drone": {
+      "path": "assets/bundles/popups/icon_task_drone.png",
+      "texturePixels": [
+        214,
+        178
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        212,
+        176
+      ],
+      "new": true
+    },
+    "icon_task_cards": {
+      "path": "assets/bundles/popups/icon_task_cards.png",
+      "texturePixels": [
+        209,
+        180
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        207,
+        178
+      ],
+      "new": true
+    },
+    "icon_task_coins": {
+      "path": "assets/bundles/popups/icon_task_coins.png",
+      "texturePixels": [
+        203,
+        174
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        201,
+        172
+      ],
+      "new": true
+    },
+    "check_task": {
+      "path": "assets/bundles/popups/check_task.png",
+      "texturePixels": [
+        66,
+        58
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        64,
+        56
+      ],
+      "new": true
+    },
+    "chest_weekly": {
+      "path": "assets/bundles/popups/chest_weekly.png",
+      "texturePixels": [
+        290,
+        203
+      ],
+      "borderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visibleLTRBAtAlpha50": [
+        2,
+        2,
+        288,
+        201
+      ],
+      "new": true
+    }
+  }
+}
