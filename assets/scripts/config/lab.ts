@@ -61,3 +61,88 @@ export const LAB = {
 export function researchDef(id: string): ResearchDef | undefined {
     return RESEARCH.find(x => x.id === id);
 }
+
+// Approved K1 (docs/work-log/v4-slices-b layout.json K1), design pixels on
+// the 720-wide sheet: the study under way (or the next one) on top, every
+// study in a scrolling list below, Close at the bottom.
+export const LAB_PAGE = {
+    panel: { x: 18.7, y: 104, w: 684.7, h: 1158 },
+    clasps: [{ x: 14.7, y: 232, w: 32.7, h: 28 }, { x: 14, y: 1072.7, w: 33.3, h: 30 }, { x: 674, y: 1072.7, w: 32, h: 30 }],
+    plate: { x: 117.3, y: 47.3, w: 488, h: 99.3 },
+    title: { x: 190, y: 66, w: 340, h: 60 },
+    current: { x: 52.7, y: 170, w: 614.7, h: 308.7 },
+    currentIcon: { x: 68, y: 195.3, w: 170.7, h: 169.3 },
+    currentRule: { x: 258.7, y: 198, w: 5.3, h: 152.7 },
+    currentName: { x: 280, y: 192, w: 372, h: 54 },
+    currentEffect: { x: 282, y: 250, w: 370, h: 38 },
+    currentTrack: { x: 277.3, y: 296, w: 368, h: 40 },
+    currentFill: { x: 278.7, y: 298.7, w: 365.3, h: 33.3 },
+    timePill: { x: 70.7, y: 380, w: 219.3, h: 63.3 },
+    clock: { x: 92.7, y: 387.3, w: 46, h: 46.7 },
+    duration: { x: 146, y: 388, w: 138, h: 42 },
+    action: { x: 302, y: 368, w: 351.3, h: 84 },
+    actionText: { x: 322, y: 382, w: 190, h: 48 },
+    actionIcon: { x: 518.7, y: 386, w: 49.3, h: 42.7 },
+    actionCost: { x: 570, y: 386, w: 76, h: 42 },
+    viewport: { x: 52, y: 497.3, w: 602, h: 640 },
+    scrollTrack: { x: 655.3, y: 492.7, w: 20, h: 634.7 },
+    thumb: { w: 18.7, h: 57.3 },
+    // Rows from the top of the list, every rowPitch; inside a row.
+    row: { w: 602, h: 166 },
+    rowPitch: 176,
+    icon: { x: 15.3, y: 14, w: 154, h: 138.7 },
+    rule: { x: 180, y: 18.7, w: 3.3, h: 128 },
+    name: { x: 195.9, y: 12, w: 340, h: 40 },
+    effect: { x: 196.7, y: 54, w: 340, h: 36 },
+    rowTimePill: { x: 190.7, y: 98.7, w: 105.3, h: 47.3 },
+    rowClock: { x: 203.3, y: 102.7, w: 36, h: 36.7 },
+    rowTime: { x: 240, y: 104, w: 52, h: 34 },
+    rowCoinPill: { x: 298, y: 98.7, w: 136, h: 46.7 },
+    rowCoin: { x: 311.3, y: 102.7, w: 40, h: 38 },
+    rowCost: { x: 352, y: 104, w: 78, h: 34 },
+    start: { x: 438.7, y: 85.3, w: 153.3, h: 66.7 },
+    startText: { x: 450, y: 94, w: 130, h: 48 },
+    check: { x: 479.3, y: 37, w: 80, h: 67.3 },
+    lock: { x: 496.7, y: 23.4, w: 64, h: 76.7 },
+    lockedTint: '#8A8580',
+    close: { x: 177.3, y: 1151.3, w: 365.3, h: 84.7 },
+    closeText: { x: 200, y: 1160, w: 320, h: 60 },
+    disabledTint: '#A9A39C',
+};
+
+export const LAB_STYLE = {
+    title: { size: 46, color: '#FFF6DD', bold: true, outline: '#1E4A1A', outlineWidth: 2 },
+    currentName: { size: 40, color: '#391909', bold: true },
+    currentEffect: { size: 32, color: '#137609', bold: true },
+    duration: { size: 30, color: '#391909', bold: true },
+    action: { size: 36, color: '#FFFAE7', bold: true, outline: '#1D5A12', outlineWidth: 2 },
+    name: { size: 30, color: '#391909', bold: true },
+    effect: { size: 26, color: '#197300', bold: true },
+    locked: { size: 24, color: '#524C46', bold: true },
+    small: { size: 22, color: '#391909', bold: true },
+    start: { size: 30, color: '#391909', bold: true },
+    close: { size: 44, color: '#FFFAE7', bold: true, outline: '#1D5A12', outlineWidth: 2 },
+};
+
+export const LAB_TEXT = {
+    title: t('研发厨房', 'Test Kitchen'),
+    entry: t('研发', 'Lab'),
+    unlocked: t('研发厨房开放了！研究新技术，让披萨卖得更快。', 'The Test Kitchen is open! Study new tricks to sell pizza faster.'),
+    start: t('开始', 'Start'),
+    speed: t('加速', 'Speed up'),
+    close: t('关闭', 'Close'),
+    requires: (name: string) => t(`需要先研究${name}`, `Requires ${name}`),
+    allDone: t('所有研究都完成了', 'Every study is done'),
+    busy: t('一次只能研究一项', 'One study at a time'),
+    started: (name: string, left: string) => t(`开始研究${name}，${left}后完成。`, `Studying ${name}. Done in ${left}.`),
+    done: (name: string, desc: string) => t(`研究完成：${name}！${desc}`, `Study done: ${name}! ${desc}`),
+    noCoins: (cost: string) => t(`研究要 ${cost} 金币，钱不够。`, `This study costs ${cost} coins. Not enough.`),
+    noGems: t('钻石不够', 'Not enough gems'),
+};
+
+export const LAB_BUNDLE = 'lab';
+
+export const LAB_FRAMES: readonly string[] = [
+    'card_current', 'row_research', 'row_locked', 'button_research_start', 'icon_clock', 'icon_check', 'icon_lock',
+    ...RESEARCH.map(x => `research_${x.id}`),
+];

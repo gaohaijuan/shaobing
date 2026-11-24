@@ -34,6 +34,7 @@ import { AchievementsPanel } from './AchievementsPanel';
 import { PantryPanel } from './PantryPanel';
 import { CollectionPanel } from './CollectionPanel';
 import { WorldPanel } from './WorldPanel';
+import { LabPanel } from './LabPanel';
 import { HeritagePanel } from './HeritagePanel';
 import { StallScene } from './StallScene';
 import { addLabel, addRichText, addSprite, colored, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
@@ -42,6 +43,8 @@ import { INGREDIENTS, PANTRY_TEXT } from '../config/pantry';
 import { levelUpCost, pantryUnlocked } from '../core/pantry';
 import { CITIES, cityDef, WORLD_TEXT } from '../config/world';
 import { cityStatus, worldUnlocked } from '../core/world';
+import { LAB_TEXT, RESEARCH, researchDef } from '../config/lab';
+import { labUnlocked, studyStatus } from '../core/lab';
 
 // Taps shorter than this are single taps; longer presses start "hold to bake".
 const HOLD_AFTER_MS = 400;
@@ -171,6 +174,7 @@ export class MainScreen {
     private pantry!: PantryPanel;
     private collection!: CollectionPanel;
     private world!: WorldPanel;
+    private lab!: LabPanel;
     // The entry column under the goal block (approved M2).
     private entries: Entry[] = [];
     private entriesShown: string | null = null;
@@ -366,6 +370,11 @@ export class MainScreen {
             feedback: id => this.fx.on(id),
             save: this.save,
             sprite: kind => this.kindSprite(kind),
+        });
+        this.lab = new LabPanel(this.root, this.game, this.m, {
+            toast: (text, mode) => this.toast(text, mode),
+            feedback: id => this.fx.on(id),
+            save: this.save,
         });
         this.pantry = new PantryPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
@@ -938,7 +947,11 @@ export class MainScreen {
         }
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit));
         else if (e.type === 'tycoon') this.showTycoon();
-        else if (e.type === 'branchOpened') {
+        else if (e.type === 'studyDone') {
+            const r = researchDef(e.id);
+            if (r) this.toast(LAB_TEXT.done(r.name, r.desc));
+            this.fx.on('achievement');
+        } else if (e.type === 'branchOpened') {
             this.toast(WORLD_TEXT.opened(cityDef(e.city)?.name ?? ''));
             this.fx.on('rankUp');
         }
@@ -1286,6 +1299,7 @@ export class MainScreen {
         this.refreshRows();
         this.refreshEntries();
         this.world.update();
+        this.lab.update();
     }
 
     // ---- Entry column (approved M2) ----
@@ -1301,6 +1315,13 @@ export class MainScreen {
                 alert: () => (!s.perm.world.building && CITIES.some(c => cityStatus(s, c) === 'available'))
                     || (Object.keys(s.perm.world.built).length > 0 && this.game.cityOrders(now()).some(o => !o.claimed && o.have >= o.target)),
                 open: () => this.world.open(Promise.all([this.popupsLoad, this.loadCollection()]).then(([ok]) => ok)),
+            },
+            {
+                id: 'lab', label: LAB_TEXT.entry, unlockNews: LAB_TEXT.unlocked,
+                unlocked: () => labUnlocked(s),
+                // Nothing under way and a study to start.
+                alert: () => !s.run.study && RESEARCH.some(r => studyStatus(s, r) === 'available'),
+                open: () => this.lab.open(this.popupsLoad),
             },
             {
                 id: 'pantry', label: PANTRY_TEXT.entry, unlockNews: PANTRY_TEXT.unlocked,
