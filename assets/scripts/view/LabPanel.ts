@@ -2,7 +2,7 @@ import { EventTouch, Label, Mask, Node, Sprite, UITransform } from 'cc';
 import { FeedbackId } from '../config/audio';
 import { LAB_BUNDLE, LAB_FRAMES, LAB_PAGE, LAB_STYLE, LAB_TEXT, RESEARCH, ResearchDef } from '../config/lab';
 import { LocalRect } from '../config/mainLayout';
-import { formatDuration, formatNumber } from '../core/format';
+import { formatCountdown, formatDuration, formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { studyGems, studyMs, studyStatus } from '../core/lab';
 import { ScreenMetrics } from '../core/layout';
@@ -184,13 +184,13 @@ export class LabPanel {
             const r = rel({ ...P.currentFill, w: Math.max(P.currentFill.h, P.currentFill.w * share) }, this.box);
             placeNode(this.fill, r);
             resizeSprite(this.fill, r.w, r.h);
-            this.duration.string = formatDuration(left / 1000);
+            this.duration.string = formatCountdown(left / 1000);
             this.actionText.string = T.speed;
             setSprite(this.actionIcon, 'popups/icon_gem');
             this.actionCost.string = String(studyGems(s, now) ?? 0);
             this.action.color = hex('#FFFFFF');
         } else if (def) {
-            this.duration.string = formatDuration(studyMs(s, def) / 1000);
+            this.duration.string = formatCountdown(studyMs(s, def) / 1000);
             this.actionText.string = T.start;
             setSprite(this.actionIcon, 'ui/icon_coin');
             const cost = this.game.studyCost(now, def.id);
@@ -246,7 +246,7 @@ export class LabPanel {
             }
             addSprite(makeNode('TimePill', row, P.rowTimePill), 'popups/button_restore').type = Sprite.Type.SLICED;
             addSprite(makeNode('Clock', row, P.rowClock), `${LAB_BUNDLE}/icon_clock`);
-            label('Time', P.rowTime, S.small, formatDuration(studyMs(s, def) / 1000), 'center');
+            label('Time', P.rowTime, S.small, formatCountdown(studyMs(s, def) / 1000), 'center');
             addSprite(makeNode('CoinPill', row, P.rowCoinPill), 'popups/button_restore').type = Sprite.Type.SLICED;
             addSprite(makeNode('Coin', row, P.rowCoin), 'ui/icon_coin');
             label('Cost', P.rowCost, S.small, formatNumber(this.game.studyCost(now, def.id)), 'center');

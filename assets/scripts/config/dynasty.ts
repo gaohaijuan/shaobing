@@ -78,9 +78,11 @@ export const DYNASTY_PAGE = {
     priceBadge: { x: 58.9, y: 97.1, w: 133.1, h: 49.7 },
     priceMedal: { x: 82.6, y: 100.2, w: 35.2, h: 40.6 },
     price: { x: 120, y: 102.5, w: 60, h: 37.5 },
-    // An owned bonus: a tick instead of the price.
+    // An owned bonus: a tick instead of the price; a row not open yet: a
+    // lock in the tile's top-right corner and the tile darkened.
     check: { x: 103, y: 96, w: 50, h: 50 },
-    lockedTint: '#8A8580',
+    lock: { x: 200, y: 8, w: 44, h: 50 },
+    lockedTint: '#6E6A66',
     close: { x: 176, y: 1137, w: 357.3, h: 92.6 },
     closeLabel: { x: 200, y: 1153.1, w: 310, h: 54.3 },
     disabledTint: '#A9A39C',

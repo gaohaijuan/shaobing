@@ -25,6 +25,7 @@ interface TileView {
     tile: Sprite;
     badge: Node;
     check: Node;
+    lock: Node;
 }
 
 // The dynasty page (approved D3): medals, founding a dynasty, and the eight
@@ -145,8 +146,10 @@ export class DynastyPanel {
             addLabel(makeNode('Price', badge, r(P.price)), String(def.cost), S.price);
             const check = makeNode('Check', sheet, at(inner(P.check)));
             addSprite(check, 'ui/badge_check');
+            const lock = makeNode('Lock', sheet, at(inner(P.lock)));
+            addSprite(lock, 'ui/badge_lock');
             tap(tile.node.parent!, () => this.onTile(def));
-            this.tiles.set(def.id, { tile, badge, check });
+            this.tiles.set(def.id, { tile, badge, check, lock });
         });
 
         const close = sprite('Close', P.close, `${DYNASTY_BUNDLE}/button_close`, true).node.parent!;
@@ -168,6 +171,7 @@ export class DynastyPanel {
             v.tile.color = hex(state === 'locked' ? P.lockedTint : '#FFFFFF');
             v.badge.active = state !== 'owned';
             v.check.active = state === 'owned';
+            v.lock.active = state === 'locked';
         }
     }
 
