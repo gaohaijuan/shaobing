@@ -125,7 +125,7 @@ export class CollectionPanel {
             const rect = { x: P.columns[i % P.columns.length], y: P.firstRow + Math.floor(i / P.columns.length) * P.rowPitch, ...P.card };
             const card = makeNode(`Kind_${c.kind.id}`, this.content, rect);
             addSprite(card, 'popups/card_collection').type = Sprite.Type.SLICED;
-            addLabel(makeNode('Name', card, P.name), c.kind.name, S.name).overflow = Label.Overflow.SHRINK;
+            addLabel(makeNode('Name', card, P.name), c.kind.name, S.name).enableWrapText = true;
             if (c.status === 'locked') {
                 addSprite(makeNode('Art', card, P.art), 'popups/collection_locked');
                 const need = addLabel(makeNode('Requirement', card, P.requirement), c.text, S.requirement);

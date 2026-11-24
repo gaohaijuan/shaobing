@@ -57,9 +57,9 @@ export interface PanelCard {
 }
 
 // Newest first (producer feedback 2026-11-23: no scrolling down to the
-// latest machine): cards, then the next item to unlock, then what is owned
-// from the newest down. Craft keeps its own row first, then its skills from
-// the newest.
+// latest machine): cards, then what is owned from the newest down, with the
+// next item to unlock under the newest one. Craft keeps its own row first,
+// then its skills from the newest.
 export interface Panel {
     cards: PanelCard[];
     rows: PanelRow[];

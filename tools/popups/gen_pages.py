@@ -1,6 +1,8 @@
 """Writes assets/scripts/config/popupPages.ts from the popup slice layouts.
 
-Usage: python3 tools/popups/gen_pages.py
+Usage: python3 tools/popups/gen_pages.py --overwrite
+The output has since been hand-tuned and extended (V4_PAGES and later), so
+the script refuses to run without --overwrite; regenerating drops that work.
 Reads docs/work-log/popup-fx-slices/layout.json (approved P1-P4 and F1) and
 docs/work-log/v3b-slices/layout.json (approved A1, B1, G1, T1), measured by
 Codex, and keeps only what the game draws: sprites with their full sprite
@@ -8,6 +10,7 @@ rects, and Label slots with an estimated style. The daily page gets a slot
 for every state the art shows on only some rows (ticks, today, claim).
 """
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -142,6 +145,8 @@ def main():
         '];',
         '',
     ]
+    if '--overwrite' not in sys.argv[1:]:
+        sys.exit(f'{OUT} is hand-maintained now; pass --overwrite to replace it anyway.')
     OUT.write_text('\n'.join(out), encoding='utf-8')
 
 

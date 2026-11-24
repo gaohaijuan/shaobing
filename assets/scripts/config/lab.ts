@@ -94,6 +94,8 @@ export const LAB_PAGE = {
     rule: { x: 180, y: 18.7, w: 3.3, h: 128 },
     name: { x: 195.9, y: 12, w: 340, h: 40 },
     effect: { x: 196.7, y: 54, w: 340, h: 36 },
+    // A locked study's requirement stops short of the lock.
+    lockedEffect: { x: 196.7, y: 54, w: 292, h: 36 },
     rowTimePill: { x: 190.7, y: 98.7, w: 105.3, h: 47.3 },
     rowClock: { x: 203.3, y: 102.7, w: 36, h: 36.7 },
     rowTime: { x: 240, y: 104, w: 52, h: 34 },

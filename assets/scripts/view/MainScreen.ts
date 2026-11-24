@@ -1046,11 +1046,10 @@ export class MainScreen {
         const T = TYCOON_TEXT;
         const pct = Math.round((TYCOON_REWARD.globalMult - 1) * 100);
         if (this.popupsReady) {
-            const [n1, n2, n3] = T.body.split('\n');
             const [reward, bonus] = T.rewards(pct).split('\n');
             this.dialogs.show({
                 elements: POPUP_PAGES.tycoon,
-                texts: { title: T.title, narrative1: n1, narrative2: n2, narrative3: n3, reward, bonus, continue: T.ok },
+                texts: { title: T.title, narrative: T.body, reward, bonus, continue: T.ok },
                 taps: { button_tycoon: () => this.toast(T.next.replace('\n', ''), 'now') },
                 decorate: nodes => this.celebrate(nodes),
             });
@@ -1672,11 +1671,11 @@ export class MainScreen {
         this.buildCardStrip(panel.cards, chosen, listW);
 
         const rowRect = (i: number): Rect => ({ x: 0, y: top + i * (L.rowHeight + L.rowGap), w: listW, h: L.rowHeight });
-        // The next item to unlock sits above the newest one; in Craft, under
-        // the craft row itself.
-        const lockedAfter = this.tab === 0 ? Math.min(1, panel.rows.length) : 0;
-        const lockedAt = lockedAfter;
-        const slot = (i: number) => i + (panel.locked && i >= lockedAfter ? 1 : 0);
+        // The next item to unlock sits under the newest one (in Craft, under
+        // the craft row itself), so the top row can always be bought even
+        // when the card strip leaves room for one row only.
+        const lockedAt = Math.min(1, panel.rows.length);
+        const slot = (i: number) => i + (panel.locked && i >= lockedAt ? 1 : 0);
         panel.rows.forEach((r, i) => {
             const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(slot(i)));
             addSprite(node, 'ui/card_row');

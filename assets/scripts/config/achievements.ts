@@ -115,7 +115,8 @@ export const ACHIEVEMENT_LIST_TEXT = {
 export const ACHIEVEMENTS_PAGE = {
     panel: { x: 20.1, y: 158.8, w: 679.1, h: 1050.6 },
     plate: { x: 122.8, y: 116.4, w: 473.6, h: 85 },
-    title: { x: 192, y: 122, w: 337, h: 72 },
+    // Between the plate's laurels.
+    title: { x: 262, y: 122, w: 196, h: 72 },
     infoBar: { x: 61.4, y: 219.3, w: 595.7, h: 113.7 },
     bigStar: { x: 83.6, y: 235.4, w: 83, h: 77 },
     infoRule: { x: 264.7, y: 239, w: 3.8, h: 73.5 },
@@ -133,7 +134,8 @@ export const ACHIEVEMENTS_PAGE = {
     badge: { x: 15.3, y: 8.4, w: 132.5, h: 127 },
     colPitch: 140.2,
     lock: { x: 43, y: 81, w: 45.5, h: 47.6 },
-    lockedTint: '#8C8C8C',
+    // A badge not reached yet is drawn grey (U2), lightly darkened.
+    lockedTint: '#D0D0D0',
     bonusBar: { x: 61.4, y: 986, w: 595.7, h: 80.8 },
     bonusStar: { x: 79.8, y: 1009, w: 35.6, h: 34.1 },
     bonusStarPitch: 32.9,

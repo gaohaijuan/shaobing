@@ -89,7 +89,8 @@ export const COLLECTION_PAGE = {
     firstRow: 8,
     rowPitch: 339.3,
     // Inside a card.
-    name: { x: 6, y: 13, w: 182, h: 42 },
+    // Up to two lines, one size for every card.
+    name: { x: 6, y: 6, w: 182, h: 60 },
     art: { x: 8.7, y: 68.7, w: 177, h: 161.3 },
     use: { x: 11.3, y: 250, w: 172, h: 58.7 },
     useText: { x: 19, y: 253, w: 156, h: 52 },
@@ -103,7 +104,7 @@ export const COLLECTION_PAGE = {
 export const COLLECTION_STYLE = {
     title: { size: 40, color: '#FFF3D8', bold: true, outline: '#1E4A1A', outlineWidth: 2 },
     count: { size: 34, color: '#35150C', bold: true },
-    name: { size: 26, color: '#35150C', bold: true },
+    name: { size: 23, color: '#35150C', bold: true },
     use: { size: 24, color: '#FFF6E2', bold: true, outline: '#1D5A12', outlineWidth: 1.5 },
     inUse: { size: 24, color: '#4A2108', bold: true },
     requirement: { size: 21, color: '#35150C', bold: true },

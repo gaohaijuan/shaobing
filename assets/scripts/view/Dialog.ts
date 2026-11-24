@@ -193,7 +193,8 @@ export class Dialogs {
             const text = spec.texts[e.id];
             if (e.kind === 'text') {
                 if (e.rich) addRichText(node, e.style, e.align).string = bold(text ?? '');
-                else addLabel(node, text ?? '', e.style, e.align);
+                // A wrapping block shrinks as a whole, so its lines share one size.
+                else addLabel(node, text ?? '', e.style, e.align).enableWrapText = !!e.wrap;
                 continue;
             }
             const sprite = addSprite(node, e.sprite);

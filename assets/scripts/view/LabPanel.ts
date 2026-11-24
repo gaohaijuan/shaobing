@@ -234,8 +234,9 @@ export class LabPanel {
             };
             label('Name', P.name, S.name, def.name);
             if (status === 'locked') {
+                icon.grayscale = true;
                 icon.color = hex(P.lockedTint);
-                label('Effect', P.effect, S.locked, T.requires(RESEARCH[i - 1].name));
+                label('Effect', P.lockedEffect, S.locked, T.requires(RESEARCH[i - 1].name));
                 addSprite(makeNode('Lock', row, P.lock), `${LAB_BUNDLE}/icon_lock`);
                 return;
             }

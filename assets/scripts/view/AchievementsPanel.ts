@@ -137,6 +137,7 @@ export class AchievementsPanel {
             const node = makeNode(`Badge_${def.id}`, this.content, rect);
             const sprite = addSprite(node, `badges/cat_${badge}`);
             if (!done) {
+                sprite.grayscale = true;
                 sprite.color = hex(P.lockedTint);
                 addSprite(makeNode('Lock', node, P.lock), 'ui/badge_lock');
             }
