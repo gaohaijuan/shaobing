@@ -89,8 +89,10 @@ export const COLLECTION_PAGE = {
     firstRow: 8,
     rowPitch: 339.3,
     // Inside a card.
-    // Up to two lines, one size for every card.
+    // Up to two lines, one size for every card; longer names than this
+    // many characters are split in two.
     name: { x: 6, y: 6, w: 182, h: 60 },
+    nameOneLine: 14,
     art: { x: 8.7, y: 68.7, w: 177, h: 161.3 },
     use: { x: 11.3, y: 250, w: 172, h: 58.7 },
     useText: { x: 19, y: 253, w: 156, h: 52 },

@@ -495,7 +495,7 @@ export const TYCOON_TEXT = t({
     ok: '继续经营',
 }, {
     title: "World's Richest",
-    body: 'You are the richest person in the world.\nA reporter asks for your secret.\nYou say: "Sell it hot."',
+    body: 'You\'re the world\'s richest now.\nA reporter asks for your secret.\nYou say: "Sell it hot."',
     rewards: (pct: number) => `Rewards: Billionaire trophy · title "World's Richest"\nAll production +${pct}% for good`,
     next: "Earth's pizza market can no longer hold you.\nThe Orbital Oven is now available.",
     ok: 'Keep going',

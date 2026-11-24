@@ -18,6 +18,17 @@ export interface CollectionHost {
     feedback(id: FeedbackId): void;
 }
 
+// A long name breaks at the space nearest its middle ("Chicago / Deep-Dish"),
+// not wherever the card edge falls.
+function twoLines(name: string): string {
+    if (name.length <= COLLECTION_PAGE.nameOneLine) return name;
+    const spaces = name.split('').map((c, i) => (c === ' ' ? i : -1)).filter(i => i > 0);
+    if (spaces.length === 0) return name;
+    const mid = name.length / 2;
+    const at = spaces.reduce((a, b) => (Math.abs(b - mid) < Math.abs(a - mid) ? b : a));
+    return `${name.slice(0, at)}\n${name.slice(at + 1)}`;
+}
+
 // Pizzas of the world (approved R6): the count, every pizza in a scrolling
 // grid of three, Achievements and OK. Built on first open, once the popups
 // and collection bundles are in.
@@ -125,7 +136,7 @@ export class CollectionPanel {
             const rect = { x: P.columns[i % P.columns.length], y: P.firstRow + Math.floor(i / P.columns.length) * P.rowPitch, ...P.card };
             const card = makeNode(`Kind_${c.kind.id}`, this.content, rect);
             addSprite(card, 'popups/card_collection').type = Sprite.Type.SLICED;
-            addLabel(makeNode('Name', card, P.name), c.kind.name, S.name).enableWrapText = true;
+            addLabel(makeNode('Name', card, P.name), twoLines(c.kind.name), S.name).enableWrapText = true;
             if (c.status === 'locked') {
                 addSprite(makeNode('Art', card, P.art), 'popups/collection_locked');
                 const need = addLabel(makeNode('Requirement', card, P.requirement), c.text, S.requirement);
