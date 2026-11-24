@@ -19,7 +19,7 @@ import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES } from '../config/scene';
 import { CARD_FRAME, CARD_ICON, EXTRA_POPUP_FRAMES, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { collectionCards, kindById } from '../core/collection';
-import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber } from '../core/format';
+import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber, unitMeaning } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { currentGoal } from '../core/goal';
 import { sceneStage, stageSprite } from '../core/scene';
@@ -847,6 +847,7 @@ export class MainScreen {
         taps.button_restore = () => this.toast(T.restored, 'now');
         // Tapping the frame outside the items closes the page.
         taps.panel_shop = () => undefined;
+        taps.close = () => undefined;
         this.dialogs.show({ elements: V3_PAGES.shop, texts, tint, taps });
     }
 
@@ -903,6 +904,7 @@ export class MainScreen {
             if (gems > 0) again();
         };
         taps.pageFrame = () => undefined;
+        taps.close = () => undefined;
         this.dialogs.show({ elements: V3_PAGES.daily, texts, hide, widths, taps });
     }
 
@@ -991,7 +993,7 @@ export class MainScreen {
             this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name));
             this.fx.on('rankUp');
         }
-        else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit));
+        else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit, unitMeaning(e.unit)));
         else if (e.type === 'tycoon') {
             this.showTycoon();
             this.toast(DYNASTY_TEXT.unlocked);
@@ -1378,6 +1380,11 @@ export class MainScreen {
         const end = fromLeft ? 720 : -w;
         placeNode(this.golden, { x: start, y, w, h });
         this.golden.setScale(fromLeft ? 1 : -1, 1, 1);
+        // It belongs to the street: it passes behind the side buttons, the
+        // entry column and the goal block instead of over them (content-v4
+        // §0.2 #9).
+        const hud = this.root.getChildByName('SideBar') ?? this.settingsNode;
+        if (this.golden.getSiblingIndex() > hud.getSiblingIndex()) this.golden.setSiblingIndex(hud.getSiblingIndex());
         this.golden.active = true;
         const to = this.golden.position.clone();
         to.x += end - start;

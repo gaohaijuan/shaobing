@@ -187,7 +187,9 @@ export const perkIcon = (id: string): string => `perks/${id}`;
 // a perk without its own tile yet shows a stand-in.
 const tileOf = (p: { id: string; tile?: string }): string => `perk_tile_${p.tile ?? p.id}`;
 export const perkTile = (id: string): string => `popups/${tileOf(PERKS.find(p => p.id === id) ?? { id })}`;
-export const PERK_TILE_FRAMES: readonly string[] = [...new Set(PERKS.map(tileOf))];
+// Deduplicated without spreading a Set: the Cocos build targets a runtime
+// where that turns the Set itself into one element.
+export const PERK_TILE_FRAMES: readonly string[] = PERKS.map(tileOf).filter((f, i, all) => all.indexOf(f) === i);
 // Tile proportions (184 x 160 texture), for placing one in a square slot.
 export const PERK_TILE_ASPECT = 184 / 160;
 export const routeIcon = (id: string): string => `routes/${id}`;

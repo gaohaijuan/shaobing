@@ -33,7 +33,7 @@ export const NEWS_BY_RANK: readonly string[][] = t([
 export const NEWS_EVENTS = t({
     firstOven: '你终于腾出了双手，可以认真研究怎么赚更多钱。',
     morningRush: '午饭高峰到了！上班族排起长队，全部产量×2。',
-    newUnit: (unit: string) => `财务第一次见到「${unit}」这个单位。`,
+    newUnit: (unit: string, meaning: string) => `财务第一次见到「${unit}」这个单位：${meaning}。`,
     rankUp: (name: string) => `恭喜晋升：${name}！`,
     offline: (duration: string, amount: string) => `你离开的${duration}里，店里卖出了${amount}张披萨。`,
     tycoon: '你成为了世界首富。记者问你有什么秘诀，你说：趁热卖。',
@@ -47,7 +47,7 @@ export const NEWS_EVENTS = t({
 }, {
     firstOven: 'Your hands are finally free to work out how to make more money.',
     morningRush: 'Lunch rush! Office workers line up. All production ×2.',
-    newUnit: (unit: string) => `Accounting just saw the unit "${unit}" for the first time.`,
+    newUnit: (unit: string, meaning: string) => `Accounting just met a new unit: ${meaning}.`,
     rankUp: (name: string) => `Promoted: ${name}!`,
     offline: (duration: string, amount: string) => `While you were away for ${duration}, the shop sold ${amount} pizzas.`,
     tycoon: 'You are the richest person in the world. Asked for your secret, you say: "Sell it hot."',
@@ -307,7 +307,7 @@ export const OFFLINE_TEXT = t({
     body: (duration: string, amount: string) => `你离开的${duration}里，\n店里卖出了 ${amount} 张披萨。`,
     capped: (hours: number) => `（离线最多按 ${hours} 小时结算）`,
     collect: '收下',
-    watchAd: '看广告再领一份',
+    watchAd: '双倍领取',
     adBonus: (amount: string) => `广告看完了，又多卖出 ${amount} 张披萨！`,
     canAfford: (goal: string) => `钱够了：${goal}`,
 }, {
@@ -315,7 +315,7 @@ export const OFFLINE_TEXT = t({
     body: (duration: string, amount: string) => `While you were away for ${duration},\nthe shop sold ${amount} pizzas.`,
     capped: (hours: number) => `(Offline earnings count up to ${hours} h)`,
     collect: 'Collect',
-    watchAd: 'Watch ad: collect ×2',
+    watchAd: 'Collect ×2',
     adBonus: (amount: string) => `Thanks for watching! ${amount} more pizzas sold!`,
     canAfford: (goal: string) => `You can afford: ${goal}`,
 });

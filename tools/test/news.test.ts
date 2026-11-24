@@ -19,4 +19,14 @@ describe('news', () => {
             for (const lines of news.NEWS_BY_RANK) expect(lines.length, locale).toBeGreaterThan(0);
         }
     });
+
+    it('says what a new unit is worth', async () => {
+        await tables('en');
+        const en = await import('../../assets/scripts/core/format');
+        expect(en.unitMeaning('aa')).toBe('1aa = 1,000T');
+        expect(en.unitMeaning('K')).toBe('1K = 1,000');
+        await tables('zh');
+        const zh = await import('../../assets/scripts/core/format');
+        expect(zh.unitMeaning('京')).toBe('1京 = 1万万亿');
+    });
 });

@@ -30,7 +30,8 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'collect', rect: { x: 161.69, y: 854.2, w: 100.51, h: 54.66 }, style: { size: 35, color: '#FFF9ED', bold: true, outline: '#AC2208', outlineWidth: 1.53 }, align: 'center' },
         { kind: 'sprite', id: 'button_welcome_ad', sprite: 'popups/button_welcome_ad', rect: { x: 308, y: 844, w: 280, h: 76 } },
         { kind: 'sprite', id: 'icon_ad', sprite: 'popups/icon_ad', rect: { x: 324.67, y: 845.33, w: 58, h: 60.67 } },
-        { kind: 'text', id: 'adCopy', rect: { x: 375.16, y: 859.71, w: 209.93, h: 42.87 }, style: { size: 25, color: '#4C250E', bold: true }, align: 'center' },
+        // Clear of the button's rounded right end (content-v4 §0.2 #6).
+        { kind: 'text', id: 'adCopy', rect: { x: 382, y: 859.71, w: 186, h: 42.87 }, style: { size: 25, color: '#4C250E', bold: true }, align: 'center' },
     ],
     news: [
         { kind: 'sprite', id: 'panel_news', sprite: 'popups/panel_news', rect: { x: 67.33, y: 242, w: 566.67, h: 620 }, sliced: true },
@@ -278,6 +279,8 @@ export const V3_PAGES: Record<string, PageElement[]> = {
     shop: [
         { kind: 'sprite', id: 'panel_shop', sprite: 'popups/panel_achievements', rect: { x: 2, y: 48.67, w: 716.67, h: 1221.33 }, sliced: true },
         { kind: 'sprite', id: 'plate_shop', sprite: 'popups/plate_achievements', rect: { x: 116.67, y: 22.67, w: 387.33, h: 92.67 } },
+        // Close on the panel's top-right corner, above the gem balance (content-v4 §0.2 #7).
+        { kind: 'sprite', id: 'close', sprite: 'popups/button_close', rect: { x: 652, y: -6, w: 60, h: 60 } },
         { kind: 'text', id: 'title', rect: { x: 218.31, y: 17.45, w: 189.27, h: 97.53 }, style: { size: 56, color: '#FFF4CB', bold: true, outline: '#62230A', outlineWidth: 2.3 }, align: 'center' },
         { kind: 'sprite', id: 'balancePill', sprite: 'popups/button_restore', rect: { x: 520.67, y: 56.67, w: 156.67, h: 52.67 }, sliced: true },
         { kind: 'sprite', id: 'balanceGem', sprite: 'popups/icon_gem', rect: { x: 538.67, y: 66.67, w: 42.67, h: 34 } },
@@ -365,6 +368,8 @@ export const V3_PAGES: Record<string, PageElement[]> = {
     daily: [
         { kind: 'sprite', id: 'pageFrame', sprite: 'popups/panel_achievements', rect: { x: 9.33, y: 124, w: 702, h: 1136.67 }, sliced: true },
         { kind: 'sprite', id: 'plate_daily', sprite: 'popups/plate_achievements', rect: { x: 128, y: 76, w: 464, h: 94.67 } },
+        // Close, right of the title plate (content-v4 §0.2 #7).
+        { kind: 'sprite', id: 'close', sprite: 'popups/button_close', rect: { x: 628, y: 92, w: 62, h: 62 } },
         { kind: 'text', id: 'title', rect: { x: 254.27, y: 66.6, w: 211.46, h: 107.18 }, style: { size: 61, color: '#FFF4CB', bold: true, outline: '#62230A', outlineWidth: 2.3 }, align: 'center' },
         { kind: 'sprite', id: 'calendarGroup', sprite: 'popups/card_shop', rect: { x: 49.33, y: 195.33, w: 623.33, h: 162.67 }, sliced: true },
         { kind: 'sprite', id: 'day1Cell', sprite: 'popups/day_cell', rect: { x: 54.67, y: 206, w: 92, h: 135.33 }, sliced: true },
@@ -440,13 +445,13 @@ export const V3_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'task5Row', sprite: 'popups/row_task', rect: { x: 50, y: 905.33, w: 620.67, h: 127.33 }, sliced: true },
         { kind: 'sprite', id: 'task5Icon', sprite: 'popups/icon_task_coins', rect: { x: 60, y: 908.67, w: 135.33, h: 116 } },
         { kind: 'sprite', id: 'task5Divider', sprite: 'popups/rule_popup_vertical', rect: { x: 202.67, y: 918.67, w: 7.33, h: 97.33 } },
-        { kind: 'sprite', id: 'task5RewardDivider', sprite: 'popups/rule_popup_vertical', rect: { x: 478, y: 919.33, w: 3.33, h: 94 } },
-        { kind: 'text', id: 'task5Title', rect: { x: 209.89, y: 905.95, w: 275.73, h: 51.44 }, style: { size: 24, color: '#411C0C', bold: true }, align: 'left' },
-        { kind: 'text', id: 'task5Progress', rect: { x: 212.95, y: 941.93, w: 273.44, h: 46.09 }, style: { size: 21, color: '#411C0C', bold: true }, align: 'left' },
-        { kind: 'sprite', id: 'task5Track', sprite: 'popups/bar_task_track', rect: { x: 220.67, y: 983.33, w: 249.33, h: 30 }, sliced: true },
-        { kind: 'sprite', id: 'task5Fill', sprite: 'popups/bar_task_fill', rect: { x: 221.33, y: 984, w: 247.33, h: 28.67 }, sliced: true },
-        { kind: 'sprite', id: 'task5Gem', sprite: 'popups/icon_gem', rect: { x: 489.33, y: 942, w: 57.33, h: 46 } },
-        { kind: 'text', id: 'task5Reward', rect: { x: 535.84, y: 930.91, w: 94.39, h: 64.31 }, style: { size: 32, color: '#411C0C', bold: true }, align: 'center' },
+        { kind: 'sprite', id: 'task5RewardDivider', sprite: 'popups/rule_popup_vertical', rect: { x: 506.67, y: 919.33, w: 3.33, h: 94 } },
+        { kind: 'text', id: 'task5Title', rect: { x: 209.89, y: 905.95, w: 304.04, h: 51.44 }, style: { size: 24, color: '#411C0C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'task5Progress', rect: { x: 212.95, y: 941.93, w: 301.75, h: 46.09 }, style: { size: 21, color: '#411C0C', bold: true }, align: 'left' },
+        { kind: 'sprite', id: 'task5Track', sprite: 'popups/bar_task_track', rect: { x: 220.67, y: 983.33, w: 277.33, h: 30 }, sliced: true },
+        { kind: 'sprite', id: 'task5Fill', sprite: 'popups/bar_task_fill', rect: { x: 221.33, y: 984, w: 276, h: 28.67 }, sliced: true },
+        { kind: 'sprite', id: 'task5Gem', sprite: 'popups/icon_gem', rect: { x: 523.33, y: 942, w: 57.33, h: 46 } },
+        { kind: 'text', id: 'task5Reward', rect: { x: 570.27, y: 930.91, w: 94.39, h: 64.31 }, style: { size: 32, color: '#411C0C', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'weeklyCard', sprite: 'popups/row_task', rect: { x: 50.67, y: 1055.33, w: 620, h: 150.67 }, sliced: true },
         { kind: 'text', id: 'weeklyProgress', rect: { x: 69.11, y: 1067.18, w: 304.04, h: 75.02 }, style: { size: 37, color: '#411C0C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'weeklyTrack', sprite: 'popups/bar_task_track', rect: { x: 77.33, y: 1139.33, w: 360, h: 36.67 }, sliced: true },

@@ -54,6 +54,15 @@ export function formatNumber(n: number): string {
     return String(Math.floor(n));
 }
 
+// What a unit is worth in the one below it, for the news that announces
+// it: 1aa = 1,000T, 1京 = 1万万亿.
+export function unitMeaning(unit: string): string {
+    const i = UNITS.findIndex(([, name]) => name === unit);
+    if (i < 0) return unit;
+    const below = UNITS[i + 1]?.[1] ?? '';
+    return t(below ? `1${unit} = 1万${below}` : `1${unit} = 10000`, `1${unit} = 1,000${below}`);
+}
+
 // Name of the largest unit the number reaches, used to announce new units.
 export function unitOf(n: number): string | null {
     for (const [size, name] of UNITS) {
