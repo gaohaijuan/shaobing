@@ -9,11 +9,13 @@ import { cardDef } from '../config/upgrades';
 import { ingredientDef, PANTRY } from '../config/pantry';
 import { cityDef, WORLD } from '../config/world';
 import { researchDef } from '../config/lab';
+import { PASS, PassReward } from '../config/pass';
 import { AD_BOX, ADS, BOOST } from '../config/ads';
 import { DAILY_TASKS, DailyReward, EARN_TASK_MIN, GEM_SHOP, LOGIN_REWARDS, PRODUCTS, TaskKind, WEEKLY } from '../config/shop';
 import { cardOwned, cardUnlocked } from './cards';
 import { cityStatus, nextStarCost, speedUpGems, worldUnlocked } from './world';
 import { labUnlocked, studyCost, studyGems, studyMs, studyStatus } from './lab';
+import { canClaimPass, PASS_MAX_XP, passLevel, passReward, PassTrack, passUnlocked, seasonOf } from './pass';
 import { addDrop, levelUpCost, marketFor, ofRarity, pantryUnlocked, PantryDrop, rarityFor } from './pantry';
 import { newlyReached } from './achievements';
 import { kindUnlocked } from './collection';
@@ -22,7 +24,7 @@ import {
     blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
     offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, Target,
 } from './rules';
-import { Buff, emptyCounts, GameState, newGame, newRun } from './state';
+import { Buff, emptyCounts, GameState, newGame, newPass, newRun } from './state';
 
 export interface Rng {
     next(): number;
@@ -39,6 +41,9 @@ export type GameEvent =
     | { type: 'branchOpened'; city: string }
     // A test kitchen study finished.
     | { type: 'studyDone'; id: string }
+    // Season XP made a new pass level; a new season began.
+    | { type: 'passLevel'; level: number }
+    | { type: 'newSeason'; season: number }
     | { type: 'goldenSpawn'; until: number; box: DroneBox }
     | { type: 'goldenMissed' }
     | { type: 'buffEnded'; buff: Buff }
@@ -46,6 +51,13 @@ export type GameEvent =
     | { type: 'choice'; choice: ChoiceId }
     // 火力全开 tapped the shaobing.
     | { type: 'autoTap'; tap: TapResult };
+
+export interface PassGrant {
+    reward: PassReward;
+    gems: number;
+    coins: number;
+    drop: PantryDrop | null;
+}
 
 export type ChoiceId = 'influencer' | 'poach' | 'critic' | 'rain' | 'gamenight' | 'streetfest';
 export const CHOICE_IDS: readonly ChoiceId[] = ['influencer', 'poach', 'critic', 'rain', 'gamenight', 'streetfest'];
@@ -716,6 +728,7 @@ export class Game {
             b.stars += 1;
             b.points = 0;
         }
+        this.addPassXp(now, PASS.xp.order);
         return true;
     }
 
@@ -781,6 +794,64 @@ export class Game {
         return addDrop(this.state, ingredientDef(id)!, offer.shards);
     }
 
+    // ---- Food season pass (config/pass) ----
+
+    // This season's pass; a new season starts it over.
+    passState(now: number): GameState['perm']['pass'] {
+        const season = seasonOf(this.dayOf(now));
+        const p = this.state.perm.pass;
+        // The first season takes the pass as it is (premium may already be
+        // bought); later ones start it over.
+        if (p.season < 0) p.season = season;
+        else if (p.season !== season) {
+            if (passUnlocked(this.state)) this.events.push({ type: 'newSeason', season });
+            this.state.perm.pass = { ...newPass(), season };
+        }
+        return this.state.perm.pass;
+    }
+
+    seasonDay(now: number): number {
+        return this.dayOf(now);
+    }
+
+    addPassXp(now: number, xp: number): void {
+        if (!passUnlocked(this.state)) return;
+        const p = this.passState(now);
+        const before = passLevel(this.state);
+        p.xp = Math.min(PASS_MAX_XP, p.xp + xp);
+        const after = passLevel(this.state);
+        if (after > before) this.events.push({ type: 'passLevel', level: after });
+    }
+
+    // Claims one reward; returns what it gave, or null.
+    claimPass(now: number, track: PassTrack, level: number): PassGrant | null {
+        this.passState(now);
+        if (!canClaimPass(this.state, track, level)) return null;
+        const p = this.state.perm.pass;
+        (track === 'free' ? p.free : p.paid).push(level);
+        const reward = passReward(track, level);
+        const out: PassGrant = { reward, gems: 0, coins: 0, drop: null };
+        if ('gems' in reward) {
+            out.gems = reward.gems;
+            this.state.perm.gems += reward.gems;
+        } else if ('cpsSec' in reward) {
+            out.coins = this.rates(now).baseCps * reward.cpsSec;
+            this.earn(out.coins);
+        } else if ('ingredient' in reward) {
+            out.drop = addDrop(this.state, ingredientDef(reward.ingredient)!, reward.shards);
+        } else if (!this.state.perm.looks.includes(reward.look)) {
+            this.state.perm.looks.push(reward.look);
+        }
+        return out;
+    }
+
+    buyPassWithGems(now: number): boolean {
+        const p = this.passState(now);
+        if (!passUnlocked(this.state) || p.premium || !this.spendGems(PASS.premiumGems)) return false;
+        p.premium = true;
+        return true;
+    }
+
     // ---- Daily login and tasks (config/shop) ----
 
     // Starts a new day's counts once the local day changes.
@@ -812,6 +883,7 @@ export class Game {
         const out = this.grant(now, r);
         d.loginDay = this.dayOf(now);
         d.loginIndex = (d.loginIndex + 1) % LOGIN_REWARDS.length;
+        this.addPassXp(now, PASS.xp.login);
         return out;
     }
 
@@ -842,6 +914,7 @@ export class Game {
         d.claimed.push(kind);
         this.state.perm.gems += task.gems;
         if (d.claimed.length === WEEKLY.tasksPerDay) d.weekDays++;
+        this.addPassXp(now, PASS.xp.task);
         return task.gems;
     }
 
@@ -849,10 +922,11 @@ export class Game {
         return this.state.daily.weekDays >= WEEKLY.days;
     }
 
-    claimWeekly(): number {
+    claimWeekly(now: number): number {
         if (!this.weeklyReady()) return 0;
         this.state.daily.weekDays -= WEEKLY.days;
         this.state.perm.gems += WEEKLY.gems;
+        this.addPassXp(now, PASS.xp.weekly);
         return WEEKLY.gems;
     }
 
@@ -907,6 +981,12 @@ export class Game {
             perm.starter = true;
             perm.gems += PRODUCTS.starter.gems;
             perm.licences = Math.min(GEM_SHOP.licences.length, perm.licences + PRODUCTS.starter.licences);
+            return true;
+        }
+        if (productId === PRODUCTS.pass.id) {
+            // Bought from the open pass page, so for the season it shows.
+            if (perm.pass.premium) return false;
+            perm.pass.premium = true;
             return true;
         }
         const pack = PRODUCTS.gemPacks.find(p => p.id === productId);

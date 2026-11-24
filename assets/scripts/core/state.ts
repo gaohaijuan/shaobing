@@ -1,6 +1,7 @@
 import { CHOICE } from '../config/balance';
 import { SKILLS, SkillId } from '../config/craft';
 import { ITEMS, ItemId } from '../config/items';
+import { LookId } from '../config/pass';
 import { RouteId } from '../config/routes';
 import { TaskKind } from '../config/shop';
 
@@ -54,6 +55,9 @@ export interface PermanentState {
     world: WorldState;
     // Test kitchen studies ever finished: known recipes, cheaper to redo.
     recipes: string[];
+    // This season's pass (config/pass), and the premium looks ever won.
+    pass: PassState;
+    looks: LookId[];
     // Premium currency (monetization.md 3).
     gems: number;
     // Business licences bought with gems (config/shop), kept across restarts.
@@ -136,6 +140,20 @@ export function newWorld(): WorldState {
     return { built: {}, building: null, ordersDay: -1, claimed: [] };
 }
 
+export interface PassState {
+    // Season number the rest belongs to (-1 = none yet).
+    season: number;
+    xp: number;
+    premium: boolean;
+    // Levels claimed on each track.
+    free: number[];
+    paid: number[];
+}
+
+export function newPass(): PassState {
+    return { season: -1, xp: 0, premium: false, free: [], paid: [] };
+}
+
 export interface GameState {
     version: number;
     run: RunState;
@@ -190,6 +208,8 @@ export function newPermanent(): PermanentState {
         pantry: newPantry(),
         world: newWorld(),
         recipes: [],
+        pass: newPass(),
+        looks: [],
         gems: 0,
         licences: 0,
         vip: false,

@@ -35,6 +35,7 @@ import { PantryPanel } from './PantryPanel';
 import { CollectionPanel } from './CollectionPanel';
 import { WorldPanel } from './WorldPanel';
 import { LabPanel } from './LabPanel';
+import { PassPanel } from './PassPanel';
 import { HeritagePanel } from './HeritagePanel';
 import { StallScene } from './StallScene';
 import { addLabel, addRichText, addSprite, colored, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
@@ -45,6 +46,8 @@ import { CITIES, cityDef, WORLD_TEXT } from '../config/world';
 import { cityStatus, worldUnlocked } from '../core/world';
 import { LAB_TEXT, RESEARCH, researchDef } from '../config/lab';
 import { labUnlocked, studyStatus } from '../core/lab';
+import { PASS_TEXT } from '../config/pass';
+import { passClaimable, passUnlocked, seasonDef } from '../core/pass';
 
 // Taps shorter than this are single taps; longer presses start "hold to bake".
 const HOLD_AFTER_MS = 400;
@@ -175,6 +178,7 @@ export class MainScreen {
     private collection!: CollectionPanel;
     private world!: WorldPanel;
     private lab!: LabPanel;
+    private pass!: PassPanel;
     // The entry column under the goal block (approved M2).
     private entries: Entry[] = [];
     private entriesShown: string | null = null;
@@ -372,6 +376,11 @@ export class MainScreen {
             sprite: kind => this.kindSprite(kind),
         });
         this.lab = new LabPanel(this.root, this.game, this.m, {
+            toast: (text, mode) => this.toast(text, mode),
+            feedback: id => this.fx.on(id),
+            save: this.save,
+        });
+        this.pass = new PassPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
             feedback: id => this.fx.on(id),
             save: this.save,
@@ -852,7 +861,7 @@ export class MainScreen {
         if (week <= 0) hide.push('weeklyFill');
         widths.weeklyFill = week;
         taps.chest_weekly = () => {
-            const gems = g.claimWeekly();
+            const gems = g.claimWeekly(Platform.now());
             if (gems > 0) this.toast(T.got(T.gems(gems)), 'now');
             if (gems > 0) again();
         };
@@ -951,7 +960,9 @@ export class MainScreen {
             const r = researchDef(e.id);
             if (r) this.toast(LAB_TEXT.done(r.name, r.desc));
             this.fx.on('achievement');
-        } else if (e.type === 'branchOpened') {
+        } else if (e.type === 'passLevel') this.toast(PASS_TEXT.levelUp(e.level));
+        else if (e.type === 'newSeason') this.toast(PASS_TEXT.newSeason(seasonDef(e.season).name));
+        else if (e.type === 'branchOpened') {
             this.toast(WORLD_TEXT.opened(cityDef(e.city)?.name ?? ''));
             this.fx.on('rankUp');
         }
@@ -1300,6 +1311,7 @@ export class MainScreen {
         this.refreshEntries();
         this.world.update();
         this.lab.update();
+        this.pass.update();
     }
 
     // ---- Entry column (approved M2) ----
@@ -1331,6 +1343,15 @@ export class MainScreen {
                     return cost !== null && (s.perm.pantry.shards[i.id] ?? 0) >= cost;
                 }),
                 open: () => this.pantry.open(this.popupsLoad),
+            },
+            {
+                id: 'pass', label: PASS_TEXT.entry, unlockNews: PASS_TEXT.unlocked,
+                unlocked: () => passUnlocked(s),
+                alert: () => {
+                    this.game.passState(now());
+                    return passClaimable(s) > 0;
+                },
+                open: () => this.pass.open(this.popupsLoad),
             },
         ];
         const E = ENTRY_LAYOUT;

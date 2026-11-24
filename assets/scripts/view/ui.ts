@@ -75,6 +75,17 @@ export function frame(path: string): SpriteFrame | null {
     return frames.get(path) ?? null;
 }
 
+// The largest rect with the sprite's proportions centred in `rect`, so icons
+// of different shapes share one slot without stretching.
+export function fitRect(path: string, rect: Rect): Rect {
+    const f = frame(path);
+    if (!f) return rect;
+    const k = Math.min(rect.w / f.originalSize.width, rect.h / f.originalSize.height);
+    const w = f.originalSize.width * k;
+    const h = f.originalSize.height * k;
+    return { x: rect.x + (rect.w - w) / 2, y: rect.y + (rect.h - h) / 2, w, h };
+}
+
 // Texture pixel rows top..bottom of a loaded sprite, so a band of an image
 // can be drawn again in front of other nodes.
 export function bandFrame(path: string, top: number, bottom: number): SpriteFrame | null {

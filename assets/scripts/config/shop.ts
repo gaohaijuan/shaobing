@@ -22,6 +22,8 @@ export const GEM_SHOP = {
 export const PRODUCTS = {
     vip: { id: 'pizza.vip', gems: 200 },
     starter: { id: 'pizza.starter', gems: 300, licences: 1 },
+    // The season pass premium track (config/pass), once a season.
+    pass: { id: 'pizza.pass' },
     gemPacks: [
         { id: 'pizza.gems.80', gems: 80 },
         { id: 'pizza.gems.500', gems: 500 },
@@ -31,7 +33,7 @@ export const PRODUCTS = {
     ],
     // Shown in the browser only; the stores show local prices.
     displayPrice: {
-        'pizza.vip': '$6.99', 'pizza.starter': '$2.99', 'pizza.gems.80': '$0.99', 'pizza.gems.500': '$4.99',
+        'pizza.vip': '$6.99', 'pizza.starter': '$2.99', 'pizza.pass': '$4.99', 'pizza.gems.80': '$0.99', 'pizza.gems.500': '$4.99',
         'pizza.gems.1100': '$9.99', 'pizza.gems.2400': '$19.99', 'pizza.gems.6500': '$49.99',
     } as Record<string, string>,
 };

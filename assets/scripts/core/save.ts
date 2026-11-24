@@ -3,6 +3,7 @@ import { ITEMS } from '../config/items';
 import { INGREDIENTS, PANTRY } from '../config/pantry';
 import { cityDef, WORLD } from '../config/world';
 import { researchDef } from '../config/lab';
+import { LookId, LOOKS, PASS } from '../config/pass';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
 import { cardDef } from '../config/upgrades';
@@ -103,6 +104,16 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.perm.world.ordersDay = num(world.ordersDay, -1);
     s.perm.recipes = strArray(perm.recipes).filter(id => researchDef(id) !== undefined);
     s.perm.world.claimed = (Array.isArray(world.claimed) ? world.claimed : []).filter((i: unknown) => typeof i === 'number');
+    const pass = perm.pass ?? {};
+    const levels = (v: unknown) => (Array.isArray(v) ? v : []).filter((n: unknown) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= PASS.levels);
+    s.perm.pass = {
+        season: Math.floor(num(pass.season, -1)),
+        xp: Math.max(0, Math.floor(num(pass.xp, 0))),
+        premium: pass.premium === true,
+        free: levels(pass.free),
+        paid: levels(pass.paid),
+    };
+    s.perm.looks = strArray(perm.looks).filter((id): id is LookId => id in LOOKS);
     s.perm.gems = Math.floor(num(perm.gems, 0));
     s.perm.licences = Math.min(GEM_SHOP.licences.length, Math.floor(num(perm.licences, 0)));
     s.perm.vip = perm.vip === true;

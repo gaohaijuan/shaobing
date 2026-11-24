@@ -147,7 +147,7 @@ describe('daily login and tasks', () => {
         for (const k of ['taps', 'levels', 'cards'] as const) g.claimTask(at, k);
         expect(g.weeklyReady()).toBe(true);
         const gems = g.state.perm.gems;
-        expect(g.claimWeekly()).toBe(WEEKLY.gems);
+        expect(g.claimWeekly(T0)).toBe(WEEKLY.gems);
         expect(g.state.perm.gems).toBe(gems + WEEKLY.gems);
     });
 });
