@@ -49,8 +49,8 @@ export const PERKS: readonly PerkDef[] = [
 
     { id: 'ind_stove', branch: 'industry', name: t('祖传炉灶', 'Heirloom Oven'), desc: t('全部产量×1.5', 'All production ×1.5'), cost: 10, effect: { kind: 'global', mult: 1.5 } },
     { id: 'ind_night', branch: 'industry', name: t('夜班师傅', 'Night Shift'), desc: t('离线收益提高到75%', 'Offline earnings raised to 75%'), cost: 15, effect: { kind: 'offline', rate: 0.75 } },
-    { id: 'ind_late', branch: 'industry', name: t('通宵营业', 'Open All Night'), desc: t('离线收益上限延长到8小时', 'Offline cap extended to 8 h'), cost: 40, requires: 'ind_night', effect: { kind: 'offline', capHours: 8 } },
-    { id: 'ind_allday', branch: 'industry', name: t('全天候出炉', 'Around the Clock'), desc: t('离线收益100%，上限12小时', 'Offline earnings 100%, cap 12 h'), cost: 125, requires: 'ind_late', effect: { kind: 'offline', rate: 1, capHours: 12 } },
+    { id: 'ind_late', branch: 'industry', name: t('通宵营业', 'Open All Night'), desc: t('离线收益上限延长到16小时', 'Offline cap extended to 16 h'), cost: 40, requires: 'ind_night', effect: { kind: 'offline', capHours: 16 } },
+    { id: 'ind_allday', branch: 'industry', name: t('全天候出炉', 'Around the Clock'), desc: t('离线收益100%，上限24小时', 'Offline earnings 100%, cap 24 h'), cost: 125, requires: 'ind_late', effect: { kind: 'offline', rate: 1, capHours: 24 } },
     { id: 'ind_franchise', branch: 'industry', name: t('连锁经营', 'Franchising'), desc: t('全部产量×1.25', 'All production ×1.25'), cost: 50000, requires: 'ind_stove', effect: { kind: 'global', mult: 1.25 } },
     { id: 'ind_bulk', branch: 'industry', name: t('批量采购', 'Bulk Buying'), desc: t('所有升级价格再-5%', 'All upgrades cost another 5% less'), cost: 200000, requires: 'ind_franchise', effect: { kind: 'levelCost', mult: 0.95 } },
     { id: 'ind_treasure', branch: 'industry', name: t('镇店之宝', 'House Treasure'), desc: t('传承栏位+1：再带上一张最贵的升级卡', '+1 legacy slot: one more priciest card carries on'), cost: 1000000, requires: 'ind_allday', effect: { kind: 'legacySlot' } },

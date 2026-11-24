@@ -36,7 +36,7 @@ export const DYNASTY_PERKS: readonly DynastyPerkDef[] = [
     d('globe', 1, 2, '寰宇版图', 'World Map', '全球分店加成×1.5', 'World branch bonuses ×1.5', { kind: 'worldBonus', mult: 1.5 }),
     d('golden_peel', 2, 3, '黄金披萨铲', 'Golden Peel', '点击产量×10', 'Tap output ×10', { kind: 'tap', mult: 10 }),
     d('golden_truck', 2, 3, '飞驰餐车', 'Flying Truck', '礼物无人机×1.5常来', 'Gift drones come ×1.5 as often', { kind: 'goldenInterval', mult: 0.67 }),
-    d('golden_toque', 3, 4, '金厨师帽', 'Golden Toque', '离线收益上限24小时', 'Offline cap 24 h', { kind: 'offline', capHours: 24 }),
+    d('golden_toque', 3, 4, '金厨师帽', 'Golden Toque', '离线收益上限48小时', 'Offline cap 48 h', { kind: 'offline', capHours: 48 }),
     d('golden_oven', 3, 5, '黄金烤炉', 'Golden Oven', '全部产量×5', 'All production ×5', { kind: 'global', mult: 5 }),
 ];
 

@@ -37,7 +37,10 @@ export const RUSH_HOURS = {
 
 export const OFFLINE = {
     baseRate: 0.5,
-    baseCapHours: 4,
+    // 12 h covers a night or a working day, so a player who checks in morning
+    // and evening is not cut off (content-v4 §10: the light player's World's
+    // Richest moved from day 81 to day 60; the normal player stays at 37).
+    baseCapHours: 12,
 };
 
 export const PRESTIGE = {
