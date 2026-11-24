@@ -67,6 +67,7 @@
 | queue-gates（2026-11-23 试玩反馈：蛇形队列看着像第二队在倒退，改单列只往柜台走；工厂、沙漠烤场、月球基地的入口画成了小店遮阳棚窗口，重画成工厂正门 / 玻璃大门 / 气闸门） | Claude / Codex | master、stage-gates | 单列队列已完成（8b98523），124 项单测；Windows 两种屏幕实测摊位、小店、工厂三个阶段各 15 秒、18 名顾客，排队中没有人往后退，0 报错，试玩包已更新到 8f04d2f；ART.md 自检表加 g 条“场景合常理”。stage-gates 已合并（fc4162d、bf9357d、e03e575）：工厂玻璃访客大厅、沙漠烤场玻璃车间与玻璃大门、月球基地气闸，三张均选候选 B，地面像素差 0，各 ≤300,000 字节；新门口点已接入。Windows 两种屏幕实测工厂、沙漠、月球三阶段 0 报错，排队无人后退，付款顾客走进新门并缩小到 0.78 / 0.65 / 0.66，试玩包已更新到 e03e575。原 S3–S5 的取餐窗口是派单要求写错、Claude 代选时漏审。视觉 NOT_RUN（待用户） |
 | space-crew（月球阶段的顾客：4 种宇航服地球人 + 3 种外星人，C2 设定图与 14 帧素材） | Codex / Claude | space-crew、master | 已完成（c7a2626、a4ebaf3）：C2 选候选 B；14 帧共 90,203 字节，放 stage-global 分包（695,127 字节），只在月球阶段加载；队伍里宇航员与外星人交替。升级到月球时原来的地球顾客离场、队伍从右边重新排满。Windows 两种屏幕实测直接进月球与从沙漠现场升级到月球，升级后只出现 7 种月球顾客，无人后退，0 报错，试玩包已更新到 a4ebaf3。视觉 NOT_RUN（待用户） |
 | content-v4（制作人 2026-11-23：“先把游戏的所有流程需要的内容全部补齐，然后开始逐页优化”）：盘点与规格见 docs/design/content-v4.md | Claude / Codex | master | 进行中：全页面巡检发现称号新闻表少两组导致全球食品巨头以上启动报错，已修（f6a61a4），Windows 复查 0 报错，试玩包已更新到 f6a61a4；v4-art 已完成：17 个候选，Claude 选定 15 张（F1 取 A、I4 取 B）登记在已批准资产；U1 升级卡条已接（ee59cd6），126 项单测 |
+| perk-tiles-v4（秘方树 12 → 24 的 12 张新节点图标） | Codex / Claude | perk-tiles-v4 | 已合并（c42d778）：12 张 184×160，popups 分包 +165,758 字节；Cocos 导入 0 错误。Claude 代选通过 |
 | legacy-polish（传承页对照 H4 返工：分支标签保持九宫、12 个秘方换 H4 彩色底板图标、价格深棕、连线金色、“已点亮”居中） | Codex / Claude | perk-tiles、master | 已完成（6662bd8、64b0508、357e2d3、9966aa9）：Codex 出 12 张 perk_tile_*；122 项单测，Windows 两种屏幕实测传承页三个分支、滚动、重开弹窗、秘方弹窗、中英文 0 报错，试玩包已更新。视觉 NOT_RUN（待用户） |
 | pizza-redraw（排查并重画残留烧饼 / 中国元素的素材：欢迎回来插画、抉择插画、徽章、技能与秘方图标、路线图标；图鉴换 6 款城市披萨） | Codex / Claude | pizza-redraw | 已合并（b66bb4c）：核查 304 张、替换 25 张；Claude 接入城市披萨图鉴并清理旧存档里的旧款（6bba15d），122 项单测，Windows 两种屏幕实测 0 报错，试玩包已更新 |
 | v3-core（玩法 v3 第一、二步：设备 16 档、员工 10 人、升级卡、成就 125 个与好评星、四次方根传承与分步生效、午市晚市、无人机节奏、sim 新目标） | Claude | master | 已完成（5d78a1f），108 项单测；sim：普通玩家首次传承 43 分、首富第 41 天；轻度 86 天、重度 15 天未达标（见 economy.md v3）。Windows 两种屏幕实测升级卡显示与购买、新图标、成就星数、中英文 0 报错，试玩包已更新。升级卡暂用行样式，U1 卡条与 U2 成就网格待接；成就页故事徽章仍是旧图 |
@@ -118,6 +119,7 @@
 | v4·抉择插画横版 E4 | art/approved/v4/p2/E4.png | bad81d3801470cdfa7a355ed8f40ef530a159bc059c0fbd1b74ba9aa1f0eadf7 | 2026-11-23（用户授权 Claude 选定） |
 | v4·抉择插画横版 E5 | art/approved/v4/p2/E5.png | b13ba8aceec2ddcc017fe8f8955687a0f7a09e60894460d90558831c21ce3db1 | 2026-11-23（用户授权 Claude 选定） |
 | v4·抉择插画横版 E6 | art/approved/v4/p2/E6.png | c7b89fcb7e593abf32b7d0c9996faee2c52416f548aa8f30f2f6770730422662 | 2026-11-23（用户授权 Claude 选定） |
+| v4·秘方节点图标 12 张（翻饼绝技 … 祖传菜单，与旧 12 张一套） | docs/work-log/perk-tiles-v4/compare.png（成品 assets/bundles/popups/perk_tile_*.png） | 9ad686b4fa893fac5fe9c63699d573faa8f0b76cdd5b4991c155a91cd9db97db | 2026-11-24（用户授权 Claude 选定） |
 | 场景·临街披萨小店（有邻居，店内可见石窑与员工） | art/approved/v3/S1.png（941×1672） | fdbb47127ba25ca20211aa1087a64395c8c3f411234be029676c61fa82285810 | 2026-11-23（用户授权 Claude 选定） |
 | 场景·玻璃旗舰店（独立成楼） | art/approved/v3/S2.png（941×1672） | a1c6861389bf7e7131923e5a6321a45d55432ca2c882eb19cec6afa73ecd12fe | 2026-11-23（用户授权 Claude 选定） |
 | 场景·披萨工厂园区 | art/approved/v3/S3.png（941×1672） | 02c89350a5899514c244cb87b452bdbcc9c80845b9cfa0342dd76fb27407a176 | 2026-11-23（用户授权 Claude 选定） |

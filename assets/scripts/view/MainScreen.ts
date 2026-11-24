@@ -14,7 +14,7 @@ import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, GOAL_DONE, GOAL_LINE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
 } from '../config/news';
-import { BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, V3_HUD, V3_PAGES } from '../config/popupPages';
+import { BOSS_AVATARS, BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_HUD, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES } from '../config/scene';
 import { CARD_FRAME, CARD_ICON, EXTRA_POPUP_FRAMES, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -37,9 +37,11 @@ import { WorldPanel } from './WorldPanel';
 import { LabPanel } from './LabPanel';
 import { PassPanel, rewardText } from './PassPanel';
 import { FestivalPanel, festivalEndsIn } from './FestivalPanel';
+import { DynastyPanel } from './DynastyPanel';
+import { DYNASTY_TEXT } from '../config/dynasty';
 import { HeritagePanel } from './HeritagePanel';
 import { StallScene } from './StallScene';
-import { addLabel, addRichText, addSprite, colored, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
+import { addLabel, addRichText, addSprite, colored, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
 import { INGREDIENTS, PANTRY_TEXT } from '../config/pantry';
 import { levelUpCost, pantryUnlocked } from '../core/pantry';
@@ -176,6 +178,7 @@ export class MainScreen {
     private tabButtons: Sprite[] = [];
     private shownTab = 0;
     private heritage!: HeritagePanel;
+    private dynasty!: DynastyPanel;
     private achievements!: AchievementsPanel;
     private pantry!: PantryPanel;
     private collection!: CollectionPanel;
@@ -366,6 +369,17 @@ export class MainScreen {
                 return screen.dialogs;
             },
             feedback: id => this.fx.on(id),
+            loadDynasty: () => this.dynasty.load(this.popupsLoad),
+            openDynasty: () => this.dynasty.open(this.popupsLoad),
+        });
+        this.dynasty = new DynastyPanel(this.root, this.game, this.m, {
+            toast: (text, mode) => this.toast(text, mode),
+            feedback: id => this.fx.on(id),
+            save: this.save,
+            onRestarted: () => this.onRestarted(),
+            get dialogs() {
+                return screen.dialogs;
+            },
         });
         this.achievements = new AchievementsPanel(this.root, () => this.game.state, this.m, id => this.fx.on(id));
         this.collection = new CollectionPanel(this.root, this.m, {
@@ -514,6 +528,18 @@ export class MainScreen {
         const canTrial = Platform.rewardedAdAvailable() && st.trialCooldownSec === 0;
         if (Platform.rewardedAdAvailable()) {
             lines.push(canTrial ? T.trialOffer(BLAZE.trialSec / 60) : T.trialWait(formatClock(st.trialCooldownSec)));
+        }
+        if (this.popupsReady) {
+            // Approved R7; with no video to offer, OK moves to the middle.
+            const centre = { x: 104, y: 0 };
+            this.dialogs.show({
+                elements: V4_PAGES.blaze,
+                texts: { title: T.title, body: lines.join('\n'), dismissText: T.ok, watchText: T.watch },
+                hide: canTrial ? [] : ['watch', 'adIcon', 'watchText'],
+                shift: canTrial ? undefined : { dismiss: centre, dismissText: centre },
+                taps: { dismiss: () => undefined, ...(canTrial ? { watch: () => this.watchBlazeTrial() } : {}) },
+            });
+            return;
         }
         const buttons = [{ text: T.ok, primary: !canTrial }];
         if (canTrial) buttons.push({ text: T.watch, primary: true, onTap: () => this.watchBlazeTrial() } as typeof buttons[0]);
@@ -966,7 +992,10 @@ export class MainScreen {
             this.fx.on('rankUp');
         }
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit));
-        else if (e.type === 'tycoon') this.showTycoon();
+        else if (e.type === 'tycoon') {
+            this.showTycoon();
+            this.toast(DYNASTY_TEXT.unlocked);
+        }
         else if (e.type === 'studyDone') {
             const r = researchDef(e.id);
             if (r) this.toast(LAB_TEXT.done(r.name, r.desc));
@@ -1186,7 +1215,73 @@ export class MainScreen {
 
     // ---- Settings ----
 
+    // Settings (approved R5): the three switches flip in place, the language
+    // restarts the game in the next one, the portrait shows the next boss.
     private openSettings(): void {
+        if (!this.popupsReady) {
+            this.openBasicSettings();
+            return;
+        }
+        const T = SETTINGS_TEXT;
+        const keys = [['music', 'music'], ['sound', 'sfx'], ['vibration', 'vibration']] as const;
+        let nodes: Map<string, Node> | null = null;
+        const show = () => {
+            if (!nodes) return;
+            for (const [id, key] of keys) {
+                const on = this.fx.settings[key];
+                setSprite(nodes.get(`${id}Switch`)!.getComponentInChildren(Sprite)!, on ? SETTINGS_SWITCH.on : SETTINGS_SWITCH.off);
+                const state = nodes.get(`${id}State`)!;
+                state.getComponent(Label)!.string = on ? T.on : T.off;
+                // The word sits beside the knob: left when on, right when off.
+                const home = nodes.get(`${id}Switch`)!.position.x + SETTINGS_SWITCH.textFromCentre;
+                state.setPosition(home + (on ? 0 : SETTINGS_SWITCH.offShift), state.position.y);
+            }
+            const avatar = this.game.state.perm.avatar % BOSS_AVATARS.length;
+            setSprite(nodes.get('portrait')!.getComponentInChildren(Sprite)!, BOSS_AVATARS[avatar]);
+        };
+        const toggle = (key: 'music' | 'sfx' | 'vibration') => () => {
+            this.fx.toggle(key);
+            show();
+            return false;
+        };
+        const language = () => {
+            const next = LOCALES[(LOCALES.indexOf(LOCALE) + 1) % LOCALES.length];
+            Platform.save(LOCALE_KEY, next);
+            this.save();
+            Platform.reload();
+            return false;
+        };
+        const avatar = () => {
+            const perm = this.game.state.perm;
+            perm.avatar = (perm.avatar + 1) % BOSS_AVATARS.length;
+            this.rowsKey = '';
+            this.save();
+            show();
+            return false;
+        };
+        this.dialogs.show({
+            elements: V4_PAGES.settings,
+            texts: {
+                title: T.title, musicTitle: T.names.music, soundTitle: T.names.sfx, vibrationTitle: T.names.vibration,
+                languageTitle: T.languageTitle, locale: LOCALE_NAMES[LOCALE], avatarTitle: T.avatar, confirmText: T.done,
+            },
+            taps: {
+                musicRow: toggle('music'), musicSwitch: toggle('music'),
+                soundRow: toggle('sfx'), soundSwitch: toggle('sfx'),
+                vibrationRow: toggle('vibration'), vibrationSwitch: toggle('vibration'),
+                languageRow: language, localeArrow: language,
+                avatarRow: avatar, portrait: avatar, portraitArrow: avatar,
+                confirm: () => undefined,
+            },
+            decorate: n => {
+                nodes = n;
+                show();
+            },
+        });
+    }
+
+    // The settings before the popups bundle is in.
+    private openBasicSettings(): void {
         const T = SETTINGS_TEXT;
         const keys = ['music', 'sfx', 'vibration'] as const;
         this.dialogs.show({
@@ -1330,6 +1425,7 @@ export class MainScreen {
         this.lab.update();
         this.pass.update();
         this.festival.update();
+        this.dynasty.update();
     }
 
     // ---- Entry column (approved M2) ----
@@ -1462,6 +1558,12 @@ export class MainScreen {
         return buildPanel(this.game.state, { now, hour: d.getHours() + d.getMinutes() / 60 }, PANEL_TABS[this.tab], this.game.rates(now));
     }
 
+    // The craft row shows the boss avatar chosen in the settings.
+    private rowIcon(target: Target): string {
+        const avatar = this.game.state.perm.avatar % BOSS_AVATARS.length;
+        return target === 'tap' && avatar > 0 ? BOSS_AVATARS[avatar] : iconOf(target);
+    }
+
     private refreshRows(): void {
         const panel = this.panel();
         const key = `${this.tab}|${panel.cards.map(c => c.id).join(',')}|${this.chosenCard ?? ''}|${panel.rows.map(r => r.target).join(',')}|${panel.locked?.hint ?? ''}`;
@@ -1571,7 +1673,8 @@ export class MainScreen {
         panel.rows.forEach((r, i) => {
             const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(slot(i)));
             addSprite(node, 'ui/card_row');
-            addSprite(makeNode('Icon', node, iconRect(ROW_LAYOUT.icon, iconOf(r.target))), iconOf(r.target));
+            const icon = this.rowIcon(r.target);
+            addSprite(makeNode('Icon', node, ICON_FIT[icon] ? iconRect(ROW_LAYOUT.icon, icon) : fitRect(icon, ROW_LAYOUT.icon)), icon);
             addLabel(makeNode('Name', node, ROW_LAYOUT.name), r.name, TEXT_STYLE.rowName, 'left');
             const level = addLabel(makeNode('Level', node, ROW_LAYOUT.level), '', TEXT_STYLE.rowLevel, 'left');
             addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');

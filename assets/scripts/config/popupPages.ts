@@ -143,6 +143,109 @@ export const BREAKTHROUGH_FX: { row: PageElement[]; bread: PageElement[] } = {
 };
 
 // Gameplay v3 pages (approved A1, B1, G1, T1; docs/work-log/v3b-slices).
+// v4 redraws of the old R2-style popups (approved R5 settings; docs/work-log/
+// v4-slices-a layout.json), top-anchored mock-up coordinates.
+export const V4_PAGES: Record<string, PageElement[]> = {
+    settings: [
+        { kind: 'sprite', id: 'panel', sprite: 'popups/panel_green_gold', rect: { x: 73, y: 322, w: 576, h: 731 }, sliced: true },
+        { kind: 'sprite', id: 'sideClasp1', sprite: 'popups/panel_clasp', rect: { x: 73, y: 414, w: 32, h: 26 } },
+        { kind: 'sprite', id: 'sideClasp2', sprite: 'popups/panel_clasp', rect: { x: 618, y: 414, w: 32, h: 26 } },
+        { kind: 'sprite', id: 'plate', sprite: 'popups/plate_heading', rect: { x: 172, y: 278, w: 381, h: 86 }, sliced: true },
+        { kind: 'text', id: 'title', rect: { x: 250, y: 288, w: 234, h: 62 }, style: { size: 46, color: '#FFF3D8', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
+        { kind: 'sprite', id: 'musicRow', sprite: 'popups/row_settings', rect: { x: 114, y: 386, w: 498, h: 94 }, sliced: true },
+        { kind: 'sprite', id: 'musicIcon', sprite: 'popups/setting_music', rect: { x: 146.1, y: 399.4, w: 65.0, h: 68.1 } },
+        { kind: 'sprite', id: 'musicDivider', sprite: 'popups/setting_divider', rect: { x: 235, y: 403, w: 4, h: 59 } },
+        { kind: 'text', id: 'musicTitle', rect: { x: 256, y: 397, w: 194, h: 68 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'sprite', id: 'musicSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 405, w: 137, h: 57 } },
+        { kind: 'text', id: 'musicState', rect: { x: 468, y: 412, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
+        { kind: 'sprite', id: 'soundRow', sprite: 'popups/row_settings', rect: { x: 114, y: 487, w: 498, h: 94 }, sliced: true },
+        { kind: 'sprite', id: 'soundIcon', sprite: 'popups/setting_sound', rect: { x: 140.8, y: 503.5, w: 80.3, h: 64.3 } },
+        { kind: 'sprite', id: 'soundDivider', sprite: 'popups/setting_divider', rect: { x: 235, y: 504, w: 4, h: 59 } },
+        { kind: 'text', id: 'soundTitle', rect: { x: 256, y: 498, w: 194, h: 68 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'sprite', id: 'soundSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 508, w: 137, h: 57 } },
+        { kind: 'text', id: 'soundState', rect: { x: 468, y: 515, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
+        { kind: 'sprite', id: 'vibrationRow', sprite: 'popups/row_settings', rect: { x: 114, y: 589, w: 498, h: 91 }, sliced: true },
+        { kind: 'sprite', id: 'vibrationIcon', sprite: 'popups/setting_vibration', rect: { x: 133.9, y: 600.6, w: 90.3, h: 65.8 } },
+        { kind: 'sprite', id: 'vibrationDivider', sprite: 'popups/setting_divider', rect: { x: 235, y: 606, w: 4, h: 56 } },
+        { kind: 'text', id: 'vibrationTitle', rect: { x: 256, y: 600, w: 194, h: 65 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'sprite', id: 'vibrationSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 609, w: 137, h: 57 } },
+        { kind: 'text', id: 'vibrationState', rect: { x: 468, y: 616, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
+        { kind: 'sprite', id: 'languageRow', sprite: 'popups/row_settings', rect: { x: 114, y: 689, w: 498, h: 91 }, sliced: true },
+        { kind: 'sprite', id: 'languageIcon', sprite: 'popups/setting_language', rect: { x: 140.8, y: 700.1, w: 71.2, h: 70.4 } },
+        { kind: 'sprite', id: 'languageDivider', sprite: 'popups/setting_divider', rect: { x: 235, y: 706, w: 4, h: 56 } },
+        { kind: 'text', id: 'languageTitle', rect: { x: 256, y: 700, w: 194, h: 65 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'locale', rect: { x: 440, y: 706, w: 134, h: 50 }, style: { size: 30, color: '#35150C', bold: true }, align: 'center' },
+        { kind: 'sprite', id: 'localeArrow', sprite: 'ui/arrow_right', rect: { x: 579, y: 719, w: 19, h: 29 } },
+        { kind: 'sprite', id: 'avatarRow', sprite: 'popups/row_settings', rect: { x: 114, y: 789, w: 498, h: 137 }, sliced: true },
+        { kind: 'sprite', id: 'avatarIcon', sprite: 'popups/setting_avatar', rect: { x: 135.4, y: 819.5, w: 84.9, h: 71.9 } },
+        { kind: 'sprite', id: 'avatarDivider', sprite: 'popups/setting_divider', rect: { x: 235, y: 817, w: 4, h: 77 } },
+        { kind: 'text', id: 'avatarTitle', rect: { x: 256, y: 800, w: 190, h: 111 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        // The chosen boss, fitted in R5's portrait slot; tapping shows the next.
+        { kind: 'sprite', id: 'portrait', sprite: 'icons/tap', rect: { x: 451.4, y: 803, w: 128, h: 104 } },
+        { kind: 'sprite', id: 'portraitArrow', sprite: 'ui/arrow_right', rect: { x: 583, y: 840, w: 19, h: 29 } },
+        { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 213, y: 940, w: 296, h: 85 }, sliced: true },
+        { kind: 'text', id: 'confirmText', rect: { x: 221, y: 943, w: 280, h: 78 }, style: { size: 53, color: '#FFF6E2', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
+    ],
+    // Full Blast cooling down or not learnt yet (approved R7).
+    blaze: [
+        { kind: 'sprite', id: 'panel', sprite: 'popups/panel_green_gold', rect: { x: 153, y: 476, w: 412, h: 359 }, sliced: true },
+        { kind: 'sprite', id: 'plate', sprite: 'popups/plate_heading', rect: { x: 207, y: 449, w: 303, h: 62 }, sliced: true },
+        { kind: 'text', id: 'title', rect: { x: 262, y: 455, w: 196, h: 45 }, style: { size: 32, color: '#FFF3D8', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
+        { kind: 'sprite', id: 'art', sprite: 'popups/art_full_blast', rect: { x: 236.4, y: 521.8, w: 242.6, h: 130.8 } },
+        { kind: 'text', id: 'body', rect: { x: 180, y: 648, w: 360, h: 74 }, style: { size: 22, color: '#35150C', bold: true }, align: 'center', rich: true },
+        { kind: 'sprite', id: 'dismiss', sprite: 'popups/button_restore', rect: { x: 183, y: 730, w: 146, h: 65 }, sliced: true },
+        { kind: 'text', id: 'dismissText', rect: { x: 191, y: 733, w: 130, h: 58 }, style: { size: 31, color: '#34150A', bold: true }, align: 'center' },
+        { kind: 'sprite', id: 'watch', sprite: 'popups/button_confirm', rect: { x: 334, y: 729, w: 203, h: 67 }, sliced: true },
+        { kind: 'sprite', id: 'adIcon', sprite: 'popups/icon_ad', rect: { x: 362, y: 734, w: 47, h: 54 } },
+        { kind: 'text', id: 'watchText', rect: { x: 413, y: 738, w: 110, h: 43 }, style: { size: 30, color: '#FFFAE7', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
+    ],
+    // Starting over (approved R8): the points this run gives and, from the
+    // second time on, the three routes for the new shop.
+    reopen: [
+        { kind: 'sprite', id: 'panel', sprite: 'popups/panel_green_gold', rect: { x: 35, y: 323, w: 651, h: 761 }, sliced: true },
+        { kind: 'sprite', id: 'sideClasp1', sprite: 'popups/panel_clasp', rect: { x: 34, y: 443, w: 32, h: 26 } },
+        { kind: 'sprite', id: 'sideClasp2', sprite: 'popups/panel_clasp', rect: { x: 655, y: 443, w: 32, h: 26 } },
+        { kind: 'sprite', id: 'plate', sprite: 'popups/plate_heading', rect: { x: 140, y: 259, w: 440, h: 123 }, sliced: true },
+        { kind: 'text', id: 'title', rect: { x: 230, y: 270, w: 262, h: 92 }, style: { size: 44, color: '#FFF3D8', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
+        { kind: 'sprite', id: 'pointsRow', sprite: 'popups/row_settings', rect: { x: 74, y: 394, w: 575, h: 129 }, sliced: true },
+        { kind: 'sprite', id: 'pointsIcon', sprite: 'popups/icon_recipe_points', rect: { x: 101, y: 402, w: 109, h: 113 } },
+        { kind: 'sprite', id: 'pointsDivider', sprite: 'popups/setting_divider', rect: { x: 230, y: 415, w: 4, h: 86 } },
+        { kind: 'text', id: 'points', rect: { x: 247, y: 404, w: 381, h: 60 }, style: { size: 44, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'pick', rect: { x: 247, y: 462, w: 381, h: 44 }, style: { size: 24, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'sprite', id: 'card0', sprite: 'popups/card_reopen', rect: { x: 69, y: 541, w: 192, h: 365 }, sliced: true },
+        { kind: 'text', id: 'name0', rect: { x: 77, y: 550, w: 176, h: 72 }, style: { size: 33, color: '#35150C', bold: true }, align: 'center' },
+        { kind: 'sprite', id: 'art0', sprite: 'popups/route_delivery', rect: { x: 76.5, y: 632.8, w: 176.7, h: 172.9 } },
+        { kind: 'sprite', id: 'rule0', sprite: 'popups/route_rule', rect: { x: 89, y: 823, w: 153, h: 4 } },
+        { kind: 'text', id: 'effect0', rect: { x: 77, y: 831, w: 176, h: 64 }, style: { size: 22, color: '#35150C', bold: true }, align: 'center', rich: true },
+        { kind: 'sprite', id: 'card1', sprite: 'popups/card_reopen', rect: { x: 264, y: 541, w: 192, h: 365 }, sliced: true },
+        { kind: 'text', id: 'name1', rect: { x: 272, y: 550, w: 176, h: 72 }, style: { size: 33, color: '#35150C', bold: true }, align: 'center' },
+        { kind: 'sprite', id: 'art1', sprite: 'popups/route_delivery', rect: { x: 271.5, y: 632.8, w: 176.7, h: 172.9 } },
+        { kind: 'sprite', id: 'rule1', sprite: 'popups/route_rule', rect: { x: 284, y: 823, w: 153, h: 4 } },
+        { kind: 'text', id: 'effect1', rect: { x: 272, y: 831, w: 176, h: 64 }, style: { size: 22, color: '#35150C', bold: true }, align: 'center', rich: true },
+        { kind: 'sprite', id: 'card2', sprite: 'popups/card_reopen', rect: { x: 460, y: 541, w: 192, h: 365 }, sliced: true },
+        { kind: 'text', id: 'name2', rect: { x: 468, y: 550, w: 176, h: 72 }, style: { size: 33, color: '#35150C', bold: true }, align: 'center' },
+        { kind: 'sprite', id: 'art2', sprite: 'popups/route_delivery', rect: { x: 467.5, y: 632.8, w: 176.7, h: 172.9 } },
+        { kind: 'sprite', id: 'rule2', sprite: 'popups/route_rule', rect: { x: 480, y: 823, w: 153, h: 4 } },
+        { kind: 'text', id: 'effect2', rect: { x: 468, y: 831, w: 176, h: 64 }, style: { size: 22, color: '#35150C', bold: true }, align: 'center', rich: true },
+        // The first time there is no route to pick: what resets and what stays.
+        { kind: 'text', id: 'resetKeep', rect: { x: 90, y: 560, w: 540, h: 330 }, style: { size: 28, color: '#35150C', bold: true }, align: 'center', rich: true },
+        { kind: 'sprite', id: 'later', sprite: 'popups/button_restore', rect: { x: 79, y: 937, w: 249, h: 88 }, sliced: true },
+        { kind: 'text', id: 'laterText', rect: { x: 87, y: 940, w: 233, h: 81 }, style: { size: 40, color: '#34150A', bold: true }, align: 'center' },
+        { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 331, y: 936, w: 312, h: 90 }, sliced: true },
+        { kind: 'text', id: 'confirmText', rect: { x: 345, y: 939, w: 284, h: 83 }, style: { size: 42, color: '#FFF6E2', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
+    ],
+};
+
+// R8 route art by route id, and the chosen card's frame.
+export const ROUTE_ART: Record<string, string> = { takeout: 'popups/route_delivery', heritage: 'popups/route_classic', export: 'popups/route_global' };
+export const ROUTE_CARD = { off: 'popups/card_reopen', on: 'popups/card_reopen_active', onScale: 1.04 };
+
+// Where the R5 ON/OFF word sits on each switch state: its centre from the
+// switch's centre when on (knob right), moved right when off (knob left).
+export const SETTINGS_SWITCH = { on: 'ui/toggle_on', off: 'ui/toggle_off', textFromCentre: -22, offShift: 54 };
+// Boss avatars to choose from (I3): the classic chef first.
+export const BOSS_AVATARS: readonly string[] = ['icons/tap', 'icons/boss_1', 'icons/boss_2', 'icons/boss_3', 'icons/boss_4', 'icons/boss_5', 'icons/boss_6'];
+
 export const V3_PAGES: Record<string, PageElement[]> = {
     giftbox: [
         { kind: 'sprite', id: 'panel_giftbox', sprite: 'popups/panel_giftbox', rect: { x: 154.67, y: 494, w: 408, h: 432 }, sliced: true },

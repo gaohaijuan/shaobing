@@ -5,10 +5,10 @@ import { PRESTIGE } from '../../assets/scripts/config/balance';
 import { formatNumber } from '../../assets/scripts/core/format';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DIALOG_LAYOUT, HERITAGE_SPRITES, PERK_SLOTS, PERK_STATE_SPRITES } from '../../assets/scripts/config/heritageLayout';
+import { DIALOG_LAYOUT, HERITAGE_SPRITES, PERK_STATE_SPRITES } from '../../assets/scripts/config/heritageLayout';
 import { PERKS } from '../../assets/scripts/config/perks';
 import { ROUTES } from '../../assets/scripts/config/routes';
-import { FRAMES, perkIcon, routeIcon } from '../../assets/scripts/config/slices';
+import { FRAMES, PERK_TILE_FRAMES, perkTile, routeIcon } from '../../assets/scripts/config/slices';
 
 // Lifetime earnings that owe exactly n recipe points.
 const pointsAt = (n: number) => PRESTIGE.divisor * Math.pow(n, 1 / PRESTIGE.exponent);
@@ -22,7 +22,7 @@ describe('heritage panel', () => {
         expect(v).toMatchObject({ points: 0, claimed: 0, gain: 0, canPrestige: false, bonusPct: 0, choosesRoute: false });
         expect(v.nextPointNeed).toBe(PRESTIGE.divisor);
         expect(v.columns.map(c => c.title)).toEqual(['Craft', 'Industry', 'Venture']);
-        expect(v.columns.every(c => c.perks.length === 4)).toBe(true);
+        expect(v.columns.every(c => c.perks.length === 8)).toBe(true);
     });
 
     it('previews the gain, the bonus change and progress to the next point', () => {
@@ -43,7 +43,7 @@ describe('heritage panel', () => {
         g.state.perm.prestigePoints = 10;
         g.state.perm.perks = ['craft_hands'];
         const craft = heritageView(g.state).columns[0].perks;
-        expect(craft.map(p => p.state)).toEqual(['owned', 'short', 'locked', 'short']);
+        expect(craft.map(p => p.state)).toEqual(['owned', 'short', 'locked', 'short', 'locked', 'locked', 'locked', 'locked']);
         const venture = heritageView(g.state).columns[2].perks;
         expect(venture[0].state).toBe('buyable');
         expect(venture[2]).toMatchObject({ state: 'locked', requiresName: 'Grand Opening' });
@@ -75,11 +75,8 @@ describe('heritage panel', () => {
 describe('heritage art wiring', () => {
     const resources = resolve(__dirname, '../../assets/resources');
 
-    it('has a tree slot and an icon for every perk', () => {
-        for (const p of PERKS) {
-            expect(PERK_SLOTS[p.id], p.id).toBeDefined();
-            expect(FRAMES).toContain(perkIcon(p.id));
-        }
+    it('has a tile for every perk', () => {
+        for (const p of PERKS) expect(PERK_TILE_FRAMES.map(f => `popups/${f}`)).toContain(perkTile(p.id));
     });
 
     it('has a dialog card and an icon for every route, with a one-line card text', () => {

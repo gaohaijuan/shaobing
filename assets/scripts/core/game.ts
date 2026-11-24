@@ -11,6 +11,7 @@ import { cityDef, WORLD } from '../config/world';
 import { researchDef } from '../config/lab';
 import { PASS, PassReward } from '../config/pass';
 import { FESTIVAL, FESTIVAL_STAGES } from '../config/festival';
+import { dynastyPerkDef } from '../config/dynasty';
 import { AD_BOX, ADS, BOOST } from '../config/ads';
 import { DAILY_TASKS, DailyReward, EARN_TASK_MIN, GEM_SHOP, LOGIN_REWARDS, PRODUCTS, TaskKind, WEEKLY } from '../config/shop';
 import { cardOwned, cardUnlocked } from './cards';
@@ -18,13 +19,14 @@ import { cityStatus, nextStarCost, speedUpGems, worldUnlocked } from './world';
 import { labUnlocked, studyCost, studyGems, studyMs, studyStatus } from './lab';
 import { canClaimPass, PASS_MAX_XP, passLevel, passReward, PassTrack, passUnlocked, seasonOf } from './pass';
 import { festivalDef, festivalOf, festivalOn, festivalRate, festivalUnlocked, stallCost } from './festival';
+import { dynastyNodeState, dynastyUnlocked, medalsFor } from './dynasty';
 import { addDrop, levelUpCost, marketFor, ofRarity, pantryUnlocked, PantryDrop, rarityFor } from './pantry';
 import { newlyReached } from './achievements';
 import { kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
     blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
-    offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, Target,
+    offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, recipeEarned, Target,
 } from './rules';
 import { Buff, emptyCounts, FestivalState, GameState, newFestival, newGame, newPass, newRun } from './state';
 
@@ -197,6 +199,7 @@ export class Game {
         this.state.run.earned += amount;
         this.state.daily.counts.earned += amount;
         perm.lifetimeEarned += amount;
+        perm.dynasty.earned += amount;
         const rankAfter = rankIndex(perm.lifetimeEarned);
         if (rankAfter > rankBefore) this.events.push({ type: 'rankUp', rank: rankAfter });
         const unitAfter = unitOf(perm.lifetimeEarned);
@@ -874,7 +877,9 @@ export class Game {
         const id = festivalOf(day);
         let f = this.state.perm.festival;
         if (f.id !== id) {
-            f = this.state.perm.festival = { ...newFestival(), id, coins: FESTIVAL.startCoins, levels: [1], lastAt: now };
+            // The first stall opens with the festival.
+            const levels = festivalDef(id).stalls.map((_, i) => (i === 0 ? 1 : 0));
+            f = this.state.perm.festival = { ...newFestival(), id, coins: FESTIVAL.startCoins, levels, lastAt: now };
             this.events.push({ type: 'festivalStarted' });
         }
         const sec = Math.max(0, now - f.lastAt) / 1000;
@@ -1106,7 +1111,7 @@ export class Game {
     // ---- Prestige ----
 
     prestigePreview(): { gain: number; owed: number; worthwhile: boolean } {
-        const owed = prestigeOwed(this.state.perm.lifetimeEarned);
+        const owed = prestigeOwed(recipeEarned(this.state));
         const gain = owed - this.state.perm.prestigeClaimed;
         return { gain, owed, worthwhile: prestigeWorthwhile(gain, this.state.perm.prestigeClaimed) };
     }
@@ -1120,9 +1125,20 @@ export class Game {
         perm.prestigeCount++;
         perm.lastRunEarned = this.state.run.earned;
 
+        this.restartRun(now, route);
+        return true;
+    }
+
+    // A new run with what the perks carry into it.
+    private restartRun(now: number, route: RouteId | null): void {
+        const perm = this.state.perm;
         const keepShare = Math.max(0, ...perkEffectsOf(this.state, 'keepTapLevel').map(e => e.share));
         const keptTap = Math.floor(this.state.run.tapLevel * keepShare);
+        // Each legacy slot carries one of the run's priciest cards.
+        const slots = perkEffectsOf(this.state, 'legacySlot').length;
+        const carried = [...this.state.run.cards].sort((a, b) => (cardDef(b)?.price ?? 0) - (cardDef(a)?.price ?? 0)).slice(0, slots);
         this.state.run = newRun(now, route);
+        this.state.run.cards = carried;
         for (const e of perkEffectsOf(this.state, 'startLevels')) {
             if (e.tap) this.state.run.tapLevel = Math.max(this.state.run.tapLevel, e.tap);
             for (const [id, n] of Object.entries(e.items)) {
@@ -1138,6 +1154,39 @@ export class Game {
         }
         this.state.buffs = [];
         this.combo = 0;
+    }
+
+    // ---- Dynasty (config/dynasty) ----
+
+    // Medals founding a dynasty now would give: for the recipe points of
+    // this dynasty, those a restart would claim included.
+    medalsOwed(): number {
+        return medalsFor(this.state.perm.prestigeClaimed + Math.max(0, this.prestigePreview().gain));
+    }
+
+    // Trades the recipe points and tree for medals and starts the shop over;
+    // returns the medals, or 0.
+    foundDynasty(now: number): number {
+        const medals = this.medalsOwed();
+        if (!dynastyUnlocked(this.state) || medals < 1) return 0;
+        const perm = this.state.perm;
+        perm.dynasty.medals += medals;
+        perm.dynasty.count++;
+        perm.dynasty.earned = 0;
+        perm.prestigeClaimed = 0;
+        perm.prestigePoints = 0;
+        perm.perks = [];
+        perm.prestigeCount++;
+        perm.lastRunEarned = this.state.run.earned;
+        this.restartRun(now, null);
+        return medals;
+    }
+
+    buyDynastyPerk(id: string): boolean {
+        const def = dynastyPerkDef(id);
+        if (!def || dynastyNodeState(this.state, def) !== 'buyable') return false;
+        this.state.perm.dynasty.medals -= def.cost;
+        this.state.perm.dynasty.perks.push(id);
         return true;
     }
 

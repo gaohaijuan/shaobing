@@ -60,6 +60,10 @@ export interface PermanentState {
     looks: LookId[];
     // The latest food festival (config/festival).
     festival: FestivalState;
+    // Dynasty medals and bonuses (config/dynasty).
+    dynasty: DynastyState;
+    // Boss avatar chosen in the settings (config/popupPages BOSS_AVATARS).
+    avatar: number;
     // Premium currency (monetization.md 3).
     gems: number;
     // Business licences bought with gems (config/shop), kept across restarts.
@@ -175,6 +179,20 @@ export function newFestival(): FestivalState {
     return { id: -1, coins: 0, earned: 0, levels: [], stages: 0, lastAt: 0, warps: 0 };
 }
 
+export interface DynastyState {
+    // Medals to spend, and dynasties founded.
+    medals: number;
+    count: number;
+    // Sales since the last founding: recipe points come from these once a
+    // dynasty is founded (lifetime sales are too large to subtract from).
+    earned: number;
+    perks: string[];
+}
+
+export function newDynasty(): DynastyState {
+    return { medals: 0, count: 0, earned: 0, perks: [] };
+}
+
 export interface GameState {
     version: number;
     run: RunState;
@@ -232,6 +250,8 @@ export function newPermanent(): PermanentState {
         pass: newPass(),
         looks: [],
         festival: newFestival(),
+        dynasty: newDynasty(),
+        avatar: 0,
         gems: 0,
         licences: 0,
         vip: false,

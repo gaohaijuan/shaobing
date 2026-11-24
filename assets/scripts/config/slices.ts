@@ -183,9 +183,11 @@ export const LOCKED_ICON = 'ui/silhouette_master';
 
 // Perk and route icons are named by id.
 export const perkIcon = (id: string): string => `perks/${id}`;
-// The legacy page's perk icons on their H4 tiles (popups bundle, perk-tiles).
-export const perkTile = (id: string): string => `popups/perk_tile_${id}`;
-export const PERK_TILE_FRAMES: readonly string[] = PERKS.map(p => `perk_tile_${p.id}`);
+// The legacy page's perk icons on their H4 tiles (popups bundle, perk-tiles);
+// a perk without its own tile yet shows a stand-in.
+const tileOf = (p: { id: string; tile?: string }): string => `perk_tile_${p.tile ?? p.id}`;
+export const perkTile = (id: string): string => `popups/${tileOf(PERKS.find(p => p.id === id) ?? { id })}`;
+export const PERK_TILE_FRAMES: readonly string[] = [...new Set(PERKS.map(tileOf))];
 // Tile proportions (184 x 160 texture), for placing one in a square slot.
 export const PERK_TILE_ASPECT = 184 / 160;
 export const routeIcon = (id: string): string => `routes/${id}`;

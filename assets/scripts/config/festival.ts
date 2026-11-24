@@ -72,7 +72,8 @@ export const FESTIVAL_PAGE = {
     banner: { x: 33.7, y: 110.2, w: 653.4, h: 166.8 },
     content: { x: 31.4, y: 259.4, w: 658, h: 971.7 },
     plate: { x: 84.9, y: 49, w: 549.4, h: 75 },
-    title: { x: 151.5, y: 58, w: 418.5, h: 48 },
+    // Inside the plate's laurels.
+    title: { x: 182, y: 58, w: 356, h: 48 },
     close: { x: 640, y: 54, w: 62, h: 62 },
     clasps: [{ x: 5.4, y: 187.5, w: 32.1, h: 32.9 }, { x: 682.5, y: 187.5, w: 32.1, h: 32.9 }],
     countdownPlate: { x: 234.9, y: 215, w: 251, h: 65 },

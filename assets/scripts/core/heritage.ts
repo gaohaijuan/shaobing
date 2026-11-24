@@ -3,7 +3,7 @@ import { t } from '../config/locale';
 import { PERKS, PerkBranch, perkDef } from '../config/perks';
 import { ROUTES, RouteId } from '../config/routes';
 import { formatNumber } from './format';
-import { prestigeOwed, prestigeWorthwhile } from './rules';
+import { prestigeOwed, prestigeWorthwhile, recipeEarned } from './rules';
 import { GameState } from './state';
 
 // What the heritage (传承) panel shows. Pure so it can be tested without the
@@ -82,7 +82,8 @@ function perkState(state: GameState, id: string): PerkNode {
 
 export function heritageView(state: GameState): HeritageView {
     const perm = state.perm;
-    const owed = prestigeOwed(perm.lifetimeEarned);
+    const earned = recipeEarned(state);
+    const owed = prestigeOwed(earned);
     const gain = Math.max(0, owed - perm.prestigeClaimed);
     const prevAt = Math.pow(owed, 1 / PRESTIGE.exponent) * PRESTIGE.divisor;
     const nextAt = Math.pow(owed + 1, 1 / PRESTIGE.exponent) * PRESTIGE.divisor;
@@ -94,8 +95,8 @@ export function heritageView(state: GameState): HeritageView {
         bonusAfterPct: pct(perm.prestigeClaimed + gain),
         gain,
         canPrestige: gain >= 1,
-        nextPointNeed: Math.max(0, nextAt - perm.lifetimeEarned),
-        nextPointProgress: Math.min(1, Math.max(0, (perm.lifetimeEarned - prevAt) / (nextAt - prevAt))),
+        nextPointNeed: Math.max(0, nextAt - earned),
+        nextPointProgress: Math.min(1, Math.max(0, (earned - prevAt) / (nextAt - prevAt))),
         keeps: KEEPS,
         resets: RESETS,
         columns: BRANCHES.map(branch => ({
@@ -104,7 +105,7 @@ export function heritageView(state: GameState): HeritageView {
             perks: PERKS.filter(p => p.branch === branch).map(p => perkState(state, p.id)),
         })),
         choosesRoute: perm.prestigeCount >= 1,
-        advice: advice(gain, perm.prestigeClaimed, formatNumber(Math.max(0, nextAt - perm.lifetimeEarned))),
+        advice: advice(gain, perm.prestigeClaimed, formatNumber(Math.max(0, nextAt - earned))),
     };
 }
 

@@ -1,11 +1,13 @@
 import { EventTouch, Label, Mask, Node, Sprite, tween, UITransform, Vec3 } from 'cc';
-import { DIALOG_FRAME, DIALOG_LAYOUT, HERITAGE_COLORS, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, LEGACY_STYLE } from '../config/heritageLayout';
+import { DIALOG_FRAME, HERITAGE_COLORS, HERITAGE_TEXT_STYLE, LEGACY_STYLE } from '../config/heritageLayout';
 import { LocalRect } from '../config/mainLayout';
 import { HERITAGE_TEXT } from '../config/news';
-import { LEGACY_LIST, LEGACY_NODE, LEGACY_PAGE, PageElement } from '../config/popupPages';
+import { LEGACY_LIST, LEGACY_NODE, LEGACY_PAGE, PageElement, ROUTE_ART, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
 import { RouteId } from '../config/routes';
-import { PERK_TILE_ASPECT, perkTile, routeIcon } from '../config/slices';
+import { PERK_TILE_ASPECT, perkTile } from '../config/slices';
 import { PRESTIGE } from '../config/balance';
+import { DYNASTY_BUNDLE, DYNASTY_BUTTON } from '../config/dynasty';
+import { dynastyUnlocked } from '../core/dynasty';
 import { formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { heritageView, HeritageView, PerkNode, routeOptions } from '../core/heritage';
@@ -27,6 +29,10 @@ export interface HeritageHost {
     save(): void;
     readonly dialogs: Dialogs;
     feedback(id: FeedbackId): void;
+    // The dynasty page, opened from a medal button once World's Richest is
+    // reached; its bundle loads first.
+    loadDynasty(): Promise<boolean>;
+    openDynasty(): void;
 }
 
 interface PerkView {
@@ -54,6 +60,7 @@ export class HeritagePanel {
     private dragStartOffset = 0;
     private dragged = false;
     private branch = 0;
+    private dynastyButton: Node | null = null;
     private perks = new Map<string, PerkView>();
     private route: RouteId | null = null;
     private built = false;
@@ -115,6 +122,14 @@ export class HeritagePanel {
                 f();
             });
         };
+        // Top right, beside the title plate, after World's Richest.
+        const dynasty = makeNode('DynastyButton', sheet, rel(DYNASTY_BUTTON, this.box));
+        dynasty.active = false;
+        onTap(dynasty, () => {
+            this.host.feedback('button');
+            this.host.openDynasty();
+        });
+        this.dynastyButton = dynasty;
         tap('start', () => this.onAction());
         tap('help', () => this.showHelp());
         tap('close', () => this.close());
@@ -227,6 +242,14 @@ export class HeritagePanel {
     private refresh(): void {
         const v = heritageView(this.game.state);
         const T = HERITAGE_TEXT;
+        const button = this.dynastyButton;
+        if (button && !button.active && dynastyUnlocked(this.game.state)) {
+            void this.host.loadDynasty().then(ok => {
+                if (!ok || button.active) return;
+                addSprite(button, `${DYNASTY_BUNDLE}/icon_medal`);
+                button.active = true;
+            });
+        }
         this.text('points', formatNumber(v.points));
         this.text('bonus', T.bonusLine(v.bonusPct));
         this.text('restartPoints', `+${formatNumber(v.gain)}`);
@@ -328,58 +351,52 @@ export class HeritagePanel {
 
     // ---- Start-over dialog ----
 
+    // Approved R8: the points, then the three route cards (from the second
+    // start-over on) or what resets and what stays.
     private openDialog(v: HeritageView): void {
         this.route = null;
-        const T = HERITAGE_TEXT_STYLE;
-        const gain = `+${formatNumber(v.gain)}`;
-        const intro = v.choosesRoute ? HERITAGE_TEXT.chooseRoute(gain) : HERITAGE_TEXT.confirmFirst(gain);
-        this.host.dialogs.show({
-            title: HERITAGE_TEXT.dialogTitle,
-            bodyHeight: DIALOG_FRAME.routeBodyHeight,
-            content: (sheet, at) => {
-                addLabel(makeNode('Instructions', sheet, at(DIALOG_LAYOUT.instructions)), intro, T.instructions);
-                if (v.choosesRoute) this.addRouteCards(sheet, at);
-                else {
-                    const body = addRichText(makeNode('Body', sheet, at(DIALOG_LAYOUT.body)), T.body, 'center');
-                    body.string = bold(`${colored(HERITAGE_TEXT.resetTitle, HERITAGE_COLORS.bodyReset)}${v.resets.join('、')}\n\n`
-                        + `${colored(HERITAGE_TEXT.keepTitle, HERITAGE_COLORS.bodyKeep)}${v.keeps.join('、')}`);
-                }
-            },
-            buttons: [
-                { text: HERITAGE_TEXT.cancel },
-                { text: HERITAGE_TEXT.confirm, primary: true, onTap: () => this.confirm() },
-            ],
+        const T = HERITAGE_TEXT;
+        const routes = routeOptions();
+        const texts: Record<string, string> = {
+            title: T.dialogTitle, points: T.pointsGain(formatNumber(v.gain)), pick: T.pickRoute, laterText: T.cancel, confirmText: T.confirm,
+            resetKeep: `${colored(T.resetTitle, HERITAGE_COLORS.bodyReset)}${v.resets.join('、')}\n\n${colored(T.keepTitle, HERITAGE_COLORS.bodyKeep)}${v.keeps.join('、')}`,
+        };
+        // Long English names take two lines, as on R8.
+        routes.forEach((r, i) => {
+            texts[`name${i}`] = r.name.length > 9 ? r.name.replace(' ', '\n') : r.name;
+            texts[`effect${i}`] = r.card;
         });
-    }
-
-    private addRouteCards(sheet: Node, at: (r: LocalRect) => Rect): void {
-        const D = DIALOG_LAYOUT;
-        const S = HERITAGE_SPRITES;
-        const T = HERITAGE_TEXT_STYLE;
-        const cards: { id: RouteId; card: Sprite; check: Node }[] = [];
+        let nodes = new Map<string, Node>();
         const select = (id: RouteId) => {
             this.route = id;
-            for (const c of cards) {
-                setSprite(c.card, c.id === id ? S.cardSelected : S.card);
-                c.check.active = c.id === id;
-            }
+            routes.forEach((r, i) => {
+                const card = nodes.get(`card${i}`)!;
+                const sprite = card.getComponentInChildren(Sprite)!;
+                setSprite(sprite, r.id === id ? ROUTE_CARD.on : ROUTE_CARD.off);
+                sprite.type = Sprite.Type.SLICED;
+                const k = r.id === id ? ROUTE_CARD.onScale : 1;
+                card.setScale(k, k, 1);
+            });
+            return false;
         };
-        routeOptions().forEach((r, i) => {
-            const slot = D.cards[i];
-            if (!slot) return;
-            const cardRect = at(slot.card);
-            const node = makeNode(`Route_${r.id}`, sheet, cardRect);
-            const card = addSprite(node, S.card);
-            addSprite(makeNode('Icon', sheet, at(slot.icon)), routeIcon(r.id));
-            addSprite(makeNode('Pill', sheet, at(slot.pill)), S.pillRouteName);
-            addLabel(makeNode('Name', sheet, at(slot.name)), r.name, T.routeName);
-            addLabel(makeNode('Effect', sheet, at(slot.effect)), r.card, T.routeEffect);
-            const cc = D.cornerCheck;
-            const check = makeNode('Check', sheet, { x: cardRect.x + cc.x, y: cardRect.y + cc.y, w: cc.w, h: cc.h });
-            addSprite(check, S.cornerCheck);
-            check.active = false;
-            onTap(node, () => select(r.id));
-            cards.push({ id: r.id, card, check });
+        const taps: Record<string, () => boolean | void> = { later: () => undefined, confirm: () => this.confirm() };
+        if (v.choosesRoute) routes.forEach((r, i) => {
+            taps[`card${i}`] = () => select(r.id);
+            taps[`art${i}`] = () => select(r.id);
+        });
+        const cardIds = routes.flatMap((_, i) => [`card${i}`, `name${i}`, `art${i}`, `rule${i}`, `effect${i}`]);
+        this.host.dialogs.show({
+            elements: V4_PAGES.reopen,
+            texts,
+            hide: v.choosesRoute ? ['resetKeep'] : [...cardIds, 'pick'],
+            taps,
+            decorate: n => {
+                nodes = n;
+                routes.forEach((r, i) => {
+                    const art = n.get(`art${i}`)?.getComponentInChildren(Sprite);
+                    if (art) setSprite(art, ROUTE_ART[r.id]);
+                });
+            },
         });
     }
 

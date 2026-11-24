@@ -2,6 +2,7 @@ import { BOND_MULT, BOND_TIERS, BONDS, BondDef, BREAKTHROUGH, ECONOMY, ITEMS, It
 import { HOLD, OFFLINE, PRESTIGE, RANKS, RUSH_HOURS, TYCOON_REWARD } from '../config/balance';
 import { BLAZE, COMBO, CRIT, isSkillId, SkillDef, skillDef, SkillId } from '../config/craft';
 import { perkDef, PerkEffect } from '../config/perks';
+import { dynastyPerkDef } from '../config/dynasty';
 import { routeDef } from '../config/routes';
 import { LEGACY } from '../config/upgrades';
 import { BOOST } from '../config/ads';
@@ -71,7 +72,22 @@ function perkEffects(state: GameState): PerkEffect[] {
         const p = perkDef(id);
         if (p) out.push(p.effect);
     }
+    for (const id of state.perm.dynasty.perks) {
+        const p = dynastyPerkDef(id);
+        if (p) out.push(p.effect);
+    }
     return out;
+}
+
+function effectProduct(state: GameState, kind: 'pointBonus' | 'worldBonus'): number {
+    return perkEffectsOf(state, kind).reduce((m, e) => m * e.mult, 1);
+}
+
+// Sales that count toward recipe points: those since the last dynasty was
+// founded, or all of them before the first.
+export function recipeEarned(state: GameState): number {
+    const d = state.perm.dynasty;
+    return d.count > 0 ? d.earned : state.perm.lifetimeEarned;
 }
 
 export function perkEffectsOf<K extends PerkEffect['kind']>(state: GameState, kind: K): Extract<PerkEffect, { kind: K }>[] {
@@ -121,7 +137,7 @@ interface Mods {
 function modifiers(state: GameState): Mods {
     const route = routeDef(state.run.route);
     const mods: Mods = {
-        global: 1 + state.perm.prestigeClaimed * PRESTIGE.cpsPerPoint * legacyShare(state),
+        global: 1 + state.perm.prestigeClaimed * PRESTIGE.cpsPerPoint * legacyShare(state) * effectProduct(state, 'pointBonus'),
         tap: route?.tapMult ?? 1,
         staff: route?.staffMult ?? 1,
         tool: {},
@@ -156,13 +172,14 @@ function modifiers(state: GameState): Mods {
         if (e.kind === 'global') mods.global *= e.mult;
         else if (e.kind === 'tap') mods.tap *= e.mult;
     }
-    for (const totals of [pantryTotals(state), worldTotals(state)]) {
-        mods.global *= 1 + totals.global;
-        mods.tap *= 1 + totals.tap;
-        mods.staff *= 1 + totals.staff;
-        for (const t of TOOLS) mods.tool[t.id] *= 1 + totals.tools;
-        mods.offlineAdd += totals.offline;
-        mods.golden *= 1 + totals.golden;
+    const pairs: [Record<string, number>, number][] = [[pantryTotals(state), 1], [worldTotals(state), effectProduct(state, 'worldBonus')]];
+    for (const [totals, k] of pairs) {
+        mods.global *= 1 + totals.global * k;
+        mods.tap *= 1 + totals.tap * k;
+        mods.staff *= 1 + totals.staff * k;
+        for (const t of TOOLS) mods.tool[t.id] *= 1 + totals.tools * k;
+        mods.offlineAdd += totals.offline * k;
+        mods.golden *= 1 + totals.golden * k;
     }
     const lab = researchMods(state);
     mods.global *= lab.global;

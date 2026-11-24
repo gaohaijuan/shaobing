@@ -130,7 +130,7 @@ describe('food festival', () => {
         const loaded = deserialize(serialize(g.state), T0)!;
         expect(loaded.perm.festival).toEqual(g.state.perm.festival);
         const next = g.festivalState(T0 + FESTIVAL.everyDays * DAY)!;
-        expect(next.levels).toEqual([1]);
+        expect(next.levels).toEqual([1, 0, 0, 0]);
         expect(next.coins).toBe(FESTIVAL.startCoins);
     });
 });

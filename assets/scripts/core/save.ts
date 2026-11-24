@@ -5,6 +5,7 @@ import { cityDef, WORLD } from '../config/world';
 import { researchDef } from '../config/lab';
 import { LookId, LOOKS, PASS } from '../config/pass';
 import { FESTIVAL_STAGES, FESTIVALS } from '../config/festival';
+import { dynastyPerkDef } from '../config/dynasty';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
 import { cardDef } from '../config/upgrades';
@@ -115,6 +116,14 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
         paid: levels(pass.paid),
     };
     s.perm.looks = strArray(perm.looks).filter((id): id is LookId => id in LOOKS);
+    s.perm.avatar = Math.max(0, Math.floor(num(perm.avatar, 0)));
+    const dyn = perm.dynasty ?? {};
+    s.perm.dynasty = {
+        medals: Math.max(0, Math.floor(num(dyn.medals, 0))),
+        count: Math.max(0, Math.floor(num(dyn.count, 0))),
+        earned: Math.max(0, num(dyn.earned, 0)),
+        perks: strArray(dyn.perks).filter(id => dynastyPerkDef(id) !== undefined),
+    };
     const f = perm.festival ?? {};
     const stalls = Math.max(...FESTIVALS.map(x => x.stalls.length));
     s.perm.festival = {
