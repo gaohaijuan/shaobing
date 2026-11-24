@@ -84,3 +84,14 @@ export function formatDuration(seconds: number): string {
     if (m > 0) return t(`${m}分钟`, `${m} min`);
     return t(`${s}秒`, `${s}s`);
 }
+
+// Time left as days and hours, or hours and minutes under a day.
+export function formatCountdown(seconds: number): string {
+    const s = Math.max(0, Math.floor(seconds));
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (d > 0) return t(`${d}天${h}小时`, `${d}d ${String(h).padStart(2, '0')}h`);
+    if (h > 0) return t(`${h}小时${m}分`, `${h}h ${String(m).padStart(2, '0')}m`);
+    return formatDuration(s);
+}

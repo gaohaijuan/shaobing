@@ -19,7 +19,7 @@ import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES } from '../config/scene';
 import { CARD_FRAME, CARD_ICON, EXTRA_POPUP_FRAMES, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { collectionCards, kindById } from '../core/collection';
-import { formatClock, formatDuration, formatHms, formatNumber } from '../core/format';
+import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { currentGoal } from '../core/goal';
 import { sceneStage, stageSprite } from '../core/scene';
@@ -35,7 +35,8 @@ import { PantryPanel } from './PantryPanel';
 import { CollectionPanel } from './CollectionPanel';
 import { WorldPanel } from './WorldPanel';
 import { LabPanel } from './LabPanel';
-import { PassPanel } from './PassPanel';
+import { PassPanel, rewardText } from './PassPanel';
+import { FestivalPanel, festivalEndsIn } from './FestivalPanel';
 import { HeritagePanel } from './HeritagePanel';
 import { StallScene } from './StallScene';
 import { addLabel, addRichText, addSprite, colored, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
@@ -48,6 +49,8 @@ import { LAB_TEXT, RESEARCH, researchDef } from '../config/lab';
 import { labUnlocked, studyStatus } from '../core/lab';
 import { PASS_TEXT } from '../config/pass';
 import { passClaimable, passUnlocked, seasonDef } from '../core/pass';
+import { FESTIVAL_BUTTON, FESTIVAL_TEXT } from '../config/festival';
+import { festivalDef } from '../core/festival';
 
 // Taps shorter than this are single taps; longer presses start "hold to bake".
 const HOLD_AFTER_MS = 400;
@@ -179,6 +182,9 @@ export class MainScreen {
     private world!: WorldPanel;
     private lab!: LabPanel;
     private pass!: PassPanel;
+    private festival!: FestivalPanel;
+    private festivalButton!: Node;
+    private festivalTime!: Label;
     // The entry column under the goal block (approved M2).
     private entries: Entry[] = [];
     private entriesShown: string | null = null;
@@ -381,6 +387,11 @@ export class MainScreen {
             save: this.save,
         });
         this.pass = new PassPanel(this.root, this.game, this.m, {
+            toast: (text, mode) => this.toast(text, mode),
+            feedback: id => this.fx.on(id),
+            save: this.save,
+        });
+        this.festival = new FestivalPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
             feedback: id => this.fx.on(id),
             save: this.save,
@@ -962,6 +973,12 @@ export class MainScreen {
             this.fx.on('achievement');
         } else if (e.type === 'passLevel') this.toast(PASS_TEXT.levelUp(e.level));
         else if (e.type === 'newSeason') this.toast(PASS_TEXT.newSeason(seasonDef(e.season).name));
+        else if (e.type === 'festivalStarted') {
+            this.toast(FESTIVAL_TEXT.started(cityDef(festivalDef(this.game.state.perm.festival.id).city)?.name ?? ''));
+        } else if (e.type === 'festivalStage') {
+            this.toast(`${FESTIVAL_TEXT.stage(e.stage)} ${e.grants.map(rewardText).join(' ')}`);
+            this.fx.on('achievement');
+        }
         else if (e.type === 'branchOpened') {
             this.toast(WORLD_TEXT.opened(cityDef(e.city)?.name ?? ''));
             this.fx.on('rankUp');
@@ -1312,6 +1329,7 @@ export class MainScreen {
         this.world.update();
         this.lab.update();
         this.pass.update();
+        this.festival.update();
     }
 
     // ---- Entry column (approved M2) ----
@@ -1371,6 +1389,19 @@ export class MainScreen {
             node.active = false;
             return { ...d, node, dot };
         });
+
+        // The food festival's button, beside the left column while one is on.
+        const F = FESTIVAL_BUTTON;
+        this.festivalButton = makeNode('FestivalButton', column, this.at({ ...F.button, anchor: 'top' }));
+        addSprite(this.festivalButton, 'ui/entry_festival');
+        onTap(this.festivalButton, () => {
+            this.fx.on('button');
+            this.festival.open(this.popupsLoad);
+        });
+        const pill = makeNode('FestivalPill', this.festivalButton, { ...F.pill, x: F.pill.x - F.button.x, y: F.pill.y - F.button.y });
+        addSprite(pill, 'ui/entry_label').type = Sprite.Type.SLICED;
+        this.festivalTime = addLabel(makeNode('FestivalTime', this.festivalButton, { ...F.label, x: F.label.x - F.button.x, y: F.label.y - F.button.y }), '', F.labelStyle);
+        this.festivalButton.active = false;
     }
 
     // Shows the unlocked entries one under the other from the goal block
@@ -1399,6 +1430,10 @@ export class MainScreen {
             });
         }
         for (const e of shown) e.dot.active = e.alert();
+        const now = Platform.now();
+        const on = this.game.festivalState(now) !== null;
+        this.festivalButton.active = on;
+        if (on) this.festivalTime.string = formatCountdown(festivalEndsIn(this.game, now) / 1000);
     }
 
     private refreshGoal(): void {

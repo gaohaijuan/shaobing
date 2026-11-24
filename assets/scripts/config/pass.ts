@@ -5,7 +5,7 @@
 // gems and ingredients, worth at most 1.5x the free track (tools/test).
 import { t } from './locale';
 
-export type LookId = 'cart' | 'deco' | 'outfit' | 'oven' | 'pizza';
+export type LookId = 'cart' | 'deco' | 'outfit' | 'oven' | 'pizza' | 'stall';
 
 export type PassReward =
     | { gems: number }
@@ -52,7 +52,7 @@ export const PASS_PREMIUM: readonly PassReward[] = [
     g(25), c(10800), i('parmesan', 2), g(30), l('pizza'), c(14400), i('pesto', 2), g(30), i('balsamic', 1), g(100),
 ];
 
-// Premium looks. They are kept for good; dressing the scene in them waits
+// Looks from the premium track and the food festival. They are kept for good; dressing the scene in them waits
 // for the art (docs/design/content-v4.md §5).
 export const LOOKS: Record<LookId, { name: string; icon: string }> = {
     cart: { name: t('夏日披萨车', 'Summer Pizza Truck'), icon: 'reward_cart_skin' },
@@ -60,6 +60,7 @@ export const LOOKS: Record<LookId, { name: string; icon: string }> = {
     outfit: { name: t('夏日厨师服', 'Summer Chef Coat'), icon: 'reward_staff_outfit' },
     oven: { name: t('橄榄枝石窑', 'Olive Wreath Oven'), icon: 'reward_oven' },
     pizza: { name: t('夏日罗勒披萨', 'Summer Basil Pizza'), icon: 'reward_pizza_skin' },
+    stall: { name: t('伊斯坦布尔小摊', 'Istanbul Stall'), icon: 'chest_shop' },
 };
 
 // Approved P5 (docs/work-log/v4-slices-b layout.json P5), design pixels on

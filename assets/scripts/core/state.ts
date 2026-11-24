@@ -55,9 +55,11 @@ export interface PermanentState {
     world: WorldState;
     // Test kitchen studies ever finished: known recipes, cheaper to redo.
     recipes: string[];
-    // This season's pass (config/pass), and the premium looks ever won.
+    // This season's pass (config/pass), and the looks ever won.
     pass: PassState;
     looks: LookId[];
+    // The latest food festival (config/festival).
+    festival: FestivalState;
     // Premium currency (monetization.md 3).
     gems: number;
     // Business licences bought with gems (config/shop), kept across restarts.
@@ -154,6 +156,25 @@ export function newPass(): PassState {
     return { season: -1, xp: 0, premium: false, free: [], paid: [] };
 }
 
+export interface FestivalState {
+    // Festival number the rest belongs to (-1 = none yet).
+    id: number;
+    coins: number;
+    // Festival coins made, spent or not: they reach the stages.
+    earned: number;
+    // Level of each stall, in config order.
+    levels: number[];
+    // Stages reached (and paid).
+    stages: number;
+    // Time festival coins were last credited.
+    lastAt: number;
+    warps: number;
+}
+
+export function newFestival(): FestivalState {
+    return { id: -1, coins: 0, earned: 0, levels: [], stages: 0, lastAt: 0, warps: 0 };
+}
+
 export interface GameState {
     version: number;
     run: RunState;
@@ -210,6 +231,7 @@ export function newPermanent(): PermanentState {
         recipes: [],
         pass: newPass(),
         looks: [],
+        festival: newFestival(),
         gems: 0,
         licences: 0,
         vip: false,

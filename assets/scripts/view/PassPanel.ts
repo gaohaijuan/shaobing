@@ -152,10 +152,13 @@ export class PassPanel {
         swipe.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
             if (Math.abs(e.getUILocation().x - this.dragStartX) / this.scale > 12) this.dragged = true;
         });
-        swipe.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+        // A drag that leaves the cell it began on ends as a cancel.
+        const end = (e: EventTouch) => {
             const dx = (e.getUILocation().x - this.dragStartX) / this.scale;
             if (Math.abs(dx) >= P.swipe) this.turn(dx < 0 ? 1 : -1);
-        });
+        };
+        swipe.on(Node.EventType.TOUCH_END, end);
+        swipe.on(Node.EventType.TOUCH_CANCEL, end);
         this.cols = makeNode('Columns', swipe, { x: 0, y: 0, w: area.w, h: area.h });
 
         const x0 = P.dotsCentre - ((PAGES - 1) * P.pageDot.pitch) / 2 - P.pageDot.w / 2;
@@ -204,7 +207,7 @@ export class PassPanel {
         const level = passLevel(s);
         setSprite(this.banner, `${PASS_BUNDLE}/${season.banner}`);
         this.seasonName.string = season.name;
-        this.days.string = T.days(seasonDaysLeft(this.game.seasonDay(now)));
+        this.days.string = T.days(seasonDaysLeft(this.game.localDay(now)));
         this.level.string = T.level(level);
         const top = level >= PASS.levels;
         const into = top ? PASS.xpPerLevel : pass.xp % PASS.xpPerLevel;
@@ -292,7 +295,7 @@ export class PassPanel {
             return;
         }
         this.host.feedback('buy');
-        this.host.toast(grantText(got), 'now');
+        this.host.toast(rewardText(got), 'now');
         this.host.save();
         this.refresh();
     }
@@ -336,7 +339,7 @@ function rewardAmount(r: PassReward, cps: number): string {
     return '';
 }
 
-function grantText(got: PassGrant): string {
+export function rewardText(got: PassGrant): string {
     const T = PASS_TEXT;
     const r = got.reward;
     if ('gems' in r) return T.gotGems(got.gems);

@@ -10,12 +10,14 @@ import { ingredientDef, PANTRY } from '../config/pantry';
 import { cityDef, WORLD } from '../config/world';
 import { researchDef } from '../config/lab';
 import { PASS, PassReward } from '../config/pass';
+import { FESTIVAL, FESTIVAL_STAGES } from '../config/festival';
 import { AD_BOX, ADS, BOOST } from '../config/ads';
 import { DAILY_TASKS, DailyReward, EARN_TASK_MIN, GEM_SHOP, LOGIN_REWARDS, PRODUCTS, TaskKind, WEEKLY } from '../config/shop';
 import { cardOwned, cardUnlocked } from './cards';
 import { cityStatus, nextStarCost, speedUpGems, worldUnlocked } from './world';
 import { labUnlocked, studyCost, studyGems, studyMs, studyStatus } from './lab';
 import { canClaimPass, PASS_MAX_XP, passLevel, passReward, PassTrack, passUnlocked, seasonOf } from './pass';
+import { festivalDef, festivalOf, festivalOn, festivalRate, festivalUnlocked, stallCost } from './festival';
 import { addDrop, levelUpCost, marketFor, ofRarity, pantryUnlocked, PantryDrop, rarityFor } from './pantry';
 import { newlyReached } from './achievements';
 import { kindUnlocked } from './collection';
@@ -24,7 +26,7 @@ import {
     blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
     offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, Target,
 } from './rules';
-import { Buff, emptyCounts, GameState, newGame, newPass, newRun } from './state';
+import { Buff, emptyCounts, FestivalState, GameState, newFestival, newGame, newPass, newRun } from './state';
 
 export interface Rng {
     next(): number;
@@ -44,6 +46,9 @@ export type GameEvent =
     // Season XP made a new pass level; a new season began.
     | { type: 'passLevel'; level: number }
     | { type: 'newSeason'; season: number }
+    // A food festival began; festival coins reached a stage.
+    | { type: 'festivalStarted' }
+    | { type: 'festivalStage'; stage: number; grants: PassGrant[] }
     | { type: 'goldenSpawn'; until: number; box: DroneBox }
     | { type: 'goldenMissed' }
     | { type: 'buffEnded'; buff: Buff }
@@ -223,6 +228,7 @@ export class Game {
     tick(now: number): void {
         this.finishBuild(now);
         this.finishStudy(now);
+        this.festivalState(now);
         const dt = Math.min(Math.max(0, now - this.state.lastActiveAt), MAX_TICK_MS);
         // Credit production at the rate in effect at the start of the step;
         // ticks are short enough that buff edges do not matter.
@@ -810,7 +816,8 @@ export class Game {
         return this.state.perm.pass;
     }
 
-    seasonDay(now: number): number {
+    // Local calendar day number, for the season and festival calendars.
+    localDay(now: number): number {
         return this.dayOf(now);
     }
 
@@ -829,7 +836,11 @@ export class Game {
         if (!canClaimPass(this.state, track, level)) return null;
         const p = this.state.perm.pass;
         (track === 'free' ? p.free : p.paid).push(level);
-        const reward = passReward(track, level);
+        return this.grantReward(now, passReward(track, level));
+    }
+
+    // Pays a pass or festival reward.
+    private grantReward(now: number, reward: PassReward): PassGrant {
         const out: PassGrant = { reward, gems: 0, coins: 0, drop: null };
         if ('gems' in reward) {
             out.gems = reward.gems;
@@ -850,6 +861,60 @@ export class Game {
         if (!passUnlocked(this.state) || p.premium || !this.spendGems(PASS.premiumGems)) return false;
         p.premium = true;
         return true;
+    }
+
+    // ---- Weekend food festival (config/festival) ----
+
+    // The festival on now, with its coins credited up to `now`; null when
+    // none is on. A new festival starts from scratch.
+    festivalState(now: number): FestivalState | null {
+        if (!festivalUnlocked(this.state)) return null;
+        const day = this.dayOf(now);
+        if (!festivalOn(day)) return null;
+        const id = festivalOf(day);
+        let f = this.state.perm.festival;
+        if (f.id !== id) {
+            f = this.state.perm.festival = { ...newFestival(), id, coins: FESTIVAL.startCoins, levels: [1], lastAt: now };
+            this.events.push({ type: 'festivalStarted' });
+        }
+        const sec = Math.max(0, now - f.lastAt) / 1000;
+        f.lastAt = Math.max(f.lastAt, now);
+        if (sec > 0) this.addFestivalCoins(now, festivalRate(this.state) * sec);
+        return f;
+    }
+
+    private addFestivalCoins(now: number, coins: number): void {
+        const f = this.state.perm.festival;
+        f.coins += coins;
+        f.earned += coins;
+        while (f.stages < FESTIVAL_STAGES.length && f.earned >= FESTIVAL_STAGES[f.stages].at) {
+            const stage = FESTIVAL_STAGES[f.stages];
+            f.stages++;
+            const grants = stage.rewards.map(r => this.grantReward(now, r));
+            this.addPassXp(now, PASS.xp.festivalStage);
+            this.events.push({ type: 'festivalStage', stage: f.stages, grants });
+        }
+    }
+
+    upgradeStall(now: number, index: number): boolean {
+        const f = this.festivalState(now);
+        if (!f || index < 0 || index >= festivalDef(f.id).stalls.length) return false;
+        const cost = stallCost(this.state, index);
+        if (f.coins < cost) return false;
+        f.coins -= cost;
+        f.levels[index] = (f.levels[index] ?? 0) + 1;
+        return true;
+    }
+
+    // An hour (FESTIVAL.warp) of festival production for gems; the coins, or 0.
+    buyFestivalWarp(now: number): number {
+        const f = this.festivalState(now);
+        const W = FESTIVAL.warp;
+        if (!f || f.warps >= W.perFestival || !this.spendGems(W.gems)) return 0;
+        f.warps++;
+        const coins = festivalRate(this.state) * W.sec;
+        this.addFestivalCoins(now, coins);
+        return coins;
     }
 
     // ---- Daily login and tasks (config/shop) ----
@@ -1010,6 +1075,7 @@ export class Game {
     settleOffline(now: number): OfflineReport {
         this.finishBuild(now);
         this.finishStudy(now);
+        this.festivalState(now);
         const gapSec = Math.max(0, now - this.state.lastActiveAt) / 1000;
         this.state.lastActiveAt = Math.max(this.state.lastActiveAt, now);
         // Temporary buffs belong to the online session that earned them.
