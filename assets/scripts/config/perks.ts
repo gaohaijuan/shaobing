@@ -115,10 +115,13 @@ export function perkDef(id: string): PerkDef | undefined {
     return BY_ID.get(id);
 }
 
+// Every recipe's price times this (pacing comparison, content-v4 §13).
+export const PERK_PRICE = { mult: 1 };
+
 // Recipe points for the level after `level`: whole points, and three
 // significant figures once they run large.
 export function perkCost(def: PerkDef, level: number): number {
-    const raw = def.cost * Math.pow(def.growth, level);
+    const raw = def.cost * PERK_PRICE.mult * Math.pow(def.growth, level);
     if (raw < 1000) return Math.round(raw);
     const step = Math.pow(10, Math.floor(Math.log10(raw)) - 2);
     return Math.round(raw / step) * step;
