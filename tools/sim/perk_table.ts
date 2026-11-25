@@ -1,4 +1,5 @@
 // Prints the recipe table for docs (content-v4 §13), in Chinese.
+export {};
 (globalThis as { localStorage?: unknown }).localStorage = { getItem: () => 'zh' };
 const { PERKS, perkCost } = await import('../../assets/scripts/config/perks');
 const { perkEffectText } = await import('../../assets/scripts/core/heritage');
