@@ -45,6 +45,10 @@ export const WORLD = {
     unlockRank: 3,
     // A branch costs this many seconds of production when it starts.
     costCpsSec: 1800,
+    // Every build takes this many times its city's hours (pacing experiment).
+    buildHoursMult: 1,
+    // World's Richest also waits for this many branches open (0: no gate).
+    tycoonBranches: 0,
     maxStars: 5,
     // City points for each next star, from 1 star up.
     starCost: [3, 4, 5, 6],

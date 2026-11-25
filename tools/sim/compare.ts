@@ -3,9 +3,10 @@
 import * as balance from '../../assets/scripts/config/balance';
 import * as perks from '../../assets/scripts/config/perks';
 import * as upgrades from '../../assets/scripts/config/upgrades';
+import * as world from '../../assets/scripts/config/world';
 import { PROFILES, simulate } from './run';
 
-const modules: Record<string, Record<string, unknown>> = { balance, perks, upgrades } as never;
+const modules: Record<string, Record<string, unknown>> = { balance, perks, upgrades, world } as never;
 const [scheme, name, json] = process.argv.slice(-3);
 const profile = { ...PROFILES.find(p => p.name === name)!, days: 160 };
 const patch = JSON.parse(json) as Record<string, unknown>;
