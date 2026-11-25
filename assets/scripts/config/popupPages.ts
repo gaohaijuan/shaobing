@@ -186,6 +186,9 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'portraitArrow', sprite: 'ui/arrow_right', rect: { x: 583, y: 840, w: 19, h: 29 } },
         { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 213, y: 940, w: 296, h: 85 }, sliced: true },
         { kind: 'text', id: 'confirmText', rect: { x: 221, y: 943, w: 280, h: 78 }, style: { size: 53, color: '#FFF6E2', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
+        // Under the panel, for playtests: back to a new game (producer 2026-11-25).
+        { kind: 'sprite', id: 'reset', sprite: 'popups/button_restore', rect: { x: 240, y: 1075, w: 240, h: 62 }, sliced: true },
+        { kind: 'text', id: 'resetText', rect: { x: 252, y: 1079, w: 216, h: 54 }, style: { size: 27, color: '#B3261E', bold: true }, align: 'center' },
     ],
     // Full Blast cooling down or not learnt yet (approved R7).
     blaze: [

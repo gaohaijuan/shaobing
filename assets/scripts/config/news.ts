@@ -474,6 +474,11 @@ export const SETTINGS_TEXT = t({
     off: '关',
     languageTitle: '语言',
     avatar: '老板头像',
+    reset: '重置进度',
+    resetTitle: '重置进度',
+    resetBody: '清空全部进度（金币、设备、员工、秘方、成就、钻石、分店、配料……），回到第一次打开游戏的样子。\n\n语言和声音设置保留。这一步不能撤销。',
+    resetNo: '取消',
+    resetYes: '重置',
 }, {
     title: 'Settings',
     names: { music: 'Music', sfx: 'Sound', vibration: 'Vibration' },
@@ -484,6 +489,11 @@ export const SETTINGS_TEXT = t({
     off: 'OFF',
     languageTitle: 'Language',
     avatar: 'Boss Avatar',
+    reset: 'Reset progress',
+    resetTitle: 'Reset Progress',
+    resetBody: 'Clears all progress (coins, ovens, staff, recipes, achievements, gems, branches, ingredients...) and starts the game as if opened for the first time.\n\nLanguage and sound settings stay. This cannot be undone.',
+    resetNo: 'Cancel',
+    resetYes: 'Reset',
 });
 
 // Becoming world-richest (gameplay.md 10.2).

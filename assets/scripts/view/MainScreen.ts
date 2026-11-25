@@ -1265,6 +1265,7 @@ export class MainScreen {
             texts: {
                 title: T.title, musicTitle: T.names.music, soundTitle: T.names.sfx, vibrationTitle: T.names.vibration,
                 languageTitle: T.languageTitle, locale: LOCALE_NAMES[LOCALE], avatarTitle: T.avatar, confirmText: T.done,
+                resetText: T.reset,
             },
             taps: {
                 musicRow: toggle('music'), musicSwitch: toggle('music'),
@@ -1273,11 +1274,36 @@ export class MainScreen {
                 languageRow: language, localeArrow: language,
                 avatarRow: avatar, portrait: avatar, portraitArrow: avatar,
                 confirm: () => undefined,
+                reset: () => this.askReset(),
             },
             decorate: n => {
                 nodes = n;
                 show();
             },
+        });
+    }
+
+    // Playtest reset: asks first, then starts a new game and reloads. The
+    // live state is replaced before saving, so no later autosave can write
+    // the old progress back.
+    private askReset(): void {
+        const T = SETTINGS_TEXT;
+        this.dialogs.show({
+            title: T.resetTitle,
+            body: T.resetBody,
+            bodyHeight: DIALOG_FRAME.bodyHeights.help,
+            buttons: [
+                { text: T.resetNo },
+                {
+                    text: T.resetYes,
+                    primary: true,
+                    onTap: () => {
+                        Object.assign(this.game.state, new Game({ now: Platform.now() }).state);
+                        this.save();
+                        Platform.reload();
+                    },
+                },
+            ],
         });
     }
 
