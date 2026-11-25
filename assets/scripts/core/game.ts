@@ -204,11 +204,16 @@ export class Game {
         if (rankAfter > rankBefore) this.events.push({ type: 'rankUp', rank: rankAfter });
         const unitAfter = unitOf(perm.lifetimeEarned);
         if (unitAfter && unitAfter !== unitBefore) this.events.push({ type: 'newUnit', unit: unitAfter });
-        if (perm.tycoonAt === null && perm.lifetimeEarned >= TYCOON_AT) {
-            perm.tycoonAt = this.state.lastActiveAt;
-            this.events.push({ type: 'tycoon' });
-        }
+        this.checkTycoon();
         this.checkCollection();
+    }
+
+    private checkTycoon(): void {
+        const perm = this.state.perm;
+        if (perm.tycoonAt !== null || perm.lifetimeEarned < TYCOON_AT) return;
+        if (Object.keys(perm.world.built).length < WORLD.tycoonBranches) return;
+        perm.tycoonAt = this.state.lastActiveAt;
+        this.events.push({ type: 'tycoon' });
     }
 
     private checkCollection(): void {
@@ -688,7 +693,7 @@ export class Game {
         const cost = this.branchCost(now);
         if (cost > this.state.run.coins) return false;
         this.state.run.coins -= cost;
-        w.building = { city, startedAt: now, endsAt: now + c.hours * 3_600_000 };
+        w.building = { city, startedAt: now, endsAt: now + c.hours * WORLD.buildHoursMult * 3_600_000 };
         return true;
     }
 
@@ -709,6 +714,7 @@ export class Game {
         w.built[city] = { stars: 1, points: 0 };
         w.building = null;
         this.events.push({ type: 'branchOpened', city });
+        this.checkTycoon();
         this.checkCollection();
     }
 

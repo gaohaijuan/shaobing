@@ -168,7 +168,8 @@ export function simulate(p: Profile): Pacing {
                         out.tycoonDay = day + 1;
                     }
                 }
-                if (sec % 10 === 0) tend(g, now);
+                // SIM_NO_TEND=1: the core loop only, as the pacing targets were first set.
+                if (sec % 10 === 0 && !process.env.SIM_NO_TEND) tend(g, now);
                 for (let i = 0; i < 60; i++) {
                     const pick = pickTarget(g, now, p.tapsPerSec);
                     if (!pick || pick.cost > g.state.run.coins) break;
