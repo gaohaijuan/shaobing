@@ -1,6 +1,11 @@
 // Pacing simulator: plays the real core rules with a scripted player and
 // reports the pacing targets of docs/design/decisions.md 1 and
 // docs/design/economy.md. Run: cd tools/test && npm run sim [-- 普通玩家] [-- --log]
+import { RESEARCH } from '../../assets/scripts/config/lab';
+import { CITIES } from '../../assets/scripts/config/world';
+import { INGREDIENTS } from '../../assets/scripts/config/pantry';
+import { studyStatus } from '../../assets/scripts/core/lab';
+import { cityStatus } from '../../assets/scripts/core/world';
 import { Game } from '../../assets/scripts/core/game';
 import { ITEMS, STAFF, TOOLS } from '../../assets/scripts/config/items';
 import { SKILLS } from '../../assets/scripts/config/craft';
@@ -48,6 +53,20 @@ function spendPoints(g: Game): void {
 
 function levelSum(g: Game): number {
     return Object.values(g.state.perm.perkLevels).reduce((a, n) => a + n, 0);
+}
+
+// Long-term systems a player tends during a session (content-v4): the next
+// test kitchen study, the next world branch, the daily crate and every
+// ingredient level the shards allow, and finished city orders.
+function tend(g: Game, now: number): void {
+    for (const r of RESEARCH) if (studyStatus(g.state, r) === 'available' && g.startStudy(now, r.id)) break;
+    for (const c of CITIES) if (cityStatus(g.state, c) === 'available' && g.startBuild(now, c.id)) break;
+    if (g.crateReady(now)) g.openCrate(now);
+    for (const i of INGREDIENTS) while (g.upgradeIngredient(i.id));
+    g.cityOrders(now).forEach((o, i) => {
+        if (o.claimed || o.have < o.target) return;
+        for (const c of Object.keys(g.state.perm.world.built)) if (g.claimOrder(now, i, c)) return;
+    });
 }
 
 function income(g: Game, now: number, taps: number): number {
@@ -149,6 +168,7 @@ export function simulate(p: Profile): Pacing {
                         out.tycoonDay = day + 1;
                     }
                 }
+                if (sec % 10 === 0) tend(g, now);
                 for (let i = 0; i < 60; i++) {
                     const pick = pickTarget(g, now, p.tapsPerSec);
                     if (!pick || pick.cost > g.state.run.coins) break;
