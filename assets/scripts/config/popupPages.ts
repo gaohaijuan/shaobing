@@ -538,7 +538,9 @@ export const LEGACY_PAGE: PageElement[] = [
 export const LEGACY_NODE: PageElement[] = [
     { kind: 'sprite', id: 'node', sprite: 'popups/card_legacy_node', rect: { x: 0, y: 0, w: 591.33, h: 129.33 }, sliced: true },
     { kind: 'sprite', id: 'nodeIcon', sprite: 'popups/icon_node_hands', rect: { x: 27.33, y: 6.67, w: 122.67, h: 106.67 } },
-    { kind: 'text', id: 'nodeName', rect: { x: 155.03, y: 24.13, w: 269.61, h: 65.34 }, style: { size: 33, color: '#41200F', bold: true }, align: 'left' },
+    { kind: 'text', id: 'nodeName', rect: { x: 155.03, y: 14, w: 265, h: 54 }, style: { size: 33, color: '#41200F', bold: true }, align: 'left' },
+    // The recipe's level under its name.
+    { kind: 'text', id: 'nodeLevel', rect: { x: 157, y: 68, w: 260, h: 38 }, style: { size: 25, color: '#7A4A1E', bold: true }, align: 'left' },
     { kind: 'sprite', id: 'nodePrice', sprite: 'popups/button_vip', rect: { x: 422, y: 32.67, w: 150.67, h: 63.33 }, sliced: true },
     { kind: 'sprite', id: 'nodeCurrency', sprite: 'popups/icon_recipe_price', rect: { x: 443.33, y: 37.33, w: 52.67, h: 48.67 } },
     { kind: 'text', id: 'nodeCost', rect: { x: 489.4, y: 34.08, w: 74.5, h: 59.99 }, style: { size: 33, color: '#41200F', bold: true }, align: 'center' },

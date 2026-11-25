@@ -4,7 +4,7 @@
 import { Game } from '../../assets/scripts/core/game';
 import { ITEMS, STAFF, TOOLS } from '../../assets/scripts/config/items';
 import { SKILLS } from '../../assets/scripts/config/craft';
-import { PERKS } from '../../assets/scripts/config/perks';
+import { perkCost, PERKS } from '../../assets/scripts/config/perks';
 import { RANKS } from '../../assets/scripts/config/balance';
 import { currentLevel, isItemVisible, isSkillVisible, levelCost, nextWorthwhileAt, previewCard, previewRates, Target, tapIncomePerSec } from '../../assets/scripts/core/rules';
 import { availableCards, reviewStars } from '../../assets/scripts/core/cards';
@@ -33,6 +33,21 @@ const SPEED_MARK = 1e7;
 
 function nameOf(t: Target): string {
     return ITEMS.find(i => i.id === t)?.name ?? SKILLS.find(s => s.id === t)?.name ?? '老板手艺';
+}
+
+// Recipe points go to the cheapest next level on offer, again and again.
+function spendPoints(g: Game): void {
+    for (;;) {
+        const offers = PERKS.map(def => ({ def, level: g.state.perm.perkLevels[def.id] ?? 0 }))
+            .filter(({ def, level }) => level < def.maxLevel && (!def.requires || (g.state.perm.perkLevels[def.requires] ?? 0) > 0))
+            .map(({ def, level }) => ({ id: def.id, cost: perkCost(def, level) }))
+            .sort((a, b) => a.cost - b.cost);
+        if (offers.length === 0 || !g.buyPerk(offers[0].id)) return;
+    }
+}
+
+function levelSum(g: Game): number {
+    return Object.values(g.state.perm.perkLevels).reduce((a, n) => a + n, 0);
 }
 
 function income(g: Game, now: number, taps: number): number {
@@ -159,10 +174,10 @@ export function simulate(p: Profile): Pacing {
                     const lifetime = g.state.perm.lifetimeEarned;
                     g.prestige(now, g.state.perm.prestigeCount === 0 ? null : 'heritage');
                     out.prestigeAt.push({ lifetime, onlineMin: online / 60_000, nextWorthAt: nextWorthwhileAt(g.state.perm.prestigeClaimed) });
-                    for (let k = 0; k < 2; k++) for (const perk of PERKS) g.buyPerk(perk.id);
+                    spendPoints(g);
                     if (out.firstPrestigeMin === null) out.firstPrestigeMin = online / 60_000;
                     runStartOnline = online;
-                    mark(now, `传承#${g.state.perm.prestigeCount}：+${prev.gain}点（累计${g.state.perm.prestigeClaimed}），秘方 ${g.state.perm.perks.length} 项`);
+                    mark(now, `传承#${g.state.perm.prestigeCount}：+${prev.gain}点（累计${g.state.perm.prestigeClaimed}），秘方 ${levelSum(g)} 级`);
                 }
                 online += 1000;
             }

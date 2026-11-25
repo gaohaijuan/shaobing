@@ -6,6 +6,7 @@ import { researchDef } from '../config/lab';
 import { LookId, LOOKS, PASS } from '../config/pass';
 import { FESTIVAL_STAGES, FESTIVALS } from '../config/festival';
 import { dynastyPerkDef } from '../config/dynasty';
+import { perkDef } from '../config/perks';
 import { GOLDEN } from '../config/balance';
 import { ROUTES } from '../config/routes';
 import { cardDef } from '../config/upgrades';
@@ -15,6 +16,23 @@ import { BUFF_KINDS, GameState, newGame, SAVE_VERSION } from './state';
 
 // Serialization with defensive loading: a corrupted or partial save must
 // never crash the game or produce NaN balances.
+
+// Recipe levels, each clamped to its recipe's top level. Saves from before
+// levels (2026-11-25) listed the recipes owned: each comes back at level 1.
+function perkLevelsOf(perm: Record<string, unknown>): Record<string, number> {
+    const out: Record<string, number> = {};
+    const levels = perm.perkLevels;
+    if (levels && typeof levels === 'object') {
+        for (const [id, v] of Object.entries(levels as Record<string, unknown>)) {
+            const def = perkDef(id);
+            const n = typeof v === 'number' && isFinite(v) ? Math.floor(v) : 0;
+            if (def && n > 0) out[id] = Math.min(n, def.maxLevel);
+        }
+        return out;
+    }
+    for (const id of strArray(perm.perks)) if (perkDef(id)) out[id] = 1;
+    return out;
+}
 
 export function serialize(state: GameState): string {
     return JSON.stringify(state);
@@ -66,7 +84,7 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.perm.prestigeClaimed = Math.floor(num(perm.prestigeClaimed, 0));
     s.perm.prestigePoints = Math.floor(num(perm.prestigePoints, 0));
     s.perm.prestigeCount = Math.floor(num(perm.prestigeCount, 0));
-    s.perm.perks = strArray(perm.perks);
+    s.perm.perkLevels = perkLevelsOf(perm);
     s.perm.achievements = strArray(perm.achievements);
     // Kinds that no longer exist (the shaobing and first pizza sets) drop
     // out; earning unlocks the current ones again by lifetime sales.

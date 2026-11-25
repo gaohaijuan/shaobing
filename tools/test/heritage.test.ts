@@ -6,7 +6,9 @@ import { formatNumber } from '../../assets/scripts/core/format';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DIALOG_LAYOUT, HERITAGE_SPRITES, PERK_STATE_SPRITES } from '../../assets/scripts/config/heritageLayout';
-import { PERKS } from '../../assets/scripts/config/perks';
+import { perkCost, PERKS } from '../../assets/scripts/config/perks';
+import { computeRates, offlineTerms } from '../../assets/scripts/core/rules';
+import { deserialize, serialize } from '../../assets/scripts/core/save';
 import { ROUTES } from '../../assets/scripts/config/routes';
 import { FRAMES, PERK_TILE_FRAMES, perkTile, routeIcon } from '../../assets/scripts/config/slices';
 
@@ -22,7 +24,7 @@ describe('heritage panel', () => {
         expect(v).toMatchObject({ points: 0, claimed: 0, gain: 0, canPrestige: false, bonusPct: 0, choosesRoute: false });
         expect(v.nextPointNeed).toBe(PRESTIGE.divisor);
         expect(v.columns.map(c => c.title)).toEqual(['Craft', 'Industry', 'Venture']);
-        expect(v.columns.every(c => c.perks.length === 8)).toBe(true);
+        expect(v.columns.every(c => c.perks.length === 12)).toBe(true);
     });
 
     it('previews the gain, the bonus change and progress to the next point', () => {
@@ -38,15 +40,56 @@ describe('heritage panel', () => {
         expect(v.nextPointProgress).toBeLessThan(0.01);
     });
 
-    it('marks perks owned, buyable, short of points or locked', () => {
+    it('marks recipes buyable, short of points, locked or maxed, with their level', () => {
         const g = game();
         g.state.perm.prestigePoints = 10;
-        g.state.perm.perks = ['craft_hands'];
+        g.state.perm.perkLevels = { craft_hands: 1, ven_manual: 9 };
         const craft = heritageView(g.state).columns[0].perks;
-        expect(craft.map(p => p.state)).toEqual(['owned', 'short', 'locked', 'short', 'locked', 'locked', 'locked', 'locked']);
+        expect(craft.slice(0, 5).map(p => p.state)).toEqual(['buyable', 'short', 'locked', 'short', 'locked']);
+        expect(craft[0]).toMatchObject({ level: 1, maxLevel: 25, cost: 10, now: 'Tap output +100%', next: 'Tap output +200%' });
+        expect(craft[1]).toMatchObject({ level: 0, cost: 15, now: '', next: 'Gift drones come 8% more often' });
         const venture = heritageView(g.state).columns[2].perks;
-        expect(venture[0].state).toBe('buyable');
-        expect(venture[2]).toMatchObject({ state: 'locked', requiresName: 'Grand Opening' });
+        expect(venture[0]).toMatchObject({ state: 'buyable', next: 'Start with Your Craft, Countertop Oven and Trainee at Lv.10' });
+        expect(venture[2]).toMatchObject({ state: 'maxed', cost: 0, next: '', now: 'Keep 90% of your Craft level after passing on' });
+        expect(venture[3]).toMatchObject({ state: 'locked', requiresName: 'Regulars' });
+    });
+
+    it('sells one level at a time, each dearer by the recipe\'s growth', () => {
+        const g = game();
+        const hands = PERKS.find(p => p.id === 'craft_hands')!;
+        expect([0, 1, 2, 3].map(n => perkCost(hands, n))).toEqual([5, 10, 20, 40]);
+        expect(perkCost(PERKS.find(p => p.id === 'ind_bulk')!, 2)).toBe(1.25e6);
+        expect(perkCost(PERKS.find(p => p.id === 'craft_luck')!, 3)).toBe(234);
+        g.state.perm.prestigePoints = 35;
+        expect(g.buyPerk('craft_luck')).toBe(false);
+        expect([g.buyPerk('craft_hands'), g.buyPerk('craft_hands'), g.buyPerk('craft_hands'), g.buyPerk('craft_hands')]).toEqual([true, true, true, false]);
+        expect([g.state.perm.perkLevels.craft_hands, g.state.perm.prestigePoints]).toEqual([3, 0]);
+        g.state.perm.prestigePoints = 1e9;
+        g.state.perm.perkLevels.craft_signature = 2;
+        g.state.perm.perkLevels.craft_toss = 1;
+        expect(g.buyPerk('craft_signature')).toBe(false);
+    });
+
+    it('scales each recipe\'s effect with its level', () => {
+        const g = game();
+        g.state.run.levels.oven = 10;
+        const ctx = { now: T0, hour: 10 };
+        const base = computeRates(g.state, ctx);
+        g.state.perm.perkLevels = { ind_stove: 3, craft_hands: 2 };
+        const up = computeRates(g.state, ctx);
+        expect(up.baseCps / base.baseCps).toBeCloseTo(1.3);
+        g.state.perm.perkLevels = { ind_night: 4, ind_late: 2, ind_allday: 1 };
+        expect(offlineTerms(g.state)).toEqual({ rate: 0.7, capHours: 12 + 4 + 3 });
+    });
+
+    it('brings back the recipes of a save from before levels at level 1', () => {
+        const g = game();
+        const old = JSON.parse(serialize(g.state));
+        delete old.perm.perkLevels;
+        old.perm.perks = ['craft_hands', 'ind_empire', 'gone'];
+        expect(deserialize(JSON.stringify(old), T0)!.perm.perkLevels).toEqual({ craft_hands: 1, ind_empire: 1 });
+        old.perm.perkLevels = { craft_signature: 7, ind_stove: 2.6, nope: 3, ven_open: -1 };
+        expect(deserialize(JSON.stringify(old), T0)!.perm.perkLevels).toEqual({ craft_signature: 2, ind_stove: 2 });
     });
 
     it('asks for a route from the second start-over on', () => {

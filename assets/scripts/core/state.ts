@@ -39,7 +39,8 @@ export interface PermanentState {
     prestigeClaimed: number;
     prestigePoints: number;
     prestigeCount: number;
-    perks: string[];
+    // Recipe levels by id; a recipe without one is left out.
+    perkLevels: Record<string, number>;
     achievements: string[];
     collection: string[];
     skin: string;
@@ -236,7 +237,7 @@ export function newPermanent(): PermanentState {
         prestigeClaimed: 0,
         prestigePoints: 0,
         prestigeCount: 0,
-        perks: [],
+        perkLevels: {},
         achievements: [],
         collection: ['plain'],
         skin: 'plain',

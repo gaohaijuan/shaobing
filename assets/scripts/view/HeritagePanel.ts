@@ -38,9 +38,11 @@ export interface HeritageHost {
 interface PerkView {
     node: Node;
     icon: Sprite;
+    level: Label;
     cost: Label;
     currency: Node;
-    // The cost's own slot, and the badge inside its round ends for an owned perk's word.
+    // The cost's own slot, and the badge inside its round ends for a maxed
+    // recipe's word.
     costRect: Rect;
     ownedRect: Rect;
 }
@@ -214,7 +216,8 @@ export class HeritagePanel {
                 return { x: dx + e.x, y: dy + e.y, w: t.width, h: t.height };
             };
             this.perks.set(p.id, {
-                node: card, icon, cost: parts.get('nodeCost')!.getComponent(Label)!, currency: parts.get('nodeCurrency')!,
+                node: card, icon, level: parts.get('nodeLevel')!.getComponent(Label)!,
+                cost: parts.get('nodeCost')!.getComponent(Label)!, currency: parts.get('nodeCurrency')!,
                 costRect: rectOf('nodeCost'), ownedRect: { ...LEGACY_LIST.owned, x: dx + LEGACY_LIST.owned.x, y: dy + LEGACY_LIST.owned.y },
             });
         });
@@ -267,12 +270,14 @@ export class HeritagePanel {
         for (const p of v.columns[this.branch]?.perks ?? []) {
             const view = this.perks.get(p.id);
             if (!view) continue;
+            const maxed = p.state === 'maxed';
             view.icon.grayscale = p.state === 'locked';
-            view.currency.active = p.state !== 'owned';
-            view.cost.string = p.state === 'owned' ? T.perkOwned : formatNumber(p.cost);
-            placeNode(view.cost.node, p.state === 'owned' ? view.ownedRect : view.costRect);
+            view.level.string = T.perkLevel(p.level, p.maxLevel);
+            view.currency.active = !maxed;
+            view.cost.string = maxed ? T.perkMax : formatNumber(p.cost);
+            placeNode(view.cost.node, maxed ? view.ownedRect : view.costRect);
             view.cost.horizontalAlign = Label.HorizontalAlign.CENTER;
-            view.cost.color = hex(p.state === 'owned' ? LEGACY_STYLE.owned : LEGACY_STYLE.cost);
+            view.cost.color = hex(maxed ? LEGACY_STYLE.owned : LEGACY_STYLE.cost);
         }
     }
 
@@ -293,19 +298,21 @@ export class HeritagePanel {
 
     // ---- Input ----
 
-    // Every perk opens a dialog that explains it; a buyable one asks before
-    // spending points.
+    // Every recipe opens a dialog with its level, what it does now and after
+    // the next level; a buyable one asks before spending points.
     private onPerkTap(id: string): void {
         const p = heritageView(this.game.state).columns.flatMap(c => c.perks).find(n => n.id === id);
         if (!p) return;
         const T = HERITAGE_TEXT;
         const points = this.game.state.perm.prestigePoints;
-        const status = p.state === 'owned' ? colored(T.perkOwned, HERITAGE_COLORS.bodyKeep)
+        const first = p.level === 0;
+        const status = p.state === 'maxed' ? colored(T.perkMax, HERITAGE_COLORS.bodyKeep)
             : p.state === 'locked' ? T.perkLocked(p.requiresName ?? '')
-            : p.state === 'short' ? colored(T.perkShort(p.cost, p.cost - points), HERITAGE_COLORS.bodyReset)
-            : T.perkAsk(p.cost, points);
+            : p.state === 'short' ? colored(T.perkShort(formatNumber(p.cost), formatNumber(p.cost - points)), HERITAGE_COLORS.bodyReset)
+            : T.perkAsk(formatNumber(p.cost), formatNumber(points), first);
+        const lines = [T.perkLevel(p.level, p.maxLevel), ...(p.now ? [T.perkNow(p.now)] : []), ...(p.next ? [T.perkNext(p.next, first)] : [])];
         const buttons = p.state === 'buyable'
-            ? [{ text: T.cancel }, { text: T.perkBuy, primary: true, onTap: () => this.buy(p) }]
+            ? [{ text: T.cancel }, { text: T.perkBuy(first), primary: true, onTap: () => this.buy(p) }]
             : [{ text: T.ok, primary: true }];
         this.host.dialogs.show({
             title: p.name,
@@ -315,20 +322,22 @@ export class HeritagePanel {
                 const w = Math.round(100 * PERK_TILE_ASPECT);
                 addSprite(makeNode('PerkIcon', sheet, at({ x: 360 - w / 2, y: F.body.y + 6, w, h: 100 })), perkTile(p.id)).grayscale = p.state === 'locked';
                 const body = addRichText(makeNode('PerkBody', sheet, at({ ...F.body, y: F.body.y + 120, h: F.bodyHeights.perk - 120 })), HERITAGE_TEXT_STYLE.body, 'center');
-                body.string = bold(`${p.desc}\n\n${status}`);
+                body.string = bold(`${lines.join('\n')}\n\n${status}`);
             },
             buttons,
         });
     }
 
+    // One level; the dialog opens again for the next one.
     private buy(p: PerkNode): void {
         if (!this.game.buyPerk(p.id)) return;
         const node = this.perks.get(p.id)?.node;
-        this.host.toast(HERITAGE_TEXT.perkBought(p.name, p.desc), 'now');
+        this.host.toast(HERITAGE_TEXT.perkBought(p.name, p.level + 1, p.next), 'now');
         if (node) tween(node).to(0.12, { scale: new Vec3(1.2, 1.2, 1) }).to(0.15, { scale: ONE }).start();
         this.host.feedback('perk');
         this.host.save();
         this.refresh();
+        if (p.level + 1 < p.maxLevel) this.onPerkTap(p.id);
     }
 
     private showHelp(): void {

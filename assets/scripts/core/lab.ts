@@ -1,5 +1,5 @@
 import { LAB, RESEARCH, ResearchDef } from '../config/lab';
-import { staffSteps } from './rules';
+import { perkEffectsOf, staffSteps } from './rules';
 import { GameState } from './state';
 
 // Test kitchen (config/lab): which studies can start, what they cost and
@@ -29,7 +29,8 @@ export function studyCost(state: GameState, def: ResearchDef, baseCps: number): 
 // Real milliseconds a study takes: shorter for a known recipe and with the
 // food scientist.
 export function studyMs(state: GameState, def: ResearchDef): number {
-    const speed = 1 + staffSteps(state.run.levels.scientist) * LAB.scientistSpeedPerStep;
+    const speed = (1 + staffSteps(state.run.levels.scientist) * LAB.scientistSpeedPerStep)
+        * perkEffectsOf(state, 'study').reduce((m, e) => m * e.speed, 1);
     return def.hours * 3_600_000 * share(state, def) / speed;
 }
 

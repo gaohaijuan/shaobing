@@ -1,23 +1,32 @@
-import { PRESTIGE } from '../config/balance';
+import { PRESTIGE, RUSH_HOURS } from '../config/balance';
+import { ITEMS, TAP } from '../config/items';
 import { t } from '../config/locale';
-import { PERKS, PerkBranch, perkDef } from '../config/perks';
+import { PERKS, PerkBranch, perkCost, perkDef, PerkEffect } from '../config/perks';
 import { ROUTES, RouteId } from '../config/routes';
 import { formatNumber } from './format';
-import { prestigeOwed, prestigeWorthwhile, recipeEarned } from './rules';
+import { perkLevel, prestigeOwed, prestigeWorthwhile, recipeEarned } from './rules';
 import { GameState } from './state';
 
 // What the heritage (传承) panel shows. Pure so it can be tested without the
 // engine; the view only lays it out.
 
-export type PerkState = 'owned' | 'buyable' | 'short' | 'locked';
+// 'maxed' has every level; 'buyable' and 'short' can take another level,
+// with or without the points for it; 'locked' waits for another recipe.
+export type PerkState = 'maxed' | 'buyable' | 'short' | 'locked';
 
 export interface PerkNode {
     id: string;
     name: string;
-    desc: string;
+    level: number;
+    maxLevel: number;
+    // Recipe points for the next level; 0 once maxed.
     cost: number;
     state: PerkState;
-    // For locked perks: the perk that has to be bought first.
+    // What the recipe does at its level (empty before level 1), and after
+    // the next one (empty once maxed).
+    now: string;
+    next: string;
+    // For locked recipes: the recipe that needs a level first.
     requiresName?: string;
 }
 
@@ -68,15 +77,55 @@ const BRANCHES: readonly PerkBranch[] = ['craft', 'industry', 'venture'];
 export const KEEPS = t(['秘方点', '秘方', '成就', '生涯成绩'], ['Recipe points', 'Recipes', 'Achievements', 'Career stats']);
 export const RESETS = t(['金币', '手艺', '设备', '员工'], ['Coins', 'Craft', 'Ovens', 'Staff']);
 
+const pct = (x: number) => `${+(x * 100).toFixed(1)}`;
+const itemName = (id: string) => ITEMS.find(i => i.id === id)?.name ?? id;
+// "A, B and C" / "A、B、C".
+function list(names: string[]): string {
+    return t(names.join('、'), names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join(''));
+}
+
+// One line for what a recipe (or dynasty bonus) does at a level.
+export function perkEffectText(e: PerkEffect): string {
+    switch (e.kind) {
+        case 'tap': return t(`点击产量+${pct(e.mult - 1)}%`, `Tap output +${pct(e.mult - 1)}%`);
+        case 'global': return t(`全部产量+${pct(e.mult - 1)}%`, `All production +${pct(e.mult - 1)}%`);
+        case 'staff': return t(`员工产量+${pct(e.mult - 1)}%`, `Staff output +${pct(e.mult - 1)}%`);
+        case 'tools': return t(`全部设备产量+${pct(e.mult - 1)}%`, `All ovens +${pct(e.mult - 1)}%`);
+        case 'goldenInterval': return t(`礼物无人机多来${pct(1 / e.mult - 1)}%`, `Gift drones come ${pct(1 / e.mult - 1)}% more often`);
+        case 'goldenDuration': return t(`礼物无人机效果延长${pct(e.mult - 1)}%`, `Gift drone effects last ${pct(e.mult - 1)}% longer`);
+        case 'tapCps': return t(`每次点击多卖出秒产的${pct(e.share)}%`, `Each tap also sells ${pct(e.share)}% of per-second output`);
+        case 'offlineAdd': return e.rate
+            ? t(`离线收益+${pct(e.rate)}%`, `Offline earnings +${pct(e.rate)}%`)
+            : t(`离线收益上限+${e.capHours ?? 0}小时`, `Offline cap +${e.capHours ?? 0} h`);
+        case 'offline': return t(`离线收益上限${e.capHours ?? 0}小时`, `Offline cap ${e.capHours ?? 0} h`);
+        case 'levelCost': return t(`所有升级价格-${pct(1 - e.mult)}%`, `All upgrades cost ${pct(1 - e.mult)}% less`);
+        case 'keepTapLevel': return t(`传承后保留${pct(e.share)}%手艺等级`, `Keep ${pct(e.share)}% of your Craft level after passing on`);
+        case 'startLevels': {
+            const names = [...(e.tap ? [TAP.name] : []), ...Object.keys(e.items).map(itemName)];
+            const level = e.tap ?? Object.values(e.items)[0] ?? 0;
+            return t(`开局${list(names)}直接${level}级`, `Start with ${list(names)} at Lv.${level}`);
+        }
+        case 'legacySlot': return t(`传承栏位${e.slots}个：重新开张时带上本轮最贵的升级卡`, `${e.slots} legacy slot${e.slots > 1 ? 's' : ''}: your priciest upgrade cards carry on`);
+        case 'rush': return t(`午市、晚市产量×${+(RUSH_HOURS.mult + e.add).toFixed(2)}`, `Lunch and dinner rush ×${+(RUSH_HOURS.mult + e.add).toFixed(2)}`);
+        case 'study': return t(`研发速度+${pct(e.speed - 1)}%`, `Test kitchen studies ${pct(e.speed - 1)}% faster`);
+        case 'worldBonus': return t(`全球分店加成+${pct(e.mult - 1)}%`, `World branch bonuses +${pct(e.mult - 1)}%`);
+        case 'pointBonus': return t(`每个秘方点的加成×${e.mult}`, `Each recipe point adds ×${e.mult} as much`);
+        case 'startCoinsFrac': return t(`开局带上上一轮经营额的${pct(e.frac)}%`, `Start with ${pct(e.frac)}% of last run's sales`);
+    }
+}
+
 function perkState(state: GameState, id: string): PerkNode {
     const def = perkDef(id)!;
-    const owned = state.perm.perks.includes(id);
-    const unlocked = !def.requires || state.perm.perks.includes(def.requires);
-    let s: PerkState = 'owned';
-    if (!owned) s = !unlocked ? 'locked' : def.cost <= state.perm.prestigePoints ? 'buyable' : 'short';
+    const level = perkLevel(state, id);
+    const unlocked = !def.requires || perkLevel(state, def.requires) > 0;
+    const maxed = level >= def.maxLevel;
+    const cost = maxed ? 0 : perkCost(def, level);
+    const s: PerkState = maxed ? 'maxed' : !unlocked ? 'locked' : cost <= state.perm.prestigePoints ? 'buyable' : 'short';
     return {
-        id, name: def.name, desc: def.desc, cost: def.cost, state: s,
-        requiresName: !owned && !unlocked ? perkDef(def.requires!)?.name : undefined,
+        id, name: def.name, level, maxLevel: def.maxLevel, cost, state: s,
+        now: level > 0 ? perkEffectText(def.at(level)) : '',
+        next: maxed ? '' : perkEffectText(def.at(level + 1)),
+        requiresName: !unlocked ? perkDef(def.requires!)?.name : undefined,
     };
 }
 
