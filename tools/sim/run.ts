@@ -1,6 +1,11 @@
 // Pacing simulator: plays the real core rules with a scripted player and
 // reports the pacing targets of docs/design/decisions.md 1 and
 // docs/design/economy.md. Run: cd tools/test && npm run sim [-- 普通玩家] [-- --log]
+import { RESEARCH } from '../../assets/scripts/config/lab';
+import { CITIES } from '../../assets/scripts/config/world';
+import { INGREDIENTS } from '../../assets/scripts/config/pantry';
+import { studyStatus } from '../../assets/scripts/core/lab';
+import { cityStatus } from '../../assets/scripts/core/world';
 import { Game } from '../../assets/scripts/core/game';
 import { ITEMS, STAFF, TOOLS } from '../../assets/scripts/config/items';
 import { SKILLS } from '../../assets/scripts/config/craft';
@@ -33,6 +38,30 @@ const SPEED_MARK = 1e7;
 
 function nameOf(t: Target): string {
     return ITEMS.find(i => i.id === t)?.name ?? SKILLS.find(s => s.id === t)?.name ?? '老板手艺';
+}
+
+// Comparison policy (same as the recipes-v5 branch): the cheapest recipe on
+// offer, again and again.
+function spendPoints(g: Game): void {
+    for (;;) {
+        const owned = g.state.perm.perks;
+        const offers = PERKS.filter(p => !owned.includes(p.id) && (!p.requires || owned.includes(p.requires))).sort((a, b) => a.cost - b.cost);
+        if (offers.length === 0 || !g.buyPerk(offers[0].id)) return;
+    }
+}
+
+// Long-term systems a player tends during a session (content-v4): the next
+// test kitchen study, the next world branch, the daily crate and every
+// ingredient level the shards allow, and finished city orders.
+function tend(g: Game, now: number): void {
+    for (const r of RESEARCH) if (studyStatus(g.state, r) === 'available' && g.startStudy(now, r.id)) break;
+    for (const c of CITIES) if (cityStatus(g.state, c) === 'available' && g.startBuild(now, c.id)) break;
+    if (g.crateReady(now)) g.openCrate(now);
+    for (const i of INGREDIENTS) while (g.upgradeIngredient(i.id));
+    g.cityOrders(now).forEach((o, i) => {
+        if (o.claimed || o.have < o.target) return;
+        for (const c of Object.keys(g.state.perm.world.built)) if (g.claimOrder(now, i, c)) return;
+    });
 }
 
 function income(g: Game, now: number, taps: number): number {
@@ -134,6 +163,7 @@ export function simulate(p: Profile): Pacing {
                         out.tycoonDay = day + 1;
                     }
                 }
+                if (sec % 10 === 0) tend(g, now);
                 for (let i = 0; i < 60; i++) {
                     const pick = pickTarget(g, now, p.tapsPerSec);
                     if (!pick || pick.cost > g.state.run.coins) break;
@@ -159,7 +189,7 @@ export function simulate(p: Profile): Pacing {
                     const lifetime = g.state.perm.lifetimeEarned;
                     g.prestige(now, g.state.perm.prestigeCount === 0 ? null : 'heritage');
                     out.prestigeAt.push({ lifetime, onlineMin: online / 60_000, nextWorthAt: nextWorthwhileAt(g.state.perm.prestigeClaimed) });
-                    for (let k = 0; k < 2; k++) for (const perk of PERKS) g.buyPerk(perk.id);
+                    spendPoints(g);
                     if (out.firstPrestigeMin === null) out.firstPrestigeMin = online / 60_000;
                     runStartOnline = online;
                     mark(now, `传承#${g.state.perm.prestigeCount}：+${prev.gain}点（累计${g.state.perm.prestigeClaimed}），秘方 ${g.state.perm.perks.length} 项`);
