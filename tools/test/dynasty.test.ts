@@ -17,13 +17,16 @@ function game(): Game {
     return g;
 }
 
-describe('recipe tree of 24', () => {
-    it('has eight perks a branch, three of them legacy slots, each needing one that exists', () => {
-        expect(PERKS).toHaveLength(24);
-        for (const b of ['craft', 'industry', 'venture']) expect(PERKS.filter(p => p.branch === b)).toHaveLength(8);
-        expect(PERKS.filter(p => p.effect.kind === 'legacySlot')).toHaveLength(3);
-        expect(new Set(PERKS.map(p => p.id)).size).toBe(24);
-        for (const p of PERKS) if (p.requires) expect(PERKS.some(q => q.id === p.requires)).toBe(true);
+describe('recipe tree of 36', () => {
+    it('has twelve recipes a branch, three of them legacy slots, each needing one listed above it', () => {
+        expect(PERKS).toHaveLength(36);
+        for (const b of ['craft', 'industry', 'venture']) expect(PERKS.filter(p => p.branch === b)).toHaveLength(12);
+        expect(PERKS.filter(p => p.at(1).kind === 'legacySlot')).toHaveLength(3);
+        expect(new Set(PERKS.map(p => p.id)).size).toBe(36);
+        PERKS.forEach((p, i) => {
+            if (p.requires) expect(PERKS.findIndex(q => q.id === p.requires)).toBeLessThan(i);
+        });
+        // The twelve new recipes borrow tiles until their own are drawn.
         expect(PERK_TILE_FRAMES).toHaveLength(24);
         expect(perkTile('craft_toss')).toBe('popups/perk_tile_craft_toss');
     });
@@ -34,12 +37,17 @@ describe('recipe tree of 24', () => {
         g.state.run.cards = [cards[5].id, cards[0].id, cards[9].id, cards[2].id];
         g.state.run.earned = 1e12;
         g.state.perm.lifetimeEarned = 1e12;
-        g.state.perm.perks = ['craft_hands', 'craft_zone', 'craft_signature', 'ind_night', 'ind_late', 'ind_allday', 'ind_treasure'];
+        g.state.perm.perkLevels = { craft_hands: 1, craft_zone: 1, craft_signature: 1, ind_night: 1, ind_late: 1, ind_allday: 1, ind_treasure: 1 };
         expect(g.prestige(T0, null)).toBe(true);
         expect(g.state.run.cards).toEqual([cards[0].id, cards[2].id]);
         g.state.run.earned = 1e13;
         g.state.perm.lifetimeEarned = 1e13;
-        g.state.perm.perks = [];
+        g.state.perm.perkLevels = { craft_signature: 2, ven_menu: 1 };
+        g.prestige(T0, null);
+        expect(g.state.run.cards).toEqual([cards[0].id, cards[2].id]);
+        g.state.run.earned = 1e14;
+        g.state.perm.lifetimeEarned = 1e14;
+        g.state.perm.perkLevels = {};
         g.prestige(T0, null);
         expect(g.state.run.cards).toEqual([]);
     });
@@ -63,13 +71,13 @@ describe('dynasty', () => {
         g.state.perm.lifetimeEarned = 1e40;
         g.state.perm.prestigeClaimed = prestigeOwed(1e40);
         g.state.perm.prestigePoints = 1234;
-        g.state.perm.perks = ['craft_hands', 'ind_stove'];
+        g.state.perm.perkLevels = { craft_hands: 3, ind_stove: 1 };
         g.state.perm.collection.push('newyork');
         g.state.run.coins = 1e30;
         const medals = g.foundDynasty(T0);
         expect(medals).toBe(medalsFor(prestigeOwed(1e40)));
         const p = g.state.perm;
-        expect([p.prestigeClaimed, p.prestigePoints, p.perks.length, p.dynasty.medals, p.dynasty.count]).toEqual([0, 0, 0, medals, 1]);
+        expect([p.prestigeClaimed, p.prestigePoints, Object.keys(p.perkLevels).length, p.dynasty.medals, p.dynasty.count]).toEqual([0, 0, 0, medals, 1]);
         expect(g.state.run.coins).toBe(0);
         expect(p.collection).toContain('newyork');
         // Recipe points come only from sales after the founding.

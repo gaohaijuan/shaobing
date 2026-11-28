@@ -68,15 +68,21 @@ export function nextBreakthrough(level: number): { level: number; mult: number }
 
 function perkEffects(state: GameState): PerkEffect[] {
     const out: PerkEffect[] = [];
-    for (const id of state.perm.perks) {
+    for (const id of Object.keys(state.perm.perkLevels)) {
         const p = perkDef(id);
-        if (p) out.push(p.effect);
+        const level = perkLevel(state, id);
+        if (p && level > 0) out.push(p.at(level));
     }
     for (const id of state.perm.dynasty.perks) {
         const p = dynastyPerkDef(id);
         if (p) out.push(p.effect);
     }
     return out;
+}
+
+// A recipe's level, 0 when it has none.
+export function perkLevel(state: GameState, id: string): number {
+    return state.perm.perkLevels[id] ?? 0;
 }
 
 function effectProduct(state: GameState, kind: 'pointBonus' | 'worldBonus'): number {
@@ -171,6 +177,8 @@ function modifiers(state: GameState): Mods {
     for (const e of perkEffects(state)) {
         if (e.kind === 'global') mods.global *= e.mult;
         else if (e.kind === 'tap') mods.tap *= e.mult;
+        else if (e.kind === 'staff') mods.staff *= e.mult;
+        else if (e.kind === 'tools') for (const t of TOOLS) mods.tool[t.id] *= e.mult;
     }
     const pairs: [Record<string, number>, number][] = [[pantryTotals(state), 1], [worldTotals(state), effectProduct(state, 'worldBonus')]];
     for (const [totals, k] of pairs) {
@@ -234,7 +242,7 @@ export function computeRates(state: GameState, ctx: RateContext): Rates {
     if (boost) online *= BOOST.mult;
     const tapBuff = activeBuffMult(state, 'livestream', ctx.now);
     const rush = isRushHour(ctx.hour);
-    if (rush) online *= RUSH_HOURS.mult;
+    if (rush) online *= RUSH_HOURS.mult + perkEffectsOf(state, 'rush').reduce((a, e) => a + e.add, 0);
     const cps = baseCps * online;
 
     const L = state.run.tapLevel;
@@ -443,6 +451,10 @@ export function offlineTerms(state: GameState): { rate: number; capHours: number
     for (const e of perkEffectsOf(state, 'offline')) {
         if (e.rate !== undefined) rate = Math.max(rate, e.rate);
         if (e.capHours !== undefined) capHours = Math.max(capHours, e.capHours);
+    }
+    for (const e of perkEffectsOf(state, 'offlineAdd')) {
+        rate += e.rate ?? 0;
+        capHours += e.capHours ?? 0;
     }
     return { rate: Math.min(1, rate + modifiers(state).offlineAdd), capHours };
 }

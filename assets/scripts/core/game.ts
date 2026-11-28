@@ -3,7 +3,7 @@ import { ACHIEVEMENT_CHECK_SEC, CHOICE, GOLDEN, TYCOON_AT } from '../config/bala
 import { SHAOBING_KINDS } from '../config/collection';
 import { AROMA, BLAZE, COMBO, CRIT, isSkillId, skillDef } from '../config/craft';
 import { STAFF } from '../config/items';
-import { perkDef } from '../config/perks';
+import { perkCost, perkDef } from '../config/perks';
 import { RouteId } from '../config/routes';
 import { cardDef } from '../config/upgrades';
 import { ingredientDef, PANTRY } from '../config/pantry';
@@ -26,7 +26,7 @@ import { kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
     blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
-    offlineTerms, tapTraits, perkEffectsOf, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, recipeEarned, Target,
+    offlineTerms, tapTraits, perkEffectsOf, perkLevel, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, recipeEarned, Target,
 } from './rules';
 import { Buff, emptyCounts, FestivalState, GameState, newFestival, newGame, newPass, newRun } from './state';
 
@@ -204,11 +204,16 @@ export class Game {
         if (rankAfter > rankBefore) this.events.push({ type: 'rankUp', rank: rankAfter });
         const unitAfter = unitOf(perm.lifetimeEarned);
         if (unitAfter && unitAfter !== unitBefore) this.events.push({ type: 'newUnit', unit: unitAfter });
-        if (perm.tycoonAt === null && perm.lifetimeEarned >= TYCOON_AT) {
-            perm.tycoonAt = this.state.lastActiveAt;
-            this.events.push({ type: 'tycoon' });
-        }
+        this.checkTycoon();
         this.checkCollection();
+    }
+
+    private checkTycoon(): void {
+        const perm = this.state.perm;
+        if (perm.tycoonAt !== null || perm.lifetimeEarned < TYCOON_AT) return;
+        if (Object.keys(perm.world.built).length < WORLD.tycoonBranches) return;
+        perm.tycoonAt = this.state.lastActiveAt;
+        this.events.push({ type: 'tycoon' });
     }
 
     private checkCollection(): void {
@@ -688,7 +693,7 @@ export class Game {
         const cost = this.branchCost(now);
         if (cost > this.state.run.coins) return false;
         this.state.run.coins -= cost;
-        w.building = { city, startedAt: now, endsAt: now + c.hours * 3_600_000 };
+        w.building = { city, startedAt: now, endsAt: now + c.hours * WORLD.buildHoursMult * 3_600_000 };
         return true;
     }
 
@@ -709,6 +714,7 @@ export class Game {
         w.built[city] = { stars: 1, points: 0 };
         w.building = null;
         this.events.push({ type: 'branchOpened', city });
+        this.checkTycoon();
         this.checkCollection();
     }
 
@@ -1135,7 +1141,7 @@ export class Game {
         const keepShare = Math.max(0, ...perkEffectsOf(this.state, 'keepTapLevel').map(e => e.share));
         const keptTap = Math.floor(this.state.run.tapLevel * keepShare);
         // Each legacy slot carries one of the run's priciest cards.
-        const slots = perkEffectsOf(this.state, 'legacySlot').length;
+        const slots = perkEffectsOf(this.state, 'legacySlot').reduce((a, e) => a + e.slots, 0);
         const carried = [...this.state.run.cards].sort((a, b) => (cardDef(b)?.price ?? 0) - (cardDef(a)?.price ?? 0)).slice(0, slots);
         this.state.run = newRun(now, route);
         this.state.run.cards = carried;
@@ -1175,7 +1181,7 @@ export class Game {
         perm.dynasty.earned = 0;
         perm.prestigeClaimed = 0;
         perm.prestigePoints = 0;
-        perm.perks = [];
+        perm.perkLevels = {};
         perm.prestigeCount++;
         perm.lastRunEarned = this.state.run.earned;
         this.restartRun(now, null);
@@ -1190,14 +1196,18 @@ export class Game {
         return true;
     }
 
+    // One more level of a recipe, for recipe points.
     buyPerk(id: string): boolean {
         const def = perkDef(id);
         const perm = this.state.perm;
-        if (!def || perm.perks.includes(id)) return false;
-        if (def.requires && !perm.perks.includes(def.requires)) return false;
-        if (def.cost > perm.prestigePoints) return false;
-        perm.prestigePoints -= def.cost;
-        perm.perks.push(id);
+        if (!def) return false;
+        const level = perkLevel(this.state, id);
+        if (level >= def.maxLevel) return false;
+        if (def.requires && perkLevel(this.state, def.requires) === 0) return false;
+        const cost = perkCost(def, level);
+        if (cost > perm.prestigePoints) return false;
+        perm.prestigePoints -= cost;
+        perm.perkLevels[id] = level + 1;
         return true;
     }
 }

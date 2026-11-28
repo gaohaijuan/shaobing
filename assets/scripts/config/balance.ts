@@ -56,8 +56,9 @@ export const PRESTIGE = {
     advisedFirst: 15,
     worthwhileShare: 0.25,
     // Every point ever claimed adds this much global production, spent or not,
-    // at the share unlocked this run (config/upgrades LEGACY).
-    cpsPerPoint: 0.03,
+    // at the share unlocked this run (config/upgrades LEGACY). Lowered from
+    // 0.03 (producer, 2026-11-25): more of the power comes from recipes.
+    cpsPerPoint: 0.01,
 };
 
 // Story rank ladder, by lifetime earnings. The last entry is the world-richest

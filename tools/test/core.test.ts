@@ -332,17 +332,18 @@ describe('prestige', () => {
         g.state.run.levels.oven = 50;
         g.state.run.tapLevel = 61;
         g.state.perm.achievements = ['first_sale'];
-        g.state.perm.prestigePoints = 55;
+        g.state.perm.prestigePoints = 300;
         g.state.perm.prestigeClaimed = 0;
-        g.buyPerk('ven_open');
-        g.buyPerk('ven_manual');
+        for (let i = 0; i < 3; i++) g.buyPerk('ven_open');
+        for (let i = 0; i < 2; i++) g.buyPerk('ven_manual');
         g.prestige(T0 + 1, 'heritage');
         const s = g.state;
         expect(s.run.coins).toBe(0);
-        expect(s.run.levels.oven).toBe(25);
-        expect(s.run.levels.apprentice).toBe(25);
-        // ven_open starts craft at 25; ven_manual keeps half of 61.
+        expect(s.run.levels.oven).toBe(30);
+        expect(s.run.levels.apprentice).toBe(30);
+        // ven_open at Lv.3 starts craft at 30; ven_manual at Lv.2 keeps 20% of 61.
         expect(s.run.tapLevel).toBe(30);
+        expect(s.perm.prestigePoints).toBe(300 - (5 + 10 + 20) - (50 + 125) + 3);
         expect(s.run.route).toBe('heritage');
         expect(s.perm.lifetimeEarned).toBe(pointsAt(3));
         expect(s.perm.achievements).toEqual(['first_sale']);

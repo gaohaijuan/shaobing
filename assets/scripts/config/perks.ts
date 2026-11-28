@@ -1,8 +1,10 @@
 import { t } from './locale';
 import { ItemId } from './items';
 
-// Permanent upgrades bought with recipe points (秘方点). Branches are
-// preferences, not exclusive classes: every perk can eventually be owned.
+// Recipes (秘方), bought with recipe points. Branches are preferences, not
+// exclusive classes: every recipe can eventually be owned. Producer
+// feedback 2026-11-25: more recipes, each levelled up many times, every
+// level costing a fixed multiple of the last (docs/design/content-v4.md §13).
 
 export type PerkBranch = 'craft' | 'industry' | 'venture';
 
@@ -12,13 +14,23 @@ export type PerkEffect =
     | { kind: 'goldenDuration'; mult: number }
     | { kind: 'tapCps'; share: number }
     | { kind: 'global'; mult: number }
+    // Staff output, and every oven's output.
+    | { kind: 'staff'; mult: number }
+    | { kind: 'tools'; mult: number }
+    // The highest rate and cap win (dynasty bonuses set the cap).
     | { kind: 'offline'; rate?: number; capHours?: number }
+    // Added on top: offline share in points of 1, cap in hours.
+    | { kind: 'offlineAdd'; rate?: number; capHours?: number }
     | { kind: 'startLevels'; tap?: number; items: Partial<Record<ItemId, number>> }
     | { kind: 'levelCost'; mult: number }
     | { kind: 'keepTapLevel'; share: number }
     | { kind: 'startCoinsFrac'; frac: number }
-    // One more upgrade card carried into every new run (content-v4 §7).
-    | { kind: 'legacySlot' }
+    // Upgrade cards carried into every new run (content-v4 §7).
+    | { kind: 'legacySlot'; slots: number }
+    // Added to the lunch and dinner rush multiplier.
+    | { kind: 'rush'; add: number }
+    // Test kitchen studies run this many times as fast.
+    | { kind: 'study'; speed: number }
     // Dynasty bonuses (config/dynasty): each recipe point's production share,
     // and every world branch's bonus.
     | { kind: 'pointBonus'; mult: number }
@@ -28,47 +40,89 @@ export interface PerkDef {
     id: string;
     branch: PerkBranch;
     name: string;
-    desc: string;
+    // Recipe points for level 1; every further level costs `growth` times
+    // the one before.
     cost: number;
+    growth: number;
+    maxLevel: number;
+    // Opens once this recipe has a level.
     requires?: string;
-    effect: PerkEffect;
+    // The effect at a level from 1 to maxLevel.
+    at: (level: number) => PerkEffect;
     // Node art when it is not perk_tile_<id> (a stand-in until its own tile
     // is drawn).
     tile?: string;
 }
 
+type Mult = 'tap' | 'global' | 'staff' | 'tools' | 'goldenDuration' | 'worldBonus';
+// +step per level, e.g. plus('tap', 1) is "tap output +100% per level".
+const plus = (kind: Mult, step: number) => (n: number): PerkEffect => ({ kind, mult: 1 + step * n });
+// Gift drones come step x n more often: the wait between them shrinks.
+const oftener = (step: number) => (n: number): PerkEffect => ({ kind: 'goldenInterval', mult: 1 / (1 + step * n) });
+const cheaper = (step: number) => (n: number): PerkEffect => ({ kind: 'levelCost', mult: 1 - step * n });
+// Level `per x n` from the start of every run.
+const start = (per: number, items: ItemId[], tap = false) => (n: number): PerkEffect =>
+    ({ kind: 'startLevels', tap: tap ? per * n : undefined, items: Object.fromEntries(items.map(id => [id, per * n])) });
+
+const p = (id: string, branch: PerkBranch, zh: string, en: string, cost: number, growth: number, maxLevel: number,
+    at: (n: number) => PerkEffect, requires?: string, tile?: string): PerkDef =>
+    ({ id, branch, name: t(zh, en), cost, growth, maxLevel, at, requires, tile });
+
+// In tree order: each branch is one scrolling list, top to bottom.
 export const PERKS: readonly PerkDef[] = [
-    { id: 'craft_hands', branch: 'craft', name: t('巧手', 'Nimble Hands'), desc: t('点击产量×3', 'Tap output ×3'), cost: 5, effect: { kind: 'tap', mult: 3 } },
-    { id: 'craft_luck', branch: 'craft', name: t('福星高照', 'Lucky Star'), desc: t('礼物无人机出现频率×1.4', 'Gift drones come ×1.4 as often'), cost: 15, requires: 'craft_hands', effect: { kind: 'goldenInterval', mult: 0.7 } },
-    { id: 'craft_long', branch: 'craft', name: t('好运连连', 'Lucky Streak'), desc: t('礼物无人机效果持续时间×2', 'Gift drone effects last ×2'), cost: 40, requires: 'craft_luck', effect: { kind: 'goldenDuration', mult: 2 } },
-    { id: 'craft_zone', branch: 'craft', name: t('火候大师', 'Oven Master'), desc: t('每次点击额外卖出秒产的5%', 'Each tap also sells 5% of per-second output'), cost: 75, requires: 'craft_hands', effect: { kind: 'tapCps', share: 0.05 } },
-    { id: 'craft_toss', branch: 'craft', name: t('翻饼绝技', 'Pizza Toss'), desc: t('点击产量×2', 'Tap output ×2'), cost: 20000, requires: 'craft_zone', effect: { kind: 'tap', mult: 2 } },
-    { id: 'craft_regular', branch: 'craft', name: t('无人机常客', 'Drone Regulars'), desc: t('礼物无人机再×1.1常来', 'Gift drones come ×1.1 as often again'), cost: 100000, requires: 'craft_long', effect: { kind: 'goldenInterval', mult: 0.9 } },
-    { id: 'craft_signature', branch: 'craft', name: t('招牌手艺', 'Signature Card'), desc: t('传承栏位+1：重新开张时带上本轮最贵的升级卡', '+1 legacy slot: your priciest upgrade card carries on'), cost: 300000, requires: 'craft_zone', effect: { kind: 'legacySlot' } },
-    { id: 'craft_heat', branch: 'craft', name: t('炉火纯青', 'Perfect Heat'), desc: t('每次点击再多卖出秒产的2%', 'Each tap sells another 2% of per-second output'), cost: 300000, requires: 'craft_toss', effect: { kind: 'tapCps', share: 0.02 } },
+    p('craft_hands', 'craft', '巧手', 'Nimble Hands', 5, 2, 25, plus('tap', 1)),
+    p('craft_luck', 'craft', '福星高照', 'Lucky Star', 15, 2.5, 10, oftener(0.08), 'craft_hands'),
+    p('craft_long', 'craft', '好运连连', 'Lucky Streak', 40, 2.5, 10, plus('goldenDuration', 0.15), 'craft_luck'),
+    p('craft_zone', 'craft', '火候大师', 'Oven Master', 75, 2.5, 10, n => ({ kind: 'tapCps', share: 0.01 * n }), 'craft_hands'),
+    p('craft_rush', 'craft', '午市高手', 'Rush Hour Pro', 300, 2.5, 10, n => ({ kind: 'rush', add: 0.2 * n }), 'craft_zone', 'craft_regular'),
+    p('craft_toss', 'craft', '翻饼绝技', 'Pizza Toss', 2e4, 2, 25, plus('tap', 3), 'craft_zone'),
+    p('craft_regular', 'craft', '无人机常客', 'Drone Regulars', 1e5, 3, 5, oftener(0.05), 'craft_long'),
+    p('craft_signature', 'craft', '招牌手艺', 'Signature Card', 3e5, 5, 2, n => ({ kind: 'legacySlot', slots: n }), 'craft_toss'),
+    p('craft_heat', 'craft', '炉火纯青', 'Perfect Heat', 3e5, 3, 10, n => ({ kind: 'tapCps', share: 0.005 * n }), 'craft_toss'),
+    p('craft_crowd', 'craft', '排队神话', 'Legendary Line', 5e5, 2.5, 10, n => ({ kind: 'rush', add: 0.5 * n }), 'craft_rush', 'craft_long'),
+    p('craft_spin', 'craft', '飞饼表演', 'Showtime Spin', 1.5e6, 2, 25, plus('tap', 10), 'craft_heat', 'craft_toss'),
+    p('craft_star', 'craft', '金牌主厨', 'Star Chef', 3e6, 2, 25, plus('global', 0.1), 'craft_spin', 'craft_hands'),
 
-    { id: 'ind_stove', branch: 'industry', name: t('祖传炉灶', 'Heirloom Oven'), desc: t('全部产量×1.5', 'All production ×1.5'), cost: 10, effect: { kind: 'global', mult: 1.5 } },
-    { id: 'ind_night', branch: 'industry', name: t('夜班师傅', 'Night Shift'), desc: t('离线收益提高到75%', 'Offline earnings raised to 75%'), cost: 15, effect: { kind: 'offline', rate: 0.75 } },
-    { id: 'ind_late', branch: 'industry', name: t('通宵营业', 'Open All Night'), desc: t('离线收益上限延长到16小时', 'Offline cap extended to 16 h'), cost: 40, requires: 'ind_night', effect: { kind: 'offline', capHours: 16 } },
-    { id: 'ind_allday', branch: 'industry', name: t('全天候出炉', 'Around the Clock'), desc: t('离线收益100%，上限24小时', 'Offline earnings 100%, cap 24 h'), cost: 125, requires: 'ind_late', effect: { kind: 'offline', rate: 1, capHours: 24 } },
-    { id: 'ind_franchise', branch: 'industry', name: t('连锁经营', 'Franchising'), desc: t('全部产量×1.25', 'All production ×1.25'), cost: 50000, requires: 'ind_stove', effect: { kind: 'global', mult: 1.25 } },
-    { id: 'ind_bulk', branch: 'industry', name: t('批量采购', 'Bulk Buying'), desc: t('所有升级价格再-5%', 'All upgrades cost another 5% less'), cost: 200000, requires: 'ind_franchise', effect: { kind: 'levelCost', mult: 0.95 } },
-    { id: 'ind_treasure', branch: 'industry', name: t('镇店之宝', 'House Treasure'), desc: t('传承栏位+1：再带上一张最贵的升级卡', '+1 legacy slot: one more priciest card carries on'), cost: 1000000, requires: 'ind_allday', effect: { kind: 'legacySlot' } },
-    { id: 'ind_empire', branch: 'industry', name: t('餐饮帝国', 'Food Empire'), desc: t('全部产量×1.5', 'All production ×1.5'), cost: 1000000, requires: 'ind_bulk', effect: { kind: 'global', mult: 1.5 } },
+    p('ind_stove', 'industry', '祖传炉灶', 'Heirloom Oven', 10, 2, 25, plus('global', 0.1)),
+    p('ind_night', 'industry', '夜班师傅', 'Night Shift', 15, 2.5, 10, n => ({ kind: 'offlineAdd', rate: 0.05 * n })),
+    p('ind_late', 'industry', '通宵营业', 'Open All Night', 40, 2.5, 6, n => ({ kind: 'offlineAdd', capHours: 2 * n }), 'ind_night'),
+    p('ind_tools', 'industry', '精工烤炉', 'Fine Ovens', 60, 2, 25, plus('tools', 0.25), 'ind_stove', 'ind_stove'),
+    p('ind_allday', 'industry', '全天候出炉', 'Around the Clock', 125, 3, 4, n => ({ kind: 'offlineAdd', capHours: 3 * n }), 'ind_late'),
+    p('ind_study', 'industry', '研发经费', 'Research Grant', 2000, 2.5, 10, n => ({ kind: 'study', speed: 1 + 0.1 * n }), 'ind_tools', 'ind_bulk'),
+    p('ind_franchise', 'industry', '连锁经营', 'Franchising', 5e4, 2, 25, plus('global', 0.25), 'ind_stove'),
+    p('ind_bulk', 'industry', '批量采购', 'Bulk Buying', 2e5, 2.5, 10, cheaper(0.02), 'ind_franchise'),
+    p('ind_treasure', 'industry', '镇店之宝', 'House Treasure', 1e6, 5, 2, n => ({ kind: 'legacySlot', slots: n }), 'ind_allday'),
+    p('ind_empire', 'industry', '餐饮帝国', 'Food Empire', 1e6, 2, 25, plus('global', 0.5), 'ind_bulk'),
+    p('ind_bakery', 'industry', '中央烤厂', 'Mega Bakery', 2e6, 2, 25, plus('tools', 2), 'ind_empire', 'ind_franchise'),
+    p('ind_globe', 'industry', '环球物流', 'Global Logistics', 3e6, 2.5, 10, plus('worldBonus', 0.1), 'ind_empire', 'ind_empire'),
 
-    { id: 'ven_open', branch: 'venture', name: t('开张大吉', 'Grand Opening'), desc: t('开局手艺、小披萨炉、学徒直接25级', 'Start with Craft, Countertop Oven and Trainee at Lv.25'), cost: 5, effect: { kind: 'startLevels', tap: 25, items: { oven: 25, apprentice: 25 } } },
-    { id: 'ven_regulars', branch: 'venture', name: t('老客户', 'Regulars'), desc: t('所有升级价格-15%', 'All upgrades cost 15% less'), cost: 20, effect: { kind: 'levelCost', mult: 0.85 } },
-    { id: 'ven_manual', branch: 'venture', name: t('传家手册', 'Family Handbook'), desc: t('传承后保留一半手艺等级', 'Keep half your Craft level after passing on'), cost: 50, requires: 'ven_open', effect: { kind: 'keepTapLevel', share: 0.5 } },
-    // A fixed head start, like Cookie Clicker's starter kit: carrying over a
-    // share of the last run compounds once restarts come quickly.
-    { id: 'ven_reopen', branch: 'venture', name: t('老店新开', 'Fresh Start'), desc: t('开局双层烤箱、和面机、披萨师傅直接25级', 'Start with Double-Deck Oven, Dough Mixer and Pizza Chef at Lv.25'), cost: 100, requires: 'ven_regulars', effect: { kind: 'startLevels', items: { doubleOven: 25, mixer: 25, master: 25 } } },
-    { id: 'ven_chain', branch: 'venture', name: t('连锁开张', 'Chain Opening'), desc: t('开局石窑烤炉、传送带烤炉、收银员直接25级', 'Start with Stone Hearth Oven, Conveyor Oven and Cashier at Lv.25'), cost: 30000, requires: 'ven_reopen', effect: { kind: 'startLevels', items: { stoneOven: 25, tunnel: 25, cashier: 25 } } },
-    { id: 'ven_mentor', branch: 'venture', name: t('师徒相传', "Master's Notes"), desc: t('传承后保留四分之三手艺等级', 'Keep 3/4 of your Craft level after passing on'), cost: 100000, requires: 'ven_manual', effect: { kind: 'keepTapLevel', share: 0.75 } },
-    { id: 'ven_wholesale', branch: 'venture', name: t('批发渠道', 'Wholesale Deal'), desc: t('开局披萨流水线、外卖车队、面团大师直接25级', 'Start with Pizza Line, Delivery Fleet and Dough Master at Lv.25'), cost: 400000, requires: 'ven_chain', effect: { kind: 'startLevels', items: { line: 25, fleet: 25, pastry: 25 } } },
-    { id: 'ven_menu', branch: 'venture', name: t('祖传菜单', 'Heritage Menu'), desc: t('传承栏位+1：再带上一张最贵的升级卡', '+1 legacy slot: one more priciest card carries on'), cost: 2000000, requires: 'ven_mentor', effect: { kind: 'legacySlot' } },
+    p('ven_open', 'venture', '开张大吉', 'Grand Opening', 5, 2, 10, start(10, ['oven', 'apprentice'], true)),
+    p('ven_regulars', 'venture', '老客户', 'Regulars', 20, 2.5, 10, cheaper(0.03)),
+    p('ven_manual', 'venture', '传家手册', 'Family Handbook', 50, 2.5, 9, n => ({ kind: 'keepTapLevel', share: 0.1 * n }), 'ven_open'),
+    p('ven_staff', 'venture', '员工培训', 'Staff Training', 60, 2, 25, plus('staff', 0.25), 'ven_regulars', 'ven_mentor'),
+    p('ven_reopen', 'venture', '老店新开', 'Fresh Start', 100, 2, 10, start(10, ['doubleOven', 'mixer', 'master']), 'ven_regulars'),
+    p('ven_chain', 'venture', '连锁开张', 'Chain Opening', 3e4, 2, 10, start(10, ['stoneOven', 'tunnel', 'cashier']), 'ven_reopen'),
+    p('ven_mentor', 'venture', '师徒相传', "Master's Notes", 1e5, 2, 25, plus('staff', 1), 'ven_manual'),
+    p('ven_wholesale', 'venture', '批发渠道', 'Wholesale Deal', 4e5, 2, 10, start(10, ['line', 'fleet', 'pastry']), 'ven_chain'),
+    p('ven_menu', 'venture', '祖传菜单', 'Heritage Menu', 2e6, 5, 2, n => ({ kind: 'legacySlot', slots: n }), 'ven_mentor'),
+    p('ven_kitchen', 'venture', '中央厨房', 'Kitchen Head Start', 2e6, 2, 10, start(10, ['kitchen', 'factory', 'manager']), 'ven_wholesale', 'ven_wholesale'),
+    p('ven_hire', 'venture', '人才市场', 'Job Fair', 3e6, 2, 25, plus('staff', 5), 'ven_mentor', 'ven_open'),
+    p('ven_brand', 'venture', '品牌授权', 'Licensing', 5e6, 2, 25, plus('global', 0.25), 'ven_kitchen', 'ven_chain'),
 ];
 
-const BY_ID = new Map(PERKS.map(p => [p.id, p]));
+const BY_ID = new Map(PERKS.map(def => [def.id, def]));
 export function perkDef(id: string): PerkDef | undefined {
     return BY_ID.get(id);
+}
+
+// Every recipe's price times this (pacing comparison, content-v4 §13).
+export const PERK_PRICE = { mult: 1 };
+
+// Recipe points for the level after `level`: whole points, and three
+// significant figures once they run large.
+export function perkCost(def: PerkDef, level: number): number {
+    const raw = def.cost * PERK_PRICE.mult * Math.pow(def.growth, level);
+    if (raw < 1000) return Math.round(raw);
+    const step = Math.pow(10, Math.floor(Math.log10(raw)) - 2);
+    return Math.round(raw / step) * step;
 }
