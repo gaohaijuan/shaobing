@@ -1634,7 +1634,10 @@ export class MainScreen {
         }
         this.coinShown += (coins - this.coinShown) * (1 - Math.exp(-this.frameDt / C.tau));
         if (Math.abs(coins - this.coinShown) <= Math.max(0.5, Math.abs(coins) * C.snapShare)) this.coinShown = coins;
-        const text = formatNumber(this.coinShown);
+        // In-between amounts below 1000 would show decimals (1.3, 4.4) the
+        // real count never has; whole numbers while rolling.
+        const rolling = this.coinShown !== coins && Math.abs(coins) < 1000;
+        const text = formatNumber(rolling ? Math.round(this.coinShown) : this.coinShown);
         if (text !== this.coinText) {
             this.coinText = text;
             this.coinLabel.string = text;
