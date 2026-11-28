@@ -529,9 +529,9 @@ export class MainScreen {
         }
         const T = BLAZE_TEXT;
         const lines = [st.level > 0 ? T.cooling(formatClock(st.cooldownSec)) : T.learn];
-        const canTrial = Platform.rewardedAdAvailable() && st.trialCooldownSec === 0;
+        const canTrial = this.adReady() && st.trialCooldownSec === 0;
         if (canTrial) this.adOffered('blaze_trial');
-        if (Platform.rewardedAdAvailable()) {
+        if (this.adReady()) {
             lines.push(canTrial ? T.trialOffer(BLAZE.trialSec / 60) : T.trialWait(formatClock(st.trialCooldownSec)));
         }
         if (this.popupsReady) {
@@ -552,9 +552,7 @@ export class MainScreen {
     }
 
     private watchBlazeTrial(): void {
-        Platform.track(EVENT.adClick, { placement: 'blaze_trial' });
-        Platform.showRewardedAd('blaze_trial').then(ok => {
-            Platform.track(EVENT.adResult, { placement: 'blaze_trial', result: ok ? 'done' : 'not_done' });
+        this.playAd('blaze_trial').then(ok => {
             if (!ok) {
                 this.toast(BLAZE_TEXT.adFailed, 'now');
                 return;
@@ -677,19 +675,37 @@ export class MainScreen {
 
     // Counts toward the daily ad cap; `then` hears whether it was watched.
     private watchAd(placement: AdPlacement, then: (ok: boolean) => void): void {
-        Platform.track(EVENT.adClick, { placement });
         if (this.game.adsLeft(Platform.now()) <= 0) {
+            Platform.track(EVENT.adClick, { placement });
             Platform.track(EVENT.adResult, { placement, result: 'capped' });
             this.toast(DRONE_TEXT.noAds, 'now');
             then(false);
             return;
         }
-        Platform.showRewardedAd(placement).then(ok => {
-            Platform.track(EVENT.adResult, { placement, result: ok ? 'done' : 'not_done' });
+        this.playAd(placement).then(ok => {
             if (ok) this.game.recordAd(Platform.now());
             then(ok);
             this.save();
         });
+    }
+
+    // Plays one rewarded video and reports it. No-ads VIP (monetization.md
+    // 3) gets the reward at once, with no video.
+    private playAd(placement: AdPlacement): Promise<boolean> {
+        Platform.track(EVENT.adClick, { placement });
+        if (this.game.state.perm.vip) {
+            Platform.track(EVENT.adResult, { placement, result: 'vip' });
+            return Promise.resolve(true);
+        }
+        return Platform.showRewardedAd(placement).then(ok => {
+            Platform.track(EVENT.adResult, { placement, result: ok ? 'done' : 'not_done' });
+            return ok;
+        });
+    }
+
+    // A rewarded offer can be shown: a video is ready, or the player is VIP.
+    private adReady(): boolean {
+        return this.game.state.perm.vip || Platform.rewardedAdAvailable();
     }
 
     // A rewarded video's button is on screen.
@@ -711,7 +727,7 @@ export class MainScreen {
             else this.toast(T.got.consolation(formatNumber(out.coins)), 'now');
         };
         const watch = () => this.watchAd('ad_box', ok => claim(ok));
-        const ad = Platform.rewardedAdAvailable();
+        const ad = this.adReady();
         if (ad) this.adOffered('ad_box');
         if (!this.popupsReady) {
             const buttons = [{ text: T.decline, primary: !ad, onTap: () => claim(false) }];
@@ -741,14 +757,14 @@ export class MainScreen {
                 if (ok && this.game.addBoost(Platform.now())) this.toast(T.added(formatHms(this.game.boostLeftSec(Platform.now()))), 'now');
             });
         };
-        if (Platform.rewardedAdAvailable()) this.adOffered('boost');
+        if (this.adReady()) this.adOffered('boost');
         if (!this.popupsReady) {
             const buttons = [{ text: T.close }];
-            if (Platform.rewardedAdAvailable()) buttons.push({ text: T.watch, primary: true, onTap: add } as never);
+            if (this.adReady()) buttons.push({ text: T.watch, primary: true, onTap: add } as never);
             this.dialogs.show({ title: T.title, body: T.body(formatHms(left), formatHms(BOOST.maxSec)), bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
             return;
         }
-        const ad = Platform.rewardedAdAvailable();
+        const ad = this.adReady();
         this.dialogs.show({
             elements: V3_PAGES.boost,
             texts: { boostTitle: T.title, boostEffect: T.effect, time: `${formatHms(left)} / ${formatHms(BOOST.maxSec)}`, boostWatchLabel: T.watch },
@@ -972,7 +988,7 @@ export class MainScreen {
     private showWelcome(r: OfflineReport): void {
         const T = OFFLINE_TEXT;
         const [away, sold] = T.body(formatDuration(r.seconds), formatNumber(r.coins)).split('\n');
-        const ad = Platform.rewardedAdAvailable();
+        const ad = this.adReady();
         if (ad) this.adOffered('offline_double');
         // Without an ad the one button moves to the middle.
         const button = POPUP_PAGES.welcome.find(e => e.id === 'button_welcome_collect')!.rect;
@@ -994,9 +1010,9 @@ export class MainScreen {
         const T = OFFLINE_TEXT;
         let body = T.body(formatDuration(r.seconds), colored(formatNumber(r.coins), EFFECT_COLORS.next));
         if (r.capped) body += `\n${T.capped(Math.round(r.seconds / 3600))}`;
-        const collect = { text: T.collect, primary: !Platform.rewardedAdAvailable(), onTap: () => this.afterOffline() };
+        const collect = { text: T.collect, primary: !this.adReady(), onTap: () => this.afterOffline() };
         const buttons = [collect];
-        if (Platform.rewardedAdAvailable()) {
+        if (this.adReady()) {
             buttons.push({ text: T.watchAd, primary: true, onTap: () => this.watchOfflineAd() });
         }
         this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });

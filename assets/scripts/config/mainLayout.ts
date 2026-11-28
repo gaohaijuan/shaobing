@@ -24,6 +24,11 @@ export interface LocalRect {
     h: number;
 }
 
+// Native Android / iOS: the engine's safe area gives the notch and the home
+// indicator; at least this much stays clear at the top (design px) so the
+// HUD never touches the screen edge on phones without a cutout.
+export const NATIVE_INSETS = { minTop: 24, minBottom: 0 };
+
 export const MOCKUP = {
     height: 1349.6,
     // Bottom of the reserved notch/capsule band in M1.

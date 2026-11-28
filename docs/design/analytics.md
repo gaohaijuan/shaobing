@@ -36,7 +36,7 @@
 | achievement | id | 解锁成就 |
 | ad_offer | placement | 带“看广告”按钮的弹窗出现 |
 | ad_click | placement | 点了看广告 |
-| ad_result | placement, result: done / not_done / capped | 广告结束（看完、没看完或没广告、当天次数用完） |
+| ad_result | placement, result: done / not_done / capped / vip | 广告结束（看完、没看完或没广告、当天次数用完、免广告 VIP 直接领） |
 | iap_click / iap_result | product / product, ok | 点了内购商品 / 商店返回 |
 | ad_impression（原生发） | value, currency, ad_platform, ad_source, ad_format, ad_unit_name | AdMob 回报一次展示的收入（onPaidEvent） |
 

@@ -3,7 +3,7 @@ import { ADS } from '../config/ads';
 import { ADMOB, AdPlacement, ANALYTICS, TrackParams } from '../config/analytics';
 import { IAP } from '../config/shop';
 import { Vibration, VIBRATION_MS } from '../config/audio';
-import { MOCKUP } from '../config/mainLayout';
+import { MOCKUP, NATIVE_INSETS } from '../config/mainLayout';
 import { computeSafeInsets, previewInsets, SafeInsets } from '../core/safeArea';
 
 // Thin adapter over the platforms: Android / iOS native builds, the browser
@@ -192,11 +192,19 @@ export const Platform = {
                 // Fall through to the preview phone so layout still reserves space.
             }
         }
+        const visible = view.getVisibleSize();
+        if (isNative()) {
+            // The safe rect is in design pixels, origin at the bottom left of
+            // the visible area. Native script engines have no URL or location.
+            const safe = sys.getSafeAreaRect();
+            const top = Math.max(NATIVE_INSETS.minTop, visible.height - (safe.y + safe.height));
+            const bottom = Math.max(NATIVE_INSETS.minBottom, safe.y);
+            return { top: Math.round(top), bottom: Math.round(bottom), visibleHeight: Math.round(visible.height), menuLeft: null };
+        }
         // Browser: ?device=notch / ?device=classic emulate a notch phone or a
         // 16:9 phone; ?device=mockup uses the mock-up's own reserved bands so
         // screenshots overlay M1 exactly.
-        const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
-        const visible = view.getVisibleSize();
+        const params = typeof location !== 'undefined' && typeof URLSearchParams !== 'undefined' ? new URLSearchParams(location.search) : null;
         const device = params?.get('device');
         if (device === 'notch' || device === 'classic') {
             return previewInsets(device, visible.height, designWidth);

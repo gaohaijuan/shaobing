@@ -9,13 +9,17 @@ export const LOCALE_KEY = 'pizza.locale';
 
 declare const localStorage: { getItem(key: string): string | null } | undefined;
 declare const navigator: { language?: string } | undefined;
+// Native builds have no navigator.language; the engine's native binding
+// exposes the system language code as a global function instead.
+declare const __getCurrentLanguageCode: (() => string) | undefined;
 
 // A saved choice wins, then the device language; anything else is English.
 function detect(): Locale {
     try {
         const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(LOCALE_KEY) : null;
         if (saved === 'en' || saved === 'zh') return saved;
-        const lang = typeof navigator !== 'undefined' ? navigator.language ?? '' : '';
+        const fromNative = typeof __getCurrentLanguageCode === 'function' ? String(__getCurrentLanguageCode() ?? '') : '';
+        const lang = fromNative || (typeof navigator !== 'undefined' ? navigator.language ?? '' : '');
         return lang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
     } catch {
         return 'en';
