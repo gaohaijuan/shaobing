@@ -47,16 +47,17 @@ export function computeSafeInsets(win: WindowMetrics, menu: MenuButtonRect | nul
 
 // Reference phones for browser previews, so web builds can be checked
 // against the same reserved bands as real devices.
-export const PREVIEW_DEVICES: Record<'notch' | 'classic', { win: WindowMetrics; menu: MenuButtonRect }> = {
-    // iPhone 14 class: notch, WeChat capsule, home indicator.
+// Native apps have no WeChat capsule (overseas only since 2026-11-22).
+export const PREVIEW_DEVICES: Record<'notch' | 'classic', { win: WindowMetrics; menu: MenuButtonRect | null }> = {
+    // iPhone 14 class: notch and home indicator.
     notch: {
         win: { windowWidth: 390, windowHeight: 844, statusBarHeight: 47, safeArea: { top: 47, bottom: 810 } },
-        menu: { top: 51, bottom: 83, left: 296 },
+        menu: null,
     },
-    // 16:9 Android: plain status bar, capsule, no home indicator.
+    // 16:9 Android: plain status bar, no home indicator.
     classic: {
         win: { windowWidth: 360, windowHeight: 640, statusBarHeight: 24, safeArea: { top: 24, bottom: 640 } },
-        menu: { top: 28, bottom: 60, left: 268 },
+        menu: null,
     },
 };
 

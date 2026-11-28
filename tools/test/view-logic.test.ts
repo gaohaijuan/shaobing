@@ -1,25 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { resolveRect } from '../../assets/scripts/core/layout';
+import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
 import { currentGoal } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
-import { MAIN_LAYOUT, MOCKUP } from '../../assets/scripts/config/mainLayout';
+import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
+import { RANKS } from '../../assets/scripts/config/balance';
+import { rankProgress } from '../../assets/scripts/core/rules';
 import { Game } from '../../assets/scripts/core/game';
 import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 
 const mock = { visibleHeight: MOCKUP.height, safeTop: MOCKUP.topBandBottom, safeBottom: MOCKUP.height - MOCKUP.bottomBandTop };
+// L3's own frame: 720 x 1280 with no reserved bands.
+const l3 = { visibleHeight: L3_HEIGHT, safeTop: 0, safeBottom: 0 };
 
 describe('layout', () => {
-    it('reproduces the mock-up on a mock-up sized screen', () => {
-        const coin = resolveRect(MAIN_LAYOUT.pillCoin, mock);
-        expect(coin.x).toBe(MAIN_LAYOUT.pillCoin.x);
-        expect(coin.y).toBeCloseTo(MAIN_LAYOUT.pillCoin.y);
+    it('reproduces the L3 mock-up on an L3 sized screen', () => {
+        const hud = resolveRect(MAIN_LAYOUT.hudPanel, l3);
+        expect(hud.x).toBe(MAIN_LAYOUT.hudPanel.x);
+        expect(hud.y).toBeCloseTo(4);
+        expect(resolveRect(MAIN_LAYOUT.nextBar, l3).y).toBeCloseTo(540);
         expect(resolveRect(MAIN_LAYOUT.tabbar, mock).y).toBeCloseTo(MAIN_LAYOUT.tabbar.y);
+    });
+
+    it('lifts bottom-anchored items by the given lift', () => {
+        const r = resolveRect(MAIN_LAYOUT.nextBar, { ...l3, lift: 30 });
+        expect(r.y).toBeCloseTo(510);
+        expect(resolveRect(MAIN_LAYOUT.hudPanel, { ...l3, lift: 30 }).y).toBeCloseTo(4);
+    });
+
+    it('gives tall screens up to the cap to the list and nothing to short ones', () => {
+        const cap = 186;
+        expect(tallListLift(l3, L3_HEIGHT, cap)).toBe(0);
+        expect(tallListLift({ visibleHeight: 1386, safeTop: 0, safeBottom: 0 }, L3_HEIGHT, cap)).toBe(106);
+        expect(tallListLift({ visibleHeight: 1688, safeTop: 90, safeBottom: 60 }, L3_HEIGHT, cap)).toBe(cap);
     });
 
     it('keeps top items under the notch and bottom items above the home bar on tall screens', () => {
         const tall = { visibleHeight: 1560, safeTop: 160, safeBottom: 63 };
-        const coin = resolveRect(MAIN_LAYOUT.pillCoin, tall);
-        expect(coin.y).toBeCloseTo(MAIN_LAYOUT.pillCoin.y - MOCKUP.topBandBottom + 160);
+        const hud = resolveRect(MAIN_LAYOUT.hudPanel, tall);
+        expect(hud.y).toBeCloseTo(MAIN_LAYOUT.hudPanel.y - MOCKUP.topBandBottom + 160);
         // The tab bar art includes M1's home-indicator band below its buttons.
         const tab = resolveRect(MAIN_LAYOUT.tabs[0].button, tall);
         expect(tab.y + tab.h).toBeLessThan(1560 - 63);
@@ -27,11 +45,24 @@ describe('layout', () => {
         expect(bar.y).toBeCloseTo(MAIN_LAYOUT.tabbar.y - MOCKUP.bottomBandTop + 1560 - 63);
     });
 
-    it('does not overlap the news bar and the stall on a 16:9 phone', () => {
-        const short = { visibleHeight: 1280, safeTop: 124, safeBottom: 0 };
-        const news = resolveRect(MAIN_LAYOUT.barNews, short);
-        const cart = resolveRect(SCENE_LAYOUT.stallCart, short);
-        expect(news.y + news.h).toBeLessThan(cart.y);
+    it('keeps the staff clear of the entry bar on a 16:9 phone', () => {
+        const scene = { ...l3, lift: SCENE_LIFT };
+        const bar = resolveRect(ENTRY_LAYOUT.bar, l3);
+        for (const s of SCENE_LAYOUT.staff) expect(resolveRect(s.rect, scene).y).toBeGreaterThanOrEqual(bar.y + bar.h);
+    });
+});
+
+describe('title progress', () => {
+    it('runs from 0 to 1 between two titles on a log scale', () => {
+        const at = RANKS[2].at;
+        const next = RANKS[3].at;
+        expect(rankProgress({ lifetimeEarned: at, tycoonAt: null })).toBeCloseTo(0);
+        expect(rankProgress({ lifetimeEarned: Math.sqrt(at * next), tycoonAt: null })).toBeCloseTo(0.5);
+        expect(rankProgress({ lifetimeEarned: 0, tycoonAt: null })).toBe(0);
+    });
+
+    it('stays full at the last title', () => {
+        expect(rankProgress({ lifetimeEarned: RANKS[RANKS.length - 1].at * 10, tycoonAt: 1 })).toBe(1);
     });
 });
 

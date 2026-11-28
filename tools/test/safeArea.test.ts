@@ -1,22 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { computeSafeInsets, PREVIEW_DEVICES, previewInsets } from '../../assets/scripts/core/safeArea';
-import { resolveRect } from '../../assets/scripts/core/layout';
-import { MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
+import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
+import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
 import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 
 const PREVIEW_NOTCH_PHONE = PREVIEW_DEVICES.notch;
 
 describe('safe area', () => {
-    it('reserves the notch and the WeChat capsule row', () => {
+    it('reserves the notch and the home indicator (no capsule in native apps)', () => {
         const s = computeSafeInsets(PREVIEW_NOTCH_PHONE.win, PREVIEW_NOTCH_PHONE.menu, 720);
         const scale = 720 / 390;
-        expect(s.top).toBe(Math.round((83 + 6) * scale));
+        expect(s.top).toBe(Math.round(47 * scale));
         expect(s.bottom).toBe(Math.round(34 * scale));
         expect(s.visibleHeight).toBe(Math.round(844 * scale));
-        expect(s.menuLeft).toBe(Math.round(296 * scale));
-        // About 10.5% of the screen, matching the band reserved in the art brief.
-        expect(s.top / s.visibleHeight).toBeGreaterThan(0.09);
-        expect(s.top / s.visibleHeight).toBeLessThan(0.12);
+        expect(s.menuLeft).toBeNull();
+    });
+
+    it('still keeps clear of a capsule when one is reported', () => {
+        const s = computeSafeInsets(PREVIEW_NOTCH_PHONE.win, { top: 51, bottom: 83, left: 296 }, 720);
+        expect(s.top).toBe(Math.round((83 + 6) * 720 / 390));
     });
 
     it('works without capsule or safe area info', () => {
@@ -33,11 +35,11 @@ describe('safe area', () => {
         expect(tab.y + tab.h).toBeLessThanOrEqual(1280);
     });
 
-    it('keeps the news bar clear of the stall on a classic 16:9 phone', () => {
+    it('keeps the staff clear of the entry bar on a classic 16:9 phone', () => {
         const s = previewInsets('classic', 1280, 720);
         const m = { visibleHeight: s.visibleHeight, safeTop: s.top, safeBottom: s.bottom };
-        const news = resolveRect(MAIN_LAYOUT.barNews, m);
-        const cart = resolveRect(SCENE_LAYOUT.stallCart, m);
-        expect(news.y + news.h).toBeLessThan(cart.y);
+        const tall = tallListLift(m, L3_HEIGHT, MAIN_LAYOUT.tallListRows * (MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap));
+        const bar = resolveRect(ENTRY_LAYOUT.bar, m);
+        for (const p of SCENE_LAYOUT.staff) expect(resolveRect(p.rect, { ...m, lift: tall + SCENE_LIFT }).y).toBeGreaterThanOrEqual(bar.y + bar.h);
     });
 });

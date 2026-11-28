@@ -517,4 +517,18 @@ export const TYCOON_TEXT = t({
     ok: 'Keep going',
 });
 
-export const NEWS_ROTATE_SEC = 8;
+// The news pill under the entry bar shows a news line this often, for this
+// long, when nothing else (a toast, the tutorial step) is showing.
+export const NEWS_ROTATE_SEC = 30;
+export const NEWS_SHOW_SEC = 5;
+
+// Entry bar pills of systems not open yet say how they open.
+export const ENTRY_LOCKED = t({
+    rank: (title: string) => `称号达到“${title}”后开放`,
+    item: (name: string) => `买下${name}后开放`,
+    restarts: (n: number) => `传承重开 ${n} 次后开放`,
+}, {
+    rank: (title: string) => `Opens at the title ${title}`,
+    item: (name: string) => `Opens once you buy the ${name}`,
+    restarts: (n: number) => `Opens after you Start Over ${n} time${n === 1 ? '' : 's'}`,
+});

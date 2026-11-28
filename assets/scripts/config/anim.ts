@@ -62,8 +62,9 @@ export const ANIM = {
     notice: { inSec: 0.18, holdSec: 2.4, outSec: 0.25, rise: 20 },
 };
 
-// Floating notice over dialogs and panels: where it sits (design pixels from
-// the top of the safe area), its size and its text.
-export const NOTICE_LAYOUT = { y: 150, w: 640, h: 70, textInset: 26 };
+// The news pill (toasts, the tutorial step, news lines) under the L3 entry
+// bar; it also floats over dialogs and panels for toasts. Design pixels from
+// the top of the safe area, its size and its text.
+export const NOTICE_LAYOUT = { y: 232, w: 640, h: 56, textInset: 26 };
 export const NOTICE_STYLE = { size: 26, color: '#4A2410', bold: true };
 export const SPEND_STYLE = { size: 34, color: '#E8442B', bold: true, outline: '#FFFFFF', outlineWidth: 3 };

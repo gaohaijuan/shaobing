@@ -7,9 +7,9 @@ export const DRONE_FX = {
     boxTop: { x: 121.46, y: 87.07 },
     box: { plain: { w: 85.93, h: 34.75 }, ad: { w: 85.93, h: 72.86 } },
     scale: 0.7,
-    // Flight height band: from this mock-up height (top-anchored, under the
-    // news bar) down to just above the cart.
-    topY: 300,
+    // Flight height band: from this mock-up height (top-anchored: under the
+    // L3 entry bar) down to above the pizza box.
+    topY: 380,
     aboveCart: 40,
     bobSec: 0.6,
     bobPx: 5,

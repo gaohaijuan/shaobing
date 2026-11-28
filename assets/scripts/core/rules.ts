@@ -473,6 +473,19 @@ export function storyRank(perm: { lifetimeEarned: number; tycoonAt: number | nul
     return perm.tycoonAt === null ? Math.min(i, RANKS.length - 2) : i;
 }
 
+// How far the shown title is toward the next one, 0..1, on a log scale (the
+// thresholds grow a thousandfold and more). 1 at the last title, and while
+// World's Richest still waits for its branches.
+export function rankProgress(perm: { lifetimeEarned: number; tycoonAt: number | null }): number {
+    const i = storyRank(perm);
+    const next = RANKS[i + 1];
+    if (!next) return 1;
+    const from = Math.max(1, RANKS[i].at);
+    const span = Math.log10(next.at / from);
+    if (span <= 0) return 1;
+    return Math.max(0, Math.min(1, Math.log10(Math.max(1, perm.lifetimeEarned) / from) / span));
+}
+
 export function prestigeOwed(lifetimeEarned: number): number {
     // The epsilon keeps exact powers (e.g. 27 x divisor) from rounding down.
     return Math.floor(Math.pow(lifetimeEarned / PRESTIGE.divisor, PRESTIGE.exponent) + 1e-9);

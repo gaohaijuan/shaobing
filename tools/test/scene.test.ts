@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ToolId } from '../../assets/scripts/config/items';
 import { QUEUE, SCENE_LAYOUT, SCENE_TOOLS, STAGES } from '../../assets/scripts/config/scene';
-import { MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
-import { resolveRect } from '../../assets/scripts/core/layout';
+import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
+import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
 import { previewInsets } from '../../assets/scripts/core/safeArea';
 import { queueTarget, sceneBusy, sceneProps, sceneStage, sceneTool, serveInterval } from '../../assets/scripts/core/scene';
 import { Game } from '../../assets/scripts/core/game';
@@ -27,18 +27,21 @@ describe('street scene', () => {
         }
     });
 
-    it('keeps the queue between the goal block and the big shaobing on real phone shapes', () => {
+    it('keeps the queue between the entry bar and the big pizza on real phone shapes', () => {
         // A notch on a 16:9 screen does not exist (docs/standards/CURRENT.md).
         const phones = [['classic', 1280], ['classic', 1386], ['classic', 1560], ['notch', 1560]] as const;
         for (const [dev, h] of phones) {
             const s = previewInsets(dev, h, 720);
             const m = { visibleHeight: s.visibleHeight, safeTop: s.top, safeBottom: s.bottom };
-            const goal = resolveRect(MAIN_LAYOUT.goalCard, m);
-            const shaobing = resolveRect(MAIN_LAYOUT.shaobing, m);
+            // As the main screen lifts them (view/MainScreen constructor).
+            const tall = tallListLift(m, L3_HEIGHT, MAIN_LAYOUT.tallListRows * (MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap));
+            const scene = { ...m, lift: tall + SCENE_LIFT };
+            const bar = resolveRect(ENTRY_LAYOUT.bar, m);
+            const pizza = resolveRect(MAIN_LAYOUT.shaobing, { ...m, lift: tall });
             SCENE_LAYOUT.queue.forEach(q => {
-                const feet = resolveRect({ x: q.x, y: q.y, w: 0, h: 0, anchor: 'bottom' }, m);
-                expect(feet.y - (SCENE_LAYOUT.personMaxH + QUEUE.stepHeight)).toBeGreaterThanOrEqual(goal.y + goal.h);
-                expect(feet.y).toBeLessThan(shaobing.y + shaobing.h / 2);
+                const feet = resolveRect({ x: q.x, y: q.y, w: 0, h: 0, anchor: 'bottom' }, scene);
+                expect(feet.y - (SCENE_LAYOUT.personMaxH + QUEUE.stepHeight)).toBeGreaterThanOrEqual(bar.y + bar.h);
+                expect(feet.y).toBeLessThan(pizza.y + pizza.h / 2);
             });
         }
     });

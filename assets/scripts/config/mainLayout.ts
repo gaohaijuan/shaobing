@@ -44,66 +44,88 @@ export const BACKGROUND = { w: 720, h: 1560, mockupOffsetY: 210.4 };
 const T = (x: number, y: number, w: number, h: number): LayoutRect => ({ x, y, w, h, anchor: 'top' });
 const B = (x: number, y: number, w: number, h: number): LayoutRect => ({ x, y, w, h, anchor: 'bottom' });
 
+// Main screen redo L3 (art/approved/main-redo/L3.png, 2026-11-29): HUD band,
+// entry bar, a shorter street scene, the "next" bar, cards, four upgrade rows,
+// tabs. Rects are in L3's own frame (720 x 1280, no reserved bands) and
+// mapped onto M1's anchors: HT follows the top inset, HB the bottom one.
+// PROVISIONAL: read off the mock-up by Claude until main-redo-slices
+// measures it (docs/work-log/main-redo-slices/layout.json).
+export const L3_HEIGHT = 1280;
+const HT = (x: number, y: number, w: number, h: number): LayoutRect => T(x, y + MOCKUP.topBandBottom, w, h);
+const HB = (x: number, y: number, w: number, h: number): LayoutRect => B(x, y + MOCKUP.bottomBandTop - L3_HEIGHT, w, h);
+
+// The street scene (config/scene) is still measured on M1; L3 shows it this
+// much higher, its upper floors under the HUD and the entry bar.
+export const SCENE_LIFT = 172;
+
+// The pizza, its box, steam and sparks were measured on M1 round the box;
+// L3 draws the box smaller and further right (beside 火力全开), so they map
+// from M1's box onto L3's.
+const BOX_M1 = { x: 75.9, y: 585, w: 550.6667, h: 211.3333 };
+const BOX_L3 = { x: 186, y: 378, w: 473.6 };
+const P = (x: number, y: number, w: number, h: number): LayoutRect => {
+    const k = BOX_L3.w / BOX_M1.w;
+    return HB(BOX_L3.x + (x - BOX_M1.x) * k, BOX_L3.y + (y - BOX_M1.y) * k, w * k, h * k);
+};
+
 export const MAIN_LAYOUT = {
-    pillCoin: T(24.4, 149.3, 213, 58.2),
-    iconCoinHud: T(24.4, 146.2, 64.5, 62.9),
-    coinText: T(88.8, 149.3, 135, 58.2),
-    pillRate: T(251.5, 149.3, 194.9, 59),
-    rateText: T(265, 149.3, 168, 59),
-    badgeRank: T(458.3, 143.1, 253.1, 69.2),
-    rankText: T(536.9, 143.1, 154.8, 69.2),
-    barNews: T(25.2, 218.5, 671.3, 59),
-    iconMegaphone: T(51.9, 216.2, 85.7, 58.2),
-    newsText: T(158, 223.2, 519.6, 48.7),
+    // HUD band: coins, production and the business boost on the left, the
+    // title with its progress in the middle, shop / daily / settings tiles.
+    hudPanel: HT(6, 4, 708, 118),
+    iconCoinHud: HT(17, 11, 54, 54),
+    coinText: HT(74, 10, 122, 40),
+    pillRate: HT(50, 46, 148, 30),
+    rateText: HT(58, 46, 132, 30),
+    boostPill: HT(34, 80, 164, 32),
+    boostIcon: HT(36, 79, 30, 33),
+    boostText: HT(66, 80, 128, 32),
+    crown: HT(258, 6, 60, 34),
+    rankText: HT(210, 42, 156, 36),
+    rankTrack: HT(216, 84, 142, 18),
+    rankFill: HT(217, 85, 140, 16),
+    shopTile: HT(373, 12, 114, 102),
+    shopGem: HT(381, 21, 34, 30),
+    shopGems: HT(414, 17, 68, 38),
+    shopLabel: HT(380, 62, 100, 40),
+    dailyTile: HT(494, 12, 104, 102),
+    dailyIcon: HT(518, 18, 56, 48),
+    dailyLabel: HT(500, 66, 92, 38),
+    dailyDot: HT(570, 4, 26, 26),
+    settingsTile: HT(605, 14, 100, 100),
+    settingsIcon: HT(623, 32, 64, 64),
 
-    // The stall, equipment, staff and queue are laid out in config/scene.
-    // The W2 pizza, lifted 7 px so the list does not cover its crust.
-    shaobing: B(129.6, 591.6, 443.3333, 192),
-    // The open pizza box under it (approved S1; v3c-slices), replacing the
-    // board: the same offset from the pizza as measured.
-    pizzaBox: B(75.9, 585, 550.6667, 211.3333),
-    steams: [B(236.6, 537.3, 59, 83.3), B(332.5, 574.2, 56.6, 40.1), B(452, 582.9, 42.4, 49.5)],
-    sparkLeft: B(110, 615.1, 56.6, 59),
-    sparkRight: B(560, 579, 25.2, 40.9),
-    gainText: B(539.2, 584.5, 134.4, 73.9),
+    // The street: lifted M1 scene, the pizza in its box, 火力全开 on the left.
+    shaobing: P(129.6, 591.6, 443.3333, 192),
+    pizzaBox: P(75.9, 585, 550.6667, 211.3333),
+    steams: [P(236.6, 537.3, 59, 83.3), P(332.5, 574.2, 56.6, 40.1), P(452, 582.9, 42.4, 49.5)],
+    sparkLeft: P(110, 615.1, 56.6, 59),
+    sparkRight: P(560, 579, 25.2, 40.9),
+    blazeButton: HB(22, 362, 140, 136),
+    blazeLabel: HB(16, 488, 152, 40),
 
-    // Goal block under the right end of the news bar (producer layout,
-    // 2026-11-19: the heat bar is gone and the goal no longer spans the
-    // screen, so the upgrade list gets the room).
-    goalCard: T(536, 286, 166, 158),
-    // Settings, under the news bar on the left (until popup-fx-art places it).
-    settingsButton: T(24, 290, 60, 60),
-    // B1 hangs the gem pill on the coin pill, where our coin count sits; it
-    // moves right of the side buttons instead.
-    gemPillShift: { x: -66, y: 137 },
-    // Business boost under the settings button, its time left underneath
-    // (placeholder look until the B1 art is sliced).
-    boostButton: T(24, 362, 60, 60),
-    boostLabel: T(0, 422, 108, 28),
-    goalIcon: T(544, 290, 46, 44),
-    goalTitle: T(590, 293, 104, 38),
-    goalText: T(542, 334, 154, 64),
-    goalTrack: T(548, 404, 142, 26),
-    goalFill: T(549, 406, 140, 22),
-    goalLabel: T(548, 402, 142, 30),
+    // The "next" bar (the goal, its progress, one-tap Buy) over the cream
+    // panel that holds the cards and rows down to the tabs.
+    lowerPanel: HB(0, 532, 720, 640),
+    nextBar: HB(6, 540, 708, 86),
+    nextText: HB(22, 548, 292, 70),
+    nextTrack: HB(318, 563, 204, 40),
+    nextFill: HB(320, 565, 200, 36),
+    nextLabel: HB(318, 561, 204, 44),
+    nextBuy: HB(538, 543, 168, 80),
 
-    // 火力全开 button on the left corner of the counter (approved A1), its
-    // countdown underneath.
-    blazeButton: B(12, 632, 96, 96),
-    blazeLabel: B(0, 728, 120, 40),
-
-    // Upgrade list viewport, from below the big shaobing to the tab bar;
-    // rows are stacked inside it and scroll.
-    list: B(11.8, 782, 696.4, 352.8),
+    // Upgrade list viewport, from under the "next" bar to the tab bar; the
+    // card strip and the rows scroll inside it.
+    list: HB(8, 640, 704, 487),
     // The list can grow up to this share of the screen height (producer
-    // feedback 2026-11-23), inside a frame with a handle on its top edge
-    // (approved E1; v3c-slices listPanel). Measured from the list viewport:
-    // the frame's outset, the rows' inset, and the handle and chevron.
+    // feedback 2026-11-23), inside a frame with a handle on its top edge.
     listExpandedTop: 0.5,
-    listFrame: { outset: { l: 11.8, t: 8, r: 11.8, b: 10 }, inset: { t: 27, b: 8 } },
-    listHandle: { w: 116, h: 41, above: 18, chevron: { w: 30, h: 17, below: 1 } },
-    rowHeight: 106,
-    rowGap: 6,
+    listFrame: { outset: { l: 4, t: 6, r: 4, b: 4 }, inset: { t: 4, b: 2 } },
+    listHandle: { w: 96, h: 34, above: 14, chevron: { w: 26, h: 15, below: 1 } },
+    rowHeight: 88,
+    rowGap: 5,
+    // Tall screens: up to this many extra rows of height go to the list
+    // (lifting everything above it); the rest goes to the street.
+    tallListRows: 2,
 
     tabbar: B(0, 1135.8, 720, 213.8),
     tabs: [
@@ -114,68 +136,58 @@ export const MAIN_LAYOUT = {
     ],
 };
 
-// Positions inside one upgrade row, relative to the row's top-left corner
-// (row x = 11.8 and y = 956.6 in M1). Rows follow the approved G2: icon |
-// name over level (left-aligned) | efficiency now -> next | button with the
-// price inside, and a "突破" badge when the next level breaks through.
+// Positions inside one upgrade row, relative to the row's top-left corner.
+// L3 rows are 88 tall so four fit the collapsed list: icon | name over level
+// | efficiency now -> next (two lines) | button with the price inside, and a
+// "突破" badge when the next level breaks through. PROVISIONAL (see above).
 export const ROW_LAYOUT = {
-    // G2's row structure, grown to 106 tall so each part has room.
-    icon: { x: 20, y: 9, w: 110, h: 88 },
-    name: { x: 142, y: 14, w: 148, h: 40 },
-    level: { x: 144, y: 56, w: 146, h: 34 },
-    divider1: { x: 294, y: 20, w: 4.7, h: 66 },
-    // 12 characters at 20 px.
-    effect: { x: 306, y: 6, w: 240, h: 94 },
-    button: { x: 550, y: 15, w: 138, h: 76 },
-    buttonTitle: { x: 0, y: 4, w: 138, h: 36 },
+    icon: { x: 12, y: 8, w: 86, h: 72 },
+    name: { x: 104, y: 9, w: 172, h: 38 },
+    level: { x: 106, y: 46, w: 170, h: 32 },
+    divider1: { x: 280, y: 14, w: 4, h: 60 },
+    effect: { x: 292, y: 4, w: 236, h: 80 },
+    button: { x: 532, y: 6, w: 164, h: 76 },
+    buttonTitle: { x: 0, y: 4, w: 164, h: 34 },
     // A maxed-out button shows its title alone, centred.
-    buttonTitleMaxed: { x: 0, y: 2, w: 138, h: 68 },
-    buttonCoin: { x: 18, y: 42, w: 28, h: 26 },
-    buttonCost: { x: 48, y: 40, w: 86, h: 30 },
-    badge: { x: 636, y: 0, w: 58, h: 34 },
-    lockedIcon: { x: 20, y: 9, w: 110, h: 88 },
-    lockedHint: { x: 306, y: 20, w: 370, h: 66 },
+    buttonTitleMaxed: { x: 0, y: 2, w: 164, h: 72 },
+    buttonCoin: { x: 24, y: 40, w: 28, h: 26 },
+    buttonCost: { x: 54, y: 38, w: 104, h: 30 },
+    badge: { x: 640, y: 0, w: 58, h: 34 },
+    lockedIcon: { x: 12, y: 8, w: 86, h: 72 },
+    lockedHint: { x: 292, y: 14, w: 400, h: 60 },
 } satisfies Record<string, LocalRect>;
 
-// The entry column under the goal block (approved M2, docs/work-log/
-// v4-slices-a layout.json M2): round buttons with a label under each, shown
-// as each system unlocks, one under the other from the goal block down;
-// they close up on short screens to stay above the upgrade list.
+// The entry bar under the HUD (L3): one pill per system, World / Lab /
+// Pantry / Pass, plus the food festival while one is on. Locked systems show
+// dimmed and say how they open. Pill parts are relative to the pill.
 export const ENTRY_LAYOUT = {
-    x: 626,
-    button: { w: 80, h: 80 },
-    tag: { x: 0.7, y: 60, w: 78.7, h: 30 },
-    label: { x: 6, y: 62, w: 68, h: 25 },
-    labelStyle: { size: 16, color: '#35150C', bold: true },
-    dot: { x: 56, y: 0, w: 24, h: 24 },
-    // Below the goal block, then every pitch (at most).
-    gap: 10,
-    pitch: 94,
-    // Room kept above the upgrade list.
-    bottomGap: 6,
+    bar: HT(6, 128, 708, 96),
+    row: { x: 12, y: 137 + MOCKUP.topBandBottom, w: 696, h: 78, gap: 8 },
+    icon: { x: 6, y: 7, w: 64, h: 64 },
+    label: { x: 70, y: 12, w: 90, h: 54 },
+    labelStyle: { size: 24, color: '#35150C', bold: true },
+    // The festival pill's countdown under its name.
+    timeStyle: { size: 18, color: '#7A3A12', bold: true },
+    dot: { x: -30, y: -8, w: 28, h: 28 },
+    lockedTint: '#9C958E',
 };
 
-// Upgrade card strip at the top of the list (approved U1). Parts are in U1's
-// design pixels relative to the strip (or the bubble) and drawn scaled, so the
-// strip and two rows fit the collapsed list: tapping a card opens its bubble
-// under the strip, with the Buy button (docs/work-log/v3-slices layout.json U1).
+// Upgrade cards in one row at the top of the list (L3): a cream slot per
+// card, its picture and price; wide slots put the price beside the picture,
+// narrow ones under it. Tapping a card opens its bubble under the row with
+// the Buy button (bubble parts in U1's design pixels, drawn scaled).
 export const CARD_STRIP = {
-    scale: 0.7,
-    // The strip texture's height in U1; it stretches across the list.
-    h: 258,
-    title: { y: 6, w: 351, h: 55 },
-    titleStyle: { size: 44, color: '#552009', bold: true },
-    cardTop: 71,
-    card: { w: 142, h: 170 },
-    cardGap: 9,
-    // Inside a card: the picture, then the price pill along the bottom.
-    icon: { x: 17, y: 34, w: 108, h: 80 },
-    price: { x: 12, y: 119, w: 118, h: 40 },
-    coin: { x: 8, y: 6, w: 28, h: 28 },
-    amount: { x: 36, y: 3, w: 78, h: 34 },
-    amountStyle: { size: 26, color: '#49200D', bold: true },
+    h: 86,
+    slot: { top: 3, h: 80, gap: 8 },
+    // Slots at least this wide put the price beside the picture.
+    wideFrom: 190,
+    wide: { icon: { x: 8, y: 8, w: 84, h: 64 }, price: { x: 96, y: 20, h: 40, right: 8 } },
+    narrow: { icon: { x: 8, y: 4, h: 40 }, price: { x: 6, y: 46, h: 30 } },
+    // Inside the price pill.
+    coin: { x: 6, size: 0.72 },
+    amountStyle: { size: 24, color: '#49200D', bold: true },
     // A chosen card grows a little.
-    chosenScale: 1.06,
+    chosenScale: 1.04,
     bubbleScale: 0.85,
     bubble: { w: 580, h: 159 },
     // Gap between the strip and the bubble, and the arrow bridging it.
@@ -197,8 +209,18 @@ export const CARD_STRIP = {
     after: 8,
 };
 
-// Text styles sampled from M1 (layout.json "texts").
+// Text styles sampled from M1 (layout.json "texts"); the L3 HUD, entry bar
+// and "next" bar ones are PROVISIONAL (see MAIN_LAYOUT).
 export const TEXT_STYLE = {
+    coin: { size: 36, color: '#3A1A08', bold: true },
+    rate: { size: 22, color: '#1F4A12', bold: true },
+    boost: { size: 20, color: '#FFFFFF', bold: true, outline: '#8D1A09', outlineWidth: 1.5 },
+    rankName: { size: 24, color: '#3A1A08', bold: true },
+    tileLabel: { size: 22, color: '#4A2410', bold: true },
+    tileValue: { size: 24, color: '#3A1A08', bold: true },
+    next: { size: 23, color: '#3A1A08', bold: true },
+    nextProgress: { size: 20, color: '#FFFFFF', bold: true, outline: '#1F5A10', outlineWidth: 2 },
+    nextBuy: { size: 34, color: '#FFFFFF', bold: true, outline: '#163E0C', outlineWidth: 2 },
     hud: { size: 29, color: '#522306', bold: true },
     rank: { size: 25, color: '#FCF9F9', bold: true, outline: '#8E2515', outlineWidth: 2 },
     news: { size: 27, color: '#532306', bold: true },
