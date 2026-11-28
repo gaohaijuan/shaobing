@@ -116,9 +116,10 @@ export const MAIN_LAYOUT = {
     // Upgrade list viewport, from under the "next" bar to the tab bar; the
     // card strip and the rows scroll inside it.
     list: HB(8, 640, 704, 487),
-    // The list can grow up to this share of the screen height (producer
-    // feedback 2026-11-23), inside a frame with a handle on its top edge.
-    listExpandedTop: 0.5,
+    // The handle grows the list (producer feedback 2026-11-23) up to this far
+    // below the entry bar, over the street and the "next" bar: L3's list
+    // already starts at half the screen.
+    listExpandedGap: 8,
     listFrame: { outset: { l: 4, t: 6, r: 4, b: 4 }, inset: { t: 4, b: 2 } },
     listHandle: { w: 96, h: 34, above: 14, chevron: { w: 26, h: 15, below: 1 } },
     rowHeight: 88,

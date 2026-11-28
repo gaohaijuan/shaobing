@@ -2175,7 +2175,8 @@ export class MainScreen {
         this.fx.on('button');
         this.listExpanded = !this.listExpanded;
         const base = this.listBase();
-        const to = this.listExpanded ? Math.min(base.y, this.m.visibleHeight * MAIN_LAYOUT.listExpandedTop) : base.y;
+        const bar = this.at(ENTRY_LAYOUT.bar);
+        const to = this.listExpanded ? Math.min(base.y, bar.y + bar.h + MAIN_LAYOUT.listExpandedGap) : base.y;
         const edge = { top: this.listTop ?? base.y };
         this.listTween?.stop();
         this.listTween = tween(edge)
