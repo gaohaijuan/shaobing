@@ -16,15 +16,15 @@ describe('layout', () => {
     it('reproduces the L3 mock-up on an L3 sized screen', () => {
         const hud = resolveRect(MAIN_LAYOUT.hudPanel, l3);
         expect(hud.x).toBe(MAIN_LAYOUT.hudPanel.x);
-        expect(hud.y).toBeCloseTo(4);
-        expect(resolveRect(MAIN_LAYOUT.nextBar, l3).y).toBeCloseTo(540);
+        expect(hud.y).toBeCloseTo(0);
+        expect(resolveRect(MAIN_LAYOUT.nextBar, l3).y).toBeCloseTo(541.7);
         expect(resolveRect(MAIN_LAYOUT.tabbar, mock).y).toBeCloseTo(MAIN_LAYOUT.tabbar.y);
     });
 
     it('lifts bottom-anchored items by the given lift', () => {
         const r = resolveRect(MAIN_LAYOUT.nextBar, { ...l3, lift: 30 });
-        expect(r.y).toBeCloseTo(510);
-        expect(resolveRect(MAIN_LAYOUT.hudPanel, { ...l3, lift: 30 }).y).toBeCloseTo(4);
+        expect(r.y).toBeCloseTo(511.7);
+        expect(resolveRect(MAIN_LAYOUT.hudPanel, { ...l3, lift: 30 }).y).toBeCloseTo(0);
     });
 
     it('gives tall screens up to the cap to the list and nothing to short ones', () => {

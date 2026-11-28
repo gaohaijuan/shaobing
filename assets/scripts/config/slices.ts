@@ -18,6 +18,16 @@ export interface SliceBorder {
 const b = (top: number, bottom: number, left: number, right: number): SliceBorder => ({ top, bottom, left, right });
 
 export const SLICED: Record<string, SliceBorder> = {
+    // L3 main screen (main-redo-slices slices.md, texture px L/T/R/B).
+    'ui/hud_panel': b(32, 32, 42, 42),
+    'ui/tile_button': b(32, 32, 32, 32),
+    'ui/tile_settings': b(27, 27, 27, 27),
+    'ui/pill_boost': b(19, 19, 25, 25),
+    'ui/entry_bar': b(41, 41, 53, 53),
+    'ui/entry_pill': b(42, 42, 45, 45),
+    'ui/next_bar': b(36, 36, 43, 43),
+    'ui/card_slot': b(38, 38, 41, 41),
+    'ui/shop_buy_pill': b(24, 24, 31, 31),
     // From slices.md (design px, left/top/right/bottom) x TEXTURE_SCALE.
     'ui/pill_coin': b(21, 21, 59, 53),
     'ui/pill_rate': b(21, 21, 48, 48),
@@ -81,6 +91,11 @@ export const FRAMES: readonly string[] = [
     'badges/cat_drone', 'badges/cat_legacy', 'badges/cat_globe', 'badges/cat_pizza',
     'ui/card_frame_1', 'ui/card_frame_2', 'ui/card_frame_3', 'ui/card_frame_4', 'ui/card_frame_5',
     'ui/list_frame', 'ui/list_handle', 'ui/list_chevron',
+    // L3 main screen (main-redo-slices).
+    'ui/hud_panel', 'ui/tile_button', 'ui/tile_settings', 'ui/icon_gear', 'ui/icon_gem', 'ui/icon_daily', 'ui/icon_crown',
+    'ui/pill_boost', 'ui/icon_boost', 'ui/entry_bar', 'ui/entry_pill', 'ui/icon_world', 'ui/icon_lab', 'ui/icon_pantry', 'ui/icon_pass',
+    'ui/next_bar', 'ui/card_slot', 'ui/shop_buy_pill', 'ui/icon_delivery_bike',
+    'ui/blaze_base', 'ui/blaze_track', 'ui/blaze_ring', 'ui/blaze_flame', 'ui/blaze_glow',
     // Heritage panel, start-over dialog and golden shaobing (approved H3 / R2 / J2).
     'ui/panel_heritage', 'ui/ribbon_title', 'ui/icon_scroll', 'ui/button_close', 'ui/pill_points', 'ui/pill_bonus',
     'ui/card_restart', 'ui/box_keep', 'ui/box_reset', 'ui/button_primary', 'ui/button_secondary', 'ui/panel_tree',
