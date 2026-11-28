@@ -1109,6 +1109,11 @@ export class MainScreen {
         if (e.type === 'rankUp') {
             this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name));
             this.fx.on('rankUp');
+            // The title badge and name grow and settle (a fuller celebration needs art).
+            const badge = this.root.getChildByName('BadgeRank');
+            if (badge) punch(badge);
+            punch(this.rankLabel.node);
+            this.flashSparks();
         }
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit, unitMeaning(e.unit)));
         else if (e.type === 'tycoon') {
