@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { ADMOB, ANALYTICS, EVENT } from '../../assets/scripts/config/analytics';
+import { trackedEvent, tutorialProgress } from '../../assets/scripts/core/analytics';
+import { Game } from '../../assets/scripts/core/game';
+import { tutorialStep } from '../../assets/scripts/core/tutorial';
+
+const T0 = 1_000_000;
+
+describe('analytics', () => {
+    it('keeps every event name within what Firebase accepts', () => {
+        const names = Object.values(EVENT);
+        expect(new Set(names).size).toBe(names.length);
+        for (const n of names) expect(n).toMatch(/^[a-z][a-z0-9_]{0,39}$/);
+        // Reserved prefixes Firebase refuses.
+        for (const n of names) expect(/^(firebase_|google_|ga_)/.test(n)).toBe(false);
+    });
+
+    it('maps the rules\' events and leaves the noisy ones out', () => {
+        const g = new Game({ now: T0 });
+        g.state.perm.prestigeCount = 2;
+        g.state.perm.world.built.naples = { stars: 1, points: 0 };
+        expect(trackedEvent({ type: 'rankUp', rank: 0 }, g.state)).toBeNull();
+        expect(trackedEvent({ type: 'rankUp', rank: ANALYTICS.minRank }, g.state)).toEqual({ name: 'rank_up', params: { rank: ANALYTICS.minRank, restarts: 2 } });
+        expect(trackedEvent({ type: 'tycoon' }, g.state)).toEqual({ name: 'world_richest', params: { restarts: 2, branches: 1 } });
+        expect(trackedEvent({ type: 'branchOpened', city: 'naples' }, g.state)).toEqual({ name: 'branch_open', params: { city: 'naples', branches: 1 } });
+        expect(trackedEvent({ type: 'studyDone', id: 'frozen_dough' }, g.state)?.name).toBe('study_done');
+        expect(trackedEvent({ type: 'goldenMissed' }, g.state)).toBeNull();
+        expect(trackedEvent({ type: 'newUnit', unit: 'K' }, g.state)).toBeNull();
+    });
+
+    it('reports the tutorial funnel once a step: tap, upgrade, hire, done', () => {
+        const g = new Game({ now: T0 });
+        const seen: string[] = [];
+        let last = null as ReturnType<typeof tutorialStep>;
+        const look = () => {
+            const step = tutorialStep(g.state);
+            const p = tutorialProgress(last, step, g.state);
+            if (p) seen.push(p);
+            last = step;
+        };
+        look();
+        look();
+        expect(seen).toEqual(['tap']);
+        g.tap(T0);
+        look();
+        g.state.run.coins = 1e6;
+        look();
+        g.buyLevels('tap');
+        look();
+        g.buyLevels('apprentice');
+        look();
+        look();
+        expect(seen).toEqual(['tap', 'upgrade', 'hire', 'done']);
+    });
+
+    it('ships Google\'s test ad units until the real ones are set', () => {
+        // Replace this check together with the ids before release.
+        for (const unit of [ADMOB.android.rewarded, ADMOB.ios.rewarded]) expect(unit.startsWith('ca-app-pub-3940256099942544/')).toBe(true);
+    });
+});

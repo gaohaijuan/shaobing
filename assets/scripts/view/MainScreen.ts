@@ -1,5 +1,6 @@
 import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { ADS, BOOST } from '../config/ads';
+import { AdPlacement, EVENT } from '../config/analytics';
 import { DRONE_FX } from '../config/drone';
 import { ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
 import { CHOICE_BODY, POPUP_FX, POPUP_STYLE } from '../config/popups';
@@ -21,6 +22,7 @@ import { CARD_FRAME, CARD_ICON, EXTRA_POPUP_FRAMES, ICON_FIT, ICON_SLOT, ITEM_IC
 import { collectionCards, kindById } from '../core/collection';
 import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber, unitMeaning } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
+import { trackedEvent, tutorialProgress } from '../core/analytics';
 import { currentGoal } from '../core/goal';
 import { sceneStage, stageSprite } from '../core/scene';
 import { resolveRect, ScreenMetrics } from '../core/layout';
@@ -159,6 +161,8 @@ export class MainScreen {
     private popupsReady = false;
     private collectionLoad: Promise<void> | null = null;
     private goalText!: RichText;
+    // The tutorial step last reported to analytics.
+    private trackedStep: TutorialStep | null = null;
     private goalProgressLabel!: Label;
     private goalFill!: Node;
     private listContent!: Node;
@@ -526,6 +530,7 @@ export class MainScreen {
         const T = BLAZE_TEXT;
         const lines = [st.level > 0 ? T.cooling(formatClock(st.cooldownSec)) : T.learn];
         const canTrial = Platform.rewardedAdAvailable() && st.trialCooldownSec === 0;
+        if (canTrial) this.adOffered('blaze_trial');
         if (Platform.rewardedAdAvailable()) {
             lines.push(canTrial ? T.trialOffer(BLAZE.trialSec / 60) : T.trialWait(formatClock(st.trialCooldownSec)));
         }
@@ -547,7 +552,9 @@ export class MainScreen {
     }
 
     private watchBlazeTrial(): void {
-        Platform.showRewardedAd().then(ok => {
+        Platform.track(EVENT.adClick, { placement: 'blaze_trial' });
+        Platform.showRewardedAd('blaze_trial').then(ok => {
+            Platform.track(EVENT.adResult, { placement: 'blaze_trial', result: ok ? 'done' : 'not_done' });
             if (!ok) {
                 this.toast(BLAZE_TEXT.adFailed, 'now');
                 return;
@@ -669,17 +676,25 @@ export class MainScreen {
     }
 
     // Counts toward the daily ad cap; `then` hears whether it was watched.
-    private watchAd(then: (ok: boolean) => void): void {
+    private watchAd(placement: AdPlacement, then: (ok: boolean) => void): void {
+        Platform.track(EVENT.adClick, { placement });
         if (this.game.adsLeft(Platform.now()) <= 0) {
+            Platform.track(EVENT.adResult, { placement, result: 'capped' });
             this.toast(DRONE_TEXT.noAds, 'now');
             then(false);
             return;
         }
-        Platform.showRewardedAd().then(ok => {
+        Platform.showRewardedAd(placement).then(ok => {
+            Platform.track(EVENT.adResult, { placement, result: ok ? 'done' : 'not_done' });
             if (ok) this.game.recordAd(Platform.now());
             then(ok);
             this.save();
         });
+    }
+
+    // A rewarded video's button is on screen.
+    private adOffered(placement: AdPlacement): void {
+        Platform.track(EVENT.adOffer, { placement });
     }
 
     // An ad box's offer (approved A1).
@@ -695,8 +710,9 @@ export class MainScreen {
             else if (out.kind === 'gems') this.toast(T.got.gems(out.amount), 'now');
             else this.toast(T.got.consolation(formatNumber(out.coins)), 'now');
         };
-        const watch = () => this.watchAd(ok => claim(ok));
+        const watch = () => this.watchAd('ad_box', ok => claim(ok));
         const ad = Platform.rewardedAdAvailable();
+        if (ad) this.adOffered('ad_box');
         if (!this.popupsReady) {
             const buttons = [{ text: T.decline, primary: !ad, onTap: () => claim(false) }];
             if (ad) buttons.push({ text: T.watch, primary: true, onTap: watch });
@@ -721,10 +737,11 @@ export class MainScreen {
                 this.toast(T.full, 'now');
                 return;
             }
-            this.watchAd(ok => {
+            this.watchAd('boost', ok => {
                 if (ok && this.game.addBoost(Platform.now())) this.toast(T.added(formatHms(this.game.boostLeftSec(Platform.now()))), 'now');
             });
         };
+        if (Platform.rewardedAdAvailable()) this.adOffered('boost');
         if (!this.popupsReady) {
             const buttons = [{ text: T.close }];
             if (Platform.rewardedAdAvailable()) buttons.push({ text: T.watch, primary: true, onTap: add } as never);
@@ -830,7 +847,9 @@ export class MainScreen {
             };
         });
         const buy = (productId: string) => () => {
+            Platform.track(EVENT.iapClick, { product: productId });
             Platform.purchase(productId).then(ok => {
+                Platform.track(EVENT.iapResult, { product: productId, ok: ok ? 1 : 0 });
                 this.toast(ok && g.applyPurchase(productId) ? T.bought : T.failed, 'now');
                 this.save();
             });
@@ -944,7 +963,7 @@ export class MainScreen {
     }
 
     private watchOfflineAd(): void {
-        this.watchAd(ok => {
+        this.watchAd('offline_double', ok => {
             if (ok) this.toast(OFFLINE_TEXT.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
         });
     }
@@ -954,6 +973,7 @@ export class MainScreen {
         const T = OFFLINE_TEXT;
         const [away, sold] = T.body(formatDuration(r.seconds), formatNumber(r.coins)).split('\n');
         const ad = Platform.rewardedAdAvailable();
+        if (ad) this.adOffered('offline_double');
         // Without an ad the one button moves to the middle.
         const button = POPUP_PAGES.welcome.find(e => e.id === 'button_welcome_collect')!.rect;
         const centre = { x: 360 - (button.x + button.w / 2), y: 0 };
@@ -989,6 +1009,8 @@ export class MainScreen {
     }
 
     private onEvent(e: GameEvent): void {
+        const tracked = trackedEvent(e, this.game.state);
+        if (tracked) Platform.track(tracked.name, tracked.params);
         if (e.type === 'rankUp') {
             this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name));
             this.fx.on('rankUp');
@@ -1367,6 +1389,9 @@ export class MainScreen {
     // news while it lasts), and pulses what to tap next.
     private refreshGuide(): void {
         const step = tutorialStep(this.game.state);
+        const progress = tutorialProgress(this.trackedStep, step, this.game.state);
+        if (progress) Platform.track(EVENT.tutorialStep, { step: progress });
+        this.trackedStep = step;
         const guide = step ? this.guideFor(step) : null;
         // Rows are rebuilt when the list changes, so key on the node itself.
         const key = step ? `${step.kind}|${guide!.node?.uuid ?? ''}` : '';
@@ -1513,6 +1538,7 @@ export class MainScreen {
             addSprite(dot, 'ui/dot_red');
             onTap(node, () => {
                 this.fx.on('button');
+                Platform.track(EVENT.panelOpen, { panel: d.id });
                 d.open();
             });
             node.active = false;
@@ -1525,6 +1551,7 @@ export class MainScreen {
         addSprite(this.festivalButton, 'ui/entry_festival');
         onTap(this.festivalButton, () => {
             this.fx.on('button');
+            Platform.track(EVENT.panelOpen, { panel: 'festival' });
             this.festival.open(this.popupsLoad);
         });
         const pill = makeNode('FestivalPill', this.festivalButton, { ...F.pill, x: F.pill.x - F.button.x, y: F.pill.y - F.button.y });
@@ -1552,6 +1579,7 @@ export class MainScreen {
                 e.node.active = true;
                 placeNode(e.node, { x: E.x, y: top + i * pitch, w: E.button.w, h });
                 if (before !== null && !before.split(',').includes(e.id)) {
+                    Platform.track(EVENT.systemUnlock, { system: e.id });
                     this.toast(e.unlockNews);
                     e.node.setScale(0.2, 0.2, 1);
                     tween(e.node).to(0.25, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: ONE }).start();
@@ -1676,6 +1704,7 @@ export class MainScreen {
 
     private buyCard(id: string): void {
         if (!this.game.buyCard(id)) return;
+        Platform.track(EVENT.cardBuy, { id });
         this.fx.on('buy');
         this.rowsKey = '';
     }

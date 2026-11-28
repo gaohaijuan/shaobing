@@ -23,6 +23,7 @@ export class Boot extends Component {
         const camera = this.node.parent?.getComponentInChildren(Camera);
         if (camera) camera.clearColor = hex(SKY_COLOR);
 
+        Platform.init();
         const now = Platform.now();
         const saved = deserialize(Platform.load(SAVE_KEY), now);
         const game = new Game({ state: saved ?? undefined, now });

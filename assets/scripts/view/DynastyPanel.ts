@@ -8,6 +8,7 @@ import { formatNumber } from '../core/format';
 import { dynastyNodeState, pointsForMedals } from '../core/dynasty';
 import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
+import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, Dialogs, rel } from './Dialog';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap } from './ui';
@@ -210,6 +211,7 @@ export class DynastyPanel {
                     onTap: () => {
                         const medals = this.game.foundDynasty(Platform.now());
                         if (medals > 0) {
+                            Platform.track(EVENT.dynastyFound, { medals });
                             this.host.feedback('rankUp');
                             this.host.toast(T.founded(medals), 'now');
                             this.host.onRestarted();

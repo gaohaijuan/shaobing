@@ -6,6 +6,7 @@ import { formatCountdown, formatDuration, formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { studyGems, studyMs, studyStatus } from '../core/lab';
 import { ScreenMetrics } from '../core/layout';
+import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, rel } from './Dialog';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite, setSprite } from './ui';
@@ -292,6 +293,7 @@ export class LabPanel {
             this.host.toast(T.noCoins(formatNumber(cost)), 'now');
             return;
         }
+        Platform.track(EVENT.studyStart, { id: def.id });
         this.host.feedback('buy');
         this.host.toast(T.started(def.name, formatDuration(studyMs(this.game.state, def) / 1000)), 'now');
         this.host.save();

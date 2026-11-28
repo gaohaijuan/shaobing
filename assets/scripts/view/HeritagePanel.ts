@@ -12,6 +12,7 @@ import { formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { heritageView, HeritageView, PerkNode, routeOptions } from '../core/heritage';
 import { ScreenMetrics } from '../core/layout';
+import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { FeedbackId } from '../config/audio';
 import { addDim, addSheet, bold, Dialogs, rel } from './Dialog';
@@ -331,6 +332,7 @@ export class HeritagePanel {
     // One level; the dialog opens again for the next one.
     private buy(p: PerkNode): void {
         if (!this.game.buyPerk(p.id)) return;
+        Platform.track(EVENT.perkBuy, { id: p.id, level: p.level + 1 });
         const node = this.perks.get(p.id)?.node;
         this.host.toast(HERITAGE_TEXT.perkBought(p.name, p.level + 1, p.next), 'now');
         if (node) tween(node).to(0.12, { scale: new Vec3(1.2, 1.2, 1) }).to(0.15, { scale: ONE }).start();
@@ -416,7 +418,9 @@ export class HeritagePanel {
             this.host.toast(HERITAGE_TEXT.pickRouteFirst, 'now');
             return false;
         }
-        if (!this.game.prestige(Platform.now(), v.choosesRoute ? this.route : null)) return true;
+        const route = v.choosesRoute ? this.route : null;
+        if (!this.game.prestige(Platform.now(), route)) return true;
+        Platform.track(EVENT.prestige, { count: this.game.state.perm.prestigeCount, gain: v.gain, route: route ?? 'none' });
         this.host.toast(HERITAGE_TEXT.done(v.gain, v.bonusAfterPct), 'now');
         this.host.feedback('prestige');
         this.host.onRestarted();

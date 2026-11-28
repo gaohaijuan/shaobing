@@ -1,12 +1,13 @@
 // Rewarded video ads (monetization.md 2). Every ad is the player's choice;
-// there are no interstitials or banners. The ad unit is empty until the
-// native AdMob integration; the browser play package simulates ads.
+// there are no interstitials or banners. Native builds play AdMob ads
+// (config/analytics ADMOB); the browser play package simulates them.
 export const ADS = {
+    // The retired WeChat path's unit; unused on the stores.
     rewardedUnitId: '',
     // The offline bonus pays this many times the settled amount once more.
     offlineBonusMult: 1,
-    // Outside WeChat (the desktop play package) a video counts as watched
-    // after this pause, so ad rewards can be tried; WeChat uses real ads.
+    // In the browser (the desktop play package) a video counts as watched
+    // after this pause, so ad rewards can be tried; native builds use real ads.
     simulateInBrowser: true,
     simulatedAdMs: 800,
     // Rewarded ads per day, all placements together (UTC day).

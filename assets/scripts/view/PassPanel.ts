@@ -8,6 +8,7 @@ import { formatNumber } from '../core/format';
 import { Game, PassGrant } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
 import { canClaimPass, passClaimed, passLevel, passReward, PassTrack, seasonDaysLeft, seasonDef } from '../core/pass';
+import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, rel } from './Dialog';
 import { addLabel, addSprite, fitRect, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite, setSprite } from './ui';
@@ -303,7 +304,9 @@ export class PassPanel {
     private buy(): void {
         const id = PRODUCTS.pass.id;
         if (this.game.state.perm.pass.premium) return;
+        Platform.track(EVENT.iapClick, { product: id });
         Platform.purchase(id).then(ok => {
+            Platform.track(EVENT.iapResult, { product: id, ok: ok ? 1 : 0 });
             if (ok && this.game.applyPurchase(id)) {
                 this.host.feedback('buy');
                 this.host.toast(PASS_TEXT.bought, 'now');

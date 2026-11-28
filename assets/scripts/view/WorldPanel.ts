@@ -8,6 +8,7 @@ import { formatDuration, formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
 import { cityBonus, cityStatus, speedUpGems } from '../core/world';
+import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, rel } from './Dialog';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite, setSprite } from './ui';
@@ -281,6 +282,7 @@ export class WorldPanel {
             this.host.toast(T.noCoins(formatNumber(cost)), 'now');
             return;
         }
+        Platform.track(EVENT.branchStart, { city: city.id, hours: city.hours });
         this.host.feedback('buy');
         this.host.toast(T.started(city.name, formatDuration(city.hours * 3600)), 'now');
         this.host.save();

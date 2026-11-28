@@ -1,13 +1,23 @@
-import { game, Game as CCGame, sys, view } from 'cc';
+import { game, Game as CCGame, native, sys, view } from 'cc';
 import { ADS } from '../config/ads';
+import { ADMOB, AdPlacement, ANALYTICS, TrackParams } from '../config/analytics';
 import { IAP } from '../config/shop';
 import { Vibration, VIBRATION_MS } from '../config/audio';
 import { MOCKUP } from '../config/mainLayout';
 import { computeSafeInsets, previewInsets, SafeInsets } from '../core/safeArea';
 
-// Thin adapter over WeChat / browser differences. cc's sys.localStorage maps to
-// wx storage on WeChat, and cc's game show/hide events fire on both platforms,
-// so only device metrics need a WeChat-specific path.
+// Thin adapter over the platforms: Android / iOS native builds, the browser
+// play package, and the retired WeChat path. cc's sys.localStorage and the
+// game show/hide events work everywhere; ads, analytics and device metrics
+// need a path each.
+//
+// Native builds talk to the app through cc's jsbBridgeWrapper, JSON strings
+// both ways (Android: native/engine/android/app/src/com/cocos/game/GameBridge.java):
+//   script -> native                      native -> script
+//   game.init     {ads: {rewarded}}       game.ads      {ready, off}
+//   game.rewarded {placement}             game.rewarded {result: done | skipped | unavailable}
+//   game.log      {name, params}          (Firebase Analytics event)
+//   game.privacy  {}                      (the ad consent options form)
 
 declare const wx: any;
 
@@ -15,19 +25,99 @@ function isWeChat(): boolean {
     return sys.platform === sys.Platform.WECHAT_GAME && typeof wx !== 'undefined';
 }
 
+function isNative(): boolean {
+    return sys.isNative && (sys.os === sys.OS.ANDROID || sys.os === sys.OS.IOS);
+}
+
+const EV = { init: 'game.init', ads: 'game.ads', rewarded: 'game.rewarded', log: 'game.log', privacy: 'game.privacy' } as const;
+
 let rewardedAd: any = null;
+// Native: a rewarded video is loaded and can play; the build has no ads at all.
+let nativeAdReady = false;
+let nativeAdsOff = false;
+let rewardedWaiting: ((arg: string) => void) | null = null;
+// Outside native builds: the latest analytics events, newest last.
+const tracked: { name: string; params: TrackParams }[] = [];
+
+function parse(arg: string): Record<string, unknown> {
+    try {
+        const v: unknown = JSON.parse(arg || '{}');
+        return typeof v === 'object' && v !== null ? v as Record<string, unknown> : {};
+    } catch {
+        return {};
+    }
+}
+
+function nativeRewarded(placement: AdPlacement): Promise<boolean> {
+    return new Promise(resolve => {
+        // One video at a time.
+        if (rewardedWaiting) {
+            resolve(false);
+            return;
+        }
+        let settled = false;
+        const finish = (ok: boolean) => {
+            if (settled) return;
+            settled = true;
+            rewardedWaiting = null;
+            clearTimeout(timer);
+            resolve(ok);
+        };
+        const timer = setTimeout(() => finish(false), ADMOB.timeoutSec * 1000);
+        rewardedWaiting = arg => finish(parse(arg).result === 'done');
+        native.jsbBridgeWrapper.dispatchEventToNative(EV.rewarded, JSON.stringify({ placement }));
+    });
+}
 
 export const Platform = {
     isWeChat,
+    isNative,
+
+    // Once at start-up, before anything is tracked or any ad is offered.
+    init(): void {
+        if (!isNative()) return;
+        const bridge = native.jsbBridgeWrapper;
+        bridge.addNativeEventListener(EV.ads, (arg: string) => {
+            const r = parse(arg);
+            nativeAdReady = r.ready === true;
+            if (r.off === true) nativeAdsOff = true;
+        });
+        bridge.addNativeEventListener(EV.rewarded, (arg: string) => rewardedWaiting?.(arg));
+        const unit = sys.os === sys.OS.IOS ? ADMOB.ios.rewarded : ADMOB.android.rewarded;
+        bridge.dispatchEventToNative(EV.init, JSON.stringify({ ads: { rewarded: unit } }));
+    },
+
+    // One analytics event (config/analytics EVENT). Sent to Firebase on
+    // native builds, kept in memory elsewhere.
+    track(name: string, params: TrackParams = {}): void {
+        if (isNative()) {
+            native.jsbBridgeWrapper.dispatchEventToNative(EV.log, JSON.stringify({ name, params }));
+            return;
+        }
+        tracked.push({ name, params });
+        if (tracked.length > ANALYTICS.keepInMemory) tracked.shift();
+    },
+
+    // The events tracked outside native builds, oldest first.
+    trackedEvents(): readonly { name: string; params: TrackParams }[] {
+        return tracked;
+    },
+
+    // The ad consent options (required where consent was asked): native only.
+    openPrivacyOptions(): void {
+        if (isNative()) native.jsbBridgeWrapper.dispatchEventToNative(EV.privacy, '{}');
+    },
 
     rewardedAdAvailable(): boolean {
+        if (isNative()) return nativeAdReady && !nativeAdsOff;
         if (!isWeChat()) return ADS.simulateInBrowser;
         return ADS.rewardedUnitId !== '' && typeof wx.createRewardedVideoAd === 'function';
     },
 
     // Resolves true only when the player watched the ad to the end.
-    showRewardedAd(): Promise<boolean> {
+    showRewardedAd(placement: AdPlacement): Promise<boolean> {
         if (!Platform.rewardedAdAvailable()) return Promise.resolve(false);
+        if (isNative()) return nativeRewarded(placement);
         if (!isWeChat()) return new Promise(resolve => setTimeout(() => resolve(true), ADS.simulatedAdMs));
         return new Promise(resolve => {
             try {
