@@ -1,0 +1,50 @@
+// The bridge between the game scripts and the Android app. Events and their
+// JSON payloads are listed at the top of assets/scripts/platform/Platform.ts.
+// Ads live in GameAds (AdMob rewarded video + the consent form), analytics
+// in GameAnalytics (Firebase).
+package com.cocos.game;
+
+import android.app.Activity;
+
+import com.cocos.lib.CocosHelper;
+import com.cocos.lib.JsbBridgeWrapper;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+public final class GameBridge {
+    private static Activity activity;
+
+    private GameBridge() {}
+
+    /** Called once from AppActivity.onCreate. */
+    public static void setup(Activity act) {
+        activity = act;
+        GameAnalytics.start(act);
+        JsbBridgeWrapper bridge = JsbBridgeWrapper.getInstance();
+        bridge.addScriptEventListener("game.init", arg -> ui(() -> GameAds.start(activity, parse(arg).optJSONObject("ads"))));
+        bridge.addScriptEventListener("game.rewarded", arg -> ui(() -> GameAds.showRewarded(parse(arg).optString("placement", ""))));
+        bridge.addScriptEventListener("game.privacy", arg -> ui(GameAds::openPrivacyOptions));
+        bridge.addScriptEventListener("game.log", arg -> {
+            JSONObject o = parse(arg);
+            GameAnalytics.log(o.optString("name", ""), o.optJSONObject("params"));
+        });
+    }
+
+    private static void ui(Runnable r) {
+        activity.runOnUiThread(r);
+    }
+
+    /** Answers the scripts, which run on the game thread. */
+    static void send(String event, String json) {
+        CocosHelper.runOnGameThread(() -> JsbBridgeWrapper.getInstance().dispatchEventToScript(event, json));
+    }
+
+    private static JSONObject parse(String arg) {
+        try {
+            return new JSONObject(arg == null || arg.isEmpty() ? "{}" : arg);
+        } catch (JSONException e) {
+            return new JSONObject();
+        }
+    }
+}
