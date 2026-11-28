@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "0a926289-797f-4eb0-aa6e-c7257a500c9c",
+  "uuid": "13a7e48a-8346-444c-88a2-8e58154b722b",
   "files": [
     ".jpg",
     ".json"
@@ -10,14 +10,14 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "0a926289-797f-4eb0-aa6e-c7257a500c9c@6c48a",
-      "displayName": "bg_restaurant",
+      "uuid": "13a7e48a-8346-444c-88a2-8e58154b722b@6c48a",
+      "displayName": "bg_factory",
       "id": "6c48a",
       "name": "texture",
       "userData": {
         "wrapModeS": "clamp-to-edge",
         "wrapModeT": "clamp-to-edge",
-        "imageUuidOrDatabaseUri": "0a926289-797f-4eb0-aa6e-c7257a500c9c",
+        "imageUuidOrDatabaseUri": "13a7e48a-8346-444c-88a2-8e58154b722b",
         "isUuid": true,
         "visible": false,
         "minfilter": "linear",
@@ -34,8 +34,8 @@
     },
     "f9941": {
       "importer": "sprite-frame",
-      "uuid": "0a926289-797f-4eb0-aa6e-c7257a500c9c@f9941",
-      "displayName": "bg_restaurant",
+      "uuid": "13a7e48a-8346-444c-88a2-8e58154b722b@f9941",
+      "displayName": "bg_factory",
       "id": "f9941",
       "name": "spriteFrame",
       "ver": "1.0.12",
@@ -120,7 +120,7 @@
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "0a926289-797f-4eb0-aa6e-c7257a500c9c@6c48a",
+        "imageUuidOrDatabaseUri": "13a7e48a-8346-444c-88a2-8e58154b722b@6c48a",
         "atlasUuid": ""
       }
     }
@@ -129,6 +129,6 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": false,
-    "redirect": "0a926289-797f-4eb0-aa6e-c7257a500c9c@6c48a"
+    "redirect": "13a7e48a-8346-444c-88a2-8e58154b722b@6c48a"
   }
 }

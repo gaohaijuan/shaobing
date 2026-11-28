@@ -1,0 +1,684 @@
+{
+  "design": {
+    "width": 720,
+    "height": 1280,
+    "origin": "top-left",
+    "unit": "design pixel",
+    "sourceScale": 0.7651434643995749,
+    "textureScale": 1.5,
+    "backgroundPixelMapping": {
+      "x": "x * 1.5",
+      "y": "(y + 210.4) * 1.5"
+    },
+    "rectFormat": "左上 x/y、宽高 w/h。rect 按 Alpha≥16，spriteRect 为完整纹理含透明边。设计位置均沿用场景的 bottom 锚定。",
+    "alphaThreshold": 16,
+    "sourceSizes": {
+      "K1": [
+        941,
+        1672
+      ],
+      "K2": [
+        941,
+        1672
+      ],
+      "K3": [
+        941,
+        1671
+      ],
+      "K4": [
+        941,
+        1672
+      ],
+      "K5": [
+        941,
+        1672
+      ],
+      "K6": [
+        941,
+        1670
+      ]
+    }
+  },
+  "fixedRegistration": {
+    "goal": {
+      "x": 536.0,
+      "y": 286.0,
+      "w": 166.0,
+      "h": 158.0
+    },
+    "shaobing": {
+      "x": 37.7,
+      "y": 506.2,
+      "w": 619.4,
+      "h": 269.6
+    }
+  },
+  "rope": {
+    "asset": "scene_rope.png",
+    "z": 70,
+    "rect": {
+      "x": 482.5,
+      "y": 458.868245,
+      "w": 211.0,
+      "h": 46.431755
+    },
+    "spriteRect": {
+      "x": 479.561281,
+      "y": 455.929526,
+      "w": 216.877437,
+      "h": 52.309192
+    }
+  },
+  "customerSizing": {
+    "multiplierFromSceneSlices": 0.62,
+    "feetMargin": 2.066667,
+    "visibleAdultH": 55.8,
+    "visibleKidH": 43.4,
+    "farScale": 0.8,
+    "hopReserveY": 3,
+    "kinds": {
+      "kid": {
+        "w": 26.04,
+        "h": 47.533333
+      },
+      "auntie": {
+        "w": 28.106667,
+        "h": 59.933333
+      },
+      "office": {
+        "w": 26.04,
+        "h": 59.933333
+      },
+      "rider": {
+        "w": 30.586667,
+        "h": 59.933333
+      },
+      "student": {
+        "w": 25.213333,
+        "h": 59.933333
+      },
+      "granny": {
+        "w": 28.933333,
+        "h": 59.933333
+      }
+    }
+  },
+  "queueSlots": [
+    {
+      "index": 0,
+      "row": "front",
+      "example": "kid",
+      "feet": {
+        "x": 531,
+        "y": 503.7
+      },
+      "scale": 1,
+      "asset": "customer_kid_stand.png",
+      "z": 60,
+      "rect": {
+        "x": 520.046667,
+        "y": 460.3,
+        "w": 21.906667,
+        "h": 43.4
+      },
+      "spriteRect": {
+        "x": 517.98,
+        "y": 458.233333,
+        "w": 26.04,
+        "h": 47.533333
+      }
+    },
+    {
+      "index": 1,
+      "row": "front",
+      "example": "auntie",
+      "feet": {
+        "x": 564,
+        "y": 503.7
+      },
+      "scale": 1,
+      "asset": "customer_auntie_stand.png",
+      "z": 60,
+      "rect": {
+        "x": 552.013334,
+        "y": 447.9,
+        "w": 23.973334,
+        "h": 55.8
+      },
+      "spriteRect": {
+        "x": 549.946667,
+        "y": 445.833333,
+        "w": 28.106667,
+        "h": 59.933333
+      }
+    },
+    {
+      "index": 2,
+      "row": "front",
+      "example": "office",
+      "feet": {
+        "x": 625,
+        "y": 503.7
+      },
+      "scale": 1,
+      "asset": "customer_office_stand.png",
+      "z": 60,
+      "rect": {
+        "x": 614.046667,
+        "y": 447.9,
+        "w": 21.906667,
+        "h": 55.8
+      },
+      "spriteRect": {
+        "x": 611.98,
+        "y": 445.833333,
+        "w": 26.04,
+        "h": 59.933333
+      }
+    },
+    {
+      "index": 3,
+      "row": "front",
+      "example": "rider",
+      "feet": {
+        "x": 657,
+        "y": 503.7
+      },
+      "scale": 1,
+      "asset": "customer_rider_stand.png",
+      "z": 60,
+      "rect": {
+        "x": 643.773334,
+        "y": 447.9,
+        "w": 26.453334,
+        "h": 55.8
+      },
+      "spriteRect": {
+        "x": 641.706667,
+        "y": 445.833333,
+        "w": 30.586667,
+        "h": 59.933333
+      }
+    },
+    {
+      "index": 4,
+      "row": "back",
+      "example": "student",
+      "feet": {
+        "x": 510,
+        "y": 493.8
+      },
+      "scale": 0.8,
+      "asset": "customer_student_stand.png",
+      "z": 50,
+      "rect": {
+        "x": 501.568,
+        "y": 449.16,
+        "w": 16.864,
+        "h": 44.64
+      },
+      "spriteRect": {
+        "x": 499.914667,
+        "y": 447.506667,
+        "w": 20.170667,
+        "h": 47.946667
+      }
+    },
+    {
+      "index": 5,
+      "row": "back",
+      "example": "granny",
+      "feet": {
+        "x": 548,
+        "y": 493.8
+      },
+      "scale": 0.8,
+      "asset": "customer_granny_stand.png",
+      "z": 50,
+      "rect": {
+        "x": 538.08,
+        "y": 449.16,
+        "w": 19.84,
+        "h": 44.64
+      },
+      "spriteRect": {
+        "x": 536.426667,
+        "y": 447.506667,
+        "w": 23.146667,
+        "h": 47.946667
+      }
+    },
+    {
+      "index": 6,
+      "row": "back",
+      "example": "office",
+      "feet": {
+        "x": 607,
+        "y": 493.8
+      },
+      "scale": 0.8,
+      "asset": "customer_office_stand.png",
+      "z": 50,
+      "rect": {
+        "x": 598.237333,
+        "y": 449.16,
+        "w": 17.525333,
+        "h": 44.64
+      },
+      "spriteRect": {
+        "x": 596.584,
+        "y": 447.506667,
+        "w": 20.832,
+        "h": 47.946667
+      }
+    },
+    {
+      "index": 7,
+      "row": "back",
+      "example": "kid",
+      "feet": {
+        "x": 676,
+        "y": 493.8
+      },
+      "scale": 0.8,
+      "asset": "customer_kid_stand.png",
+      "z": 50,
+      "rect": {
+        "x": 667.237333,
+        "y": 459.08,
+        "w": 17.525333,
+        "h": 34.72
+      },
+      "spriteRect": {
+        "x": 665.584,
+        "y": 457.426667,
+        "w": 20.832,
+        "h": 38.026667
+      }
+    }
+  ],
+  "background": {
+    "z": 0,
+    "rect": {
+      "x": 0.0,
+      "y": -210.4,
+      "w": 720.0,
+      "h": 1560.0
+    },
+    "spriteRect": {
+      "x": 0.0,
+      "y": -210.4,
+      "w": 720.0,
+      "h": 1560.0
+    }
+  },
+  "route": {
+    "enter": {
+      "feet": {
+        "x": 754,
+        "y": 503.7
+      },
+      "scale": 1
+    },
+    "pay": {
+      "feet": {
+        "x": 481,
+        "y": 503.7
+      },
+      "scale": 1
+    },
+    "feetMeaning": "脚底为可见框下边中点。缩放相对于本版前排；在到达最后一点前淡出。"
+  },
+  "equipment": {
+    "mixer": {
+      "asset": "shop_mixer.png",
+      "z": 30,
+      "spriteRect": {
+        "x": 324.666667,
+        "y": 373.6,
+        "w": 68.0,
+        "h": 66.666667
+      },
+      "rect": {
+        "x": 326.666667,
+        "y": 375.6,
+        "w": 64.0,
+        "h": 62.666667
+      }
+    },
+    "tunnel": {
+      "asset": "shop_tunnel.png",
+      "z": 30,
+      "spriteRect": {
+        "x": 298.0,
+        "y": 366.266667,
+        "w": 120.0,
+        "h": 74.0
+      },
+      "rect": {
+        "x": 300.0,
+        "y": 368.266667,
+        "w": 116.0,
+        "h": 70.0
+      }
+    },
+    "line": {
+      "asset": "shop_line.png",
+      "z": 30,
+      "spriteRect": {
+        "x": 244.0,
+        "y": 386.266667,
+        "w": 220.0,
+        "h": 54.0
+      },
+      "rect": {
+        "x": 246.0,
+        "y": 388.266667,
+        "w": 216.0,
+        "h": 50.0
+      }
+    }
+  },
+  "shopWindow": {
+    "doorwayTextureLTRB": [
+      312,
+      859,
+      352,
+      1037
+    ],
+    "openingTextureLTRB": [
+      366,
+      854,
+      694,
+      976
+    ],
+    "counterSourceTextureLTRB": [
+      361,
+      962,
+      699,
+      1044
+    ],
+    "counter": {
+      "asset": "shop_counter.png",
+      "z": 32,
+      "spriteRect": {
+        "x": 240.666667,
+        "y": 430.933333,
+        "w": 225.333333,
+        "h": 54.666667
+      },
+      "rect": {
+        "x": 243.333333,
+        "y": 432.933333,
+        "w": 220.0,
+        "h": 50.666667
+      }
+    },
+    "staffFrames": {
+      "apprentice": [
+        {
+          "asset": "staff_apprentice_1.png",
+          "z": 31,
+          "spriteRect": {
+            "x": 250.0,
+            "y": 371.6,
+            "w": 58.0,
+            "h": 76.0
+          },
+          "rect": {
+            "x": 252.974359,
+            "y": 374.580392,
+            "w": 51.307692,
+            "h": 70.039216
+          }
+        },
+        {
+          "asset": "staff_apprentice_2.png",
+          "z": 31,
+          "spriteRect": {
+            "x": 250.0,
+            "y": 371.6,
+            "w": 58.0,
+            "h": 76.0
+          },
+          "rect": {
+            "x": 252.974359,
+            "y": 374.580392,
+            "w": 52.051282,
+            "h": 70.039216
+          }
+        }
+      ],
+      "master": [
+        {
+          "asset": "staff_master_1.png",
+          "z": 31,
+          "spriteRect": {
+            "x": 402.0,
+            "y": 371.6,
+            "w": 61.333333,
+            "h": 76.0
+          },
+          "rect": {
+            "x": 405.739837,
+            "y": 374.580392,
+            "w": 54.601626,
+            "h": 70.039216
+          }
+        },
+        {
+          "asset": "staff_master_2.png",
+          "z": 31,
+          "spriteRect": {
+            "x": 402.0,
+            "y": 371.6,
+            "w": 61.333333,
+            "h": 76.0
+          },
+          "rect": {
+            "x": 404.99187,
+            "y": 374.580392,
+            "w": 55.349593,
+            "h": 70.039216
+          }
+        }
+      ]
+    }
+  },
+  "stages": {
+    "shop": {
+      "bundle": "stage-shop",
+      "background": "bg_shop",
+      "cart": false,
+      "equipment": [
+        "mixer",
+        "tunnel",
+        "line"
+      ],
+      "staff": "shopWindow.staffFrames",
+      "counter": "shopWindow.counter",
+      "door": {
+        "feet": {
+          "x": 222.0,
+          "y": 474.266667
+        },
+        "scale": 0.68,
+        "z": 10,
+        "textureFeet": [
+          333,
+          1027
+        ]
+      },
+      "doorSurface": "左侧通道内的地面"
+    },
+    "factory": {
+      "bundle": "stage-factory",
+      "background": "bg_factory",
+      "cart": false,
+      "equipment": [],
+      "staff": null,
+      "counter": null,
+      "door": {
+        "feet": {
+          "x": 457.333333,
+          "y": 484.266667
+        },
+        "scale": 0.68,
+        "z": 10,
+        "textureFeet": [
+          686,
+          1042
+        ]
+      },
+      "doorSurface": "厂房取饼窗口前的地砖"
+    },
+    "solar": {
+      "bundle": "stage-global",
+      "background": "bg_solar",
+      "cart": false,
+      "equipment": [],
+      "staff": null,
+      "counter": null,
+      "door": {
+        "feet": {
+          "x": 427.333333,
+          "y": 499.6
+        },
+        "scale": 0.69,
+        "z": 10,
+        "textureFeet": [
+          641,
+          1065
+        ]
+      },
+      "doorSurface": "取饼亭前的沙地"
+    },
+    "orbital": {
+      "bundle": "stage-global",
+      "background": "bg_orbital",
+      "cart": false,
+      "equipment": [],
+      "staff": null,
+      "counter": null,
+      "door": {
+        "feet": {
+          "x": 428.0,
+          "y": 478.933333
+        },
+        "scale": 0.65,
+        "z": 10,
+        "textureFeet": [
+          642,
+          1034
+        ]
+      },
+      "doorSurface": "接收亭前的停机坪"
+    }
+  },
+  "queueRegistration": {
+    "reference": "../street-row-slices/layout.json",
+    "unchanged": [
+      "rope",
+      "queueSlots",
+      "customerSizing",
+      "route.enter",
+      "route.pay"
+    ],
+    "entryMeaning": "x=754 是画外的进场起点；可见部分自右边缘 x=720 开始。",
+    "visibleFootTextureY": {
+      "front": 1071.15,
+      "back": 1056.3
+    },
+    "surfaces": {
+      "shop": "沿街人行道",
+      "factory": "右侧人行道",
+      "solar": "取饼亭右侧沙地",
+      "orbital": "接收亭右侧停机坪"
+    },
+    "zOrder": [
+      50,
+      60,
+      70
+    ]
+  },
+  "preview": {
+    "frontSlots": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "backSlots": [
+      4,
+      5
+    ],
+    "staffFrame": 1,
+    "rows": [
+      [
+        "K1",
+        "shop",
+        "mixer"
+      ],
+      [
+        "K2",
+        "shop",
+        "tunnel"
+      ],
+      [
+        "K3",
+        "shop",
+        "line"
+      ],
+      [
+        "K4",
+        "factory",
+        null
+      ],
+      [
+        "K5",
+        "solar",
+        null
+      ],
+      [
+        "K6",
+        "orbital",
+        null
+      ]
+    ]
+  },
+  "sourceMeasurements": {
+    "K1": {
+      "equipment": "mixer",
+      "approxSourceLTRB": [
+        426,
+        610,
+        511,
+        694
+      ],
+      "registeredTextureYShift": 176.486,
+      "scaleToTexture": 1.1477151965993624
+    },
+    "K2": {
+      "equipment": "tunnel",
+      "approxSourceLTRB": [
+        391,
+        600,
+        543,
+        693
+      ],
+      "registeredTextureYShift": 177.633,
+      "scaleToTexture": 1.1477151965993624
+    },
+    "K3": {
+      "equipment": "line",
+      "approxSourceLTRB": [
+        320,
+        630,
+        604,
+        695
+      ],
+      "registeredTextureYShift": 175.338,
+      "scaleToTexture": 1.1477151965993624
+    }
+  }
+}
