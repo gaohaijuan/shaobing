@@ -1,4 +1,4 @@
-import { _decorator, Camera, Component } from 'cc';
+import { _decorator, Camera, Component, EventKeyboard, Input, input, KeyCode } from 'cc';
 import { FRAMES, SKY_COLOR } from './config/slices';
 import { Game } from './core/game';
 import { deserialize, serialize } from './core/save';
@@ -40,6 +40,7 @@ export class Boot extends Component {
             safeBottom: insets.bottom,
         }, () => this.save());
         if (offline) this.screen.showOfflineReport(offline);
+        input.on(Input.EventType.KEY_DOWN, this.onKey, this);
 
         Platform.onHide(() => this.save());
         Platform.onShow(() => {
@@ -54,6 +55,15 @@ export class Boot extends Component {
         this.screen.update(dt);
         this.sinceSave += dt;
         if (this.sinceSave >= AUTOSAVE_SEC) this.save();
+    }
+
+    onDestroy() {
+        input.off(Input.EventType.KEY_DOWN, this.onKey, this);
+    }
+
+    // Android's back button.
+    private onKey(e: EventKeyboard): void {
+        if (e.keyCode === KeyCode.MOBILE_BACK) this.screen?.back();
     }
 
     private save(): void {

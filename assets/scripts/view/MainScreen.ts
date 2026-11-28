@@ -1083,6 +1083,18 @@ export class MainScreen {
         this.refreshBlaze(now);
     }
 
+    // Android back: closes the top full-screen panel. Dialogs keep waiting
+    // for their own buttons, since some must be answered (choices, gift box).
+    back(): void {
+        if (this.dialogs.isOpen) return;
+        // Created in this order, so a later one draws above an earlier one.
+        const panels = [this.heritage, this.dynasty, this.achievements, this.collection, this.world, this.lab, this.pass, this.festival, this.pantry];
+        const top = panels.filter(p => p.isOpen).pop();
+        if (!top) return;
+        this.fx.on('button');
+        top.close();
+    }
+
     showOfflineReport(r: OfflineReport): void {
         // A reload or a quick app switch is not "being away".
         if (r.seconds < OFFLINE_REPORT_MIN_SEC || r.coins <= 0) return;
@@ -1874,6 +1886,8 @@ export class MainScreen {
     }
 
     private rebuildRows(panel: Panel, key: string): void {
+        // The held button is about to go: its release would never arrive.
+        this.repeatTarget = null;
         const grew = this.rowsKey.startsWith(`${this.tab}|`) && panel.rows.length > this.rows.length;
         this.listContent.removeAllChildren();
         this.rows = [];
@@ -1982,7 +1996,10 @@ export class MainScreen {
             addSprite(makeNode('Coin', price, S.coin), 'ui/icon_coin');
             addLabel(makeNode('Amount', price, S.amount), formatNumber(c.cost), S.amountStyle);
             if (i === chosen) node.setScale(S.chosenScale, S.chosenScale, 1);
-            onTap(node, () => this.chooseCard(c.id));
+            // Lifting the finger after dragging the list is not a tap.
+            onTap(node, () => {
+                if (!this.dragged) this.chooseCard(c.id);
+            });
             this.cardViews.push({ id: c.id, node, pill });
         });
         if (chosen < 0) return;
@@ -2007,7 +2024,9 @@ export class MainScreen {
         const buy = makeNode('Buy', b, S.bubbleBuy);
         const button = addSprite(buy, 'ui/button_buy');
         addLabel(makeNode('Title', buy, { x: 0, y: 0, w: S.bubbleBuy.w, h: S.bubbleBuy.h }), ROW_TEXT.buy, S.bubbleBuyStyle);
-        onTap(buy, () => this.buyCard(c.id));
+        onTap(buy, () => {
+            if (!this.dragged) this.buyCard(c.id);
+        });
         // The arrow points up at the chosen card, over the bubble's edge.
         const aw = S.arrow.w * kb;
         const ah = S.arrow.h * kb;
