@@ -1,0 +1,3791 @@
+{
+  "designWidth": 720,
+  "designHeight": 1280,
+  "units": "设计 px；九宫为纹理 px，顺序 L/T/R/B",
+  "coordinates": "左上原点，x 向右，y 向下；按 720/941 等比，正本底边在 1279.320 设计 px。",
+  "measurement": "sourceLTRB 为原图外缘估值，右、下开区间；rect 为可见槽，spriteRect 含透明边，1.5 纹理 px 对应 1 设计 px。elements 按绘制顺序；visible=false 是条件状态的参考槽。字体为本地估值。",
+  "pages": {
+    "mainRedo": {
+      "reference": "art/approved/main-redo/L3.png",
+      "sourcePixels": [
+        941,
+        1672
+      ],
+      "scale": 0.7651434643995749,
+      "elements": [
+        {
+          "id": "street",
+          "sourceLTRB": [
+            0,
+            279,
+            941,
+            719
+          ],
+          "rect": {
+            "x": 0.0,
+            "y": 213.475,
+            "width": 720.0,
+            "height": 336.663
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/bg_street",
+          "textureCropLTRB": [
+            0,
+            894,
+            1080,
+            1399
+          ],
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 0.0,
+            "y": 213.333,
+            "width": 720.0,
+            "height": 336.667
+          }
+        },
+        {
+          "id": "stall",
+          "sourceLTRB": [
+            227,
+            288,
+            626,
+            531
+          ],
+          "rect": {
+            "x": 173.688,
+            "y": 220.361,
+            "width": 305.292,
+            "height": 185.93
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/stall_cart",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 171.333,
+            "y": 200.667,
+            "width": 310.0,
+            "height": 225.333
+          }
+        },
+        {
+          "id": "stoneOvenInStall",
+          "sourceLTRB": [
+            277,
+            357,
+            393,
+            464
+          ],
+          "rect": {
+            "x": 211.945,
+            "y": 273.156,
+            "width": 88.757,
+            "height": 81.87
+          },
+          "bundle": "resources",
+          "asset": "icons/stoneOven",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 208.667,
+            "y": 269.333,
+            "width": 95.333,
+            "height": 90.0
+          }
+        },
+        {
+          "id": "master",
+          "sourceLTRB": [
+            353,
+            379,
+            478,
+            477
+          ],
+          "rect": {
+            "x": 270.096,
+            "y": 289.989,
+            "width": 95.643,
+            "height": 74.984
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/staff_master_1",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 268.0,
+            "y": 288.0,
+            "width": 100.0,
+            "height": 78.667
+          }
+        },
+        {
+          "id": "apprentice",
+          "sourceLTRB": [
+            458,
+            391,
+            563,
+            477
+          ],
+          "rect": {
+            "x": 350.436,
+            "y": 299.171,
+            "width": 80.34,
+            "height": 65.802
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/staff_apprentice_1",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 348.667,
+            "y": 298.0,
+            "width": 84.0,
+            "height": 68.0
+          }
+        },
+        {
+          "id": "counterLip",
+          "sourceLTRB": [
+            243,
+            470,
+            601,
+            531
+          ],
+          "rect": {
+            "x": 185.93,
+            "y": 359.617,
+            "width": 273.921,
+            "height": 46.674
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/stall_cart",
+          "textureCropLTRB": [
+            14,
+            238,
+            349,
+            342
+          ],
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 178.667,
+            "y": 359.333,
+            "width": 288.0,
+            "height": 65.333
+          }
+        },
+        {
+          "id": "customer_office",
+          "sourceLTRB": [
+            606,
+            405,
+            666,
+            535
+          ],
+          "rect": {
+            "x": 463.677,
+            "y": 309.883,
+            "width": 45.909,
+            "height": 99.469
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/customer_office_stand",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 448.0,
+            "y": 306.667,
+            "width": 77.333,
+            "height": 105.333
+          }
+        },
+        {
+          "id": "customer_student",
+          "sourceLTRB": [
+            677,
+            414,
+            741,
+            537
+          ],
+          "rect": {
+            "x": 518.002,
+            "y": 316.769,
+            "width": 48.969,
+            "height": 94.113
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/customer_student_stand",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 508.0,
+            "y": 314.0,
+            "width": 68.667,
+            "height": 100.0
+          }
+        },
+        {
+          "id": "customer_auntie",
+          "sourceLTRB": [
+            749,
+            398,
+            812,
+            538
+          ],
+          "rect": {
+            "x": 573.092,
+            "y": 304.527,
+            "width": 48.204,
+            "height": 107.12
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/customer_auntie_stand",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 561.333,
+            "y": 302.0,
+            "width": 72.0,
+            "height": 112.0
+          }
+        },
+        {
+          "id": "customer_rider",
+          "sourceLTRB": [
+            812,
+            389,
+            904,
+            538
+          ],
+          "rect": {
+            "x": 621.296,
+            "y": 297.641,
+            "width": 70.393,
+            "height": 114.006
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/customer_rider_stand",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 611.333,
+            "y": 294.667,
+            "width": 91.333,
+            "height": 119.333
+          }
+        },
+        {
+          "id": "queueRope",
+          "sourceLTRB": [
+            581,
+            461,
+            941,
+            542
+          ],
+          "rect": {
+            "x": 444.548,
+            "y": 352.731,
+            "width": 275.452,
+            "height": 61.977
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/scene_rope",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 440.667,
+            "y": 348.667,
+            "width": 283.333,
+            "height": 70.0
+          }
+        },
+        {
+          "id": "pizzaBox",
+          "sourceLTRB": [
+            236,
+            538,
+            870,
+            713
+          ],
+          "rect": {
+            "x": 180.574,
+            "y": 411.647,
+            "width": 485.101,
+            "height": 133.9
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/pizza_box",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 179.333,
+            "y": 410.667,
+            "width": 488.0,
+            "height": 135.333
+          }
+        },
+        {
+          "id": "pizza",
+          "sourceLTRB": [
+            311,
+            544,
+            779,
+            681
+          ],
+          "rect": {
+            "x": 237.96,
+            "y": 416.238,
+            "width": 358.087,
+            "height": 104.825
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/shaobing_main",
+          "clip": "sceneBand",
+          "spriteRect": {
+            "x": 236.0,
+            "y": 414.667,
+            "width": 362.0,
+            "height": 108.0
+          }
+        },
+        {
+          "id": "blazeGlow",
+          "sourceLTRB": [
+            8,
+            447,
+            242,
+            681
+          ],
+          "rect": {
+            "x": 6.121,
+            "y": 342.019,
+            "width": 179.044,
+            "height": 179.044
+          },
+          "bundle": "resources",
+          "asset": "ui/blaze_glow",
+          "visible": false,
+          "showWhen": "技能可用，L3 为冷却过程；外缘为估计",
+          "spriteRect": {
+            "x": 4.0,
+            "y": 339.333,
+            "width": 184.0,
+            "height": 184.667
+          }
+        },
+        {
+          "id": "blazeBase",
+          "sourceLTRB": [
+            25,
+            465,
+            225,
+            665
+          ],
+          "rect": {
+            "x": 19.129,
+            "y": 355.792,
+            "width": 153.029,
+            "height": 153.029
+          },
+          "bundle": "resources",
+          "asset": "ui/blaze_base",
+          "spriteRect": {
+            "x": 19.333,
+            "y": 356.0,
+            "width": 152.667,
+            "height": 152.667
+          }
+        },
+        {
+          "id": "blazeTrack",
+          "sourceLTRB": [
+            36,
+            475,
+            214,
+            653
+          ],
+          "rect": {
+            "x": 27.545,
+            "y": 363.443,
+            "width": 136.196,
+            "height": 136.196
+          },
+          "bundle": "resources",
+          "asset": "ui/blaze_track",
+          "spriteRect": {
+            "x": 27.333,
+            "y": 363.333,
+            "width": 136.667,
+            "height": 136.0
+          }
+        },
+        {
+          "id": "blazeRing",
+          "sourceLTRB": [
+            36,
+            475,
+            214,
+            653
+          ],
+          "rect": {
+            "x": 27.545,
+            "y": 363.443,
+            "width": 136.196,
+            "height": 136.196
+          },
+          "bundle": "resources",
+          "asset": "ui/blaze_ring",
+          "radial": {
+            "center": [
+              0.5,
+              0.5
+            ],
+            "start": "12点",
+            "direction": "clockwise",
+            "sampleFill": 0.73
+          },
+          "spriteRect": {
+            "x": 27.333,
+            "y": 363.333,
+            "width": 136.667,
+            "height": 136.0
+          }
+        },
+        {
+          "id": "blazeFlame",
+          "sourceLTRB": [
+            77,
+            503,
+            180,
+            614
+          ],
+          "rect": {
+            "x": 58.916,
+            "y": 384.867,
+            "width": 78.81,
+            "height": 84.931
+          },
+          "bundle": "resources",
+          "asset": "ui/blaze_flame",
+          "spriteRect": {
+            "x": 58.667,
+            "y": 384.667,
+            "width": 79.333,
+            "height": 85.333
+          }
+        },
+        {
+          "id": "blazeLabelPlate",
+          "sourceLTRB": [
+            26,
+            631,
+            225,
+            688
+          ],
+          "rect": {
+            "x": 19.894,
+            "y": 482.806,
+            "width": 152.264,
+            "height": 43.613
+          },
+          "bundle": "resources",
+          "asset": "ui/entry_label",
+          "sliced": true,
+          "textureBorderLTRB": [
+            23,
+            0,
+            23,
+            0
+          ],
+          "spriteRect": {
+            "x": 20.0,
+            "y": 482.667,
+            "width": 152.0,
+            "height": 44.0
+          }
+        },
+        {
+          "id": "blazeCaption",
+          "sourceLTRB": [
+            42,
+            635,
+            216,
+            681
+          ],
+          "rect": {
+            "x": 32.136,
+            "y": 485.866,
+            "width": 133.135,
+            "height": 35.197
+          },
+          "text": "Full Blast",
+          "style": {
+            "fontSizeEstimate": 27,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "hud",
+          "sourceLTRB": [
+            0,
+            0,
+            941,
+            168
+          ],
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": 720.0,
+            "height": 128.544
+          },
+          "bundle": "resources",
+          "asset": "ui/hud_panel",
+          "sliced": true,
+          "textureBorderLTRB": [
+            42,
+            32,
+            42,
+            32
+          ],
+          "spriteRect": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": 720.0,
+            "height": 128.667
+          }
+        },
+        {
+          "id": "coin",
+          "sourceLTRB": [
+            21,
+            3,
+            92,
+            75
+          ],
+          "rect": {
+            "x": 16.068,
+            "y": 2.295,
+            "width": 54.325,
+            "height": 55.09
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_coin",
+          "spriteRect": {
+            "x": 16.0,
+            "y": 2.0,
+            "width": 55.333,
+            "height": 56.667
+          }
+        },
+        {
+          "id": "amount",
+          "sourceLTRB": [
+            99,
+            3,
+            254,
+            62
+          ],
+          "rect": {
+            "x": 75.749,
+            "y": 2.295,
+            "width": 118.597,
+            "height": 45.143
+          },
+          "text": "300T",
+          "style": {
+            "fontSizeEstimate": 43,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "rate",
+          "sourceLTRB": [
+            65,
+            60,
+            259,
+            104
+          ],
+          "rect": {
+            "x": 49.734,
+            "y": 45.909,
+            "width": 148.438,
+            "height": 33.666
+          },
+          "bundle": "resources",
+          "asset": "ui/pill_rate",
+          "sliced": true,
+          "textureBorderLTRB": [
+            48,
+            21,
+            48,
+            21
+          ],
+          "spriteRect": {
+            "x": 50.0,
+            "y": 45.333,
+            "width": 148.667,
+            "height": 34.667
+          }
+        },
+        {
+          "id": "rateText",
+          "sourceLTRB": [
+            80,
+            63,
+            246,
+            99
+          ],
+          "rect": {
+            "x": 61.211,
+            "y": 48.204,
+            "width": 127.014,
+            "height": 27.545
+          },
+          "text": "384M/sec",
+          "style": {
+            "fontSizeEstimate": 25,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "boost",
+          "sourceLTRB": [
+            43,
+            104,
+            259,
+            149
+          ],
+          "rect": {
+            "x": 32.901,
+            "y": 79.575,
+            "width": 165.271,
+            "height": 34.431
+          },
+          "bundle": "resources",
+          "asset": "ui/pill_boost",
+          "sliced": true,
+          "textureBorderLTRB": [
+            25,
+            19,
+            25,
+            19
+          ],
+          "spriteRect": {
+            "x": 32.667,
+            "y": 79.333,
+            "width": 165.333,
+            "height": 34.667
+          }
+        },
+        {
+          "id": "bolt",
+          "sourceLTRB": [
+            62,
+            101,
+            94,
+            146
+          ],
+          "rect": {
+            "x": 47.439,
+            "y": 77.279,
+            "width": 24.485,
+            "height": 34.431
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_boost",
+          "spriteRect": {
+            "x": 47.333,
+            "y": 76.667,
+            "width": 24.667,
+            "height": 35.333
+          }
+        },
+        {
+          "id": "boostText",
+          "sourceLTRB": [
+            96,
+            107,
+            248,
+            144
+          ],
+          "rect": {
+            "x": 73.454,
+            "y": 81.87,
+            "width": 116.302,
+            "height": 28.31
+          },
+          "text": "×2 1d 03h",
+          "style": {
+            "fontSizeEstimate": 23,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 1.5,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "coinDivider",
+          "sourceLTRB": [
+            266,
+            21,
+            271,
+            140
+          ],
+          "rect": {
+            "x": 203.528,
+            "y": 16.068,
+            "width": 3.826,
+            "height": 91.052
+          },
+          "bundle": "resources",
+          "asset": "ui/divider",
+          "spriteRect": {
+            "x": 203.333,
+            "y": 16.0,
+            "width": 4.0,
+            "height": 92.667
+          }
+        },
+        {
+          "id": "crown",
+          "sourceLTRB": [
+            335,
+            5,
+            414,
+            68
+          ],
+          "rect": {
+            "x": 256.323,
+            "y": 3.826,
+            "width": 60.446,
+            "height": 48.204
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_crown",
+          "spriteRect": {
+            "x": 256.0,
+            "y": 4.0,
+            "width": 60.667,
+            "height": 48.0
+          }
+        },
+        {
+          "id": "rank",
+          "sourceLTRB": [
+            278,
+            66,
+            472,
+            106
+          ],
+          "rect": {
+            "x": 212.71,
+            "y": 50.499,
+            "width": 148.438,
+            "height": 30.606
+          },
+          "text": "Chain Mogul",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "rankTrack",
+          "sourceLTRB": [
+            280,
+            112,
+            470,
+            141
+          ],
+          "rect": {
+            "x": 214.24,
+            "y": 85.696,
+            "width": 145.377,
+            "height": 22.189
+          },
+          "bundle": "resources",
+          "asset": "ui/progress_track",
+          "sliced": true,
+          "textureBorderLTRB": [
+            24,
+            0,
+            24,
+            0
+          ],
+          "spriteRect": {
+            "x": 214.0,
+            "y": 86.0,
+            "width": 145.333,
+            "height": 22.0
+          }
+        },
+        {
+          "id": "rankFill",
+          "sourceLTRB": [
+            282,
+            114,
+            425,
+            139
+          ],
+          "rect": {
+            "x": 215.77,
+            "y": 87.226,
+            "width": 109.416,
+            "height": 19.129
+          },
+          "bundle": "resources",
+          "asset": "ui/progress_fill",
+          "tint": "#22FA05",
+          "fill": {
+            "mode": "leftClip",
+            "fullSourceLTRB": [
+              282,
+              114,
+              468,
+              139
+            ],
+            "fraction": 0.7688172043010753
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            24,
+            0,
+            24,
+            0
+          ],
+          "spriteRect": {
+            "x": 216.0,
+            "y": 87.333,
+            "width": 109.333,
+            "height": 19.333
+          }
+        },
+        {
+          "id": "rankDivider",
+          "sourceLTRB": [
+            477,
+            22,
+            482,
+            140
+          ],
+          "rect": {
+            "x": 364.973,
+            "y": 16.833,
+            "width": 3.826,
+            "height": 90.287
+          },
+          "bundle": "resources",
+          "asset": "ui/divider",
+          "spriteRect": {
+            "x": 364.667,
+            "y": 16.667,
+            "width": 4.0,
+            "height": 92.0
+          }
+        },
+        {
+          "id": "shopTile",
+          "sourceLTRB": [
+            483,
+            8,
+            642,
+            157
+          ],
+          "rect": {
+            "x": 369.564,
+            "y": 6.121,
+            "width": 121.658,
+            "height": 114.006
+          },
+          "bundle": "resources",
+          "asset": "ui/tile_button",
+          "sliced": true,
+          "textureBorderLTRB": [
+            32,
+            32,
+            32,
+            32
+          ],
+          "spriteRect": {
+            "x": 369.333,
+            "y": 6.0,
+            "width": 122.0,
+            "height": 114.0
+          }
+        },
+        {
+          "id": "gemTray",
+          "sourceLTRB": [
+            489,
+            14,
+            633,
+            79
+          ],
+          "rect": {
+            "x": 374.155,
+            "y": 10.712,
+            "width": 110.181,
+            "height": 49.734
+          },
+          "bundle": "resources",
+          "asset": "ui/card_row",
+          "sliced": true,
+          "textureBorderLTRB": [
+            39,
+            32,
+            39,
+            32
+          ],
+          "spriteRect": {
+            "x": 374.0,
+            "y": 10.667,
+            "width": 110.667,
+            "height": 50.0
+          }
+        },
+        {
+          "id": "gem",
+          "sourceLTRB": [
+            494,
+            29,
+            550,
+            73
+          ],
+          "rect": {
+            "x": 377.981,
+            "y": 22.189,
+            "width": 42.848,
+            "height": 33.666
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_gem",
+          "spriteRect": {
+            "x": 377.333,
+            "y": 21.333,
+            "width": 43.333,
+            "height": 34.667
+          }
+        },
+        {
+          "id": "gemCount",
+          "sourceLTRB": [
+            549,
+            22,
+            626,
+            71
+          ],
+          "rect": {
+            "x": 420.064,
+            "y": 16.833,
+            "width": 58.916,
+            "height": 37.492
+          },
+          "text": "420",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "shopButton",
+          "sourceLTRB": [
+            489,
+            81,
+            632,
+            137
+          ],
+          "rect": {
+            "x": 374.155,
+            "y": 61.977,
+            "width": 109.416,
+            "height": 42.848
+          },
+          "bundle": "resources",
+          "asset": "ui/shop_buy_pill",
+          "sliced": true,
+          "textureBorderLTRB": [
+            31,
+            24,
+            31,
+            24
+          ],
+          "spriteRect": {
+            "x": 374.0,
+            "y": 62.0,
+            "width": 109.333,
+            "height": 42.667
+          }
+        },
+        {
+          "id": "shop",
+          "sourceLTRB": [
+            499,
+            83,
+            621,
+            131
+          ],
+          "rect": {
+            "x": 381.807,
+            "y": 63.507,
+            "width": 93.348,
+            "height": 36.727
+          },
+          "text": "Shop",
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "dailyTile",
+          "sourceLTRB": [
+            643,
+            8,
+            782,
+            157
+          ],
+          "rect": {
+            "x": 491.987,
+            "y": 6.121,
+            "width": 106.355,
+            "height": 114.006
+          },
+          "bundle": "resources",
+          "asset": "ui/tile_button",
+          "sliced": true,
+          "textureBorderLTRB": [
+            32,
+            32,
+            32,
+            32
+          ],
+          "spriteRect": {
+            "x": 492.0,
+            "y": 6.0,
+            "width": 106.667,
+            "height": 114.0
+          }
+        },
+        {
+          "id": "calendar",
+          "sourceLTRB": [
+            673,
+            17,
+            751,
+            95
+          ],
+          "rect": {
+            "x": 514.942,
+            "y": 13.007,
+            "width": 59.681,
+            "height": 59.681
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_daily",
+          "spriteRect": {
+            "x": 514.667,
+            "y": 13.333,
+            "width": 60.0,
+            "height": 59.333
+          }
+        },
+        {
+          "id": "dailyDot",
+          "sourceLTRB": [
+            729,
+            5,
+            763,
+            41
+          ],
+          "rect": {
+            "x": 557.79,
+            "y": 3.826,
+            "width": 26.015,
+            "height": 27.545
+          },
+          "bundle": "resources",
+          "asset": "ui/dot_red",
+          "spriteRect": {
+            "x": 558.0,
+            "y": 4.0,
+            "width": 26.0,
+            "height": 27.333
+          }
+        },
+        {
+          "id": "daily",
+          "sourceLTRB": [
+            655,
+            93,
+            771,
+            140
+          ],
+          "rect": {
+            "x": 501.169,
+            "y": 71.158,
+            "width": 88.757,
+            "height": 35.962
+          },
+          "text": "Daily",
+          "style": {
+            "fontSizeEstimate": 31,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "settingsTile",
+          "sourceLTRB": [
+            787,
+            8,
+            933,
+            157
+          ],
+          "rect": {
+            "x": 602.168,
+            "y": 6.121,
+            "width": 111.711,
+            "height": 114.006
+          },
+          "bundle": "resources",
+          "asset": "ui/tile_button",
+          "sliced": true,
+          "textureBorderLTRB": [
+            32,
+            32,
+            32,
+            32
+          ],
+          "spriteRect": {
+            "x": 602.0,
+            "y": 6.0,
+            "width": 112.0,
+            "height": 114.0
+          }
+        },
+        {
+          "id": "settingsFace",
+          "sourceLTRB": [
+            800,
+            24,
+            918,
+            139
+          ],
+          "rect": {
+            "x": 612.115,
+            "y": 18.363,
+            "width": 90.287,
+            "height": 87.991
+          },
+          "bundle": "resources",
+          "asset": "ui/tile_settings",
+          "sliced": true,
+          "textureBorderLTRB": [
+            27,
+            27,
+            27,
+            27
+          ],
+          "spriteRect": {
+            "x": 612.0,
+            "y": 18.667,
+            "width": 90.667,
+            "height": 88.0
+          }
+        },
+        {
+          "id": "gear",
+          "sourceLTRB": [
+            815,
+            35,
+            904,
+            123
+          ],
+          "rect": {
+            "x": 623.592,
+            "y": 26.78,
+            "width": 68.098,
+            "height": 67.333
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_gear",
+          "spriteRect": {
+            "x": 623.333,
+            "y": 26.667,
+            "width": 68.667,
+            "height": 67.333
+          }
+        },
+        {
+          "id": "entryBar",
+          "sourceLTRB": [
+            0,
+            168,
+            941,
+            295
+          ],
+          "rect": {
+            "x": 0.0,
+            "y": 128.544,
+            "width": 720.0,
+            "height": 97.173
+          },
+          "bundle": "resources",
+          "asset": "ui/entry_bar",
+          "sliced": true,
+          "textureBorderLTRB": [
+            53,
+            41,
+            53,
+            41
+          ],
+          "spriteRect": {
+            "x": 0.0,
+            "y": 128.0,
+            "width": 720.0,
+            "height": 98.0
+          }
+        },
+        {
+          "id": "worldPill",
+          "sourceLTRB": [
+            12,
+            178,
+            248,
+            281
+          ],
+          "rect": {
+            "x": 9.182,
+            "y": 136.196,
+            "width": 180.574,
+            "height": 78.81
+          },
+          "bundle": "resources",
+          "asset": "ui/entry_pill",
+          "sliced": true,
+          "textureBorderLTRB": [
+            45,
+            42,
+            45,
+            42
+          ],
+          "spriteRect": {
+            "x": 9.333,
+            "y": 136.0,
+            "width": 180.667,
+            "height": 79.333
+          }
+        },
+        {
+          "id": "worldIcon",
+          "sourceLTRB": [
+            27,
+            184,
+            113,
+            269
+          ],
+          "rect": {
+            "x": 20.659,
+            "y": 140.786,
+            "width": 65.802,
+            "height": 65.037
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_world",
+          "spriteRect": {
+            "x": 20.667,
+            "y": 140.667,
+            "width": 66.0,
+            "height": 65.333
+          }
+        },
+        {
+          "id": "worldText",
+          "sourceLTRB": [
+            117,
+            197,
+            237,
+            251
+          ],
+          "rect": {
+            "x": 89.522,
+            "y": 150.733,
+            "width": 91.817,
+            "height": 41.318
+          },
+          "text": "World",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "worldDot",
+          "sourceLTRB": [
+            211,
+            174,
+            244,
+            209
+          ],
+          "rect": {
+            "x": 161.445,
+            "y": 133.135,
+            "width": 25.25,
+            "height": 26.78
+          },
+          "bundle": "resources",
+          "asset": "ui/dot_red",
+          "visible": false,
+          "showWhen": "该系统有可领或可做事项；L3 仅 Pantry 亮",
+          "spriteRect": {
+            "x": 161.333,
+            "y": 133.333,
+            "width": 25.333,
+            "height": 26.667
+          }
+        },
+        {
+          "id": "labPill",
+          "sourceLTRB": [
+            255,
+            178,
+            459,
+            281
+          ],
+          "rect": {
+            "x": 195.112,
+            "y": 136.196,
+            "width": 156.089,
+            "height": 78.81
+          },
+          "bundle": "resources",
+          "asset": "ui/entry_pill",
+          "sliced": true,
+          "textureBorderLTRB": [
+            45,
+            42,
+            45,
+            42
+          ],
+          "spriteRect": {
+            "x": 195.333,
+            "y": 136.0,
+            "width": 156.0,
+            "height": 79.333
+          }
+        },
+        {
+          "id": "labIcon",
+          "sourceLTRB": [
+            274,
+            182,
+            351,
+            271
+          ],
+          "rect": {
+            "x": 209.649,
+            "y": 139.256,
+            "width": 58.916,
+            "height": 68.098
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_lab",
+          "spriteRect": {
+            "x": 209.333,
+            "y": 139.333,
+            "width": 59.333,
+            "height": 68.0
+          }
+        },
+        {
+          "id": "labText",
+          "sourceLTRB": [
+            357,
+            199,
+            443,
+            253
+          ],
+          "rect": {
+            "x": 273.156,
+            "y": 152.264,
+            "width": 65.802,
+            "height": 41.318
+          },
+          "text": "Lab",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "labDot",
+          "sourceLTRB": [
+            422,
+            174,
+            455,
+            209
+          ],
+          "rect": {
+            "x": 322.891,
+            "y": 133.135,
+            "width": 25.25,
+            "height": 26.78
+          },
+          "bundle": "resources",
+          "asset": "ui/dot_red",
+          "visible": false,
+          "showWhen": "该系统有可领或可做事项；L3 仅 Pantry 亮",
+          "spriteRect": {
+            "x": 322.667,
+            "y": 133.333,
+            "width": 25.333,
+            "height": 26.667
+          }
+        },
+        {
+          "id": "pantryPill",
+          "sourceLTRB": [
+            465,
+            178,
+            689,
+            281
+          ],
+          "rect": {
+            "x": 355.792,
+            "y": 136.196,
+            "width": 171.392,
+            "height": 78.81
+          },
+          "bundle": "resources",
+          "asset": "ui/entry_pill",
+          "sliced": true,
+          "textureBorderLTRB": [
+            45,
+            42,
+            45,
+            42
+          ],
+          "spriteRect": {
+            "x": 356.0,
+            "y": 136.0,
+            "width": 171.333,
+            "height": 79.333
+          }
+        },
+        {
+          "id": "pantryIcon",
+          "sourceLTRB": [
+            484,
+            186,
+            551,
+            270
+          ],
+          "rect": {
+            "x": 370.329,
+            "y": 142.317,
+            "width": 51.265,
+            "height": 64.272
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_pantry",
+          "spriteRect": {
+            "x": 370.0,
+            "y": 142.0,
+            "width": 51.333,
+            "height": 64.667
+          }
+        },
+        {
+          "id": "pantryText",
+          "sourceLTRB": [
+            557,
+            200,
+            680,
+            252
+          ],
+          "rect": {
+            "x": 426.185,
+            "y": 153.029,
+            "width": 94.113,
+            "height": 39.787
+          },
+          "text": "Pantry",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "pantryDot",
+          "sourceLTRB": [
+            646,
+            174,
+            679,
+            208
+          ],
+          "rect": {
+            "x": 494.283,
+            "y": 133.135,
+            "width": 25.25,
+            "height": 26.015
+          },
+          "bundle": "resources",
+          "asset": "ui/dot_red",
+          "visible": true,
+          "showWhen": "该系统有可领或可做事项；L3 仅 Pantry 亮",
+          "spriteRect": {
+            "x": 494.0,
+            "y": 133.333,
+            "width": 25.333,
+            "height": 26.0
+          }
+        },
+        {
+          "id": "passPill",
+          "sourceLTRB": [
+            694,
+            178,
+            930,
+            281
+          ],
+          "rect": {
+            "x": 531.01,
+            "y": 136.196,
+            "width": 180.574,
+            "height": 78.81
+          },
+          "bundle": "resources",
+          "asset": "ui/entry_pill",
+          "sliced": true,
+          "textureBorderLTRB": [
+            45,
+            42,
+            45,
+            42
+          ],
+          "spriteRect": {
+            "x": 531.333,
+            "y": 136.0,
+            "width": 180.0,
+            "height": 79.333
+          }
+        },
+        {
+          "id": "passIcon",
+          "sourceLTRB": [
+            706,
+            182,
+            810,
+            271
+          ],
+          "rect": {
+            "x": 540.191,
+            "y": 139.256,
+            "width": 79.575,
+            "height": 68.098
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_pass",
+          "spriteRect": {
+            "x": 540.0,
+            "y": 139.333,
+            "width": 80.0,
+            "height": 68.0
+          }
+        },
+        {
+          "id": "passText",
+          "sourceLTRB": [
+            815,
+            199,
+            915,
+            252
+          ],
+          "rect": {
+            "x": 623.592,
+            "y": 152.264,
+            "width": 76.514,
+            "height": 40.553
+          },
+          "text": "Pass",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "passDot",
+          "sourceLTRB": [
+            890,
+            174,
+            923,
+            209
+          ],
+          "rect": {
+            "x": 680.978,
+            "y": 133.135,
+            "width": 25.25,
+            "height": 26.78
+          },
+          "bundle": "resources",
+          "asset": "ui/dot_red",
+          "visible": false,
+          "showWhen": "该系统有可领或可做事项；L3 仅 Pantry 亮",
+          "spriteRect": {
+            "x": 680.667,
+            "y": 133.333,
+            "width": 25.333,
+            "height": 26.667
+          }
+        },
+        {
+          "id": "listBacking",
+          "sourceLTRB": [
+            0,
+            706,
+            941,
+            1460
+          ],
+          "rect": {
+            "x": 0.0,
+            "y": 540.191,
+            "width": 720.0,
+            "height": 576.918
+          },
+          "bundle": "resources",
+          "asset": "ui/card_row",
+          "textureCropLTRB": [
+            480,
+            40,
+            550,
+            80
+          ],
+          "tint": "#FFEDC6",
+          "spriteRect": {
+            "x": 0.0,
+            "y": 540.0,
+            "width": 720.0,
+            "height": 577.333
+          }
+        },
+        {
+          "id": "nextPanel",
+          "sourceLTRB": [
+            3,
+            708,
+            939,
+            820
+          ],
+          "rect": {
+            "x": 2.295,
+            "y": 541.722,
+            "width": 716.174,
+            "height": 85.696
+          },
+          "bundle": "resources",
+          "asset": "ui/next_bar",
+          "sliced": true,
+          "textureBorderLTRB": [
+            43,
+            36,
+            43,
+            36
+          ],
+          "spriteRect": {
+            "x": 2.0,
+            "y": 542.0,
+            "width": 716.667,
+            "height": 85.333
+          }
+        },
+        {
+          "id": "nextTitle",
+          "sourceLTRB": [
+            26,
+            731,
+            414,
+            789
+          ],
+          "rect": {
+            "x": 19.894,
+            "y": 559.32,
+            "width": 296.876,
+            "height": 44.378
+          },
+          "text": "Next: Your Craft Lv.75",
+          "style": {
+            "fontSizeEstimate": 29,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "nextTrack",
+          "sourceLTRB": [
+            422,
+            736,
+            695,
+            793
+          ],
+          "rect": {
+            "x": 322.891,
+            "y": 563.146,
+            "width": 208.884,
+            "height": 43.613
+          },
+          "bundle": "resources",
+          "asset": "ui/progress_track",
+          "sliced": true,
+          "textureBorderLTRB": [
+            24,
+            0,
+            24,
+            0
+          ],
+          "spriteRect": {
+            "x": 322.667,
+            "y": 563.333,
+            "width": 209.333,
+            "height": 43.333
+          }
+        },
+        {
+          "id": "nextFill",
+          "sourceLTRB": [
+            424,
+            739,
+            657,
+            790
+          ],
+          "rect": {
+            "x": 324.421,
+            "y": 565.441,
+            "width": 178.278,
+            "height": 39.022
+          },
+          "bundle": "resources",
+          "asset": "ui/progress_fill",
+          "tint": "#17FF08",
+          "fill": {
+            "mode": "leftClip",
+            "fullSourceLTRB": [
+              424,
+              739,
+              692,
+              790
+            ],
+            "fraction": 0.8694029850746269
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            24,
+            0,
+            24,
+            0
+          ],
+          "spriteRect": {
+            "x": 324.667,
+            "y": 565.333,
+            "width": 178.0,
+            "height": 39.333
+          }
+        },
+        {
+          "id": "nextProgress",
+          "sourceLTRB": [
+            444,
+            735,
+            665,
+            790
+          ],
+          "rect": {
+            "x": 339.724,
+            "y": 562.38,
+            "width": 169.097,
+            "height": 42.083
+          },
+          "text": "60/75",
+          "style": {
+            "fontSizeEstimate": 38,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2.3,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "nextBuy",
+          "sourceLTRB": [
+            705,
+            717,
+            932,
+            812
+          ],
+          "rect": {
+            "x": 539.426,
+            "y": 548.608,
+            "width": 173.688,
+            "height": 72.689
+          },
+          "bundle": "resources",
+          "asset": "ui/button_buy",
+          "sliced": true,
+          "textureBorderLTRB": [
+            50,
+            24,
+            50,
+            24
+          ],
+          "spriteRect": {
+            "x": 539.333,
+            "y": 548.667,
+            "width": 174.0,
+            "height": 72.667
+          }
+        },
+        {
+          "id": "nextBuyText",
+          "sourceLTRB": [
+            735,
+            720,
+            904,
+            801
+          ],
+          "rect": {
+            "x": 562.38,
+            "y": 550.903,
+            "width": 129.309,
+            "height": 61.977
+          },
+          "text": "Buy",
+          "style": {
+            "fontSizeEstimate": 53,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2.5,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "card1Slot",
+          "sourceLTRB": [
+            8,
+            824,
+            318,
+            949
+          ],
+          "rect": {
+            "x": 6.121,
+            "y": 630.478,
+            "width": 237.194,
+            "height": 95.643
+          },
+          "bundle": "resources",
+          "asset": "ui/card_slot",
+          "sliced": true,
+          "textureBorderLTRB": [
+            41,
+            38,
+            41,
+            38
+          ],
+          "spriteRect": {
+            "x": 6.0,
+            "y": 630.667,
+            "width": 237.333,
+            "height": 95.333
+          }
+        },
+        {
+          "id": "card1Icon",
+          "sourceLTRB": [
+            32,
+            832,
+            163,
+            930
+          ],
+          "rect": {
+            "x": 24.485,
+            "y": 636.599,
+            "width": 100.234,
+            "height": 74.984
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_oven_small",
+          "spriteRect": {
+            "x": 23.333,
+            "y": 636.0,
+            "width": 102.0,
+            "height": 76.0
+          }
+        },
+        {
+          "id": "card1PricePill",
+          "sourceLTRB": [
+            167,
+            851,
+            307,
+            916
+          ],
+          "rect": {
+            "x": 127.779,
+            "y": 651.137,
+            "width": 107.12,
+            "height": 49.734
+          },
+          "bundle": "resources",
+          "asset": "ui/card_price",
+          "spriteRect": {
+            "x": 126.0,
+            "y": 649.333,
+            "width": 110.667,
+            "height": 53.333
+          }
+        },
+        {
+          "id": "card1Coin",
+          "sourceLTRB": [
+            176,
+            859,
+            222,
+            906
+          ],
+          "rect": {
+            "x": 134.665,
+            "y": 657.258,
+            "width": 35.197,
+            "height": 35.962
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_coin",
+          "spriteRect": {
+            "x": 134.667,
+            "y": 657.333,
+            "width": 36.0,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "card1Price",
+          "sourceLTRB": [
+            224,
+            858,
+            301,
+            909
+          ],
+          "rect": {
+            "x": 171.392,
+            "y": 656.493,
+            "width": 58.916,
+            "height": 39.022
+          },
+          "text": "100",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "card2Slot",
+          "sourceLTRB": [
+            321,
+            824,
+            608,
+            949
+          ],
+          "rect": {
+            "x": 245.611,
+            "y": 630.478,
+            "width": 219.596,
+            "height": 95.643
+          },
+          "bundle": "resources",
+          "asset": "ui/card_slot",
+          "sliced": true,
+          "textureBorderLTRB": [
+            41,
+            38,
+            41,
+            38
+          ],
+          "spriteRect": {
+            "x": 245.333,
+            "y": 630.667,
+            "width": 220.0,
+            "height": 95.333
+          }
+        },
+        {
+          "id": "card2Icon",
+          "sourceLTRB": [
+            343,
+            832,
+            456,
+            932
+          ],
+          "rect": {
+            "x": 262.444,
+            "y": 636.599,
+            "width": 86.461,
+            "height": 76.514
+          },
+          "bundle": "resources",
+          "asset": "icons/mixer",
+          "spriteRect": {
+            "x": 259.333,
+            "y": 633.333,
+            "width": 92.667,
+            "height": 83.333
+          }
+        },
+        {
+          "id": "card2PricePill",
+          "sourceLTRB": [
+            456,
+            851,
+            598,
+            916
+          ],
+          "rect": {
+            "x": 348.905,
+            "y": 651.137,
+            "width": 108.65,
+            "height": 49.734
+          },
+          "bundle": "resources",
+          "asset": "ui/card_price",
+          "spriteRect": {
+            "x": 346.667,
+            "y": 649.333,
+            "width": 112.667,
+            "height": 53.333
+          }
+        },
+        {
+          "id": "card2Coin",
+          "sourceLTRB": [
+            467,
+            859,
+            512,
+            906
+          ],
+          "rect": {
+            "x": 357.322,
+            "y": 657.258,
+            "width": 34.431,
+            "height": 35.962
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_coin",
+          "spriteRect": {
+            "x": 357.333,
+            "y": 657.333,
+            "width": 35.333,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "card2Price",
+          "sourceLTRB": [
+            513,
+            858,
+            586,
+            909
+          ],
+          "rect": {
+            "x": 392.519,
+            "y": 656.493,
+            "width": 55.855,
+            "height": 39.022
+          },
+          "text": "10K",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "card3Slot",
+          "sourceLTRB": [
+            614,
+            824,
+            932,
+            949
+          ],
+          "rect": {
+            "x": 469.798,
+            "y": 630.478,
+            "width": 243.316,
+            "height": 95.643
+          },
+          "bundle": "resources",
+          "asset": "ui/card_slot",
+          "sliced": true,
+          "textureBorderLTRB": [
+            41,
+            38,
+            41,
+            38
+          ],
+          "spriteRect": {
+            "x": 470.0,
+            "y": 630.667,
+            "width": 243.333,
+            "height": 95.333
+          }
+        },
+        {
+          "id": "card3Icon",
+          "sourceLTRB": [
+            625,
+            843,
+            770,
+            932
+          ],
+          "rect": {
+            "x": 478.215,
+            "y": 645.016,
+            "width": 110.946,
+            "height": 68.098
+          },
+          "bundle": "resources",
+          "asset": "stage-stall/shaobing_main",
+          "spriteRect": {
+            "x": 477.333,
+            "y": 644.667,
+            "width": 112.667,
+            "height": 69.333
+          }
+        },
+        {
+          "id": "card3PricePill",
+          "sourceLTRB": [
+            780,
+            851,
+            916,
+            916
+          ],
+          "rect": {
+            "x": 596.812,
+            "y": 651.137,
+            "width": 104.06,
+            "height": 49.734
+          },
+          "bundle": "resources",
+          "asset": "ui/card_price",
+          "spriteRect": {
+            "x": 594.667,
+            "y": 649.333,
+            "width": 108.0,
+            "height": 53.333
+          }
+        },
+        {
+          "id": "card3Coin",
+          "sourceLTRB": [
+            790,
+            859,
+            836,
+            906
+          ],
+          "rect": {
+            "x": 604.463,
+            "y": 657.258,
+            "width": 35.197,
+            "height": 35.962
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_coin",
+          "spriteRect": {
+            "x": 604.667,
+            "y": 657.333,
+            "width": 35.333,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "card3Price",
+          "sourceLTRB": [
+            838,
+            858,
+            908,
+            909
+          ],
+          "rect": {
+            "x": 641.19,
+            "y": 656.493,
+            "width": 53.56,
+            "height": 39.022
+          },
+          "text": "1M",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row1Plate",
+          "sourceLTRB": [
+            7,
+            960,
+            935,
+            1084
+          ],
+          "rect": {
+            "x": 5.356,
+            "y": 734.538,
+            "width": 710.053,
+            "height": 94.878
+          },
+          "bundle": "resources",
+          "asset": "ui/card_row",
+          "sliced": true,
+          "textureBorderLTRB": [
+            39,
+            32,
+            39,
+            32
+          ],
+          "spriteRect": {
+            "x": 5.333,
+            "y": 734.667,
+            "width": 710.0,
+            "height": 94.667
+          }
+        },
+        {
+          "id": "row1Icon",
+          "sourceLTRB": [
+            25,
+            958,
+            157,
+            1080
+          ],
+          "rect": {
+            "x": 19.129,
+            "y": 733.007,
+            "width": 100.999,
+            "height": 93.348
+          },
+          "bundle": "resources",
+          "asset": "icons/boss_1",
+          "spriteRect": {
+            "x": 15.333,
+            "y": 728.667,
+            "width": 108.667,
+            "height": 102.667
+          }
+        },
+        {
+          "id": "row1Name",
+          "sourceLTRB": [
+            163,
+            970,
+            354,
+            1020
+          ],
+          "rect": {
+            "x": 124.718,
+            "y": 742.189,
+            "width": 146.142,
+            "height": 38.257
+          },
+          "text": "Your Craft",
+          "style": {
+            "fontSizeEstimate": 28,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row1Level",
+          "sourceLTRB": [
+            168,
+            1012,
+            350,
+            1067
+          ],
+          "rect": {
+            "x": 128.544,
+            "y": 774.325,
+            "width": 139.256,
+            "height": 42.083
+          },
+          "text": "Lv.60",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row1Divider",
+          "sourceLTRB": [
+            360,
+            984,
+            364,
+            1062
+          ],
+          "rect": {
+            "x": 275.452,
+            "y": 752.901,
+            "width": 3.061,
+            "height": 59.681
+          },
+          "bundle": "resources",
+          "asset": "ui/divider",
+          "spriteRect": {
+            "x": 275.333,
+            "y": 752.667,
+            "width": 3.333,
+            "height": 60.667
+          }
+        },
+        {
+          "id": "row1Rate",
+          "sourceLTRB": [
+            375,
+            991,
+            529,
+            1049
+          ],
+          "rect": {
+            "x": 286.929,
+            "y": 758.257,
+            "width": 117.832,
+            "height": 44.378
+          },
+          "text": "11.6M/tap",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row1Gain",
+          "sourceLTRB": [
+            534,
+            991,
+            684,
+            1049
+          ],
+          "rect": {
+            "x": 408.587,
+            "y": 758.257,
+            "width": 114.772,
+            "height": 44.378
+          },
+          "text": "→ +1.34K",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#107416",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row1Buy",
+          "sourceLTRB": [
+            693,
+            961,
+            934,
+            1082
+          ],
+          "rect": {
+            "x": 530.244,
+            "y": 735.303,
+            "width": 184.4,
+            "height": 92.582
+          },
+          "bundle": "resources",
+          "asset": "ui/button_buy",
+          "sliced": true,
+          "textureBorderLTRB": [
+            50,
+            24,
+            50,
+            24
+          ],
+          "spriteRect": {
+            "x": 530.0,
+            "y": 735.333,
+            "width": 184.667,
+            "height": 92.667
+          }
+        },
+        {
+          "id": "row1BuyText",
+          "sourceLTRB": [
+            710,
+            963,
+            918,
+            1019
+          ],
+          "rect": {
+            "x": 543.252,
+            "y": 736.833,
+            "width": 159.15,
+            "height": 42.848
+          },
+          "text": "Upgrade",
+          "style": {
+            "fontSizeEstimate": 35,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "row1Coin",
+          "sourceLTRB": [
+            720,
+            1018,
+            773,
+            1071
+          ],
+          "rect": {
+            "x": 550.903,
+            "y": 778.916,
+            "width": 40.553,
+            "height": 40.553
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_coin",
+          "spriteRect": {
+            "x": 550.667,
+            "y": 778.667,
+            "width": 41.333,
+            "height": 42.0
+          }
+        },
+        {
+          "id": "row1Price",
+          "sourceLTRB": [
+            778,
+            1015,
+            918,
+            1075
+          ],
+          "rect": {
+            "x": 595.282,
+            "y": 776.621,
+            "width": 107.12,
+            "height": 45.909
+          },
+          "text": "38.1K",
+          "style": {
+            "fontSizeEstimate": 35,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "row2Plate",
+          "sourceLTRB": [
+            7,
+            1084,
+            935,
+            1200
+          ],
+          "rect": {
+            "x": 5.356,
+            "y": 829.416,
+            "width": 710.053,
+            "height": 88.757
+          },
+          "bundle": "resources",
+          "asset": "ui/card_row",
+          "sliced": true,
+          "textureBorderLTRB": [
+            39,
+            32,
+            39,
+            32
+          ],
+          "spriteRect": {
+            "x": 5.333,
+            "y": 829.333,
+            "width": 710.0,
+            "height": 88.667
+          }
+        },
+        {
+          "id": "row2Icon",
+          "sourceLTRB": [
+            20,
+            1090,
+            162,
+            1190
+          ],
+          "rect": {
+            "x": 15.303,
+            "y": 834.006,
+            "width": 108.65,
+            "height": 76.514
+          },
+          "bundle": "resources",
+          "asset": "icons/stoneOven",
+          "spriteRect": {
+            "x": 11.333,
+            "y": 830.0,
+            "width": 116.667,
+            "height": 84.667
+          }
+        },
+        {
+          "id": "row2Name",
+          "sourceLTRB": [
+            163,
+            1094,
+            354,
+            1144
+          ],
+          "rect": {
+            "x": 124.718,
+            "y": 837.067,
+            "width": 146.142,
+            "height": 38.257
+          },
+          "text": "Stone Oven",
+          "style": {
+            "fontSizeEstimate": 28,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row2Level",
+          "sourceLTRB": [
+            168,
+            1136,
+            350,
+            1191
+          ],
+          "rect": {
+            "x": 128.544,
+            "y": 869.203,
+            "width": 139.256,
+            "height": 42.083
+          },
+          "text": "Lv.42",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row2Divider",
+          "sourceLTRB": [
+            360,
+            1108,
+            364,
+            1178
+          ],
+          "rect": {
+            "x": 275.452,
+            "y": 847.779,
+            "width": 3.061,
+            "height": 53.56
+          },
+          "bundle": "resources",
+          "asset": "ui/divider",
+          "spriteRect": {
+            "x": 275.333,
+            "y": 848.0,
+            "width": 3.333,
+            "height": 54.0
+          }
+        },
+        {
+          "id": "row2Rate",
+          "sourceLTRB": [
+            375,
+            1115,
+            529,
+            1165
+          ],
+          "rect": {
+            "x": 286.929,
+            "y": 853.135,
+            "width": 117.832,
+            "height": 38.257
+          },
+          "text": "1.20M/sec",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row2Gain",
+          "sourceLTRB": [
+            534,
+            1115,
+            684,
+            1165
+          ],
+          "rect": {
+            "x": 408.587,
+            "y": 853.135,
+            "width": 114.772,
+            "height": 38.257
+          },
+          "text": "→ +28.0K",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#107416",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row2Buy",
+          "sourceLTRB": [
+            693,
+            1085,
+            934,
+            1198
+          ],
+          "rect": {
+            "x": 530.244,
+            "y": 830.181,
+            "width": 184.4,
+            "height": 86.461
+          },
+          "bundle": "resources",
+          "asset": "ui/button_buy",
+          "sliced": true,
+          "textureBorderLTRB": [
+            50,
+            24,
+            50,
+            24
+          ],
+          "spriteRect": {
+            "x": 530.0,
+            "y": 830.0,
+            "width": 184.667,
+            "height": 86.667
+          }
+        },
+        {
+          "id": "row2BuyText",
+          "sourceLTRB": [
+            710,
+            1087,
+            918,
+            1143
+          ],
+          "rect": {
+            "x": 543.252,
+            "y": 831.711,
+            "width": 159.15,
+            "height": 42.848
+          },
+          "text": "Upgrade",
+          "style": {
+            "fontSizeEstimate": 35,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "row2Coin",
+          "sourceLTRB": [
+            720,
+            1142,
+            773,
+            1187
+          ],
+          "rect": {
+            "x": 550.903,
+            "y": 873.794,
+            "width": 40.553,
+            "height": 34.431
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_coin",
+          "spriteRect": {
+            "x": 550.667,
+            "y": 874.0,
+            "width": 41.333,
+            "height": 34.667
+          }
+        },
+        {
+          "id": "row2Price",
+          "sourceLTRB": [
+            778,
+            1139,
+            918,
+            1191
+          ],
+          "rect": {
+            "x": 595.282,
+            "y": 871.498,
+            "width": 107.12,
+            "height": 39.787
+          },
+          "text": "2.40M",
+          "style": {
+            "fontSizeEstimate": 35,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "row3Plate",
+          "sourceLTRB": [
+            7,
+            1200,
+            935,
+            1318
+          ],
+          "rect": {
+            "x": 5.356,
+            "y": 918.172,
+            "width": 710.053,
+            "height": 90.287
+          },
+          "bundle": "resources",
+          "asset": "ui/card_row",
+          "sliced": true,
+          "textureBorderLTRB": [
+            39,
+            32,
+            39,
+            32
+          ],
+          "spriteRect": {
+            "x": 5.333,
+            "y": 918.0,
+            "width": 710.0,
+            "height": 90.667
+          }
+        },
+        {
+          "id": "row3Icon",
+          "sourceLTRB": [
+            36,
+            1199,
+            151,
+            1309
+          ],
+          "rect": {
+            "x": 27.545,
+            "y": 917.407,
+            "width": 87.991,
+            "height": 84.166
+          },
+          "bundle": "resources",
+          "asset": "icons/apprentice",
+          "spriteRect": {
+            "x": 24.0,
+            "y": 913.333,
+            "width": 94.667,
+            "height": 92.0
+          }
+        },
+        {
+          "id": "row3Name",
+          "sourceLTRB": [
+            163,
+            1210,
+            354,
+            1260
+          ],
+          "rect": {
+            "x": 124.718,
+            "y": 925.824,
+            "width": 146.142,
+            "height": 38.257
+          },
+          "text": "Dough Chef",
+          "style": {
+            "fontSizeEstimate": 28,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row3Level",
+          "sourceLTRB": [
+            168,
+            1252,
+            350,
+            1307
+          ],
+          "rect": {
+            "x": 128.544,
+            "y": 957.96,
+            "width": 139.256,
+            "height": 42.083
+          },
+          "text": "Lv.35",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row3Divider",
+          "sourceLTRB": [
+            360,
+            1224,
+            364,
+            1296
+          ],
+          "rect": {
+            "x": 275.452,
+            "y": 936.536,
+            "width": 3.061,
+            "height": 55.09
+          },
+          "bundle": "resources",
+          "asset": "ui/divider",
+          "spriteRect": {
+            "x": 275.333,
+            "y": 936.667,
+            "width": 3.333,
+            "height": 55.333
+          }
+        },
+        {
+          "id": "row3Rate",
+          "sourceLTRB": [
+            375,
+            1231,
+            529,
+            1283
+          ],
+          "rect": {
+            "x": 286.929,
+            "y": 941.892,
+            "width": 117.832,
+            "height": 39.787
+          },
+          "text": "860K/sec",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row3Gain",
+          "sourceLTRB": [
+            534,
+            1231,
+            684,
+            1283
+          ],
+          "rect": {
+            "x": 408.587,
+            "y": 941.892,
+            "width": 114.772,
+            "height": 39.787
+          },
+          "text": "→ +19.5K",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#107416",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row3Buy",
+          "sourceLTRB": [
+            693,
+            1201,
+            934,
+            1316
+          ],
+          "rect": {
+            "x": 530.244,
+            "y": 918.937,
+            "width": 184.4,
+            "height": 87.991
+          },
+          "bundle": "resources",
+          "asset": "ui/button_buy",
+          "sliced": true,
+          "textureBorderLTRB": [
+            50,
+            24,
+            50,
+            24
+          ],
+          "spriteRect": {
+            "x": 530.0,
+            "y": 918.667,
+            "width": 184.667,
+            "height": 88.0
+          }
+        },
+        {
+          "id": "row3BuyText",
+          "sourceLTRB": [
+            710,
+            1203,
+            918,
+            1259
+          ],
+          "rect": {
+            "x": 543.252,
+            "y": 920.468,
+            "width": 159.15,
+            "height": 42.848
+          },
+          "text": "Upgrade",
+          "style": {
+            "fontSizeEstimate": 35,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "row3Coin",
+          "sourceLTRB": [
+            720,
+            1258,
+            773,
+            1305
+          ],
+          "rect": {
+            "x": 550.903,
+            "y": 962.55,
+            "width": 40.553,
+            "height": 35.962
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_coin",
+          "spriteRect": {
+            "x": 550.667,
+            "y": 962.667,
+            "width": 41.333,
+            "height": 36.667
+          }
+        },
+        {
+          "id": "row3Price",
+          "sourceLTRB": [
+            778,
+            1255,
+            918,
+            1309
+          ],
+          "rect": {
+            "x": 595.282,
+            "y": 960.255,
+            "width": 107.12,
+            "height": 41.318
+          },
+          "text": "1.15M",
+          "style": {
+            "fontSizeEstimate": 35,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "row4Plate",
+          "sourceLTRB": [
+            7,
+            1318,
+            935,
+            1441
+          ],
+          "rect": {
+            "x": 5.356,
+            "y": 1008.459,
+            "width": 710.053,
+            "height": 94.113
+          },
+          "bundle": "resources",
+          "asset": "ui/card_row",
+          "sliced": true,
+          "textureBorderLTRB": [
+            39,
+            32,
+            39,
+            32
+          ],
+          "spriteRect": {
+            "x": 5.333,
+            "y": 1008.667,
+            "width": 710.0,
+            "height": 94.0
+          }
+        },
+        {
+          "id": "row4Icon",
+          "sourceLTRB": [
+            22,
+            1326,
+            159,
+            1428
+          ],
+          "rect": {
+            "x": 16.833,
+            "y": 1014.58,
+            "width": 104.825,
+            "height": 78.045
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_delivery_bike",
+          "spriteRect": {
+            "x": 16.667,
+            "y": 1014.667,
+            "width": 104.667,
+            "height": 78.0
+          }
+        },
+        {
+          "id": "row4Name",
+          "sourceLTRB": [
+            163,
+            1328,
+            354,
+            1378
+          ],
+          "rect": {
+            "x": 124.718,
+            "y": 1016.111,
+            "width": 146.142,
+            "height": 38.257
+          },
+          "text": "Delivery Bike",
+          "style": {
+            "fontSizeEstimate": 28,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row4Level",
+          "sourceLTRB": [
+            168,
+            1370,
+            350,
+            1425
+          ],
+          "rect": {
+            "x": 128.544,
+            "y": 1048.247,
+            "width": 139.256,
+            "height": 42.083
+          },
+          "text": "Lv.18",
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row4Divider",
+          "sourceLTRB": [
+            360,
+            1342,
+            364,
+            1419
+          ],
+          "rect": {
+            "x": 275.452,
+            "y": 1026.823,
+            "width": 3.061,
+            "height": 58.916
+          },
+          "bundle": "resources",
+          "asset": "ui/divider",
+          "spriteRect": {
+            "x": 275.333,
+            "y": 1026.667,
+            "width": 3.333,
+            "height": 60.0
+          }
+        },
+        {
+          "id": "row4Rate",
+          "sourceLTRB": [
+            375,
+            1349,
+            529,
+            1406
+          ],
+          "rect": {
+            "x": 286.929,
+            "y": 1032.179,
+            "width": 117.832,
+            "height": 43.613
+          },
+          "text": "402K/sec",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#35150A",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row4Gain",
+          "sourceLTRB": [
+            534,
+            1349,
+            684,
+            1406
+          ],
+          "rect": {
+            "x": 408.587,
+            "y": 1032.179,
+            "width": 114.772,
+            "height": 43.613
+          },
+          "text": "→ +11.2K",
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#107416",
+            "align": "left",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "row4Buy",
+          "sourceLTRB": [
+            693,
+            1319,
+            934,
+            1439
+          ],
+          "rect": {
+            "x": 530.244,
+            "y": 1009.224,
+            "width": 184.4,
+            "height": 91.817
+          },
+          "bundle": "resources",
+          "asset": "ui/button_buy",
+          "sliced": true,
+          "textureBorderLTRB": [
+            50,
+            24,
+            50,
+            24
+          ],
+          "spriteRect": {
+            "x": 530.0,
+            "y": 1009.333,
+            "width": 184.667,
+            "height": 92.0
+          }
+        },
+        {
+          "id": "row4BuyText",
+          "sourceLTRB": [
+            710,
+            1321,
+            918,
+            1377
+          ],
+          "rect": {
+            "x": 543.252,
+            "y": 1010.755,
+            "width": 159.15,
+            "height": 42.848
+          },
+          "text": "Upgrade",
+          "style": {
+            "fontSizeEstimate": 35,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "row4Coin",
+          "sourceLTRB": [
+            720,
+            1376,
+            773,
+            1428
+          ],
+          "rect": {
+            "x": 550.903,
+            "y": 1052.837,
+            "width": 40.553,
+            "height": 39.787
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_coin",
+          "spriteRect": {
+            "x": 550.667,
+            "y": 1052.667,
+            "width": 41.333,
+            "height": 41.333
+          }
+        },
+        {
+          "id": "row4Price",
+          "sourceLTRB": [
+            778,
+            1373,
+            918,
+            1432
+          ],
+          "rect": {
+            "x": 595.282,
+            "y": 1050.542,
+            "width": 107.12,
+            "height": 45.143
+          },
+          "text": "980K",
+          "style": {
+            "fontSizeEstimate": 35,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 2,
+            "outlineHex": "#22120A"
+          }
+        },
+        {
+          "id": "tabBar",
+          "sourceLTRB": [
+            0,
+            1450,
+            941,
+            1672
+          ],
+          "rect": {
+            "x": 0.0,
+            "y": 1109.458,
+            "width": 720.0,
+            "height": 169.862
+          },
+          "bundle": "resources",
+          "asset": "ui/tabbar_bg",
+          "sliced": true,
+          "textureBorderLTRB": [
+            63,
+            0,
+            63,
+            0
+          ],
+          "spriteRect": {
+            "x": 0.0,
+            "y": 1109.333,
+            "width": 720.0,
+            "height": 170.0
+          }
+        },
+        {
+          "id": "craftTab",
+          "sourceLTRB": [
+            13,
+            1464,
+            242,
+            1651
+          ],
+          "rect": {
+            "x": 9.947,
+            "y": 1120.17,
+            "width": 175.218,
+            "height": 143.082
+          },
+          "bundle": "resources",
+          "asset": "ui/tab_button_selected",
+          "sliced": true,
+          "textureBorderLTRB": [
+            57,
+            53,
+            57,
+            53
+          ],
+          "spriteRect": {
+            "x": 7.333,
+            "y": 1117.333,
+            "width": 180.667,
+            "height": 149.333
+          }
+        },
+        {
+          "id": "craftTabIcon",
+          "sourceLTRB": [
+            61,
+            1474,
+            206,
+            1564
+          ],
+          "rect": {
+            "x": 46.674,
+            "y": 1127.821,
+            "width": 110.946,
+            "height": 68.863
+          },
+          "bundle": "resources",
+          "asset": "ui/tab_craft",
+          "spriteRect": {
+            "x": 44.667,
+            "y": 1126.0,
+            "width": 114.667,
+            "height": 72.667
+          }
+        },
+        {
+          "id": "craftTabText",
+          "sourceLTRB": [
+            36,
+            1565,
+            223,
+            1631
+          ],
+          "rect": {
+            "x": 27.545,
+            "y": 1197.45,
+            "width": 143.082,
+            "height": 50.499
+          },
+          "text": "Craft",
+          "style": {
+            "fontSizeEstimate": 42,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "ovensTab",
+          "sourceLTRB": [
+            249,
+            1464,
+            466,
+            1651
+          ],
+          "rect": {
+            "x": 190.521,
+            "y": 1120.17,
+            "width": 166.036,
+            "height": 143.082
+          },
+          "bundle": "resources",
+          "asset": "ui/tab_button",
+          "sliced": true,
+          "textureBorderLTRB": [
+            57,
+            53,
+            57,
+            53
+          ],
+          "spriteRect": {
+            "x": 190.667,
+            "y": 1120.0,
+            "width": 166.0,
+            "height": 146.0
+          }
+        },
+        {
+          "id": "ovensTabIcon",
+          "sourceLTRB": [
+            295,
+            1476,
+            420,
+            1563
+          ],
+          "rect": {
+            "x": 225.717,
+            "y": 1129.352,
+            "width": 95.643,
+            "height": 66.567
+          },
+          "bundle": "resources",
+          "asset": "ui/icon_oven_small",
+          "spriteRect": {
+            "x": 224.667,
+            "y": 1128.667,
+            "width": 97.333,
+            "height": 68.0
+          }
+        },
+        {
+          "id": "ovensTabText",
+          "sourceLTRB": [
+            261,
+            1563,
+            451,
+            1631
+          ],
+          "rect": {
+            "x": 199.702,
+            "y": 1195.919,
+            "width": 145.377,
+            "height": 52.03
+          },
+          "text": "Ovens",
+          "style": {
+            "fontSizeEstimate": 42,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "staffTab",
+          "sourceLTRB": [
+            473,
+            1464,
+            690,
+            1651
+          ],
+          "rect": {
+            "x": 361.913,
+            "y": 1120.17,
+            "width": 166.036,
+            "height": 143.082
+          },
+          "bundle": "resources",
+          "asset": "ui/tab_button",
+          "sliced": true,
+          "textureBorderLTRB": [
+            57,
+            53,
+            57,
+            53
+          ],
+          "spriteRect": {
+            "x": 362.0,
+            "y": 1120.0,
+            "width": 166.0,
+            "height": 146.0
+          }
+        },
+        {
+          "id": "staffTabIcon",
+          "sourceLTRB": [
+            532,
+            1471,
+            631,
+            1571
+          ],
+          "rect": {
+            "x": 407.056,
+            "y": 1125.526,
+            "width": 75.749,
+            "height": 76.514
+          },
+          "bundle": "resources",
+          "asset": "ui/tab_staff",
+          "spriteRect": {
+            "x": 390.667,
+            "y": 1124.667,
+            "width": 108.667,
+            "height": 78.0
+          }
+        },
+        {
+          "id": "staffTabText",
+          "sourceLTRB": [
+            501,
+            1564,
+            661,
+            1632
+          ],
+          "rect": {
+            "x": 383.337,
+            "y": 1196.684,
+            "width": 122.423,
+            "height": 52.03
+          },
+          "text": "Staff",
+          "style": {
+            "fontSizeEstimate": 42,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        },
+        {
+          "id": "legacyTab",
+          "sourceLTRB": [
+            696,
+            1464,
+            929,
+            1651
+          ],
+          "rect": {
+            "x": 532.54,
+            "y": 1120.17,
+            "width": 178.278,
+            "height": 143.082
+          },
+          "bundle": "resources",
+          "asset": "ui/tab_button",
+          "sliced": true,
+          "textureBorderLTRB": [
+            57,
+            53,
+            57,
+            53
+          ],
+          "spriteRect": {
+            "x": 532.667,
+            "y": 1120.0,
+            "width": 178.0,
+            "height": 146.0
+          }
+        },
+        {
+          "id": "legacyTabIcon",
+          "sourceLTRB": [
+            747,
+            1474,
+            876,
+            1560
+          ],
+          "rect": {
+            "x": 571.562,
+            "y": 1127.821,
+            "width": 98.704,
+            "height": 65.802
+          },
+          "bundle": "resources",
+          "asset": "ui/tab_heritage",
+          "spriteRect": {
+            "x": 568.667,
+            "y": 1126.0,
+            "width": 104.0,
+            "height": 69.333
+          }
+        },
+        {
+          "id": "legacyTabText",
+          "sourceLTRB": [
+            709,
+            1562,
+            917,
+            1632
+          ],
+          "rect": {
+            "x": 542.487,
+            "y": 1195.154,
+            "width": 159.15,
+            "height": 53.56
+          },
+          "text": "Legacy",
+          "style": {
+            "fontSizeEstimate": 42,
+            "fillHex": "#35150A",
+            "align": "center",
+            "weight": "bold",
+            "outlineWidthEstimate": 0,
+            "outlineHex": null
+          }
+        }
+      ],
+      "sceneBand": {
+        "sourceLTRB": [
+          0,
+          279,
+          941,
+          709
+        ],
+        "rect": {
+          "x": 0.0,
+          "y": 213.475,
+          "width": 720.0,
+          "height": 329.012
+        },
+        "unobscuredBetweenBars": {
+          "x": 0.0,
+          "y": 225.717,
+          "width": 720.0,
+          "height": 316.004
+        },
+        "buildingFootSourceY": 486,
+        "frontCustomerFeet": {
+          "x": 486.631,
+          "y": 409.352
+        },
+        "queueArea": {
+          "x": 443.783,
+          "y": 296.876,
+          "width": 276.217,
+          "height": 118.597
+        }
+      },
+      "cardGaps": {
+        "sourcePixels": [
+          3,
+          6
+        ],
+        "designPixels": [
+          2.295,
+          4.591
+        ]
+      },
+      "upgradeList": {
+        "rowTopDesign": [
+          734.538,
+          829.416,
+          918.172,
+          1008.459
+        ],
+        "rowHeightDesign": [
+          94.878,
+          88.757,
+          90.287,
+          94.113
+        ],
+        "gapDesign": [
+          0,
+          0,
+          0
+        ],
+        "note": "相邻底纹在边缘高光处接缝，相邻行的分隔已包含在各自行高内。"
+      },
+      "integration": {
+        "nextBuyVisibleHeight": 72.689,
+        "minimumBuyTargetDesign": 88,
+        "blazePlacement": "正本中圆钮上缘压住左邻窗台；接入时整体移到地面并联动文字牌。这里保留 L3 测量值供比对。",
+        "minimumLabelDesign": 20,
+        "tabs": "沿用现有底栏纹理、按钮、图标与四个 Label；Ovens 在 L3 是烤炉，复用 ui/icon_oven_small。",
+        "cooldown": "亮环使用 FILLED/RADIAL，中心为 0.5,0.5，12 点起顺时针，暗环始终完整。底、环、焰、光晕和牌分层。",
+        "disabledBuyAsset": "ui/button_buy_disabled",
+        "nextBuyMinimumDesignHeight": 88,
+        "nextBuyNote": "L3 外观高 72.69 设计 px。接入时 Buy 按钮按 88 设计 px 做；预览摆回保留测量高度。",
+        "blazeLabelAlias": {
+          "requested": "ui/blaze_label",
+          "asset": "ui/entry_label"
+        }
+      },
+      "tallScreen": {
+        "primary": "先延长卡条下缘与底栏上沿之间的升级列表视口，可多露出整行或下一行的局部。行内尺寸不随屏高缩放。",
+        "secondary": "其次延展摊位和人物脚下至披萨盒前缘之间的铺石地面，以场景底纹续出地面；人物、红绳、披萨和建筑保持比例。",
+        "anchors": "HUD 与入口贴上，标签栏贴下，目标条和卡条连续排列。L3 单图未给出两区分配比例或断点。",
+        "referenceNote": "详见同目录 tall-screen.md。"
+      }
+    }
+  }
+}
