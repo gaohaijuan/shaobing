@@ -34,7 +34,9 @@ export const ANIM = {
     float: {
         popSec: 0.12, popFrom: 0.6, popPeak: 1.15, settleSec: 0.08,
         riseSec: 0.8, rise: 120, easing: 'quadOut', fadeFrom: 0.6,
-        jitterX: 40, jitterY: 20, max: 8,
+        // Start spread round the finger, then drift sideways while rising,
+        // so fast taps on one spot fan out instead of stacking.
+        jitterX: 70, jitterY: 30, drift: 70, max: 8,
     },
     // Spending: the price floats up from the button.
     spend: { riseSec: 0.6, rise: 70, easing: 'quadOut', fadeFrom: 0.5, gapSec: 0.25 },

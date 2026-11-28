@@ -1143,7 +1143,7 @@ export class MainScreen {
         const tracked = trackedEvent(e, this.game.state);
         if (tracked) Platform.track(tracked.name, tracked.params);
         if (e.type === 'rankUp') {
-            this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name));
+            this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name), 'front');
             this.fx.on('rankUp');
             // The title badge and name grow and settle (a fuller celebration needs art).
             const badge = this.root.getChildByName('BadgeRank');
@@ -2272,7 +2272,8 @@ export class MainScreen {
             .to(F.popSec, { scale: new Vec3(F.popPeak, F.popPeak, 1) }, { easing: 'quadOut' })
             .to(F.settleSec, { scale: ONE })
             .start();
-        tween(node).by(F.riseSec, { position: new Vec3(0, F.rise, 0) }, { easing: F.easing as TweenEasing }).start();
+        const drift = (Math.random() - 0.5) * 2 * F.drift;
+        tween(node).by(F.riseSec, { position: new Vec3(drift, F.rise, 0) }, { easing: F.easing as TweenEasing }).start();
         tween(op).delay(F.riseSec * F.fadeFrom).to(F.riseSec * (1 - F.fadeFrom), { opacity: 0 }).call(() => {
             const i = this.floats.indexOf(node);
             if (i >= 0) this.floats.splice(i, 1);

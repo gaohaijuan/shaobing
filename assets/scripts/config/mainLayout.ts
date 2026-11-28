@@ -215,8 +215,9 @@ export const TEXT_STYLE = {
     rowLocked: { size: 27, color: '#724B38', bold: true },
     button: { size: 32, color: '#532104', bold: true },
     tab: { size: 30, color: '#552705', bold: true },
-    float: { size: 60, color: '#FEE427', bold: true, outline: '#673000', outlineWidth: 4 },
-    floatCrit: { size: 76, color: '#FFB300', bold: true, outline: '#673000', outlineWidth: 5 },
+    // Smaller than M1's lone "+10" so a run of taps stays readable (audit 3 D1).
+    float: { size: 50, color: '#FEE427', bold: true, outline: '#673000', outlineWidth: 4 },
+    floatCrit: { size: 64, color: '#FFB300', bold: true, outline: '#673000', outlineWidth: 5 },
     blaze: { size: 23, color: '#FFFFFF', bold: true, outline: '#673000', outlineWidth: 2.5 },
 };
 
