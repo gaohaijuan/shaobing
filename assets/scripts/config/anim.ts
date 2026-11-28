@@ -51,6 +51,9 @@ export const ANIM = {
     // New cards and rows pop in.
     appear: { sec: 0.22, fromScale: 0.6, easing: 'backOut' },
 
+    // Rewards: coins burst out, then fly into the coin counter.
+    coinFly: { count: 8, size: 44, spread: 90, burstSec: 0.25, flySec: 0.45, stagger: 0.035 },
+
     // News line: the new text slides up into place.
     news: { sec: 0.2, slide: 18, easing: 'quadOut' },
     // Notice floating over dialogs and panels (they cover the news line).

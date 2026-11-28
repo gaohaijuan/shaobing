@@ -678,6 +678,35 @@ export class MainScreen {
         if (!cancelled && !wasRepeating && !this.dragged) this.upgrade(target, 1);
     }
 
+    // Coins burst out at `from` (world space; null: the screen centre) and fly
+    // into the coin counter, which punches as the last one lands.
+    private flyCoins(from: Vec3 | null): void {
+        const F = ANIM.coinFly;
+        const layer = this.floatLayer.getComponent(UITransform)!;
+        const icon = this.root.getChildByName('IconCoin');
+        if (!icon) return;
+        const start = from ? layer.convertToNodeSpaceAR(from) : new Vec3(0, 0, 0);
+        const end = layer.convertToNodeSpaceAR(icon.worldPosition);
+        for (let i = 0; i < F.count; i++) {
+            const coin = makeNode('FlyCoin', this.floatLayer, { x: 0, y: 0, w: F.size, h: F.size });
+            addSprite(coin, 'ui/icon_coin');
+            coin.setPosition(start);
+            const a = Math.random() * Math.PI * 2;
+            const r = F.spread * (0.5 + Math.random() * 0.5);
+            const burst = new Vec3(start.x + Math.cos(a) * r, start.y + Math.sin(a) * r, 0);
+            const last = i === F.count - 1;
+            tween(coin)
+                .to(F.burstSec, { position: burst }, { easing: 'quadOut' })
+                .delay(i * F.stagger)
+                .to(F.flySec, { position: end }, { easing: 'quadIn' })
+                .call(() => {
+                    coin.destroy();
+                    if (last) punch(this.coinLabel.node);
+                })
+                .start();
+        }
+    }
+
     // The bought row's level grows and settles; the price floats up from its
     // button (not on every step of a held button).
     private showBought(target: Target, spent: number): void {
@@ -730,7 +759,10 @@ export class MainScreen {
         if (!out) return;
         this.fx.on('goldenClick');
         if (out.kind === 'adBox') this.showAdBox(out.reward);
-        else this.toast(this.goldenText(out), 'now');
+        else {
+            this.toast(this.goldenText(out), 'now');
+            this.flyCoins(this.golden.worldPosition);
+        }
     }
 
     private goldenText(out: Exclude<GoldenOutcome, { kind: 'adBox' }>): string {
@@ -799,6 +831,7 @@ export class MainScreen {
             const out = this.game.claimAdBox(Platform.now(), watched);
             if (!out) return;
             this.fx.on('buy');
+            if (out.kind === 'coins' || out.kind === 'consolation') this.flyCoins(null);
             if (out.kind === 'coins') this.toast(T.got.coins(formatNumber(out.coins)), 'now');
             else if (out.kind === 'rush') this.toast(T.got.rush, 'now');
             else if (out.kind === 'blazeReady') this.toast(T.got.blazeReady, 'now');
@@ -1059,7 +1092,9 @@ export class MainScreen {
 
     private watchOfflineAd(): void {
         this.watchAd('offline_double', ok => {
-            if (ok) this.toast(OFFLINE_TEXT.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
+            if (!ok) return;
+            this.toast(OFFLINE_TEXT.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
+            this.flyCoins(null);
         });
     }
 
@@ -1099,6 +1134,7 @@ export class MainScreen {
 
     // Back from offline: point at something worth buying now (gameplay.md 11.1).
     private afterOffline(): void {
+        this.flyCoins(null);
         const goal = currentGoal(this.game.state);
         if (goal && levelCost(this.game.state, goal.target) <= this.game.state.run.coins) this.toast(OFFLINE_TEXT.canAfford(goal.text), 'now');
     }
