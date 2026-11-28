@@ -1,0 +1,36 @@
+{
+  "platform": "android",
+  "name": "Pizza Billionaire",
+  "outputName": "android",
+  "buildPath": "project://build",
+  "debug": true,
+  "startScene": "9e31c0dd-c6df-4f1e-a952-d758231c85db",
+  "scenes": [
+    {
+      "url": "db://assets/scenes/Boot.scene",
+      "uuid": "9e31c0dd-c6df-4f1e-a952-d758231c85db"
+    }
+  ],
+  "packages": {
+    "android": {
+      "packageName": "com.example.pizzabillionaire",
+      "orientation": {
+        "portrait": true,
+        "upsideDown": false,
+        "landscapeRight": false,
+        "landscapeLeft": false
+      },
+      "apiLevel": 36,
+      "appABIs": ["arm64-v8a", "armeabi-v7a"],
+      "useDebugKeystore": true,
+      "appBundle": false,
+      "androidInstant": false,
+      "inputSDK": false,
+      "renderBackEnd": {
+        "vulkan": false,
+        "gles3": true,
+        "gles2": false
+      }
+    }
+  }
+}

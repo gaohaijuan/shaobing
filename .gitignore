@@ -3,7 +3,13 @@ library/
 temp/
 local/
 build/
-native/
+/native/*
+!/native/engine/
+/native/engine/*
+!/native/engine/android/
+!/native/engine/common/
+/native/engine/common/localCfg.cmake
+/native/engine/android/app/google-services.json
 profiles/
 # Node
 node_modules/
