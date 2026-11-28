@@ -404,6 +404,10 @@ export class MainScreen {
         this.noticeLabel = addLabel(makeNode('Text', this.notice, { x: N.textInset, y: 0, w: N.w - 2 * N.textInset, h: N.h }), '', NOTICE_STYLE);
         this.noticePos = this.notice.position.clone();
         this.notice.active = false;
+        // Tapping it puts it away (not the tutorial step, which stays).
+        onTap(this.notice, () => {
+            if (this.noticeLabel.string !== this.guideText) this.hidePill();
+        });
     }
 
     // HUD band (L3): coins, production and the business boost; the title and
@@ -424,6 +428,8 @@ export class MainScreen {
         const boost = makeNode('BoostPill', this.root, this.at(L.boostPill));
         addSprite(boost, 'ui/badge_breakthrough');
         tap(boost, () => this.showBoost());
+        // Icon slots filled once the popups bundle is in (addHudIcons).
+        makeNode('BoostIcon', this.root, this.at(L.boostIcon));
         this.boostLabel = addLabel(makeNode('BoostText', this.root, this.at(L.boostText)), BOOST_TEXT.badge, TEXT_STYLE.boost);
 
         // The title: crown, name and progress toward the next one.
@@ -438,11 +444,13 @@ export class MainScreen {
         const shop = makeNode('ShopTile', this.root, this.at(L.shopTile));
         addSprite(shop, 'ui/card_goal');
         tap(shop, () => this.showShop());
+        makeNode('ShopGem', this.root, this.at(L.shopGem));
         this.gemLabel = addLabel(makeNode('Gems', this.root, this.at(L.shopGems)), '0', TEXT_STYLE.tileValue);
         addLabel(makeNode('ShopLabel', this.root, this.at(L.shopLabel)), SHOP_TEXT.title, TEXT_STYLE.tileLabel);
         const daily = makeNode('DailyTile', this.root, this.at(L.dailyTile));
         addSprite(daily, 'ui/card_goal');
         tap(daily, () => this.showDaily());
+        makeNode('DailyIcon', this.root, this.at(L.dailyIcon));
         addLabel(makeNode('DailyLabel', this.root, this.at(L.dailyLabel)), DAILY_TEXT.title, TEXT_STYLE.tileLabel);
         this.dailyDot = makeNode('DailyDot', this.root, this.at(L.dailyDot));
         addSprite(this.dailyDot, 'ui/dot_red');
@@ -456,8 +464,9 @@ export class MainScreen {
     private addHudIcons(): void {
         const L = MAIN_LAYOUT;
         const put = (name: string, rect: Rect, sprite: string) => {
-            const n = makeNode(name, this.root, fitRect(sprite, rect));
-            n.setSiblingIndex(this.hudPanel.getSiblingIndex() + 1);
+            const n = this.root.getChildByName(name);
+            if (!n || n.getChildByName('img')) return;
+            placeNode(n, fitRect(sprite, rect));
             addSprite(n, sprite);
         };
         put('ShopGem', this.at(L.shopGem), 'popups/icon_gem');
@@ -1831,7 +1840,7 @@ export class MainScreen {
                 const tint = hex(on ? '#FFFFFF' : E.lockedTint);
                 e.icon.color = tint;
                 e.node.getChildByName('Pill')!.getComponentInChildren(Sprite)!.color = tint;
-                e.text.color = hex(on ? E.labelStyle.color : E.lockedTint);
+                e.text.color = hex(on ? E.labelStyle.color : E.lockedText);
                 if (on && before !== null && !before.includes(e.id)) {
                     Platform.track(EVENT.systemUnlock, { system: e.id });
                     this.toast(e.unlockNews);

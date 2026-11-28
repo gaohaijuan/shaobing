@@ -62,9 +62,10 @@ export const ANIM = {
     notice: { inSec: 0.18, holdSec: 2.4, outSec: 0.25, rise: 20 },
 };
 
-// The news pill (toasts, the tutorial step, news lines) under the L3 entry
-// bar; it also floats over dialogs and panels for toasts. Design pixels from
-// the top of the safe area, its size and its text.
-export const NOTICE_LAYOUT = { y: 232, w: 640, h: 56, textInset: 26 };
-export const NOTICE_STYLE = { size: 26, color: '#4A2410', bold: true };
+// The news pill (toasts, the tutorial step, news lines). L3's street band is
+// too short for it, so it covers the entry bar for its few seconds (tap to
+// dismiss); it also floats over dialogs and panels for toasts. Design pixels
+// from the top of the safe area, its size and its text.
+export const NOTICE_LAYOUT = { y: 133, w: 700, h: 86, textInset: 26 };
+export const NOTICE_STYLE = { size: 25, color: '#4A2410', bold: true };
 export const SPEND_STYLE = { size: 34, color: '#E8442B', bold: true, outline: '#FFFFFF', outlineWidth: 3 };

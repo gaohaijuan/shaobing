@@ -519,8 +519,8 @@ export const TYCOON_TEXT = t({
 
 // The news pill under the entry bar shows a news line this often, for this
 // long, when nothing else (a toast, the tutorial step) is showing.
-export const NEWS_ROTATE_SEC = 30;
-export const NEWS_SHOW_SEC = 5;
+export const NEWS_ROTATE_SEC = 40;
+export const NEWS_SHOW_SEC = 4;
 
 // Entry bar pills of systems not open yet say how they open.
 export const ENTRY_LOCKED = t({

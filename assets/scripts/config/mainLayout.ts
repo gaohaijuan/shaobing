@@ -170,6 +170,7 @@ export const ENTRY_LAYOUT = {
     timeStyle: { size: 18, color: '#7A3A12', bold: true },
     dot: { x: -30, y: -8, w: 28, h: 28 },
     lockedTint: '#9C958E',
+    lockedText: '#5E5650',
 };
 
 // Upgrade cards in one row at the top of the list (L3): a cream slot per
