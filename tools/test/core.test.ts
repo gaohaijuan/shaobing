@@ -4,6 +4,7 @@ import { Game, Rng } from '../../assets/scripts/core/game';
 import { breakthroughMult, computeRates, isSkillVisible, levelCost, nextBreakthrough, prestigeOwed, previewRates } from '../../assets/scripts/core/rules';
 import { deserialize, serialize } from '../../assets/scripts/core/save';
 import { GOLDEN, OFFLINE, PRESTIGE, TYCOON_AT } from '../../assets/scripts/config/balance';
+import { CITIES } from '../../assets/scripts/config/world';
 import { COMBO, skillDef } from '../../assets/scripts/config/craft';
 import { BONDS, BREAKTHROUGH, ITEMS, TAP, TOOLS } from '../../assets/scripts/config/items';
 
@@ -353,6 +354,7 @@ describe('prestige', () => {
 
     it('fires the tycoon event once at the fixed goal', () => {
         const g = game();
+        for (const c of CITIES) g.state.perm.world.built[c.id] = { stars: 1, points: 0 };
         g.state.perm.lifetimeEarned = TYCOON_AT - 1;
         g.state.run.levels.solar = 1;
         g.tick(T0 + 1000);

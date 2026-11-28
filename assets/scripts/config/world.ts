@@ -24,20 +24,23 @@ const city = (id: string, zh: string, en: string, at: number, hours: number, kin
     ({ id, name: t(zh, en), at, hours, kind, perStar, pizza });
 
 // Available from City Favorite (gameplay-v3 13: the first branch on day 2-3)
-// up to a little before world-richest, about x30 apart.
+// up to a little before world-richest, about x30 apart. Build hours are four
+// times the first draft (N-gate4, chosen by the producer 2026-11-28): all
+// twelve take about 21 days one after another, and World's Richest waits
+// for them (WORLD.tycoonBranches).
 export const CITIES: readonly CityDef[] = [
-    city('naples', '那不勒斯', 'Naples', 3e9, 2, 'tap', 0.05, null),
-    city('newyork', '纽约', 'New York', 1e11, 3, 'global', 0.02, 'newyork'),
-    city('chicago', '芝加哥', 'Chicago', 5e12, 4, 'tools', 0.03, 'chicago'),
-    city('detroit', '底特律', 'Detroit', 3e14, 5, 'tools', 0.03, 'detroit'),
-    city('saopaulo', '圣保罗', 'São Paulo', 1e16, 6, 'staff', 0.03, 'saopaulo'),
-    city('mexico', '墨西哥城', 'Mexico City', 5e17, 8, 'golden', 0.04, 'mexico'),
-    city('istanbul', '伊斯坦布尔', 'Istanbul', 3e19, 10, 'offline', 0.02, 'istanbul'),
-    city('cairo', '开罗', 'Cairo', 1e21, 12, 'staff', 0.03, 'cairo'),
-    city('mumbai', '孟买', 'Mumbai', 5e22, 14, 'global', 0.02, 'mumbai'),
-    city('tokyo', '东京', 'Tokyo', 3e24, 16, 'golden', 0.04, 'tokyo'),
-    city('seoul', '首尔', 'Seoul', 1e26, 20, 'tap', 0.05, 'seoul'),
-    city('sydney', '悉尼', 'Sydney', 5e27, 24, 'global', 0.02, 'sydney'),
+    city('naples', '那不勒斯', 'Naples', 3e9, 8, 'tap', 0.05, null),
+    city('newyork', '纽约', 'New York', 1e11, 12, 'global', 0.02, 'newyork'),
+    city('chicago', '芝加哥', 'Chicago', 5e12, 16, 'tools', 0.03, 'chicago'),
+    city('detroit', '底特律', 'Detroit', 3e14, 20, 'tools', 0.03, 'detroit'),
+    city('saopaulo', '圣保罗', 'São Paulo', 1e16, 24, 'staff', 0.03, 'saopaulo'),
+    city('mexico', '墨西哥城', 'Mexico City', 5e17, 32, 'golden', 0.04, 'mexico'),
+    city('istanbul', '伊斯坦布尔', 'Istanbul', 3e19, 40, 'offline', 0.02, 'istanbul'),
+    city('cairo', '开罗', 'Cairo', 1e21, 48, 'staff', 0.03, 'cairo'),
+    city('mumbai', '孟买', 'Mumbai', 5e22, 56, 'global', 0.02, 'mumbai'),
+    city('tokyo', '东京', 'Tokyo', 3e24, 64, 'golden', 0.04, 'tokyo'),
+    city('seoul', '首尔', 'Seoul', 1e26, 80, 'tap', 0.05, 'seoul'),
+    city('sydney', '悉尼', 'Sydney', 5e27, 96, 'global', 0.02, 'sydney'),
 ];
 
 export const WORLD = {
@@ -45,10 +48,12 @@ export const WORLD = {
     unlockRank: 3,
     // A branch costs this many seconds of production when it starts.
     costCpsSec: 1800,
-    // Every build takes this many times its city's hours (pacing experiment).
+    // Every build takes this many times its city's hours. Live hours are in
+    // CITIES; this stays 1 and is only for pacing experiments.
     buildHoursMult: 1,
     // World's Richest also waits for this many branches open (0: no gate).
-    tycoonBranches: 0,
+    // All of them (docs/work-log/pacing-compare/report.md, N-gate4).
+    tycoonBranches: CITIES.length,
     maxStars: 5,
     // City points for each next star, from 1 star up.
     starCost: [3, 4, 5, 6],
@@ -121,6 +126,11 @@ export const WORLD_PAGE = {
     buildCost: { x: 564, y: 1159, w: 104, h: 50 },
     // A button that cannot be pressed now.
     disabledTint: '#A9A39C',
+    // Branches open so far and the World's Richest rule, on the open sea
+    // south of Africa (between the São Paulo and Sydney tags), until the
+    // player is World's Richest.
+    gate: { x: 262, y: 530, w: 226, h: 54 },
+    gateText: { x: 270, y: 532, w: 210, h: 50 },
 };
 
 // Each city on the F1 map: where its marker stands, its name tag, and the
@@ -150,6 +160,7 @@ export const WORLD_STYLE = {
     orderTitle: { size: 24, color: '#35150C', bold: true },
     orderValue: { size: 24, color: '#35150C', bold: true },
     claim: { size: 24, color: '#078019', bold: true },
+    gate: { size: 19, color: '#35150C', bold: true },
     button: { size: 32, color: '#FFF6E3', bold: true, outline: '#1D5A12', outlineWidth: 2 },
 };
 
@@ -176,6 +187,10 @@ export const WORLD_TEXT = {
     maxStars: t('这家分店已经五星了', 'This branch already has five stars'),
     point: (city: string) => t(`${city}分店 +1 城市点数`, `${city} branch +1 city point`),
     star: (city: string, stars: number) => t(`${city}分店升到 ${stars} 星！`, `${city} branch reached ${stars} stars!`),
+    // The map's gate note, two lines.
+    gate: (open: number, all: number) => t(`分店已开 ${open}/${all}\n全部开张才能登顶世界首富`, `Branches open: ${open}/${all}\nOpen all for World's Richest`),
+    // News when the sales are there but branches are not.
+    waiting: (left: number) => t(`身价够当世界首富了！还差 ${left} 家全球分店开张。`, `Rich enough for World's Richest! Open ${left} more world ${left === 1 ? 'branch' : 'branches'} first.`),
 };
 
 export const WORLD_BUNDLE = 'world';

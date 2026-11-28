@@ -58,6 +58,8 @@ export class WorldPanel {
     private speedCost!: Label;
     private build!: Sprite;
     private buildText!: Label;
+    private gate!: Node;
+    private gateText!: Label;
     private buildCoin!: Node;
     private buildCost!: Label;
 
@@ -131,6 +133,9 @@ export class WorldPanel {
         const close = sprite('Close', P.close, 'popups/button_close').node.parent!;
         tap(close, () => this.close());
         sprite('Map', P.map, `${WORLD_BUNDLE}/map_world`);
+        this.gate = sprite('Gate', P.gate, `${WORLD_BUNDLE}/pill_city`, true).node.parent!;
+        this.gateText = addLabel(makeNode('GateText', this.gate, rel(P.gateText, P.gate)), '', S.gate);
+        this.gateText.overflow = Label.Overflow.SHRINK;
 
         for (const c of CITIES) {
             const spot = CITY_MAP[c.id];
@@ -218,6 +223,9 @@ export class WorldPanel {
             setSprite(marker, `${WORLD_BUNDLE}/${status === 'building' ? 'marker_building' : status === 'locked' ? 'marker_locked' : 'marker_open'}`);
             marker.color = hex(status === 'available' ? P.availableTint : '#FFFFFF');
         }
+
+        this.gate.active = WORLD.tycoonBranches > 0 && s.perm.tycoonAt === null;
+        this.gateText.string = T.gate(Object.keys(s.perm.world.built).length, WORLD.tycoonBranches);
 
         const city = CITIES.find(c => c.id === this.chosen)!;
         const status = cityStatus(s, city);

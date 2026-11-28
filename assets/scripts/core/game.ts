@@ -26,7 +26,7 @@ import { kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
     blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
-    offlineTerms, tapTraits, perkEffectsOf, perkLevel, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, recipeEarned, Target,
+    offlineTerms, tapTraits, perkEffectsOf, perkLevel, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, recipeEarned, storyRank, Target,
 } from './rules';
 import { Buff, emptyCounts, FestivalState, GameState, newFestival, newGame, newPass, newRun } from './state';
 
@@ -40,6 +40,8 @@ export type GameEvent =
     | { type: 'rankUp'; rank: number }
     | { type: 'newUnit'; unit: string }
     | { type: 'tycoon' }
+    // Rich enough for World's Richest, but branches are still to open.
+    | { type: 'tycoonWaiting'; branchesLeft: number }
     | { type: 'collected'; kind: string }
     // A world branch finished building.
     | { type: 'branchOpened'; city: string }
@@ -193,26 +195,40 @@ export class Game {
     private earn(amount: number): void {
         if (!(amount > 0)) return;
         const perm = this.state.perm;
-        const rankBefore = rankIndex(perm.lifetimeEarned);
+        const lifetimeBefore = perm.lifetimeEarned;
+        const rankBefore = storyRank(perm);
         const unitBefore = unitOf(perm.lifetimeEarned);
         this.state.run.coins += amount;
         this.state.run.earned += amount;
         this.state.daily.counts.earned += amount;
         perm.lifetimeEarned += amount;
         perm.dynasty.earned += amount;
-        const rankAfter = rankIndex(perm.lifetimeEarned);
+        const rankAfter = storyRank(perm);
         if (rankAfter > rankBefore) this.events.push({ type: 'rankUp', rank: rankAfter });
         const unitAfter = unitOf(perm.lifetimeEarned);
         if (unitAfter && unitAfter !== unitBefore) this.events.push({ type: 'newUnit', unit: unitAfter });
         this.checkTycoon();
+        if (perm.tycoonAt === null && lifetimeBefore < TYCOON_AT && perm.lifetimeEarned >= TYCOON_AT) {
+            this.events.push({ type: 'tycoonWaiting', branchesLeft: this.branchesToTycoon() });
+        }
         this.checkCollection();
     }
 
+    // Branches still to open before World's Richest (0 once the gate is met).
+    branchesToTycoon(): number {
+        return Math.max(0, WORLD.tycoonBranches - Object.keys(this.state.perm.world.built).length);
+    }
+
+    // World's Richest needs the lifetime sales and every gated branch open;
+    // checked on earnings and when a branch opens.
     private checkTycoon(): void {
         const perm = this.state.perm;
         if (perm.tycoonAt !== null || perm.lifetimeEarned < TYCOON_AT) return;
-        if (Object.keys(perm.world.built).length < WORLD.tycoonBranches) return;
+        if (this.branchesToTycoon() > 0) return;
+        const rankBefore = storyRank(perm);
         perm.tycoonAt = this.state.lastActiveAt;
+        const rankAfter = storyRank(perm);
+        if (rankAfter > rankBefore) this.events.push({ type: 'rankUp', rank: rankAfter });
         this.events.push({ type: 'tycoon' });
     }
 

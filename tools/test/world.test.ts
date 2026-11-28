@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { RANKS } from '../../assets/scripts/config/balance';
+import { RANKS, TYCOON_AT } from '../../assets/scripts/config/balance';
+import { ITEMS } from '../../assets/scripts/config/items';
 import { CITIES, WORLD } from '../../assets/scripts/config/world';
 import { Game } from '../../assets/scripts/core/game';
+import { storyRank } from '../../assets/scripts/core/rules';
 import { deserialize, serialize } from '../../assets/scripts/core/save';
 import { cityStatus, speedUpGems, worldTotals, worldUnlocked } from '../../assets/scripts/core/world';
 
@@ -50,7 +52,7 @@ describe('world branches', () => {
     it('finishes a build while away', () => {
         const g = game();
         g.startBuild(T0, 'naples');
-        g.settleOffline(T0 + 3 * HOUR);
+        g.settleOffline(T0 + CITIES[0].hours * HOUR + HOUR);
         expect(cityStatus(g.state, CITIES[0])).toBe('open');
     });
 
@@ -109,5 +111,56 @@ describe('world branches', () => {
         g.state.run.earned = 1e12;
         g.prestige(T0, null);
         expect(g.state.perm.world.built.newyork.stars).toBe(3);
+    });
+});
+
+describe('world richest gate (N-gate4, producer 2026-11-28)', () => {
+    it('needs every branch open, not only the sales', () => {
+        expect(WORLD.tycoonBranches).toBe(CITIES.length);
+        const g = game();
+        for (const def of ITEMS) g.state.run.levels[def.id] = 400;
+        // A second of sales crosses the line (TYCOON_AT - 1 is TYCOON_AT in
+        // floating point).
+        const cps = g.rates(T0).cps;
+        expect(cps).toBeGreaterThan(TYCOON_AT * 1e-14);
+        g.state.perm.lifetimeEarned = TYCOON_AT - cps / 2;
+        g.tick(T0 + 1000);
+        const events = g.drainEvents();
+        expect(g.state.perm.lifetimeEarned).toBeGreaterThanOrEqual(TYCOON_AT);
+        expect(g.state.perm.tycoonAt).toBeNull();
+        expect(events.filter(e => e.type === 'tycoon')).toHaveLength(0);
+        expect(events.filter(e => e.type === 'rankUp')).toHaveLength(0);
+        expect(events.filter(e => e.type === 'tycoonWaiting')).toEqual([{ type: 'tycoonWaiting', branchesLeft: CITIES.length }]);
+        // The shown rank stops one short of World's Richest.
+        expect(storyRank(g.state.perm)).toBe(RANKS.length - 2);
+        expect(g.branchesToTycoon()).toBe(CITIES.length);
+        // Said once, when the sales cross the line.
+        g.tick(T0 + 2000);
+        expect(g.drainEvents().filter(e => e.type === 'tycoonWaiting')).toHaveLength(0);
+    });
+
+    it('names the player World\'s Richest when the last branch opens', () => {
+        const g = game();
+        g.state.perm.lifetimeEarned = TYCOON_AT;
+        const last = CITIES[CITIES.length - 1];
+        for (const c of CITIES) if (c !== last) g.state.perm.world.built[c.id] = { stars: 1, points: 0 };
+        expect(g.branchesToTycoon()).toBe(1);
+        expect(g.startBuild(T0, last.id)).toBe(true);
+        g.tick(T0 + last.hours * HOUR - 1000);
+        expect(g.state.perm.tycoonAt).toBeNull();
+        g.drainEvents();
+        g.tick(T0 + last.hours * HOUR);
+        const types = g.drainEvents().map(e => e.type);
+        expect(types).toEqual(expect.arrayContaining(['branchOpened', 'rankUp', 'tycoon']));
+        expect(types.filter(t => t === 'tycoon')).toHaveLength(1);
+        expect(g.state.perm.tycoonAt).not.toBeNull();
+        expect(storyRank(g.state.perm)).toBe(RANKS.length - 1);
+        expect(g.branchesToTycoon()).toBe(0);
+    });
+
+    it('takes about three weeks to build every branch one after another', () => {
+        const days = CITIES.reduce((a, c) => a + c.hours, 0) / 24;
+        expect(days).toBeGreaterThanOrEqual(20);
+        expect(days).toBeLessThanOrEqual(22);
     });
 });

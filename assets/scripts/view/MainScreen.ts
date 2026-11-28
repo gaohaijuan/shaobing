@@ -3,7 +3,7 @@ import { ADS, BOOST } from '../config/ads';
 import { DRONE_FX } from '../config/drone';
 import { ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
 import { CHOICE_BODY, POPUP_FX, POPUP_STYLE } from '../config/popups';
-import { CHOICE, RANKS, TYCOON_REWARD } from '../config/balance';
+import { CHOICE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../config/balance';
 import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_TEXT, SHAOBING_KINDS } from '../config/collection';
 import { BLAZE, BLAZE_BUTTON, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { DIALOG_FRAME, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
@@ -25,7 +25,7 @@ import { currentGoal } from '../core/goal';
 import { sceneStage, stageSprite } from '../core/scene';
 import { resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelCard, PanelRow, PanelTab } from '../core/panel';
-import { affordableLevels, currentLevel, levelCost, nextBreakthrough, rankIndex, Target, tapTraits } from '../core/rules';
+import { affordableLevels, currentLevel, levelCost, nextBreakthrough, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
 import { tutorialStep, TutorialStep } from '../core/tutorial';
 import { bold, Dialogs } from './Dialog';
@@ -998,6 +998,7 @@ export class MainScreen {
             this.showTycoon();
             this.toast(DYNASTY_TEXT.unlocked);
         }
+        else if (e.type === 'tycoonWaiting') this.toast(WORLD_TEXT.waiting(e.branchesLeft), 'front');
         else if (e.type === 'studyDone') {
             const r = researchDef(e.id);
             if (r) this.toast(LAB_TEXT.done(r.name, r.desc));
@@ -1436,7 +1437,7 @@ export class MainScreen {
         // The apprentice's taps count as production per second too.
         const perSec = formatNumber(rates.cps + rates.click * tapTraits(s).autoTapsPerSec);
         this.rateLabel.string = t(`每秒 ${perSec}`, `${perSec}/sec`);
-        this.rankLabel.string = RANKS[rankIndex(s.perm.lifetimeEarned)].name;
+        this.rankLabel.string = RANKS[storyRank(s.perm)].name;
         const boostLeft = this.game.boostLeftSec(now);
         this.boostLabel.string = boostLeft > 0 ? formatHms(boostLeft) : '';
         if (this.hudV3) {
@@ -1861,7 +1862,10 @@ export class MainScreen {
     // ---- News, toasts, floats ----
 
     private rotatingNews(): string {
-        const rank = rankIndex(this.game.state.perm.lifetimeEarned);
+        // Rich enough but branches to go: every third line says so.
+        const left = this.game.branchesToTycoon();
+        if (left > 0 && this.game.state.perm.lifetimeEarned >= TYCOON_AT && this.newsIndex++ % 3 === 0) return WORLD_TEXT.waiting(left);
+        const rank = storyRank(this.game.state.perm);
         const pool: string[] = [];
         for (let r = 0; r <= rank; r++) pool.push(...NEWS_BY_RANK[r]);
         // Prefer the current rank's lines; older ones are filler.

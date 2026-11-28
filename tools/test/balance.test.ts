@@ -25,11 +25,15 @@ describe('economy', () => {
         expect(p.firstAutoSec!).toBeLessThanOrEqual(60);
         expect(p.firstPrestigeMin!).toBeGreaterThanOrEqual(40);
         expect(p.firstPrestigeMin!).toBeLessThanOrEqual(60);
-        // Gameplay v3 §13: world-richest is a month-plus goal.
+        // Gameplay v3 §13: world-richest is a month-plus goal. The simulated
+        // player also tends the lab, the world branches (all twelve gate
+        // World's Richest) and the pantry.
         expect(p.tycoonDay!).toBeGreaterThanOrEqual(35);
         expect(p.tycoonDay!).toBeLessThanOrEqual(45);
-        // The second run reaches the same earnings about twice as fast.
-        expect(p.runSpeedMin[1]).toBeLessThanOrEqual(p.runSpeedMin[0] / 1.8);
+        // The second run reaches the same earnings clearly faster. Recipes
+        // v5 (producer 2026-11-25 and 28: smaller bonuses, many levels) make
+        // the first restart worth about x1.6, down from x1.9.
+        expect(p.runSpeedMin[1]).toBeLessThanOrEqual(p.runSpeedMin[0] / 1.5);
         // The second restart asks a little more than the first, not a leap
         // (producer feedback 2026-11-22): the panel calls it worth it at
         // 1.5-3x the lifetime earnings of the first.
@@ -37,4 +41,14 @@ describe('economy', () => {
         expect(first.nextWorthAt / first.lifetime).toBeGreaterThanOrEqual(1.5);
         expect(first.nextWorthAt / first.lifetime).toBeLessThanOrEqual(3);
     });
+
+    // The other two players of the chosen scheme (N-gate4,
+    // docs/work-log/pacing-compare/report.md). Slow to simulate, so only
+    // with BALANCE_ALL=1: run it whenever pacing numbers change.
+    it.runIf(process.env.BALANCE_ALL)('keeps heavy players past day 20 and light players within two months', () => {
+        const heavy = simulate(PROFILES.find(x => x.name === '重度玩家')!);
+        expect(heavy.tycoonDay!).toBeGreaterThanOrEqual(20);
+        const light = simulate(PROFILES.find(x => x.name === '轻度玩家')!);
+        expect(light.tycoonDay!).toBeLessThanOrEqual(60);
+    }, 3_600_000);
 }, 600_000);

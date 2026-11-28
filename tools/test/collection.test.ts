@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SHAOBING_KINDS } from '../../assets/scripts/config/collection';
 import { TYCOON_AT } from '../../assets/scripts/config/balance';
+import { CITIES } from '../../assets/scripts/config/world';
 import { collectionCards } from '../../assets/scripts/core/collection';
 import { Game } from '../../assets/scripts/core/game';
 
@@ -35,6 +36,7 @@ describe('pizza collection', () => {
 
     it('unlocks the last kind on becoming world-richest', () => {
         const g = new Game({ now: T0, hourOf: () => 10 });
+        for (const c of CITIES) g.state.perm.world.built[c.id] = { stars: 1, points: 0 };
         g.state.perm.lifetimeEarned = TYCOON_AT - 1;
         g.tap(T0);
         expect(collected(g)).toContain('gold');

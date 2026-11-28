@@ -465,6 +465,14 @@ export function rankIndex(lifetimeEarned: number): number {
     return i;
 }
 
+// The rank the player sees. The last one, World's Richest, also waits for
+// the branch gate (config/world WORLD.tycoonBranches), so it arrives with
+// the tycoon event and never before it.
+export function storyRank(perm: { lifetimeEarned: number; tycoonAt: number | null }): number {
+    const i = rankIndex(perm.lifetimeEarned);
+    return perm.tycoonAt === null ? Math.min(i, RANKS.length - 2) : i;
+}
+
 export function prestigeOwed(lifetimeEarned: number): number {
     // The epsilon keeps exact powers (e.g. 27 x divisor) from rounding down.
     return Math.floor(Math.pow(lifetimeEarned / PRESTIGE.divisor, PRESTIGE.exponent) + 1e-9);
