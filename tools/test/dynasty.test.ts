@@ -1,3 +1,4 @@
+import { existsSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 import { DYNASTY, DYNASTY_PERKS } from '../../assets/scripts/config/dynasty';
 import { PERKS } from '../../assets/scripts/config/perks';
@@ -26,9 +27,12 @@ describe('recipe tree of 36', () => {
         PERKS.forEach((p, i) => {
             if (p.requires) expect(PERKS.findIndex(q => q.id === p.requires)).toBeLessThan(i);
         });
-        // The twelve new recipes borrow tiles until their own are drawn.
-        expect(PERK_TILE_FRAMES).toHaveLength(24);
+        // Every recipe has its own tile (perk-tiles-v5, 2026-11-28), and the
+        // art is in the popups bundle.
+        expect(PERK_TILE_FRAMES).toHaveLength(36);
         expect(perkTile('craft_toss')).toBe('popups/perk_tile_craft_toss');
+        expect(perkTile('ven_brand')).toBe('popups/perk_tile_ven_brand');
+        for (const p of PERKS) expect(existsSync(`../../assets/bundles/popups/perk_tile_${p.id}.png`), p.id).toBe(true);
     });
 
     it('carries the priciest cards of the run into the next, one a slot', () => {
