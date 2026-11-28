@@ -7,6 +7,7 @@ import { collectionCards } from '../core/collection';
 import { ScreenMetrics } from '../core/layout';
 import { GameState } from '../core/state';
 import { addDim, addSheet, rel } from './Dialog';
+import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, makeNode, onTap, placeNode } from './ui';
 
 export interface CollectionHost {
@@ -51,7 +52,7 @@ export class CollectionPanel {
     }
 
     get isOpen(): boolean {
-        return this.root.active;
+        return this.root.active && !isClosing(this.root);
     }
 
     open(): void {
@@ -60,12 +61,13 @@ export class CollectionPanel {
             this.built = true;
         }
         this.root.active = true;
+        overlayIn(this.root, 'panel');
         this.host.feedback('dialog');
         this.rebuild(0);
     }
 
     close(): void {
-        this.root.active = false;
+        closePanel(this.root);
     }
 
     private build(): void {

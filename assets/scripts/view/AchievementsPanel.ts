@@ -6,6 +6,7 @@ import { achievementsView } from '../core/achievements';
 import { ScreenMetrics } from '../core/layout';
 import { GameState } from '../core/state';
 import { addDim, addSheet, rel } from './Dialog';
+import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, makeNode, onTap, placeNode, resizeSprite } from './ui';
 
 // The achievements page (approved U2): review stars and the next review card
@@ -33,7 +34,7 @@ export class AchievementsPanel {
     }
 
     get isOpen(): boolean {
-        return this.root.active;
+        return this.root.active && !isClosing(this.root);
     }
 
     open(): void {
@@ -42,12 +43,13 @@ export class AchievementsPanel {
             this.built = true;
         }
         this.root.active = true;
+        overlayIn(this.root, 'panel');
         this.feedback('dialog');
         this.rebuild();
     }
 
     close(): void {
-        this.root.active = false;
+        closePanel(this.root);
     }
 
     private build(): void {

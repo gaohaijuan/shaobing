@@ -16,6 +16,7 @@ import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { FeedbackId } from '../config/audio';
 import { addDim, addSheet, bold, Dialogs, rel } from './Dialog';
+import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
 // The legacy (传承) page (approved H4, producer feedback 2026-11-23: less
@@ -76,7 +77,7 @@ export class HeritagePanel {
     }
 
     get isOpen(): boolean {
-        return this.root.active;
+        return this.root.active && !isClosing(this.root);
     }
 
     open(): void {
@@ -85,13 +86,14 @@ export class HeritagePanel {
             this.built = true;
         }
         this.root.active = true;
+        overlayIn(this.root, 'panel');
         this.rebuildTree();
         this.refresh();
         this.host.toast(heritageView(this.game.state).advice, 'now');
     }
 
     close(): void {
-        this.root.active = false;
+        closePanel(this.root);
     }
 
     update(): void {

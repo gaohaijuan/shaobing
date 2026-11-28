@@ -1,10 +1,11 @@
-import { BlockInputEvents, Label, Node, Sprite, tween, UIOpacity } from 'cc';
+import { BlockInputEvents, Label, Node, Sprite, UIOpacity } from 'cc';
 import { DIALOG_CONFIRM_SCALE, DIALOG_FRAME, DIALOG_LAYOUT, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE } from '../config/heritageLayout';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
 import { PageElement } from '../config/popupPages';
 import { ScreenMetrics } from '../core/layout';
-import { addLabel, addRichText, addSprite, hex, makeNode, ONE, onTap, Rect } from './ui';
+import { overlayIn, overlayOut } from './anim';
+import { addLabel, addRichText, addSprite, hex, makeNode, onTap, Rect } from './ui';
 
 // Modal dialogs in the approved R2 frame (plate title, cream panel, one or
 // two buttons). One shows at a time; later ones wait in a queue.
@@ -96,9 +97,11 @@ export class Dialogs {
         else this.build(spec);
     }
 
+    // The closing one plays its exit while the next one (if any) opens.
     close(): void {
-        this.current?.destroy();
+        const old = this.current;
         this.current = null;
+        if (old) overlayOut(old, 'dialog', () => old.destroy());
         const next = this.queue.shift();
         if (next) this.open(next);
     }
@@ -159,8 +162,7 @@ export class Dialogs {
         });
 
         this.feedback('dialog');
-        overlay.setScale(0.9, 0.9, 1);
-        tween(overlay).to(0.12, { scale: ONE }).start();
+        overlayIn(overlay, 'dialog');
     }
 
     private buildPage(spec: PageSpec): void {
@@ -219,7 +221,6 @@ export class Dialogs {
         spec.decorate?.(nodes);
 
         this.feedback('dialog');
-        overlay.setScale(0.9, 0.9, 1);
-        tween(overlay).to(0.12, { scale: ONE }).start();
+        overlayIn(overlay, 'dialog');
     }
 }

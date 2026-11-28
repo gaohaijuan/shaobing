@@ -11,6 +11,7 @@ import { canClaimPass, passClaimed, passLevel, passReward, PassTrack, seasonDays
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, rel } from './Dialog';
+import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, fitRect, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite, setSprite } from './ui';
 
 export interface PassHost {
@@ -54,7 +55,7 @@ export class PassPanel {
     }
 
     get isOpen(): boolean {
-        return this.root.active;
+        return this.root.active && !isClosing(this.root);
     }
 
     open(popups: Promise<boolean>): void {
@@ -73,6 +74,7 @@ export class PassPanel {
                 this.built = true;
             }
             this.root.active = true;
+            overlayIn(this.root, 'panel');
             this.host.feedback('dialog');
             this.page = this.firstPage();
             this.key = '';
@@ -81,7 +83,7 @@ export class PassPanel {
     }
 
     close(): void {
-        this.root.active = false;
+        closePanel(this.root);
     }
 
     update(): void {

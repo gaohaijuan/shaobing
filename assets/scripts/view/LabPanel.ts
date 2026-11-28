@@ -9,6 +9,7 @@ import { ScreenMetrics } from '../core/layout';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, rel } from './Dialog';
+import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite, setSprite } from './ui';
 
 export interface LabHost {
@@ -50,7 +51,7 @@ export class LabPanel {
     }
 
     get isOpen(): boolean {
-        return this.root.active;
+        return this.root.active && !isClosing(this.root);
     }
 
     open(popups: Promise<boolean>): void {
@@ -68,6 +69,7 @@ export class LabPanel {
                 this.built = true;
             }
             this.root.active = true;
+            overlayIn(this.root, 'panel');
             this.host.feedback('dialog');
             this.listKey = '';
             this.offset = 0;
@@ -76,7 +78,7 @@ export class LabPanel {
     }
 
     close(): void {
-        this.root.active = false;
+        closePanel(this.root);
     }
 
     // Each frame while open: the countdown, prices and finished studies.

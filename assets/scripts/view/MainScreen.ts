@@ -1,4 +1,5 @@
-import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, TweenEasing, UIOpacity, UITransform, Vec2, Vec3 } from 'cc';
+import { ANIM, NOTICE_LAYOUT, NOTICE_STYLE, SPEND_STYLE } from '../config/anim';
 import { ADS, BOOST } from '../config/ads';
 import { AdPlacement, EVENT } from '../config/analytics';
 import { DRONE_FX } from '../config/drone';
@@ -31,6 +32,7 @@ import { affordableLevels, currentLevel, levelCost, nextBreakthrough, storyRank,
 import { Buff } from '../core/state';
 import { tutorialStep, TutorialStep } from '../core/tutorial';
 import { bold, Dialogs } from './Dialog';
+import { appear, fadeIn, opacityOf, press, punch, release } from './anim';
 import { Feedback } from './Feedback';
 import { AchievementsPanel } from './AchievementsPanel';
 import { PantryPanel } from './PantryPanel';
@@ -58,7 +60,6 @@ import { festivalDef } from '../core/festival';
 
 // Taps shorter than this are single taps; longer presses start "hold to bake".
 const HOLD_AFTER_MS = 400;
-const MAX_FLOATS = 12;
 const TOAST_SEC = 4;
 const MAX_QUEUED_TOASTS = 4;
 const OFFLINE_REPORT_MIN_SEC = 60;
@@ -135,6 +136,7 @@ interface CardBubble {
 
 interface CardView {
     id: string;
+    node: Node;
     pill: Sprite;
     affordable?: boolean;
 }
@@ -209,6 +211,27 @@ export class MainScreen {
     private sparks: Node[] = [];
     private floatLayer!: Node;
     private floats: Node[] = [];
+    // Where the player's finger last pressed the pizza (float layer space).
+    private tapAt: Vec3 | null = null;
+    private lastSpendAt = 0;
+    // The coin count as shown, rolling toward the real amount (config/anim).
+    private coinShown: number | null = null;
+    private coinText = '';
+    private lastCoins = 0;
+    private coinPunchAt = 0;
+    private lastPerSec = 0;
+    // The upgrade list's top edge while it grows or shrinks.
+    private listTop: number | null = null;
+    private listTween: Tween<{ top: number }> | null = null;
+    // What the list showed last, so new cards and rows can pop in.
+    private listShownTab = -1;
+    private shownCards = new Set<string>();
+    private shownRows = new Set<string>();
+    private fadeRows = false;
+    private newsPos: Vec3 | null = null;
+    private notice!: Node;
+    private noticeLabel!: Label;
+    private noticePos!: Vec3;
 
     private pressAt: number | null = null;
     private holding = false;
@@ -276,7 +299,7 @@ export class MainScreen {
             return n;
         });
         this.buildGolden();
-        this.shaobing.on(Node.EventType.TOUCH_START, () => this.onPress());
+        this.shaobing.on(Node.EventType.TOUCH_START, (e: EventTouch) => this.onPress(e));
         this.shaobing.on(Node.EventType.TOUCH_END, () => this.onRelease());
         this.shaobing.on(Node.EventType.TOUCH_CANCEL, () => this.onRelease());
         this.buildBlaze();
@@ -422,6 +445,13 @@ export class MainScreen {
         this.buildEntries();
         // Added last so dialogs cover everything, the heritage panel included.
         this.dialogs = new Dialogs(this.root, this.m, id => this.fx.on(id));
+        // Over the dialogs: notices while the news line is covered.
+        const N = NOTICE_LAYOUT;
+        this.notice = makeNode('Notice', this.root, { x: (720 - N.w) / 2, y: this.m.safeTop + N.y, w: N.w, h: N.h });
+        addSprite(this.notice, 'ui/bar_news');
+        this.noticeLabel = addLabel(makeNode('Text', this.notice, { x: N.textInset, y: 0, w: N.w - 2 * N.textInset, h: N.h }), '', NOTICE_STYLE);
+        this.noticePos = this.notice.position.clone();
+        this.notice.active = false;
     }
 
     // Gift drone (D1): the airframe, the box hanging from its straps.
@@ -455,12 +485,21 @@ export class MainScreen {
 
     // ---- Input ----
 
-    private onPress(): void {
+    private onPress(e: EventTouch): void {
         const now = Platform.now();
         this.pressAt = now;
         this.fx.unlock();
+        const at = e.getUILocation();
+        this.tapAt = this.floatLayer.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(at.x, at.y, 0));
         this.doTap(now);
-        tween(this.shaobing).to(0.05, { scale: new Vec3(0.94, 0.9, 1) }).to(0.08, { scale: ONE }).start();
+        this.tapAt = null;
+        const Q = ANIM.tapSquash;
+        Tween.stopAllByTarget(this.shaobing);
+        this.shaobing.setScale(ONE);
+        tween(this.shaobing)
+            .to(Q.downSec, { scale: new Vec3(Q.x, Q.y, 1) }, { easing: Q.downEasing as TweenEasing })
+            .to(Q.upSec, { scale: ONE }, { easing: Q.upEasing as TweenEasing })
+            .start();
     }
 
     private onRelease(): void {
@@ -487,9 +526,13 @@ export class MainScreen {
         } else this.fx.on('tap');
         if (r.calledGolden) this.toast(NEWS_EVENTS.goldenCalled, 'now');
         if (auto) {
+            const Q = ANIM.autoSquash;
             Tween.stopAllByTarget(this.shaobing);
             this.shaobing.setScale(ONE);
-            tween(this.shaobing).to(0.04, { scale: new Vec3(0.96, 0.93, 1) }).to(0.06, { scale: ONE }).start();
+            tween(this.shaobing)
+                .to(Q.downSec, { scale: new Vec3(Q.x, Q.y, 1) })
+                .to(Q.upSec, { scale: ONE }, { easing: Q.upEasing as TweenEasing })
+                .start();
         }
     }
 
@@ -567,6 +610,7 @@ export class MainScreen {
 
     private selectTab(i: number): void {
         if (i === HERITAGE_TAB) {
+            this.punchTab(i);
             // The page's art comes with the popups bundle.
             void this.popupsLoad.then(() => {
                 if (!this.heritage.isOpen) this.heritage.open();
@@ -579,10 +623,19 @@ export class MainScreen {
         }
         this.heritage.close();
         if (i === this.tab) return;
+        this.punchTab(i);
         this.tab = i;
         this.chosenCard = null;
         this.listOffset = 0;
         this.rowsKey = '';
+        this.fadeRows = true;
+    }
+
+    private punchTab(i: number): void {
+        const button = this.tabButtons[i]?.node.parent;
+        if (button) punch(button, ANIM.tabPunch);
+        const icon = this.root.getChildByName(`TabIcon${i}`);
+        if (icon) punch(icon, ANIM.tabPunch);
     }
 
     // Buys up to `qty` levels (fewer if coins run out) and celebrates any
@@ -591,8 +644,10 @@ export class MainScreen {
         const n = affordableLevels(this.game.state, target, qty);
         if (n === 0) return 0;
         const before = currentLevel(this.game.state, target);
+        const coins = this.game.state.run.coins;
         this.game.buyLevels(target, n);
         this.fx.on('buy');
+        this.showBought(target, coins - this.game.state.run.coins);
         this.scene.sync(this.game.state, true);
         this.applyStage();
         if (target === 'oven' && before === 0) this.toast(NEWS_EVENTS.firstOven, 'now');
@@ -621,6 +676,30 @@ export class MainScreen {
         this.repeatTarget = null;
         // A plain tap buys one level; a hold already bought while held.
         if (!cancelled && !wasRepeating && !this.dragged) this.upgrade(target, 1);
+    }
+
+    // The bought row's level grows and settles; the price floats up from its
+    // button (not on every step of a held button).
+    private showBought(target: Target, spent: number): void {
+        const row = this.rows.find(r => r.target === target);
+        if (!row) return;
+        const held = this.repeatTarget === target;
+        punch(row.level.node, held ? ANIM.punchSoft : ANIM.punch);
+        const now = Platform.now();
+        if (spent <= 0 || now - this.lastSpendAt < ANIM.spend.gapSec * 1000) return;
+        const button = row.node.getChildByName('Upgrade');
+        if (!button) return;
+        const world = button.worldPosition;
+        // Only while the button shows inside the list.
+        if (!this.listViewport.getComponent(UITransform)!.getBoundingBoxToWorld().contains(new Vec2(world.x, world.y))) return;
+        this.lastSpendAt = now;
+        const P = ANIM.spend;
+        const node = makeNode('Spend', this.floatLayer, { x: 0, y: 0, w: FLOAT_W, h: 60 });
+        node.setPosition(this.floatLayer.getComponent(UITransform)!.convertToNodeSpaceAR(world));
+        addLabel(node, `-${formatNumber(spent)}`, SPEND_STYLE);
+        const op = node.addComponent(UIOpacity);
+        tween(node).by(P.riseSec, { position: new Vec3(0, P.rise, 0) }, { easing: P.easing as TweenEasing }).start();
+        tween(op).delay(P.riseSec * P.fadeFrom).to(P.riseSec * (1 - P.fadeFrom), { opacity: 0 }).call(() => node.destroy()).start();
     }
 
     private onGoalTap(): void {
@@ -1474,9 +1553,12 @@ export class MainScreen {
     private refresh(now: number): void {
         const s = this.game.state;
         const rates = this.game.rates(now);
-        this.coinLabel.string = formatNumber(s.run.coins);
+        this.refreshCoins(s.run.coins, now);
         // The apprentice's taps count as production per second too.
-        const perSec = formatNumber(rates.cps + rates.click * tapTraits(s).autoTapsPerSec);
+        const rate = rates.cps + rates.click * tapTraits(s).autoTapsPerSec;
+        if (this.lastPerSec > 0 && rate >= this.lastPerSec * ANIM.rateJump) punch(this.rateLabel.node);
+        this.lastPerSec = rate;
+        const perSec = formatNumber(rate);
         this.rateLabel.string = t(`每秒 ${perSec}`, `${perSec}/sec`);
         this.rankLabel.string = RANKS[storyRank(s.perm)].name;
         const boostLeft = this.game.boostLeftSec(now);
@@ -1500,6 +1582,28 @@ export class MainScreen {
         this.pass.update();
         this.festival.update();
         this.dynasty.update();
+    }
+
+    // The count rolls toward the real amount; a big gain punches it.
+    private refreshCoins(coins: number, now: number): void {
+        const C = ANIM.coinRoll;
+        if (this.coinShown === null || !Number.isFinite(this.coinShown)) {
+            this.coinShown = coins;
+            this.lastCoins = coins;
+        }
+        this.coinShown += (coins - this.coinShown) * (1 - Math.exp(-this.frameDt / C.tau));
+        if (Math.abs(coins - this.coinShown) <= Math.max(0.5, Math.abs(coins) * C.snapShare)) this.coinShown = coins;
+        const text = formatNumber(this.coinShown);
+        if (text !== this.coinText) {
+            this.coinText = text;
+            this.coinLabel.string = text;
+        }
+        const gain = coins - this.lastCoins;
+        this.lastCoins = coins;
+        if (gain > 0 && gain >= Math.max(1, (coins - gain) * ANIM.coinPunchShare) && now - this.coinPunchAt >= ANIM.coinPunchGapSec * 1000) {
+            this.coinPunchAt = now;
+            punch(this.coinLabel.node, ANIM.punchSoft);
+        }
     }
 
     // ---- Entry column (approved M2) ----
@@ -1763,9 +1867,18 @@ export class MainScreen {
             const coin = makeNode('Coin', buttonNode, ROW_LAYOUT.buttonCoin);
             addSprite(coin, 'ui/icon_coin');
             const cost = addLabel(makeNode('Cost', buttonNode, ROW_LAYOUT.buttonCost), '', TEXT_STYLE.buttonCost, 'left');
-            buttonNode.on(Node.EventType.TOUCH_START, () => this.onUpgradePress(r.target));
-            buttonNode.on(Node.EventType.TOUCH_END, () => this.onUpgradeRelease(r.target, false));
-            buttonNode.on(Node.EventType.TOUCH_CANCEL, () => this.onUpgradeRelease(r.target, true));
+            buttonNode.on(Node.EventType.TOUCH_START, () => {
+                press(buttonNode);
+                this.onUpgradePress(r.target);
+            });
+            buttonNode.on(Node.EventType.TOUCH_END, () => {
+                release(buttonNode);
+                this.onUpgradeRelease(r.target, false);
+            });
+            buttonNode.on(Node.EventType.TOUCH_CANCEL, () => {
+                release(buttonNode);
+                this.onUpgradeRelease(r.target, true);
+            });
             // Added after the button so it draws on top of its corner.
             const badge = makeNode('Badge', node, ROW_LAYOUT.badge);
             addSprite(badge, 'ui/badge_breakthrough');
@@ -1788,6 +1901,16 @@ export class MainScreen {
         }
         // A newly revealed item appears at the top: scroll there.
         this.scrollListTo(grew ? 0 : this.listOffset);
+        // New cards and rows pop in; a new tab's list fades in instead.
+        if (this.listShownTab === this.tab) {
+            for (const v of this.cardViews) if (!this.shownCards.has(v.id)) appear(v.node);
+            for (const r of this.rows) if (!this.shownRows.has(r.target)) appear(r.node);
+        }
+        this.listShownTab = this.tab;
+        this.shownCards = new Set(this.cardViews.map(v => v.id));
+        this.shownRows = new Set(this.rows.map(r => r.target));
+        if (this.fadeRows) fadeIn(this.listContent, ANIM.listFadeSec);
+        this.fadeRows = false;
     }
 
     // U1's strip of cards on offer, drawn at CARD_STRIP.scale; the chosen
@@ -1816,7 +1939,7 @@ export class MainScreen {
             addLabel(makeNode('Amount', price, S.amount), formatNumber(c.cost), S.amountStyle);
             if (i === chosen) node.setScale(S.chosenScale, S.chosenScale, 1);
             onTap(node, () => this.chooseCard(c.id));
-            this.cardViews.push({ id: c.id, pill });
+            this.cardViews.push({ id: c.id, node, pill });
         });
         if (chosen < 0) return;
 
@@ -1880,20 +2003,35 @@ export class MainScreen {
         this.listChevron.setScale(1, this.listExpanded ? 1 : -1, 1);
     }
 
-    // Grows the upgrade list to half the screen, or back.
+    // Grows the upgrade list to half the screen, or back, sliding its top
+    // edge; the rows are laid out again for the new height at the end.
     private toggleList(): void {
         this.fx.on('button');
         this.listExpanded = !this.listExpanded;
         const base = this.at(MAIN_LAYOUT.list);
-        const bottom = base.y + base.h;
-        const top = this.listExpanded ? Math.min(base.y, this.m.visibleHeight * MAIN_LAYOUT.listExpandedTop) : base.y;
-        const viewport = { ...base, y: top, h: bottom - top };
+        const to = this.listExpanded ? Math.min(base.y, this.m.visibleHeight * MAIN_LAYOUT.listExpandedTop) : base.y;
+        const edge = { top: this.listTop ?? base.y };
+        this.listTween?.stop();
+        this.listTween = tween(edge)
+            .to(ANIM.list.sec, { top: to }, { easing: ANIM.list.easing as TweenEasing, onUpdate: () => this.layoutList(edge.top) })
+            .call(() => {
+                this.listTween = null;
+                this.layoutList(to);
+                this.rowsKey = '';
+                this.refreshRows();
+            })
+            .start();
+    }
+
+    private layoutList(top: number): void {
+        const base = this.at(MAIN_LAYOUT.list);
+        const viewport = { ...base, y: top, h: base.y + base.h - top };
         const rect = this.listRows(viewport);
         placeNode(this.listViewport, rect);
         this.placeListFrame(viewport);
         this.listHeight = rect.h;
-        this.rowsKey = '';
-        this.refreshRows();
+        this.listTop = top;
+        this.scrollListTo(this.listOffset);
     }
 
     // Content is top-aligned at offset 0; positive offsets reveal lower rows.
@@ -1921,8 +2059,16 @@ export class MainScreen {
     }
 
     private showNews(text: string): void {
-        this.newsLabel.string = text;
         this.newsTimer = 0;
+        if (this.newsLabel.string === text) return;
+        this.newsLabel.string = text;
+        const n = this.newsLabel.node;
+        const N = ANIM.news;
+        this.newsPos ??= n.position.clone();
+        Tween.stopAllByTarget(n);
+        n.setPosition(this.newsPos.x, this.newsPos.y - N.slide, this.newsPos.z);
+        tween(n).to(N.sec, { position: this.newsPos.clone() }, { easing: N.easing as TweenEasing }).start();
+        fadeIn(n, N.sec);
     }
 
     // 'now' answers the player's own action and replaces whatever is showing;
@@ -1940,6 +2086,33 @@ export class MainScreen {
     private showToast(text: string): void {
         this.showNews(text);
         this.toastTimer = TOAST_SEC;
+        if (this.newsCovered()) this.showNotice(text);
+    }
+
+    // Dialogs and panels cover the news line.
+    private newsCovered(): boolean {
+        // Toasts during start-up come before the dialogs (built last) exist.
+        if (!this.dialogs || !this.notice) return false;
+        if (this.dialogs.isOpen) return true;
+        return [this.heritage, this.dynasty, this.achievements, this.pantry, this.collection, this.world, this.lab, this.pass, this.festival].some(p => p.isOpen);
+    }
+
+    // The same text in a pill floating over everything for a moment.
+    private showNotice(text: string): void {
+        const n = this.notice;
+        const A = ANIM.notice;
+        n.setSiblingIndex(this.root.children.length - 1);
+        n.active = true;
+        this.noticeLabel.string = text;
+        const op = opacityOf(n);
+        Tween.stopAllByTarget(n);
+        Tween.stopAllByTarget(op);
+        n.setPosition(this.noticePos.x, this.noticePos.y - A.rise, this.noticePos.z);
+        op.opacity = 0;
+        tween(n).to(A.inSec, { position: this.noticePos.clone() }, { easing: 'quadOut' }).start();
+        tween(op).to(A.inSec, { opacity: 255 }).delay(A.holdSec).to(A.outSec, { opacity: 0 }).call(() => {
+            n.active = false;
+        }).start();
     }
 
     // ---- Popup animation (approved P3, F1) ----
@@ -2020,33 +2193,49 @@ export class MainScreen {
     private flashSparks(): void {
         for (const n of this.sparks) {
             const op = n.getComponent(UIOpacity)!;
-            tween(op).stop();
+            Tween.stopAllByTarget(op);
             op.opacity = 255;
             tween(op).delay(0.15).to(0.3, { opacity: 0 }).start();
         }
     }
 
+    // Pops up where the finger pressed (automatic taps: somewhere over the
+    // pizza), rises easing out and fades. Older floats give way past the cap.
     private spawnFloat(text: string, crit: boolean): void {
-        const origin = resolveRect(MAIN_LAYOUT.gainText, this.m);
-        // Near M1's "+10" spot, jittered so rapid taps do not stack. The label
-        // node is FLOAT_W wide and shrinks long text, so keeping x within
-        // [720 - FLOAT_W - 140, 720 - FLOAT_W] keeps it fully on screen.
-        const x = 720 - FLOAT_W - Math.random() * 140;
-        const y = origin.y + (Math.random() - 0.5) * 50;
-        let n = this.floats.length >= MAX_FLOATS ? this.floats.shift()! : null;
-        if (n) {
-            n.destroy();
+        const F = ANIM.float;
+        const layer = this.floatLayer.getComponent(UITransform)!;
+        let at = this.tapAt;
+        if (!at) {
+            const pizza = this.at(MAIN_LAYOUT.shaobing);
+            at = new Vec3(pizza.x + pizza.w * (0.25 + Math.random() * 0.5) - layer.width / 2, layer.height / 2 - (pizza.y + pizza.h * (0.2 + Math.random() * 0.3)), 0);
         }
-        n = makeNode('Float', this.floatLayer, { x, y, w: FLOAT_W, h: 90 });
-        addLabel(n, text, crit ? TEXT_STYLE.floatCrit : TEXT_STYLE.float);
-        const op = n.addComponent(UIOpacity);
-        this.floats.push(n);
-        const node = n;
-        tween(node).by(0.7, { position: new Vec3(0, 110, 0) }).start();
-        tween(op).delay(0.35).to(0.35, { opacity: 0 }).call(() => {
+        // Keep the label (FLOAT_W wide, shrinking long text) on screen.
+        const half = layer.width / 2 - FLOAT_W / 2;
+        const x = Math.max(-half, Math.min(half, at.x + (Math.random() - 0.5) * 2 * F.jitterX));
+        const y = at.y + F.jitterY + Math.random() * F.jitterY;
+        while (this.floats.length >= F.max) {
+            const gone = this.floats.shift()!;
+            Tween.stopAllByTarget(gone);
+            const o = gone.getComponent(UIOpacity);
+            if (o) Tween.stopAllByTarget(o);
+            gone.destroy();
+        }
+        const node = makeNode('Float', this.floatLayer, { x: 0, y: 0, w: FLOAT_W, h: 90 });
+        node.setPosition(x, y);
+        addLabel(node, text, crit ? TEXT_STYLE.floatCrit : TEXT_STYLE.float);
+        if (crit) node.angle = (Math.random() < 0.5 ? -1 : 1) * 6;
+        const op = node.addComponent(UIOpacity);
+        this.floats.push(node);
+        node.setScale(F.popFrom, F.popFrom, 1);
+        tween(node)
+            .to(F.popSec, { scale: new Vec3(F.popPeak, F.popPeak, 1) }, { easing: 'quadOut' })
+            .to(F.settleSec, { scale: ONE })
+            .start();
+        tween(node).by(F.riseSec, { position: new Vec3(0, F.rise, 0) }, { easing: F.easing as TweenEasing }).start();
+        tween(op).delay(F.riseSec * F.fadeFrom).to(F.riseSec * (1 - F.fadeFrom), { opacity: 0 }).call(() => {
             const i = this.floats.indexOf(node);
             if (i >= 0) this.floats.splice(i, 1);
-            node.destroy();
+            if (node.isValid) node.destroy();
         }).start();
     }
 }

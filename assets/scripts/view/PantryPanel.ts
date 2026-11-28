@@ -7,6 +7,7 @@ import { levelUpCost, PantryDrop } from '../core/pantry';
 import { ScreenMetrics } from '../core/layout';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, rel } from './Dialog';
+import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite } from './ui';
 
 export interface PantryHost {
@@ -51,7 +52,7 @@ export class PantryPanel {
     }
 
     get isOpen(): boolean {
-        return this.root.active;
+        return this.root.active && !isClosing(this.root);
     }
 
     // Waits for the popups bundle (passed in) and its own art.
@@ -70,13 +71,14 @@ export class PantryPanel {
                 this.built = true;
             }
             this.root.active = true;
+            overlayIn(this.root, 'panel');
             this.host.feedback('dialog');
             this.rebuild();
         });
     }
 
     close(): void {
-        this.root.active = false;
+        closePanel(this.root);
     }
 
     private build(): void {

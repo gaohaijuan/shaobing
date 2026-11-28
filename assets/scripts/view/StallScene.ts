@@ -228,7 +228,7 @@ export class StallScene {
         this.walk(c, SCENE_LAYOUT.queue[i], 1, () => (c.arrived = true));
     }
 
-    // Walks with a little hop, swapping the stand and step frames; returns
+    // Walks with a little bob and lean, swapping the stand and step frames; returns
     // the walk's duration in seconds.
     private walk(c: Customer, to: Point, scale: number, done: () => void): number {
         const target = this.position(c, to, scale);
@@ -237,15 +237,19 @@ export class StallScene {
         Tween.stopAllByTarget(c.node);
         Tween.stopAllByTarget(c.img);
         c.img.setPosition(0, 0);
+        c.img.angle = 0;
+        // Each step rises and leans a little, easing in and out, so the two
+        // frames read as a gait rather than a hop.
         const up = new Vec3(0, QUEUE.stepHeight, 0);
-        const down = new Vec3(0, -QUEUE.stepHeight, 0);
+        const smooth = { easing: 'sineInOut' as const };
         tween(c.img)
-            .call(() => setSprite(c.sprite, c.kind.walk)).by(QUEUE.stepSec, { position: up })
-            .call(() => setSprite(c.sprite, c.kind.stand)).by(QUEUE.stepSec, { position: down })
+            .call(() => setSprite(c.sprite, c.kind.walk)).to(QUEUE.stepSec, { position: up, angle: QUEUE.swayDeg }, smooth)
+            .call(() => setSprite(c.sprite, c.kind.stand)).to(QUEUE.stepSec, { position: Vec3.ZERO.clone(), angle: -QUEUE.swayDeg }, smooth)
             .union().repeatForever().start();
         tween(c.node).to(sec, { position: target, scale: new Vec3(scale, scale, 1) }).call(() => {
             Tween.stopAllByTarget(c.img);
             c.img.setPosition(0, 0);
+            c.img.angle = 0;
             setSprite(c.sprite, c.kind.stand);
             done();
         }).start();

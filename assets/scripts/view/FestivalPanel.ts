@@ -9,6 +9,7 @@ import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, rel } from './Dialog';
+import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, fitRect, hex, loadBundleFrames, makeNode, onTap, placeNode, setSprite } from './ui';
 
 export interface FestivalHost {
@@ -58,7 +59,7 @@ export class FestivalPanel {
     }
 
     get isOpen(): boolean {
-        return this.root.active;
+        return this.root.active && !isClosing(this.root);
     }
 
     open(popups: Promise<boolean>): void {
@@ -77,13 +78,14 @@ export class FestivalPanel {
                 this.built = true;
             }
             this.root.active = true;
+            overlayIn(this.root, 'panel');
             this.host.feedback('dialog');
             this.refresh();
         });
     }
 
     close(): void {
-        this.root.active = false;
+        closePanel(this.root);
     }
 
     // Each frame while open: coins, prices and the time left. Closes when the

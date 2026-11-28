@@ -94,9 +94,11 @@ export const QUEUE = {
     paySec: 0.5,
     // A new customer joins at most this often.
     joinGapSec: 0.9,
-    // Walking: a little hop, and the stand / step frames swap every half hop.
+    // Walking: each step bobs up stepHeight and leans swayDeg (alternating
+    // sides) while the stand / step frames swap.
     stepSec: 0.16,
     stepHeight: 3,
+    swayDeg: 3,
     // Staff swap their two work frames this often.
     staffFrameSec: 0.45,
 };

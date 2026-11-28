@@ -11,6 +11,7 @@ import { cityBonus, cityStatus, speedUpGems } from '../core/world';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, rel } from './Dialog';
+import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite, setSprite } from './ui';
 
 export interface WorldHost {
@@ -70,7 +71,7 @@ export class WorldPanel {
     }
 
     get isOpen(): boolean {
-        return this.root.active;
+        return this.root.active && !isClosing(this.root);
     }
 
     // Waits for the popups and collection bundles (passed in) and its own art.
@@ -93,13 +94,14 @@ export class WorldPanel {
             const avail = CITIES.filter(c => cityStatus(this.game.state, c) !== 'locked');
             this.chosen = w.building?.city ?? avail[avail.length - 1]?.id ?? CITIES[0].id;
             this.root.active = true;
+            overlayIn(this.root, 'panel');
             this.host.feedback('dialog');
             this.refresh();
         });
     }
 
     close(): void {
-        this.root.active = false;
+        closePanel(this.root);
     }
 
     // Each frame while open: the build countdown and order progress.

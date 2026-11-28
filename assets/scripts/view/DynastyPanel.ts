@@ -11,6 +11,7 @@ import { ScreenMetrics } from '../core/layout';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, Dialogs, rel } from './Dialog';
+import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap } from './ui';
 
 export interface DynastyHost {
@@ -47,7 +48,7 @@ export class DynastyPanel {
     }
 
     get isOpen(): boolean {
-        return this.root.active;
+        return this.root.active && !isClosing(this.root);
     }
 
     // The bundle, for the medal button on the legacy page.
@@ -70,13 +71,14 @@ export class DynastyPanel {
                 this.built = true;
             }
             this.root.active = true;
+            overlayIn(this.root, 'panel');
             this.host.feedback('dialog');
             this.refresh();
         });
     }
 
     close(): void {
-        this.root.active = false;
+        closePanel(this.root);
     }
 
     update(): void {
