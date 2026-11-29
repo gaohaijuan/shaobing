@@ -279,6 +279,9 @@ export class MainScreen {
     private newsIndex = 0;
     private newsTimer = 0;
     private toastTimer = 0;
+    // Starting over is worth it: a dot on the Legacy tab, and news once.
+    private legacyDot!: Node;
+    private legacyToldAt = -1;
     private toastQueue: string[] = [];
     private wasMorning = false;
     private dialogs!: Dialogs;
@@ -627,6 +630,9 @@ export class MainScreen {
             addLabel(makeNode(`TabText${i}`, this.root, this.at(t.text)), TABS[i], TEXT_STYLE.tab);
             onTap(tab, () => this.selectTab(i));
         });
+        this.legacyDot = makeNode('LegacyDot', this.root, this.at(L.legacyDot));
+        addSprite(this.legacyDot, 'ui/dot_red');
+        this.legacyDot.active = false;
     }
 
     // Gift drone (D1): the airframe, the box hanging from its straps.
@@ -2160,6 +2166,7 @@ export class MainScreen {
         this.wasMorning = rates.rush;
 
         this.refreshGoal();
+        this.refreshLegacy();
         this.refreshRows();
         this.refreshEntries();
         this.world.update();
@@ -2354,6 +2361,18 @@ export class MainScreen {
             resizeSprite(this.goalFill, w, track.h);
             placeNode(this.goalFill, { x: track.x, y: track.y, w, h: track.h });
         }
+    }
+
+    // Starting over pays (audit P0 8: players did not find it): the Legacy tab
+    // gets a dot and the news says so once for each restart it becomes worth
+    // it at; the dot stays until they start over.
+    private refreshLegacy(): void {
+        const p = this.game.prestigePreview();
+        this.legacyDot.active = p.worthwhile;
+        const restarts = this.game.state.perm.prestigeCount;
+        if (!p.worthwhile || this.legacyToldAt === restarts) return;
+        this.legacyToldAt = restarts;
+        this.toast(NEWS_EVENTS.legacyReady(formatNumber(p.gain)));
     }
 
     // The title's progress toward the next one, under its name.

@@ -107,6 +107,9 @@ export const MAIN_LAYOUT = {
     dailyTile: HT(492, 6.1, 106.4, 114),
     dailyIcon: HT(514.9, 13, 59.7, 59.7),
     dailyDot: HT(557.8, 3.8, 26, 27.5),
+    // On the Legacy tab when starting over is worth it: the top right corner
+    // of its button, like the daily button's.
+    legacyDot: HB(680, 1144, 26, 27.5),
     dailyLabel: HT(501.2, 71.2, 88.8, 36),
     settingsTile: HT(602.2, 6.1, 111.7, 114),
     settingsFace: HT(612.1, 18.4, 90.3, 88),

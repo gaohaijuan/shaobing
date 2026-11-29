@@ -46,6 +46,8 @@ export const NEWS_EVENTS = t({
     frenzy: (mult: number) => `大家突然决定，今天午饭只吃披萨。全部产量×${mult}！`,
     livestream: (mult: number) => `直播间一致要求：再来一张！点击产量×${mult}！`,
     bulkOrder: (amount: string) => `神秘团购大单：先来一车！进账${amount}。`,
+    // Starting over has become worth it (core/rules prestigeWorthwhile).
+    legacyReady: (points: string) => `可以传承了！现在重新开张能领${points}点秘方，产量永久提高。点下方“传承”看看。`,
 }, {
     firstOven: 'Your hands are finally free to work out how to make more money.',
     morningRush: 'Lunch rush! Office workers line up. All production ×2.',
@@ -62,6 +64,7 @@ export const NEWS_EVENTS = t({
     frenzy: (mult: number) => `Everyone suddenly decides it is pizza for lunch today. All production ×${mult}!`,
     livestream: (mult: number) => `The livestream chat demands: one more! Tap output ×${mult}!`,
     bulkOrder: (amount: string) => `Mystery bulk order: a whole truckload! +${amount}.`,
+    legacyReady: (points: string) => `Time to pass on! Start over now for ${points} recipe points and a permanent boost. Tap Legacy below.`,
 });
 
 // Gift drone ad boxes and the business boost (monetization.md 1-2).
