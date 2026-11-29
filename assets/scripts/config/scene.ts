@@ -282,7 +282,7 @@ export const TRAFFIC = {
     // The body dips a little as it stops and when a stack lands in it.
     dip: 2.5, dipSec: 0.12,
     // A courier sets off this often (during a frenzy: this often).
-    courierSec: 7, courierSecBusy: 3.5, courierFadeSec: 0.3, courierWaitSec: 0.35, courierSpeed: 240,
+    courierSec: 7, courierSecBusy: 3.5, courierWaitSec: 0.6, courierSpeed: 240,
     // A flyer crosses this slowly, this often, bobbing a little.
     flyerSec: 16, flyerEverySec: 24, flyerBob: 4, flyerBobSec: 1.6,
 };

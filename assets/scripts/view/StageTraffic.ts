@@ -224,16 +224,17 @@ export class StageTraffic {
 
     // ---- Couriers and flyers ----
 
-    // Appears by the door with its load, waits a moment, drives off left.
+    // Drives in from the right, pulls up by the door for its load, drives
+    // off left. It never appears out of thin air.
     private sendCourier(def: VehicleDef, startX: number, groundY: number): void {
         const T = TRAFFIC;
-        const v = this.build(def, startX, groundY);
-        const op = v.node.addComponent(UIOpacity);
-        op.opacity = 0;
-        tween(op).to(T.courierFadeSec, { opacity: 255 }).start();
-        tween(v.node).delay(T.courierFadeSec + T.courierWaitSec).call(() => {
-            this.drive(v, -def.w - T.leaveMargin, groundY, T.courierSpeed, 'quadIn', () => v.node.destroy());
-        }).start();
+        const v = this.build(def, T.enterX, groundY);
+        this.drive(v, startX, groundY, T.courierSpeed, 'quadOut', () => {
+            this.dip(v);
+            tween(v.node).delay(T.courierWaitSec).call(() => {
+                this.drive(v, -def.w - T.leaveMargin, groundY, T.courierSpeed, 'quadIn', () => v.node.destroy());
+            }).start();
+        });
     }
 
     private sendFlyer(f: NonNullable<SceneStage['flyer']>): void {
