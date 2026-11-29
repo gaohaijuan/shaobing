@@ -89,7 +89,7 @@ export const STALL_ART = {
     round: A('round'), timer: A('timer'), plus: A('plus'), iconTile: A('icon_tile'),
     blazeBase: A('blaze_base'), blazeTrack: A('blaze_track'), blazeRing: A('blaze_ring'),
     nameplate: A('nameplate'), menuButton: A('menu_button'), menuButtonOn: A('menu_button_on'), dot: A('dot'), track: A('track'), fill: A('fill'),
-    frame: A('frame'), tabOn: A('tab_on'), railRule: A('rail_rule'), chevron: A('chevron'), batch: A('batch'), rowRule: A('row_rule'),
+    frame: A('frame'), tabOn: A('tab_on'), railRule: A('rail_rule'), batch: A('batch'), rowRule: A('row_rule'), handleSlot: A('handle_slot'), handleArrow: A('handle_arrow'),
     priceOn: A('price_on'), priceOff: A('price_off'), levelTrack: A('level_track'), levelFill: A('level_fill'),
     coin: A('icon_coin'), crown: A('icon_crown'), gem: A('icon_gem'), gear: A('icon_gear'), bolt: A('icon_bolt'),
     megaphone: A('icon_megaphone'), target: A('icon_target'), daily: A('icon_daily'), pass: A('icon_pass'), festival: A('icon_festival'),
@@ -306,7 +306,9 @@ export const SEG_LAYOUT = {
     // A rule after each tab (hidden beside the chosen one).
     rule: { x: 0, y: 20, w: 3, h: 31 },
     rulesAt: [] as number[],
-    chevron: { x: 485, y: 20, w: 39, h: 29 },
+    // The groove in the rail with the white arrow in it (list-handle A;
+    // the arrow's texture points up and turns over when fully open).
+    chevron: { x: 466, y: 18, w: 72, h: 36, arrow: { x: 484, y: 26, w: 38, h: 20 } },
     on: { size: 35, color: STALL_COLOR.accent, bold: true, display: true },
     off: { size: 31, color: '#FFFFFF', bold: true, display: true, shadow: '#396858', shadowOffset: { x: 0, y: -2 } },
 };

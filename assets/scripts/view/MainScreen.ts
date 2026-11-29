@@ -673,12 +673,17 @@ export class MainScreen {
             });
         });
         for (const x of G.rulesAt) addSprite(makeNode('Rule', this.listHeader, { ...G.rule, x }), A.railRule);
-        this.listChevron = makeNode('Chevron', this.listHeader, G.chevron);
-        addSprite(this.listChevron, A.chevron);
-        this.listHeader.on(Node.EventType.TOUCH_START, () => press(this.listChevron));
-        this.listHeader.on(Node.EventType.TOUCH_CANCEL, () => release(this.listChevron));
+        // The arrow sits in a groove carved into the rail (producer
+        // 2026-11-29: the loose arrow looked odd, fuse it with the frame).
+        const handle = makeNode('Chevron', this.listHeader, G.chevron);
+        addSprite(handle, A.handleSlot);
+        const c = G.chevron;
+        this.listChevron = makeNode('Arrow', handle, { x: c.arrow.x - c.x, y: c.arrow.y - c.y, w: c.arrow.w, h: c.arrow.h });
+        addSprite(this.listChevron, A.handleArrow);
+        this.listHeader.on(Node.EventType.TOUCH_START, () => press(handle));
+        this.listHeader.on(Node.EventType.TOUCH_CANCEL, () => release(handle));
         this.listHeader.on(Node.EventType.TOUCH_END, () => {
-            release(this.listChevron);
+            release(handle);
             this.toggleList();
         });
         // The buying step above the price column: a tap moves to the next.
@@ -1395,7 +1400,9 @@ export class MainScreen {
                 placeNode(b.node, r);
                 resizeSprite(b.node, r.w, r.h);
                 const slot = this.at(t.icon);
-                placeNode(b.icon.node, fitRect(MENU[i].icon, { ...slot, y: slot.y - (on ? MAIN_LAYOUT.menuLift : 0) }));
+                // The sprite sits on a child of the node that is placed.
+                const icon = fitRect(MENU[i].icon, { ...slot, y: slot.y - (on ? MAIN_LAYOUT.menuLift : 0) });
+                placeNode(b.icon.node.parent!, icon);
             });
         }
         if (this.shownTab !== this.tab) {
