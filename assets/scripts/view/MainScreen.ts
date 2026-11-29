@@ -23,7 +23,7 @@ import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
 import { BOSS_AVATARS, BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
-import { CARD_ICON, EXTRA_POPUP_FRAMES, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
+import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { collectionCards, kindById, kindPrice } from '../core/collection';
 import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber, unitMeaning } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
@@ -94,15 +94,6 @@ function iconOf(target: Target): string {
     return ITEM_ICON[target] ?? LOCKED_ICON;
 }
 
-// The icon's own rect inside a row slot, keeping its proportions (ICON_FIT).
-function iconRect(slot: Rect, sprite: string): Rect {
-    const f = ICON_FIT[sprite];
-    if (!f) return slot;
-    const sx = slot.w / ICON_SLOT.w;
-    const sy = slot.h / ICON_SLOT.h;
-    return { x: slot.x + f.x * sx, y: slot.y + f.y * sy, w: f.w * sx, h: f.h * sy };
-}
-
 const BADGE_TEXT_ANGLE = 10;
 
 interface Row {
@@ -141,10 +132,8 @@ interface Entry {
 interface MenuButton {
     id: MenuId;
     node: Node;
-    // The terracotta plate under the open page's cell.
-    plate: Node;
+    back: Sprite;
     icon: Sprite;
-    text: Label;
     dot: Node;
 }
 
@@ -710,26 +699,24 @@ export class MainScreen {
         return { x: G.first.x + i * (G.first.w + G.gap) + G.tab.x, y: G.tab.y, w: G.tab.w, h: G.tab.h };
     }
 
-    // The bottom menu: one bar of five cells — the stall (the main screen),
-    // Lab, Pantry, World and Legacy, which open as pages between the news
-    // bar and the menu; the open one's cell stands on a terracotta plate.
+    // The bottom menu (producer 2026-11-29: "底部菜单只留图标，把底部的大背景
+    // 框和分割线去掉，每一个按钮都是独立的按钮"): five buttons of their own
+    // with an icon each — the stall (the main screen), Lab, Pantry, World
+    // and Legacy, which open as pages between the news bar and the menu.
+    // The open one's button is the lit one.
     private buildMenu(): void {
         const L = MAIN_LAYOUT;
-        addSprite(makeNode('TabBar', this.root, this.at(L.tabbar)), STALL_ART.menu);
         MENU.forEach((m, i) => {
             const t = L.tabs[i];
             const node = makeNode(`Menu_${m.id}`, this.root, this.at(t.button));
-            const plate = makeNode(`MenuPlate_${m.id}`, this.root, this.at(t.plate));
-            addSprite(plate, STALL_ART.menuOn);
-            plate.active = i === 0;
+            const back = addSprite(node, i === 0 ? MENU_STYLE.on : MENU_STYLE.off);
             const icon = addSprite(makeNode(`MenuIcon_${m.id}`, this.root, fitRect(m.icon, this.at(t.icon))), m.icon);
-            const text = addLabel(makeNode(`MenuText_${m.id}`, this.root, this.at(t.text)), m.label, TEXT_STYLE.tab);
-            const b = this.at(t.plate);
-            const dot = makeNode(`MenuDot_${m.id}`, this.root, { ...this.at(L.legacyDot), x: b.x + b.w - 24 });
+            const b = this.at(t.button);
+            const dot = makeNode(`MenuDot_${m.id}`, this.root, { ...this.at(L.legacyDot), x: b.x + b.w - 22 });
             addSprite(dot, STALL_ART.dot);
             dot.active = false;
             onTap(node, () => this.selectMenu(m.id));
-            this.menu.push({ id: m.id, node, plate, icon, text, dot });
+            this.menu.push({ id: m.id, back, icon, node, dot });
         });
         this.legacyDot = this.menu.find(b => b.id === 'legacy')!.dot;
     }
@@ -1066,7 +1053,7 @@ export class MainScreen {
     // Draws a card's or a family's picture inside `slot`, keeping its shape.
     private addCardIcon(parent: Node, slot: Rect, icon: string): void {
         const sprite = CARD_ICON[icon] ?? iconOf(icon as Target);
-        addSprite(makeNode('Icon', parent, ICON_FIT[sprite] ? iconRect(slot, sprite) : fitRect(sprite, slot)), sprite);
+        addSprite(makeNode('Icon', parent, fitRect(sprite, slot)), sprite);
     }
 
     // The tile shows the family the window lists first (one the coins
@@ -1388,7 +1375,7 @@ export class MainScreen {
         const shown = this.openPage();
         if (shown !== this.shownMenu) {
             this.shownMenu = shown;
-            for (const b of this.menu) b.plate.active = b.id === shown;
+            for (const b of this.menu) setSprite(b.back, b.id === shown ? MENU_STYLE.on : MENU_STYLE.off);
         }
         if (this.shownTab !== this.tab) {
             this.shownTab = this.tab;
@@ -1902,7 +1889,7 @@ export class MainScreen {
     // with the crown, the ribbon, the title won, confetti; Continue closes it.
     private showRankUp(name: string): void {
         const boss = this.rowIcon('tap');
-        const elements = RANK_UP_PAGE.map(e => (e.id === RANK_UP_BOSS && e.kind === 'sprite' ? { ...e, sprite: boss, rect: ICON_FIT[boss] ? iconRect(e.rect, boss) : fitRect(boss, e.rect) } : e));
+        const elements = RANK_UP_PAGE.map(e => (e.id === RANK_UP_BOSS && e.kind === 'sprite' ? { ...e, sprite: boss, rect: fitRect(boss, e.rect) } : e));
         this.dialogs.show({
             elements,
             texts: { title: RANK_UP_TEXT.title, rank: name, continue: RANK_UP_TEXT.ok },
@@ -2675,7 +2662,7 @@ export class MainScreen {
                 const on = open.includes(b.id);
                 const tint = hex(on ? '#FFFFFF' : MENU_STYLE.lockedTint);
                 b.icon.color = tint;
-                b.text.color = hex(on ? TEXT_STYLE.tab.color : MENU_STYLE.lockedText);
+                b.back.color = tint;
             }
             for (const e of this.entries) {
                 if (open.includes(e.id) && before !== null && !before.includes(e.id)) {
@@ -2854,7 +2841,7 @@ export class MainScreen {
             const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(i));
             if (i > 0) addSprite(makeNode('Rule', node, R.rule), A.rowRule);
             const icon = this.rowIcon(r.target);
-            addSprite(makeNode('Icon', node, ICON_FIT[icon] ? iconRect(R.icon, icon) : fitRect(icon, R.icon)), icon);
+            addSprite(makeNode('Icon', node, fitRect(icon, R.icon)), icon);
             addLabel(makeNode('Name', node, R.name), r.name, TEXT_STYLE.rowName, 'left');
             const level = addLabel(makeNode('Level', node, R.level), '', TEXT_STYLE.rowLevel, 'left');
             addSprite(makeNode('LevelTrack', node, R.levelTrack), A.levelTrack);
@@ -2902,7 +2889,7 @@ export class MainScreen {
             const node = makeNode('Row_locked', this.listContent, rowRect(panel.rows.length));
             if (panel.rows.length > 0) addSprite(makeNode('Rule', node, R.rule), A.rowRule);
             const lockedIcon = iconOf(panel.locked.target);
-            addSprite(makeNode('Icon', node, iconRect(R.lockedIcon, lockedIcon)), lockedIcon).color = hex(LOCKED_TINT);
+            addSprite(makeNode('Icon', node, fitRect(lockedIcon, R.lockedIcon)), lockedIcon).color = hex(LOCKED_TINT);
             addLabel(makeNode('Name', node, { ...R.name, w: R.effect.w }), panel.locked.name, TEXT_STYLE.rowName, 'left');
             addLabel(makeNode('Hint', node, R.lockedHint), panel.locked.hint, TEXT_STYLE.rowLocked, 'left');
             const b = makeNode('Locked', node, R.button);

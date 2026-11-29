@@ -245,8 +245,14 @@ export function techFamilies(state: GameState, ctx: RateContext): TechFamily[] {
     return out.sort((a, b) => Number(b.affordable) - Number(a.affordable) || a.cost - b.cost);
 }
 
+// Rows at their top level go to the end, before the next item to unlock
+// (producer 2026-11-29: "满级的技能建议置底"); the rest keep their order.
+function maxedLast(p: Panel): Panel {
+    return { ...p, rows: [...p.rows.filter(r => !r.maxed), ...p.rows.filter(r => r.maxed)] };
+}
+
 export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, now: { click: number; perItem: Record<ItemId, number> }, mode: BuyMode = 'one'): Panel {
-    if (tab === 'craft') return craftPanel(state, ctx, now.click, mode);
+    if (tab === 'craft') return maxedLast(craftPanel(state, ctx, now.click, mode));
 
     const line = tab === 'tools' ? TOOLS : STAFF;
     const rows: PanelRow[] = [];
