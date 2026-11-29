@@ -96,7 +96,7 @@ export const SCENE_LAYOUT = {
         // pixels, the head as large as in the tossing frames).
         {
             id: 'master', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_${i}`), rect: B(264.6816, 432.6922, 107.3333, 115.3333), frameSec: 0.2, headroom: 21.3333, peak: 2,
-            packing: { sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_pack${i}`), window: B(234.75, 426.3, 124.5, 109), frameSec: 0.3 },
+            packing: { sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_pack${i}`), window: B(243, 422.1, 121, 106), frameSec: 0.3 },
         },
     ] as SceneProp[],
     // In front of the whole queue, and in front of the equipment at the stall.
@@ -218,10 +218,10 @@ export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: Layou
     // shop's machines, feet behind the sill. They are drawn with the way
     // out on the left; mirrored, the pizzas come out toward the staff,
     // baked: the one in the middle packs them rather than tossing dough.
-    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(154, 440.7, 89.6, 71.4), mirror: true, packing: true },
+    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(147, 430.48, 98, 78.12), mirror: true, packing: true },
     // The line's frames are taller (room for the arm), the machine itself
     // where the tunnel oven was.
-    line: { frames: run('stage-shop/shop_line'), rect: B(154, 424.2, 89.6, 88.2), mirror: true, packing: true },
+    line: { frames: run('stage-shop/shop_line'), rect: B(147, 412.105, 98, 96.495), mirror: true, packing: true },
 };
 
 // The business moves with its equipment (producer feedback 2026-11-22 and
@@ -410,19 +410,19 @@ export const STAGES: readonly SceneStage[] = [
         id: 'shop2', fromTool: 'tunnel', tools: ['tunnel', 'line'], bundle: 'stage-shop', background: 'bg_shop2', cart: false,
         door: null,
         window: {
-            staff: [B(344.75, 434.3, 94.5, 109), B(255.5, 423, 83, 89.5674)],
-            sill: null, sillRect: B(130, G(705), 316, 40), sillFrom: { x: 130, y: 705, w: 316, h: 40 },
+            staff: [B(351, 430.1, 89.76, 103.53), B(254.5, 419.5, 83, 89.5674)],
+            sill: null, sillRect: B(128, G(705), 316, 36), sillFrom: { x: 128, y: 705, w: 316, h: 36 },
         },
-        groundY: G(756), queueX: 459,
-        crowd: { min: 4, max: 6, rush: 8, decades: 2 },
+        groundY: G(755), customerScale: 0.8, queueX: 459,
+        crowd: { min: 4, max: 6, rush: 9, decades: 2 },
     },
-    // The restaurant's door is 80 high: people are 70 in the queue and 58
-    // in the doorway; scooters leave from the glass left of the door.
+    // The restaurant's door is 80 high: people are about 70 in the queue
+    // and 55 in the doorway; scooters leave from the glass left of the door.
     {
         id: 'diner', fromTool: 'fleet', tools: [], bundle: 'stage-shop', background: 'bg_diner', cart: false,
-        door: { x: 420, y: G(740), scale: 0.6 }, window: null, groundY: G(755), customerScale: 0.72, queueX: 468,
+        door: { x: 420, y: G(740), scale: 0.54 }, window: null, groundY: G(755), customerScale: 0.68, queueX: 468,
         crowd: { min: 5, max: 7, rush: 10, decades: 2 },
-        courier: { vehicle: 'scooter', startX: 280, scale: 0.85 },
+        courier: { vehicle: 'scooter', startX: 280, scale: 0.9 },
     },
     // From here on the backgrounds were redrawn for the short street band
     // (docs/work-log/stage-motion-slices): the whole building shows between

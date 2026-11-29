@@ -52,7 +52,7 @@ import { placeCost } from './rowCost';
 import { TechPanel } from './TechPanel';
 import { StallScene } from './StallScene';
 import { SpendAsk } from './confirm';
-import { addLabel, addRichText, addSprite, bandFrame, colored, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, styleLabel } from './ui';
+import { addLabel, addRichText, addSprite, colored, cropFrame, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, styleLabel } from './ui';
 import { Platform } from '../platform/Platform';
 import { INGREDIENTS, PANTRY, PANTRY_TEXT } from '../config/pantry';
 import { levelUpCost, pantryUnlocked } from '../core/pantry';
@@ -2092,7 +2092,7 @@ export class MainScreen {
     }
 
     private showSky(picture: string): void {
-        if (this.sky) this.sky.spriteFrame = bandFrame(picture, 0, BACKGROUND.skyRows);
+        if (this.sky) this.sky.spriteFrame = cropFrame(picture, BACKGROUND.sky, BACKGROUND.w);
     }
 
     // ---- Collection ----

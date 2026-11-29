@@ -7,7 +7,7 @@ import { FRAMES } from '../../assets/scripts/config/slices';
 import { NEWS_LAYOUT, MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
 import { mainLifts, resolveRect } from '../../assets/scripts/core/layout';
 import { previewInsets } from '../../assets/scripts/core/safeArea';
-import { queuePlace, queueRopes, queueTarget, sceneBusy, sceneProps, sceneStage, sceneTool, serveInterval, stageFrames, stageProgress, truckLoadSec, trucksWanted } from '../../assets/scripts/core/scene';
+import { pickupX, queuePlace, queueRopes, queueTarget, sceneBusy, sceneProps, sceneStage, sceneTool, serveInterval, stageFrames, stageProgress, truckLoadSec, trucksWanted } from '../../assets/scripts/core/scene';
 import { Game } from '../../assets/scripts/core/game';
 
 const stageOf = (id: string): SceneStage => STAGES.find(st => st.id === id)!;
@@ -68,7 +68,7 @@ describe('street scene', () => {
             // One file: newcomers come from the right and every step, paying
             // included, goes left.
             for (const q of Q) expect(q.y).toBe(Q[0].y);
-            expect(st.door ? st.door.x : L.counter.x, st.id).toBeLessThan(Q[0].x);
+            expect(st.door ? st.door.x : pickupX(st), st.id).toBeLessThan(Q[0].x);
             expect(L.enter.x, st.id).toBeGreaterThan(Q[Q.length - 2].x);
             for (let i = 1; i < Q.length; i++) {
                 const step = Q[i].x - Q[i - 1].x;
@@ -164,7 +164,7 @@ describe('street scene', () => {
         expect(sceneBusy(g.state, 1500)).toBe(false);
     });
 
-    it('moves with the equipment: stall, shop, flagship, factory, global, space', () => {
+    it('moves with the equipment: stall, shop, two fronts, the row restaurant, flagship, factory, global, space', () => {
         const g = new Game({ now: 0, hourOf: () => 10 });
         const buy = (id: ToolId) => {
             g.state.run.levels[id] = 1;
@@ -173,8 +173,8 @@ describe('street scene', () => {
         };
         const seen = (['oven', 'doubleOven', 'mixer', 'stoneOven', 'tunnel', 'line', 'fleet', 'kitchen', 'factory', 'farm', 'airship', 'solar', 'orbital'] as ToolId[]).map(buy);
         expect(seen).toEqual([
-            'stall:oven', 'stall:doubleOven', 'shop:mixer', 'shop:stoneOven', 'shop:tunnel', 'shop:line',
-            'flagship:null', 'flagship:null', 'factory:null', 'factory:null', 'global:null', 'global:null', 'space:null',
+            'stall:oven', 'stall:doubleOven', 'shop:mixer', 'shop:stoneOven', 'shop2:tunnel', 'shop2:line',
+            'diner:null', 'flagship:null', 'factory:null', 'factory:null', 'global:null', 'global:null', 'space:null',
         ]);
         // Every machine shown in a scene has its picture.
         for (const st of STAGES) for (const id of st.tools) expect(SCENE_TOOLS[id], id).toBeDefined();
@@ -184,9 +184,10 @@ describe('street scene', () => {
     });
 
     it('stands the shop machine left of the staff in the window, without overlapping them', () => {
-        const shop = STAGES.find(st => st.id === 'shop')!;
+        for (const shop of STAGES.filter(st => st.window)) {
         const w = shop.window!;
-        const staffLeft = Math.min(...w.staff.map(r => r.x));
+        // Beside a conveyor oven the master packs, standing where `packing` says.
+        const staffLeft = Math.min(...w.staff.map(r => r.x), ...(shop.tools.some(id => SCENE_TOOLS[id]!.packing) ? SCENE_LAYOUT.staff.filter(p => p.packing).map(p => p.packing!.window.x) : []));
         for (const id of shop.tools) {
             const r = SCENE_TOOLS[id]!.rect;
             expect(r.x, id).toBeGreaterThanOrEqual(w.sillRect.x);
@@ -194,6 +195,7 @@ describe('street scene', () => {
             // Its foot is behind the sill; most of it shows above.
             expect(r.y + r.h, id).toBeGreaterThan(w.sillRect.y);
             expect(w.sillRect.y - r.y, id).toBeGreaterThan(r.h / 2);
+        }
         }
         // The stall's ovens stand against the cart.
         const c = SCENE_LAYOUT.stallCart;
@@ -247,7 +249,11 @@ describe('street scene', () => {
     it('knows every sprite a stage needs and which subpackage holds it', () => {
         const by = (id: string) => stageFrames(STAGES.find(st => st.id === id)!);
         expect(by('stall')).toEqual({});
-        expect(by('shop')['stage-shop']).toEqual(expect.arrayContaining(['bg_shop', 'shop_counter', 'shop_mixer_1', 'shop_line_3']));
+        expect(by('shop')['stage-shop']).toEqual(expect.arrayContaining(['bg_shop', 'shop_counter', 'shop_mixer_1', 'shop_stoneOven_3']));
+        // The second shop front draws its own sill from its background.
+        expect(by('shop2')['stage-shop']).toEqual(['bg_shop2', 'shop_tunnel_1', 'shop_tunnel_2', 'shop_tunnel_3', 'shop_line_1', 'shop_line_2', 'shop_line_3']);
+        expect(by('diner')['stage-shop']).toEqual(['bg_diner']);
+        expect(by('diner')['stage-factory']).toEqual(expect.arrayContaining(['scooter_body', 'scooter_wheel']));
         expect(by('factory')['stage-factory']).toEqual(expect.arrayContaining(['bg_factory', 'truck_body', 'truck_wheel', 'truck_cargo_full', 'chute', 'crate_stack']));
         // The solar bakery borrows the factory's lorries.
         const solar = by('global');
@@ -265,11 +271,13 @@ describe('street scene', () => {
     // docs/design/scene-animation.md section 1: the rules every stage keeps.
     it('lets people through a door only where the background has one registered, never into a wall', () => {
         const pages = JSON.parse(readFileSync(join(__dirname, '../../docs/work-log/stage-motion-slices/layout.json'), 'utf8')).pages as Record<string, { doorBottomCenter: { x: number; y: number } }>;
+        const steps = JSON.parse(readFileSync(join(__dirname, '../../docs/work-log/stage-steps-slices/layout.json'), 'utf8')).pages as Record<string, { doorCenterX: number; threshold: { y: number } }>;
         const page: Record<string, string> = { flagship: 'flagship', space: 'space' };
         for (const st of STAGES) {
             if (!st.door) continue;
             // A door needs a measured opening on that stage's background...
-            const measured = pages[page[st.id]]?.doorBottomCenter;
+            const d = steps[st.id];
+            const measured = d ? { x: d.doorCenterX, y: d.threshold.y } : pages[page[st.id]]?.doorBottomCenter;
             expect(measured, st.id).toBeDefined();
             // ...and stands exactly there (background y to scene y: -210.4).
             expect(st.door.x, st.id).toBeCloseTo(measured.x, 0);
@@ -280,11 +288,12 @@ describe('street scene', () => {
         // The street stages serve at the pick-up point.
         expect(STAGES.find(st => st.id === 'stall')!.door).toBeNull();
         expect(STAGES.find(st => st.id === 'shop')!.door).toBeNull();
+        expect(STAGES.find(st => st.id === 'shop2')!.door).toBeNull();
     });
 
     it('runs the goods from left to right: machine, staff, pick-up point, customer', () => {
         const L = SCENE_LAYOUT;
-        const shop = STAGES.find(st => st.id === 'shop')!;
+        const shop = STAGES.find(st => st.id === 'shop2')!;
         // The pick-up point is right of the cart, the shop window and everyone in them.
         const staffRight = Math.max(...L.staff.map(p => p.rect.x + p.rect.w), ...shop.window!.staff.map(r => r.x + r.w));
         expect(L.counter.x).toBeGreaterThan(staffRight);

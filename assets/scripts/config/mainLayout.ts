@@ -47,10 +47,11 @@ export const MOCKUP = {
 
 // Background image in design pixels; its lower MOCKUP.height part lines up
 // with M1, the extra height above is sky for tall screens.
-// A screen taller than the picture reaches: its top `skyRows` texture rows
-// (plain sky) are drawn again from the screen's top edge down to it,
-// overlapping it by `skyOverlap`.
-export const BACKGROUND = { w: 720, h: 1560, mockupOffsetY: 210.4, skyRows: 3, skyOverlap: 1 };
+// A screen taller than the picture reaches: its top `sky.h` design rows,
+// from `sky.x` rightwards (left of that some pictures have a tree's leaves:
+// stage-steps-slices layout.json), are stretched from the screen's top edge
+// down to it, overlapping it by `skyOverlap`.
+export const BACKGROUND = { w: 720, h: 1560, mockupOffsetY: 210.4, sky: { x: 120, y: 0, w: 600, h: 2 }, skyOverlap: 1 };
 
 const T = (x: number, y: number, w: number, h: number): LayoutRect => ({ x, y, w, h, anchor: 'top' });
 const B = (x: number, y: number, w: number, h: number): LayoutRect => ({ x, y, w, h, anchor: 'bottom' });
