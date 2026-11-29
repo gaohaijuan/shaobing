@@ -64,14 +64,21 @@ const HB = (x: number, y: number, w: number, h: number): LayoutRect => B(x, y + 
 // The street scene (config/scene) is still measured on M1; L3 shows it this
 // much higher, its upper floors under the HUD and the entry bar (the front
 // customer's feet at L3's y 409.35).
-export const SCENE_LIFT = 164;
+// The "next" bar left its place above the upgrade list (producer 2026-11-29:
+// the goal is a block at the top right again), so the pizza, its buttons and
+// the street sit this much lower than L3 drew them.
+export const STAGE_DROP = 84;
+export const SCENE_LIFT = 164 - STAGE_DROP;
 
 // The big pizza sits on a round wooden board in the middle of the street's
 // lower half (home stage, 2026-11-29: docs/work-log/home-stage-final-slices
 // layout.json, page homeStage). Steam and sparks were measured on M1 round
 // its pizza; they map from M1's pizza rect onto this one.
 const PIZZA_M1 = { x: 129.6, y: 591.6, w: 443.3333, h: 192 };
-const PIZZA = { x: 162.2, y: 406.3, w: 396.3, h: 171.4 };
+const PIZZA = { x: 162.2, y: 406.3 + STAGE_DROP, w: 396.3, h: 171.4 };
+// How much lower than L3 火力全开 stands: the stage's drop and a little more,
+// to sit just above the list.
+const BLAZE_DROP = STAGE_DROP + 40;
 const P = (x: number, y: number, w: number, h: number): LayoutRect => {
     const kx = PIZZA.w / PIZZA_M1.w;
     const ky = PIZZA.h / PIZZA_M1.h;
@@ -79,38 +86,46 @@ const P = (x: number, y: number, w: number, h: number): LayoutRect => {
 };
 // A skill tile (config/tech SKILL_BAR.slots), in mock-up coordinates like
 // everything beside the pizza.
-export const skillSlot = (r: LocalRect): LayoutRect => HB(r.x, r.y, r.w, r.h);
+export const skillSlot = (r: LocalRect): LayoutRect => HB(r.x, r.y + STAGE_DROP, r.w, r.h);
 
 export const MAIN_LAYOUT = {
-    // Main menu redo A (art/approved/main-menu/N1A_16x9.png, 用户授权 Claude
-    // 选定 2026-11-29): one HUD row — coins over production, the title with
-    // its progress (opens the collection), the gems (open the shop), the
-    // settings. Measured in docs/work-log/main-menu-slices/layout.json (page
-    // menu16); N1A's frame is L3's (720 x 1280, no reserved bands), so HT /
-    // HB map it too.
-    hudPanel: HT(0, 0, 720, 94),
-    iconCoinHud: HT(24, 11, 50, 62),
-    coinText: HT(84, 4, 136, 40),
-    pillRate: HT(86, 45, 130, 35),
-    rateText: HT(92, 47, 117, 30),
-    coinDivider: HT(233, 14, 3, 64),
-    crown: HT(268, 4, 48, 46),
-    rankText: HT(320, 6, 150, 40),
-    rankTrack: HT(259, 53, 201, 25),
-    rankFill: HT(261, 55, 197, 21),
-    rankDivider: HT(477, 14, 3, 64),
-    gemPill: HT(491, 17, 119, 59),
-    gemIcon: HT(507, 29, 35, 35),
-    gemText: HT(544, 22, 60, 46),
-    gemDivider: HT(620, 14, 3, 64),
-    settingsFace: HT(636, 10, 66, 72),
-    settingsIcon: HT(645, 20, 48, 52),
-    // The business boost (its timer, or how to get one): main-menu-slices'
-    // suggested slot above the roofs under the news bar, a little taller so
-    // it is easier to tap.
+    // The HUD (producer 2026-11-29: "顶上这一块背景太大了，按理说应该是一项内容
+    // 一个小的背景框，整个标题顶部应该是背景的天空才对"): no panel across the
+    // top; each item on its own small plate over the street's sky, in one row
+    // under the status bar — coins with production under them, the title
+    // badge with its progress (opens the collection), the gems (open the
+    // shop), the settings. PROVISIONAL (existing M1 / L3 plates) until
+    // stall-page-art is chosen.
+    coinPill: HT(14, 8, 212, 52),
+    iconCoinHud: HT(12, 3, 60, 62),
+    coinText: HT(76, 9, 142, 50),
+    pillRate: HT(60, 58, 150, 32),
+    rateText: HT(68, 60, 134, 28),
+    badgeRank: HT(236, 4, 250, 62),
+    rankText: HT(313, 6, 160, 56),
+    rankTrack: HT(262, 66, 204, 22),
+    rankFill: HT(263.5, 67.5, 201, 19),
+    gemPill: HT(498, 9, 124, 54),
+    gemIcon: HT(507, 18, 40, 36),
+    gemText: HT(549, 12, 66, 48),
+    settingsFace: HT(634, 4, 72, 72),
+    settingsIcon: HT(644, 13, 52, 54),
+    // The business boost (its timer, or how to get one): above the roofs
+    // under the news bar, between the round buttons and the goal block.
     boostPill: HT(212, 167, 140, 30),
     boostIcon: HT(220, 169, 19, 25),
     boostText: HT(240, 168, 106, 28),
+    // The goal block at the street's top right under the news bar (v1.3's,
+    // back: "任务栏本来做成了方块放在了右上角…恢复到右上角"): the target and
+    // "Next", the goal, its progress, Buy. PROVISIONAL like the HUD.
+    goalCard: HT(538, 168, 174, 196),
+    goalIcon: HT(546, 173, 42, 40),
+    goalTitle: HT(590, 175, 114, 36),
+    goalText: HT(545, 213, 160, 56),
+    goalTrack: HT(551, 272, 148, 26),
+    goalFill: HT(552.5, 274, 145, 22),
+    goalLabel: HT(551, 270, 148, 30),
+    goalBuy: HT(551, 304, 148, 52),
     // On the Legacy button when starting over is worth it: its top right
     // corner, like the other menu dots.
     legacyDot: HB(682, 1140, 26, 27.5),
@@ -122,30 +137,25 @@ export const MAIN_LAYOUT = {
     // (base, cooldown track and ring, flame, glow while ready, name plate)
     // and the skill tiles right of it.
     shaobing: HB(PIZZA.x, PIZZA.y, PIZZA.w, PIZZA.h),
-    pizzaBoard: HB(144.2, 392.5, 431.5, 217.3),
+    pizzaBoard: HB(144.2, 392.5 + STAGE_DROP, 431.5, 217.3),
     // The frenzy ring round the pizza: its texture is the pizza's plus room
     // for the glow (725 x 314 against 665 x 288), on the same centre.
     frenzyRing: HB(PIZZA.x - PIZZA.w * (725 / 665 - 1) / 2, PIZZA.y - PIZZA.h * (314 / 288 - 1) / 2, PIZZA.w * 725 / 665, PIZZA.h * 314 / 288),
     steams: [P(236.6, 537.3, 59, 83.3), P(332.5, 574.2, 56.6, 40.1), P(452, 582.9, 42.4, 49.5)],
     sparkLeft: P(110, 615.1, 56.6, 59),
     sparkRight: P(560, 579, 25.2, 40.9),
-    blazeGlow: HB(6.9, 419.3, 159.2, 159.2),
-    blazeButton: HB(16.8, 430.8, 140, 140),
-    blazeRing: HB(24.5, 438.4, 124, 124),
-    blazeFlame: HB(52, 454.5, 74.2, 81.1),
-    blazePlate: HB(14.5, 547.1, 146.9, 45.9),
-    blazeLabel: HB(28.3, 550.9, 120.1, 34.4),
+    // 火力全开 and the tech tile stand low, close to the upgrade list
+    // (producer 2026-11-29); each has its name plate under it.
+    blazeGlow: HB(6.9, 419.3 + BLAZE_DROP, 159.2, 159.2),
+    blazeButton: HB(16.8, 430.8 + BLAZE_DROP, 140, 140),
+    blazeRing: HB(24.5, 438.4 + BLAZE_DROP, 124, 124),
+    blazeFlame: HB(52, 454.5 + BLAZE_DROP, 74.2, 81.1),
+    blazePlate: HB(14.5, 547.1 + BLAZE_DROP, 146.9, 45.9),
+    blazeLabel: HB(28.3, 550.9 + BLAZE_DROP, 120.1, 34.4),
 
-    // The cream backing from the "next" bar to the tabs, and the bar itself
-    // (the goal, its progress, one-tap Buy as tall as the bar allows).
-    lowerPanel: HB(0, 650.4, 720, 490.5),
+    // The cream backing from just above the list down to the tabs.
+    lowerPanel: HB(0, 734, 720, 407),
     lowerTint: '#FFEDC6',
-    nextBar: HB(0.8, 651.1, 718.5, 79.6),
-    nextText: HB(20.7, 665.7, 295.3, 39),
-    nextTrack: HB(322.9, 669.5, 209.6, 43.6),
-    nextFill: HB(324.4, 671.8, 206.6, 39),
-    nextLabel: HB(346.6, 669.5, 157.6, 39.8),
-    nextBuy: HB(539.4, 652.6, 172.9, 76.6),
 
     // The upgrade list is one window: a plain green-and-gold frame whose top
     // edge is the header strip (tap it to open the list or fold it), the rows
@@ -220,12 +230,13 @@ export const NEWS_LAYOUT = {
 // once it is open, the food festival while one is on (its time left under
 // it). Top-anchored, under the news bar. Parts are relative to a button.
 export const ROUND_LAYOUT = {
-    x: 5, y: 167, size: 62, gap: 4,
+    // Producer 2026-11-29: "页面左侧的图标太小了" (62 before).
+    x: 6, y: 168, size: 88, gap: 6,
     sprite: 'ui/round_button',
-    icon: { x: 10, y: 10, w: 42, h: 42 },
-    dot: { x: 45, y: -2, w: 20, h: 21 },
-    time: { x: -12, y: 56, w: 86, h: 24 },
-    timeStyle: { size: 18, color: '#FFFFFF', bold: true, outline: '#5B2009', outlineWidth: 2 },
+    icon: { x: 13, y: 13, w: 62, h: 62 },
+    dot: { x: 62, y: -2, w: 26, h: 27.5 },
+    time: { x: -4, y: 82, w: 100, h: 26 },
+    timeStyle: { size: 20, color: '#FFFFFF', bold: true, outline: '#5B2009', outlineWidth: 2 },
 };
 
 // The bottom menu (N1A): the stall (the main screen), then the systems that
@@ -263,7 +274,7 @@ export const TEXT_STYLE = {
     tileValue: { size: 30, color: '#35150A', bold: true },
     next: { size: 29, color: '#35150A', bold: true },
     nextProgress: { size: 38, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2.3 },
-    nextBuy: { size: 46, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2.5 },
+    goalBuy: { size: 30, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2 },
     blazeName: { size: 25, color: '#35150A', bold: true },
     listHeader: { size: 29, color: '#FFFFFF', bold: true, outline: '#0F3A10', outlineWidth: 2 },
     buyMode: { size: 24, color: '#35150A', bold: true },

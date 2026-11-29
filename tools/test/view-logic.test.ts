@@ -15,10 +15,10 @@ const l3 = { visibleHeight: L3_HEIGHT, safeTop: 0, safeBottom: 0 };
 
 describe('layout', () => {
     it('reproduces the L3 mock-up on an L3 sized screen', () => {
-        const hud = resolveRect(MAIN_LAYOUT.hudPanel, l3);
-        expect(hud.x).toBe(MAIN_LAYOUT.hudPanel.x);
-        expect(hud.y).toBeCloseTo(0);
-        expect(resolveRect(MAIN_LAYOUT.nextBar, l3).y).toBeCloseTo(651.1);
+        const hud = resolveRect(MAIN_LAYOUT.coinPill, l3);
+        expect(hud.x).toBe(MAIN_LAYOUT.coinPill.x);
+        expect(hud.y).toBeCloseTo(8);
+        expect(resolveRect(MAIN_LAYOUT.list, l3).y).toBeCloseTo(740.7);
         expect(resolveRect(MAIN_LAYOUT.tabbar, mock).y).toBeCloseTo(MAIN_LAYOUT.tabbar.y);
     });
 
@@ -26,13 +26,17 @@ describe('layout', () => {
         const blaze = resolveRect(MAIN_LAYOUT.blazeButton, l3);
         const board = resolveRect(MAIN_LAYOUT.pizzaBoard, l3);
         const pizza = resolveRect(MAIN_LAYOUT.shaobing, l3);
-        const bar = resolveRect(MAIN_LAYOUT.nextBar, l3);
+        // Nothing lies between the stage and the list now (the goal is a block at the top right).
+        const bar = resolveRect(MAIN_LAYOUT.list, l3);
         const s = resolveRect(skillSlot(SKILL_BAR.slot), l3);
         expect(s.x).toBeGreaterThanOrEqual(board.x + board.w);
         expect(s.x + s.w).toBeLessThanOrEqual(720);
-        expect(s.y + s.h).toBeLessThanOrEqual(bar.y);
-        // Level with 火力全开 across the pizza.
-        expect(Math.abs(s.y + s.h / 2 - (blaze.y + blaze.h / 2))).toBeLessThan(4);
+        // Both name plates end at the same height, close above the list.
+        const plate = resolveRect(MAIN_LAYOUT.blazePlate, l3);
+        const techBottom = s.y + SKILL_BAR.plate.y + SKILL_BAR.plate.h;
+        expect(Math.abs(techBottom - (plate.y + plate.h))).toBeLessThan(4);
+        expect(techBottom).toBeLessThanOrEqual(bar.y);
+        expect(bar.y - techBottom).toBeLessThan(40);
         expect(blaze.x + blaze.w).toBeLessThanOrEqual(pizza.x);
         // The pizza lies inside its board, and the board ends above the bar.
         expect(pizza.x).toBeGreaterThan(board.x);
@@ -78,9 +82,9 @@ describe('layout', () => {
     });
 
     it('lifts bottom-anchored items by the given lift', () => {
-        const r = resolveRect(MAIN_LAYOUT.nextBar, { ...l3, lift: 30 });
-        expect(r.y).toBeCloseTo(621.1);
-        expect(resolveRect(MAIN_LAYOUT.hudPanel, { ...l3, lift: 30 }).y).toBeCloseTo(0);
+        const r = resolveRect(MAIN_LAYOUT.list, { ...l3, lift: 30 });
+        expect(r.y).toBeCloseTo(710.7);
+        expect(resolveRect(MAIN_LAYOUT.coinPill, { ...l3, lift: 30 }).y).toBeCloseTo(8);
     });
 
     it('rests the list at three rows on every screen and gives tall screens\' extra to the street', () => {
@@ -97,7 +101,11 @@ describe('layout', () => {
             const lifts = mainLifts(m);
             expect(lifts.upper).toBe(short.upper);
             const spare = Math.max(0, h - 150 - L3_HEIGHT);
-            expect(lifts.scene - short.scene).toBeCloseTo(Math.min(L.streetGap.max, spare * L.streetGap.share));
+            // The street's share of the extra, or as much as brings the background's sky to the screen's top edge.
+            const toTop = h - 60 - (BACKGROUND.mockupOffsetY + MOCKUP.bottomBandTop);
+            expect(lifts.scene).toBeCloseTo(Math.max(short.scene + Math.min(L.streetGap.max, spare * L.streetGap.share), toTop));
+            const bgTop = resolveRect({ x: 0, y: -BACKGROUND.mockupOffsetY, w: 720, h: BACKGROUND.h, anchor: 'bottom' }, { ...m, lift: lifts.scene }).y;
+            expect(bgTop).toBeLessThanOrEqual(0.001);
         }
         // The open steps hold more rows than the resting one.
         expect(L.listRows.mid).toBeGreaterThan(L.listRows.rest);
@@ -105,8 +113,8 @@ describe('layout', () => {
 
     it('keeps top items under the notch and bottom items above the home bar on tall screens', () => {
         const tall = { visibleHeight: 1560, safeTop: 160, safeBottom: 63 };
-        const hud = resolveRect(MAIN_LAYOUT.hudPanel, tall);
-        expect(hud.y).toBeCloseTo(MAIN_LAYOUT.hudPanel.y - MOCKUP.topBandBottom + 160);
+        const hud = resolveRect(MAIN_LAYOUT.coinPill, tall);
+        expect(hud.y).toBeCloseTo(MAIN_LAYOUT.coinPill.y - MOCKUP.topBandBottom + 160);
         // The tab bar art includes M1's home-indicator band below its buttons.
         const tab = resolveRect(MAIN_LAYOUT.tabs[0].button, tall);
         expect(tab.y + tab.h).toBeLessThan(1560 - 63);

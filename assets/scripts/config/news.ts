@@ -472,18 +472,11 @@ export const ROW_TEXT = t({
     levels: (n: number) => `+${n} Lv`,
 });
 
-export const GOAL_TITLE = t('目标', 'Goal');
 export const GOAL_DONE = t('生意越做越大，继续加油！', 'Business is booming. Keep it up!');
-// The goal block is narrow: item name, then the breakthrough on its own line.
-// The L3 "next" bar: one line.
-export const NEXT_LINE = t(
-    (name: string, level: number) => `下一步：${name} Lv.${level}`,
-    (name: string, level: number) => `Next: ${name} Lv.${level}`,
-);
-export const GOAL_LINE = t(
-    (name: string, level: number, mult: number) => `${name}\n升到Lv.${level} ×${mult}`,
-    (name: string, level: number, mult: number) => `${name}\nLv.${level} ×${mult}`,
-);
+// The goal block is narrow: its heading, then the item's name with the
+// level to reach on its own line.
+export const GOAL_TITLE = t('下一步', 'Next');
+export const NEXT_LINE = (name: string, level: number) => `${name}\nLv.${level}`;
 
 export const SETTINGS_TEXT = t({
     title: '设置',

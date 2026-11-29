@@ -11,10 +11,10 @@ import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { AGE_LAYOUT, DIALOG_FRAME, HERITAGE_TEXT_STYLE, LEGAL_LAYOUT, LEGAL_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
-import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MENU, MENU_STYLE, MenuId, MOCKUP, NEWS_LAYOUT, ROUND_LAYOUT, ROW_LAYOUT, SEG_LAYOUT, skillSlot, TABS, TEXT_STYLE } from '../config/mainLayout';
-import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, SKILL_BAR } from '../config/tech';
+import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, LayoutRect, LOCKED_TINT, MAIN_LAYOUT, MENU, MENU_STYLE, MenuId, MOCKUP, NEWS_LAYOUT, ROUND_LAYOUT, ROW_LAYOUT, SEG_LAYOUT, skillSlot, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, SKILL_BAR, TECH_TEXT } from '../config/tech';
 import {
-    ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, NEXT_LINE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
+    ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, GOAL_TITLE, NEXT_LINE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
     SPEND_CONFIRM, SPEND_CONFIRM_TEXT, AGE_TEXT, LEGAL_TEXT,
 } from '../config/news';
@@ -83,7 +83,6 @@ function loadBuyMode(): BuyMode {
     return saved && BUY_MODES.indexOf(saved) >= 0 ? saved : 'one';
 }
 // The HUD backing starts this far above the screen, hiding its top border.
-const HUD_TOP_OVERSCAN = 12;
 // The skill bar works out its families again this often.
 const TECH_REFRESH_MS = 250;
 const PANEL_TABS: readonly PanelTab[] = ['craft', 'tools', 'staff'];
@@ -244,7 +243,7 @@ export class MainScreen {
     private goldenBody!: Node;
     private goldenBox!: Node;
     private boostLabel!: Label;
-    private hudPanel!: Node;
+    private hudFirst!: Node;
     private gemLabel!: Label;
     private rankFill!: Node;
     private nextBuy!: Sprite;
@@ -348,12 +347,12 @@ export class MainScreen {
         this.root.destroy();
     }
 
-    private at(r: (typeof MAIN_LAYOUT)['hudPanel']): Rect {
+    private at(r: LayoutRect): Rect {
         return resolveRect(r, this.m);
     }
 
     // Bottom-anchored parts above the upgrade list.
-    private up(r: (typeof MAIN_LAYOUT)['hudPanel']): Rect {
+    private up(r: LayoutRect): Rect {
         return resolveRect(r, this.mUpper);
     }
 
@@ -520,46 +519,35 @@ export class MainScreen {
         });
     }
 
-    // One HUD row (main menu redo A): coins over production; the title with
-    // its progress (opens the collection); the gems (open the shop); the
-    // settings. The business boost sits at the street's top right.
+    // The HUD: no panel, each item on its own plate over the street's sky —
+    // coins with production under them; the title badge with its progress
+    // (opens the collection); the gems (open the shop); the settings. Under
+    // the news bar: the business boost, and the goal block at the top right.
     private buildHud(): void {
         const L = MAIN_LAYOUT;
         const tap = (n: Node, f: () => void) => onTap(n, () => {
             this.fx.on('button');
             f();
         });
-        const sprite = (name: string, rect: (typeof L)['hudPanel'], path: string) => {
+        const sprite = (name: string, rect: LayoutRect, path: string) => {
             const n = makeNode(name, this.root, this.at(rect));
             addSprite(n, path);
             return n;
         };
-        this.hudPanel = sprite('HudPanel', L.hudPanel, 'ui/hud_panel');
-        // On phones with a status bar or a notch the panel's backing runs on
-        // up to the screen's top edge, so that row is part of the HUD rather
-        // than a strip of street (producer 2026-11-29); its contents stay
-        // below the reserved row.
-        const hud = this.at(L.hudPanel);
-        if (hud.y > 0) {
-            placeNode(this.hudPanel, { x: hud.x, y: -HUD_TOP_OVERSCAN, w: hud.w, h: hud.y + hud.h + HUD_TOP_OVERSCAN });
-            resizeSprite(this.hudPanel, hud.w, hud.y + hud.h + HUD_TOP_OVERSCAN);
-        }
+        // The first HUD node: the gift drone flies under everything from here on.
+        this.hudFirst = sprite('CoinPill', L.coinPill, 'ui/pill_coin');
         sprite('IconCoin', L.iconCoinHud, 'ui/icon_coin');
         this.coinLabel = addLabel(makeNode('Coins', this.root, this.at(L.coinText)), '0', TEXT_STYLE.coin);
         this.pillRate = sprite('PillRate', L.pillRate, 'ui/pill_rate').getComponentInChildren(Sprite)!;
         this.rateLabel = addLabel(makeNode('Rate', this.root, this.at(L.rateText)), '', TEXT_STYLE.rate);
-        sprite('CoinDivider', L.coinDivider, 'ui/divider');
 
-        // The title: crown, name and progress toward the next one.
-        const rankArea = makeNode('RankArea', this.root, { ...this.at(L.rankTrack), y: this.at(L.crown).y, h: this.at(L.rankTrack).y + L.rankTrack.h - this.at(L.crown).y });
-        tap(rankArea, () => this.openCollection());
-        sprite('BadgeRank', L.crown, 'ui/icon_crown');
-        this.rankLabel = addLabel(makeNode('Rank', this.root, this.at(L.rankText)), '', TEXT_STYLE.rankName, 'left');
+        // The title: M1's badge (its crown is part of it), progress under it.
+        const badge = sprite('BadgeRank', L.badgeRank, 'ui/badge_rank');
+        tap(badge, () => this.openCollection());
+        this.rankLabel = addLabel(makeNode('Rank', this.root, this.at(L.rankText)), '', TEXT_STYLE.rank);
         sprite('RankTrack', L.rankTrack, 'ui/progress_track');
         this.rankFill = sprite('RankFill', L.rankFill, 'ui/progress_fill');
         this.rankFill.getComponentInChildren(Sprite)!.color = hex(L.rankFillTint);
-        sprite('RankDivider', L.rankDivider, 'ui/divider');
-        sprite('GemDivider', L.gemDivider, 'ui/divider');
 
         // The gems; the shop is behind them.
         const gems = sprite('GemPill', L.gemPill, 'ui/pill_coin');
@@ -574,32 +562,39 @@ export class MainScreen {
         tap(boost, () => this.showBoost());
         sprite('BoostIcon', L.boostIcon, 'ui/icon_boost');
         this.boostLabel = addLabel(makeNode('BoostText', this.root, this.at(L.boostText)), BOOST_TEXT.badge, TEXT_STYLE.boost);
-    }
 
-    // Below the street: the cream panel, the "next" bar (goal, progress, Buy),
-    // the upgrade list in its frame with the handle, and the tab bar.
-    private buildLower(): void {
-        const L = MAIN_LAYOUT;
-        const panelTop = this.up(L.lowerPanel).y;
-        const tabTop = this.at(L.tabbar).y;
-        addSprite(makeNode('LowerPanel', this.root, { ...this.up(L.lowerPanel), h: tabTop + 40 - panelTop }), 'ui/card_row').color = hex(L.lowerTint);
-
-        addSprite(makeNode('NextBar', this.root, this.up(L.nextBar)), 'ui/next_bar');
-        this.goalText = addLabel(makeNode('GoalText', this.root, this.up(L.nextText)), '', TEXT_STYLE.next, 'left');
-        addSprite(makeNode('ProgressTrack', this.root, this.up(L.nextTrack)), 'ui/progress_track');
-        this.goalFill = makeNode('ProgressFill', this.root, this.up(L.nextFill));
-        addSprite(this.goalFill, 'ui/progress_fill').color = hex(L.nextFillTint);
-        this.goalProgressLabel = addLabel(makeNode('ProgressLabel', this.root, this.up(L.nextLabel)), '', TEXT_STYLE.nextProgress);
-        const buyRect = this.up(L.nextBuy);
-        const buy = makeNode('NextBuy', this.root, buyRect);
+        // The goal block: the next breakthrough, how far along, and Buy.
+        const card = sprite('GoalCard', L.goalCard, 'ui/card_goal');
+        sprite('GoalIcon', L.goalIcon, 'ui/icon_target');
+        addLabel(makeNode('GoalTitle', this.root, this.at(L.goalTitle)), GOAL_TITLE, TEXT_STYLE.goalTitle, 'left');
+        this.goalText = addLabel(makeNode('GoalText', this.root, this.at(L.goalText)), '', TEXT_STYLE.goal);
+        this.goalText.overflow = Label.Overflow.SHRINK;
+        this.goalText.enableWrapText = true;
+        sprite('GoalTrack', L.goalTrack, 'ui/progress_track');
+        this.goalFill = sprite('GoalFill', L.goalFill, 'ui/progress_fill');
+        this.goalFill.getComponentInChildren(Sprite)!.color = hex(L.nextFillTint);
+        this.goalProgressLabel = addLabel(makeNode('GoalLabel', this.root, this.at(L.goalLabel)), '', TEXT_STYLE.progress);
+        const buyRect = this.at(L.goalBuy);
+        const buy = makeNode('GoalBuy', this.root, buyRect);
         this.nextBuy = addSprite(buy, 'ui/button_buy');
-        addLabel(makeNode('Text', buy, { x: 0, y: 0, w: buyRect.w, h: buyRect.h }), ROW_TEXT.buy, TEXT_STYLE.nextBuy);
+        addLabel(makeNode('Text', buy, { x: 0, y: 0, w: buyRect.w, h: buyRect.h - 4 }), ROW_TEXT.buy, TEXT_STYLE.goalBuy);
         buy.on(Node.EventType.TOUCH_START, () => press(buy));
         buy.on(Node.EventType.TOUCH_CANCEL, () => release(buy));
         buy.on(Node.EventType.TOUCH_END, () => {
             release(buy);
             this.onGoalTap();
         });
+        // The whole block buys too.
+        onTap(card, () => this.onGoalTap());
+    }
+
+    // Below the street: the cream panel, the upgrade list in its frame, and
+    // the bottom menu.
+    private buildLower(): void {
+        const L = MAIN_LAYOUT;
+        const panelTop = this.up(L.lowerPanel).y;
+        const tabTop = this.at(L.tabbar).y;
+        addSprite(makeNode('LowerPanel', this.root, { ...this.up(L.lowerPanel), h: tabTop + 40 - panelTop }), 'ui/card_row').color = hex(L.lowerTint);
 
         // Upgrade list
         const base = this.listBase();
@@ -1011,6 +1006,8 @@ export class MainScreen {
         const price = addLabel(makeNode('Price', node, B.price), '', B.priceStyle, 'left');
         const dot = makeNode('Dot', node, B.dot);
         addSprite(dot, 'ui/dot_red');
+        addSprite(makeNode('Plate', node, B.plate), 'ui/entry_label');
+        addLabel(makeNode('Name', node, B.plateText), TECH_TEXT.tile, TEXT_STYLE.blazeName);
         this.skill = { node, icon, price, dot, shown: '' };
         node.active = false;
         node.on(Node.EventType.TOUCH_START, () => press(node));
@@ -2415,7 +2412,7 @@ export class MainScreen {
         // It belongs to the street: it passes behind the side buttons, the
         // entry column and the goal block instead of over them (content-v4
         // §0.2 #9).
-        const hud = this.hudPanel;
+        const hud = this.hudFirst;
         if (this.golden.getSiblingIndex() > hud.getSiblingIndex()) this.golden.setSiblingIndex(hud.getSiblingIndex());
         this.golden.active = true;
         const to = this.golden.position.clone();
@@ -2632,7 +2629,7 @@ export class MainScreen {
     // of it is affordable).
     private refreshGoal(): void {
         const goal = currentGoal(this.game.state);
-        const track = this.up(MAIN_LAYOUT.nextFill);
+        const track = this.at(MAIN_LAYOUT.goalFill);
         if (!goal) {
             this.goalText.string = GOAL_DONE;
             this.goalFill.active = false;

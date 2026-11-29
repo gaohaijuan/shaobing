@@ -1,4 +1,4 @@
-import { L3_HEIGHT, LayoutRect, MAIN_LAYOUT, MOCKUP, SCENE_LIFT } from '../config/mainLayout';
+import { BACKGROUND, L3_HEIGHT, LayoutRect, MAIN_LAYOUT, MOCKUP, SCENE_LIFT } from '../config/mainLayout';
 
 // Screen-space rectangle in design pixels, top-left origin, y down.
 export interface ScreenRect {
@@ -57,5 +57,9 @@ export function mainLifts(m: ScreenMetrics): MainLifts {
     const L = MAIN_LAYOUT;
     const spare = Math.max(0, m.visibleHeight - m.safeTop - m.safeBottom - L3_HEIGHT);
     const upper = listWindowH(L.listRows.rest) - L.list.h;
-    return { upper, scene: upper + SCENE_LIFT + Math.min(L.streetGap.max, spare * L.streetGap.share) };
+    const scene = upper + SCENE_LIFT + Math.min(L.streetGap.max, spare * L.streetGap.share);
+    // The HUD has no panel: the background's sky must reach the screen's top
+    // edge, so on the tallest screens the street rises as far as that takes.
+    const toTop = m.visibleHeight - m.safeBottom - (BACKGROUND.mockupOffsetY + MOCKUP.bottomBandTop);
+    return { upper, scene: Math.max(scene, toTop) };
 }

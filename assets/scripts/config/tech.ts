@@ -11,7 +11,10 @@ export const SKILL_BAR = {
     // One tile right of the pizza, level with 火力全开 on its left, in
     // mock-up coordinates (config/mainLayout skillSlot). Producer
     // 2026-11-29: a single button that opens every upgrade card on offer.
-    slot: { x: 586.1, y: 452, w: 107.1, h: 100 },
+    slot: { x: 586.1, y: 487, w: 107.1, h: 100 },
+    // Its name plate under it, like 火力全开's (relative to the tile).
+    plate: { x: -6.5, y: 99, w: 120, h: 46 },
+    plateText: { x: 2, y: 103, w: 103, h: 34 },
     tile: 'ui/skill_tile',
     // Inside the tile: the picture of the family to buy from next, the coin
     // and its cheapest price under it, and the red dot when coins cover one.
@@ -66,11 +69,13 @@ export const TECH_STYLE = {
 
 export const TECH_TEXT = t({
     title: '科技',
+    tile: '科技',
     owned: (n: number, total: number) => `已拥有 ${n}/${total}`,
     noCoins: (price: string) => `金币不够，还差一点（需要 ${price}）。`,
     bought: (name: string) => `已买下：${name}`,
 }, {
     title: 'Upgrades',
+    tile: 'Tech',
     owned: (n: number, total: number) => `Owned ${n}/${total}`,
     noCoins: (price: string) => `Not enough coins (${price} needed).`,
     bought: (name: string) => `Bought: ${name}`,
