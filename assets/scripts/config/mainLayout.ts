@@ -66,9 +66,9 @@ const HT = (x: number, y: number, w: number, h: number): LayoutRect => T(x, y + 
 const HB = (x: number, y: number, w: number, h: number): LayoutRect => B(x, y + MOCKUP.bottomBandTop - L3_HEIGHT, w, h);
 // The mock-up keeps 81 px of sky for a status bar above the HUD and 21 px
 // under the menu; the game keeps `Q.hudGap` above the HUD under the safe
-// top (the gem's tip stands highest, at 70.8), and `Q.menuGap` under the
+// top (the coin stands highest, at 79), and `Q.menuGap` under the
 // menu above the safe bottom.
-const Q = { statusBand: 81, bottomBand: 21, hudGap: 20, menuGap: 9 };
+const Q = { statusBand: 81, bottomBand: 21, hudGap: 14, menuGap: 9 };
 const QT = (x: number, y: number, w: number, h: number): LayoutRect => HT(x, y - Q.statusBand + Q.hudGap, w, h);
 const QB = (x: number, y: number, w: number, h: number): LayoutRect => HB(x, y + Q.bottomBand - Q.menuGap, w, h);
 // A top-anchored rect given in the mock-up's coordinates (for parts placed
@@ -132,8 +132,9 @@ export const MAIN_LAYOUT = {
     rankTrack: QT(310, 121, 132, 17),
     rankFill: QT(312, 123, 128, 13),
     gemPill: QT(469, 93, 161, 54),
-    gemIcon: QT(445.6, 70.8, 83.7, 96.4),
-    gemText: QT(522, 96, 62, 40),
+    // The gem about the coin's size, inside its plate's height.
+    gemIcon: QT(474, 90, 50, 58),
+    gemText: QT(528, 96, 56, 40),
     gemPlus: QT(586, 101, 34, 34),
     settingsFace: QT(633, 85, 77, 67),
     settingsIcon: QT(646.7, 92.7, 49.5, 49.6),
@@ -298,22 +299,20 @@ export const MENU_STYLE = { off: A('menu_button'), on: A('menu_button_on'), lock
 // chevron's tap area (its texture points up), a rule, and the buying step
 // centred on the price column.
 export const SEG_LAYOUT = {
-    first: { x: 21, y: 7, w: 144, h: 57 },
-    gap: 0,
-    // The cream tab, relative to the chosen tab's tap area: its foot sits
-    // in the content face.
-    tab: { x: -6, y: 4, w: 152, h: 54 },
-    // A rule after each tab but the last (hidden beside the chosen one).
-    rule: { x: 0, y: 20, w: 3, h: 31 },
-    rulesAt: [] as number[],
+    // Tap areas; the button drawn inside each, level with the buying step.
+    first: { x: 21, y: 7, w: 130, h: 57 },
+    gap: 8,
+    button: { x: 0, y: 9, w: 130, h: 38 },
+    onSprite: A('batch'),
+    offSprite: A('handle_slot'),
     // A small tab rising out of the frame's top edge with the white arrow
     // on it (list-handle B), left of the buying step so the two are not
     // mistaken for each other (producer 2026-11-29: "建议把那个凸起往左放，
     // 和X1避开重叠，不然容易点错"); the arrow's texture points up and turns
     // over when fully open.
     chevron: { x: 453, y: -9, w: 90, h: 30, arrow: { x: 480, y: -2.5, w: 36, h: 19 } },
-    on: { size: 35, color: STALL_COLOR.accent, bold: true, display: true },
-    off: { size: 31, color: '#FFFFFF', bold: true, display: true, shadow: '#396858', shadowOffset: { x: 0, y: -2 } },
+    on: { size: 30, color: STALL_COLOR.accent, bold: true, display: true },
+    off: { size: 28, color: '#FFFFFF', bold: true, display: true, shadow: '#235246', shadowOffset: { x: 0, y: -2 } },
 };
 
 // Text styles (V3 measurements: dark brown on cream, white on green and

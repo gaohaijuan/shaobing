@@ -44,6 +44,7 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/stall/frame': b(96, 66, 51, 51),
     'ui/stall/tab_on': b(18, 15, 42, 42),
     'ui/stall/batch': b(15, 15, 30, 30),
+    'ui/stall/handle_slot': b(18, 18, 27, 27),
     'ui/stall/price_on': b(21, 21, 48, 48),
     'ui/stall/price_off': b(21, 21, 48, 48),
     'ui/stall/level_track': b(6, 6, 12, 12),

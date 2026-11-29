@@ -218,8 +218,7 @@ export class MainScreen {
     // The upgrade list's page (TABS) and the switch on its header strip.
     private tab = 0;
     private segLabels: Label[] = [];
-    private segTab!: Node;
-    private segRules: Node[] = [];
+    private segBacks: Sprite[] = [];
     private shownTab = -1;
     // The bottom menu and which of its buttons shows as picked.
     private menu: MenuButton[] = [];
@@ -643,21 +642,18 @@ export class MainScreen {
 
         // The rail is the frame's top edge: tapping it outside its buttons
         // (the chevron's place above all) opens the list a step or folds
-        // it. On it, the three tabs: the chosen one on the cream face that
-        // joins the rows, the others as words on the rail with rules
-        // between them.
+        // it. On it, three buttons of their own (producer 2026-11-29: "直接
+        // 把3个按钮画好，点击后高亮即可"): the chosen one a raised cream
+        // button, the others grooves in the rail.
         const H = L.listHeader;
         const G = SEG_LAYOUT;
         this.listHeader = makeNode('ListHeader', this.root, { x: 0, y: 0, w: base.w, h: H.h });
-        this.segTab = makeNode('TabOn', this.listHeader, this.segTabRect(this.tab));
-        addSprite(this.segTab, A.tabOn);
         TABS.forEach((name, i) => {
             const r = { ...G.first, x: G.first.x + i * (G.first.w + G.gap) };
             const seg = makeNode(`Seg${i}`, this.listHeader, r);
-            this.segLabels.push(addLabel(makeNode('Text', seg, { x: 6, y: 4, w: r.w - 12, h: r.h - 6 }), name, i === this.tab ? G.on : G.off));
-            const rule = makeNode(`Rule${i}`, this.listHeader, { ...G.rule, x: r.x + r.w - G.rule.w / 2 });
-            addSprite(rule, A.railRule);
-            this.segRules.push(rule);
+            const back = makeNode('Back', seg, G.button);
+            this.segBacks.push(addSprite(back, i === this.tab ? G.onSprite : G.offSprite));
+            this.segLabels.push(addLabel(makeNode('Text', seg, { ...G.button, x: G.button.x + 6, w: G.button.w - 12 }), name, i === this.tab ? G.on : G.off));
             seg.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
                 e.propagationStopped = true;
                 press(seg);
@@ -672,7 +668,6 @@ export class MainScreen {
                 this.selectTab(i);
             });
         });
-        for (const x of G.rulesAt) addSprite(makeNode('Rule', this.listHeader, { ...G.rule, x }), A.railRule);
         // The arrow sits on a tab rising out of the frame's edge (producer
         // 2026-11-29: the loose arrow looked odd, fuse it with the frame).
         // It reaches above the rail, so it takes its own taps.
@@ -721,12 +716,6 @@ export class MainScreen {
         this.placeListFrame(base);
 
         this.buildMenu();
-    }
-
-    // Where the chosen tab's cream face sits on the rail.
-    private segTabRect(i: number): Rect {
-        const G = SEG_LAYOUT;
-        return { x: G.first.x + i * (G.first.w + G.gap) + G.tab.x, y: G.tab.y, w: G.tab.w, h: G.tab.h };
     }
 
     // The bottom menu (producer 2026-11-29: "底部菜单只留图标，把底部的大背景
@@ -1422,10 +1411,8 @@ export class MainScreen {
         }
         if (this.shownTab !== this.tab) {
             this.shownTab = this.tab;
-            placeNode(this.segTab, this.segTabRect(this.tab));
+            this.segBacks.forEach((b, k) => setSprite(b, k === this.tab ? SEG_LAYOUT.onSprite : SEG_LAYOUT.offSprite));
             this.segLabels.forEach((l, k) => styleLabel(l, k === this.tab ? SEG_LAYOUT.on : SEG_LAYOUT.off));
-            // A rule stands between two tabs that are both words on the rail.
-            this.segRules.forEach((n, k) => (n.active = k + 1 < TABS.length && k !== this.tab && k + 1 !== this.tab));
         }
     }
 

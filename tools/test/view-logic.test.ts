@@ -17,10 +17,11 @@ describe('layout', () => {
     it('places the stall page mock-up on a 16:9 screen: the HUD close under the top, the menu close above the bottom', () => {
         const hud = resolveRect(MAIN_LAYOUT.coinPill, l3);
         expect(hud.x).toBe(MAIN_LAYOUT.coinPill.x);
-        // The mock-up's status band is not kept: the gem's tip (the HUD's
-        // highest point) 9.8 px under the top, the plates 20 px lower.
-        expect(hud.y).toBeCloseTo(32);
-        expect(resolveRect(MAIN_LAYOUT.gemIcon, l3).y).toBeCloseTo(9.8);
+        // The mock-up's status band is not kept: the coin (the HUD's highest
+        // point) 12 px under the top, the plates 14 px lower.
+        expect(hud.y).toBeCloseTo(26);
+        expect(resolveRect(MAIN_LAYOUT.iconCoinHud, l3).y).toBeCloseTo(12);
+        expect(resolveRect(MAIN_LAYOUT.gemIcon, l3).y).toBeGreaterThanOrEqual(12);
         // The mock-up's frame top (759) moves down as its 21 px bottom band is cut to 9.
         expect(resolveRect(MAIN_LAYOUT.list, l3).y).toBeCloseTo(771);
         const menu = resolveRect(MAIN_LAYOUT.tabbar, l3);
@@ -116,7 +117,7 @@ describe('layout', () => {
     it('lifts bottom-anchored items by the given lift', () => {
         const r = resolveRect(MAIN_LAYOUT.list, { ...l3, lift: 30 });
         expect(r.y).toBeCloseTo(741);
-        expect(resolveRect(MAIN_LAYOUT.coinPill, { ...l3, lift: 30 }).y).toBeCloseTo(32);
+        expect(resolveRect(MAIN_LAYOUT.coinPill, { ...l3, lift: 30 }).y).toBeCloseTo(26);
     });
 
     it('rests the list at three rows on every screen and gives tall screens\' extra to the street', () => {
