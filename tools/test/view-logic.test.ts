@@ -337,3 +337,10 @@ describe('stall art', () => {
         for (const p of [SEG_LAYOUT.onSprite, SEG_LAYOUT.offSprite]) expect(Object.values(STALL_ART)).toContain(p);
     });
 });
+
+describe('card icons', () => {
+    it('are drawn square, the shape they were drawn in, not the 150 x 120 they were saved at', async () => {
+        const { CARD_ICON, ICON_ASPECT } = await import('../../assets/scripts/config/slices');
+        for (const p of Object.values(CARD_ICON)) expect(ICON_ASPECT[p]).toBe(1);
+    });
+});

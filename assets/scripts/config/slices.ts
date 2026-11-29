@@ -198,6 +198,12 @@ export const CARD_ICON: Record<string, string> = {
     drone: 'cards/drone', legacy: 'cards/recipe', training: 'cards/training', research: 'cards/research',
 };
 
+// Pictures whose texture was squeezed when it was cut: drawn at their true
+// width / height instead of the texture's. The card icons were square
+// drawings saved as 150 x 120 (producer 2026-11-29 saw the Tech button's
+// flask squashed: "这个图标里的图案有一点变形").
+export const ICON_ASPECT: Record<string, number> = Object.fromEntries(Object.values(CARD_ICON).map(p => [p, 1]));
+
 
 export const LOCKED_ICON = 'ui/silhouette_master';
 

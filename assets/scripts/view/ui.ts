@@ -1,5 +1,5 @@
 import { assetManager, Color, Font, Label, LabelOutline, LabelShadow, Node, Rect as TextureRect, resources, RichText, Size, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
-import { SLICED, TEXTURE_SCALE } from '../config/slices';
+import { ICON_ASPECT, SLICED, TEXTURE_SCALE } from '../config/slices';
 
 // Small helpers for building UI from code. Rectangles are top-left based in
 // the parent's space (y down) to match the mock-up measurements.
@@ -109,9 +109,11 @@ export function frame(path: string): SpriteFrame | null {
 export function fitRect(path: string, rect: Rect): Rect {
     const f = frame(path);
     if (!f) return rect;
-    const k = Math.min(rect.w / f.originalSize.width, rect.h / f.originalSize.height);
-    const w = f.originalSize.width * k;
-    const h = f.originalSize.height * k;
+    // A picture squeezed when it was cut keeps its true shape (ICON_ASPECT).
+    const aspect = ICON_ASPECT[path] ?? f.originalSize.width / f.originalSize.height;
+    const k = Math.min(rect.w / aspect, rect.h);
+    const w = aspect * k;
+    const h = k;
     return { x: rect.x + (rect.w - w) / 2, y: rect.y + (rect.h - h) / 2, w, h };
 }
 
