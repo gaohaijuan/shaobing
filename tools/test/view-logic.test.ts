@@ -22,7 +22,7 @@ describe('layout', () => {
         // The mock-up's frame top (759) moves down as its 21 px bottom band is cut to 9.
         expect(resolveRect(MAIN_LAYOUT.list, l3).y).toBeCloseTo(771);
         const menu = resolveRect(MAIN_LAYOUT.tabbar, l3);
-        expect(L3_HEIGHT - (menu.y + menu.h)).toBeCloseTo(8.5);
+        expect(L3_HEIGHT - (menu.y + menu.h)).toBeCloseTo(9);
         expect(resolveRect(MAIN_LAYOUT.tabbar, mock).y).toBeCloseTo(MAIN_LAYOUT.tabbar.y);
     });
 

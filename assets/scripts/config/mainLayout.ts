@@ -198,17 +198,16 @@ export const MAIN_LAYOUT = {
     // rest above the shop row (roofs, sky).
     streetGap: { share: 0.15, max: 40 },
 
-    // The bottom menu: one bar of five cells, the open page's cell on a
-    // terracotta plate.
-    tabbar: QB(0, 1137.5, 720, 122),
-    // The bar's cells as drawn (x, width): the outer ones are wider. Each
-    // button's tap area is a fifth of the bar.
-    tabs: [[9, 153], [163, 127], [291, 138], [430, 134], [565, 143]].map(([x, w], i) => ({
-        button: QB(i * 144, 1138, 144, 121),
-        plate: QB(x + 11, 1150, w - 18, 96),
-        icon: QB(x + w / 2 - 36, 1150, 72, 56),
-        text: QB(x + 4, 1204, w - 8, 37),
-    })),
+    // The bottom menu: five buttons of their own, icons only, evenly
+    // spaced along the bottom (no bar behind them).
+    tabbar: QB(0, 1138, 720, 121),
+    tabs: [0, 1, 2, 3, 4].map(i => {
+        const x = 8 + i * 141.6;
+        return {
+            button: QB(x, 1146, 137.6, 104),
+            icon: QB(x + 24, 1158, 89.6, 80),
+        };
+    }),
 };
 
 // Positions inside one upgrade row, relative to its top-left corner (rows
@@ -260,8 +259,10 @@ export const ROUND_LAYOUT = {
     x: 18, y: 241, size: 88, gap: 5,
     icon: { x: 14, y: 13, w: 60, h: 60 },
     dot: { x: 63, y: -1, w: 23, h: 23 },
-    timer: { x: -1, y: 94, w: 91, h: 34 },
-    time: { x: 4, y: 96, w: 81, h: 28 },
+    // The festival's time left sits over its button's lower edge (producer
+    // 2026-11-29: "美食节的倒计时要压在美食节的图标下沿").
+    timer: { x: -1, y: 66, w: 91, h: 34 },
+    time: { x: 4, y: 69, w: 81, h: 28 },
     timeStyle: { size: 20, color: STALL_COLOR.ink, bold: true },
 };
 
@@ -276,7 +277,9 @@ export const MENU = [
     { id: 'legacy', label: t('传承', 'Legacy'), icon: A('icon_scroll') },
 ] as const;
 export type MenuId = (typeof MENU)[number]['id'];
-export const MENU_STYLE = { lockedTint: '#6F8F80', lockedText: '#7FA08F' };
+// The buttons are the first version's (M1) tab buttons: cream, and lit
+// green for the open page; a locked system's button and icon are dimmed.
+export const MENU_STYLE = { off: 'ui/tab_button', on: 'ui/tab_button_selected', lockedTint: '#A39C93' };
 
 // The upgrade frame's rail, relative to its top-left corner: the three tabs
 // (equal widths; the chosen one on the cream tab that joins the content
@@ -322,7 +325,6 @@ export const TEXT_STYLE = {
     buttonCost: { size: 28, color: '#FFF6DC', bold: true, outline: '#0B3324', outlineWidth: 1.5 },
     badge: { size: 17, color: '#FAF7F8', bold: true, outline: '#973D0F', outlineWidth: 1.5 },
     rowLocked: { size: 20, color: STALL_COLOR.note, bold: true },
-    tab: { size: 28, color: STALL_COLOR.cream, bold: true },
     // Smaller than M1's lone "+10" so a run of taps stays readable (audit 3 D1).
     float: { size: 44, color: '#FEE427', bold: true, outline: '#673000', outlineWidth: 4 },
     floatDouble: { size: 50, color: '#FFFFFF', bold: true, outline: '#C2410C', outlineWidth: 4 },
