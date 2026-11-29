@@ -12,7 +12,7 @@ import { DIALOG_FRAME, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/he
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
 import { BACKGROUND, DISABLED_TINT, ENTRY_LAYOUT, EFFECT_COLORS, L3_HEIGHT, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCENE_LIFT, skillSlot, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
-import { LIST_HEADER_TEXT, SKILL_BAR, TECH_TEXT } from '../config/tech';
+import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, LIST_HEADER_TEXT, SKILL_BAR, TECH_TEXT } from '../config/tech';
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, NEXT_LINE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, NEWS_SHOW_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
@@ -29,7 +29,7 @@ import { currentGoal } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
 import { resolveRect, ScreenMetrics, tallListLift } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
-import { affordableLevels, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
+import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
 import { tutorialStep, TutorialStep } from '../core/tutorial';
 import { bold, Dialogs } from './Dialog';
@@ -73,6 +73,11 @@ type FloatKind = 'plain' | 'double' | 'crit';
 // Holding an upgrade button repeats after this delay, then every interval.
 const REPEAT_AFTER_MS = 400;
 const REPEAT_EVERY_MS = 110;
+
+function loadBuyMode(): BuyMode {
+    const saved = Platform.load(BUY_MODE_KEY) as BuyMode | null;
+    return saved && BUY_MODES.indexOf(saved) >= 0 ? saved : 'one';
+}
 // The HUD backing starts this far above the screen, hiding its top border.
 const HUD_TOP_OVERSCAN = 12;
 // The skill bar works out its families again this often.
@@ -211,6 +216,9 @@ export class MainScreen {
     private entriesShown: string | null = null;
     private repeatTarget: Target | null = null;
     private repeatAt = 0;
+    // How many levels one press of a row's button buys (remembered on the device).
+    private buyMode: BuyMode = loadBuyMode();
+    private buyModeLabel!: Label;
     // The gift drone (approved D1) with the box it carries.
     private golden!: Node;
     private goldenBody!: Node;
@@ -585,6 +593,24 @@ export class MainScreen {
         this.listHeader.on(Node.EventType.TOUCH_END, () => {
             release(this.listHeader);
             this.toggleList();
+        });
+        // The buying step at the strip's right end: a tap moves to the next.
+        const B = BUY_MODE_BUTTON;
+        const mode = makeNode('BuyMode', this.listHeader, { x: base.w - B.right - B.w, y: B.y, w: B.w, h: B.h });
+        addSprite(mode, B.sprite);
+        this.buyModeLabel = addLabel(makeNode('Text', mode, { x: 6, y: 0, w: B.w - 12, h: B.h }), BUY_MODE_TEXT[this.buyMode], TEXT_STYLE.buyMode);
+        mode.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
+            e.propagationStopped = true;
+            press(mode);
+        });
+        mode.on(Node.EventType.TOUCH_CANCEL, (e: EventTouch) => {
+            e.propagationStopped = true;
+            release(mode);
+        });
+        mode.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            release(mode);
+            this.nextBuyMode();
         });
         this.placeListFrame(base);
 
@@ -1087,6 +1113,26 @@ export class MainScreen {
         if (icon) punch(icon, ANIM.tabPunch);
     }
 
+    // The next buying step; the rows show its prices at once.
+    private nextBuyMode(): void {
+        this.fx.on('button');
+        this.buyMode = BUY_MODES[(BUY_MODES.indexOf(this.buyMode) + 1) % BUY_MODES.length];
+        this.buyModeLabel.string = BUY_MODE_TEXT[this.buyMode];
+        punch(this.buyModeLabel.node.parent!, ANIM.tabPunch);
+        Platform.save(BUY_MODE_KEY, this.buyMode);
+        this.refreshRows();
+    }
+
+    // A row's button: the levels of the buying step, all of them or none
+    // (×10 and up to the next breakthrough), or as many as the coins cover.
+    private buyStep(target: Target): number {
+        const s = this.game.state;
+        const qty = buyQty(s, target, this.buyMode);
+        if (qty < 1) return 0;
+        if (this.buyMode === 'ten' || this.buyMode === 'next') return levelCost(s, target, qty) <= s.run.coins ? this.upgrade(target, qty) : 0;
+        return this.upgrade(target, qty);
+    }
+
     // Buys up to `qty` levels (fewer if coins run out) and celebrates any
     // breakthrough crossed. Returns how many levels were bought.
     private upgrade(target: Target, qty: number): number {
@@ -1124,7 +1170,7 @@ export class MainScreen {
         const wasRepeating = this.repeatTarget === target && Platform.now() >= this.repeatAt;
         this.repeatTarget = null;
         // A plain tap buys one level; a hold already bought while held.
-        if (!cancelled && !wasRepeating && !this.dragged) this.upgrade(target, 1);
+        if (!cancelled && !wasRepeating && !this.dragged) this.buyStep(target);
     }
 
     // Coins burst out at `from` (world space; null: the screen centre) and fly
@@ -1476,7 +1522,7 @@ export class MainScreen {
         if (this.pressAt !== null && !this.holding && now - this.pressAt >= HOLD_AFTER_MS) this.holding = true;
         if (this.holding) for (const r of this.game.hold(now, dt)) this.showTap(r, true);
         if (this.repeatTarget !== null && now >= this.repeatAt) {
-            if (this.dragged || this.upgrade(this.repeatTarget, 1) === 0) this.repeatTarget = null;
+            if (this.dragged || this.buyStep(this.repeatTarget) === 0) this.repeatTarget = null;
             this.repeatAt = now + REPEAT_EVERY_MS;
         }
         this.game.tick(now);
@@ -2324,7 +2370,7 @@ export class MainScreen {
     private panel(): Panel {
         const now = Platform.now();
         const d = new Date(now);
-        return buildPanel(this.game.state, { now, hour: d.getHours() + d.getMinutes() / 60 }, PANEL_TABS[this.tab], this.game.rates(now));
+        return buildPanel(this.game.state, { now, hour: d.getHours() + d.getMinutes() / 60 }, PANEL_TABS[this.tab], this.game.rates(now), this.buyMode);
     }
 
     // The craft row shows the boss avatar chosen in the settings.
@@ -2341,7 +2387,7 @@ export class MainScreen {
         panel.rows.forEach((r, i) => {
             const row = this.rows[i];
             row.level.string = this.levelText(r);
-            row.title.string = r.maxed ? ROW_TEXT.maxed : r.level > 0 ? ROW_TEXT.upgrade : isSkillId(r.target) ? ROW_TEXT.learn : ROW_TEXT.acquire;
+            row.title.string = r.maxed ? ROW_TEXT.maxed : r.qty > 1 ? ROW_TEXT.levels(r.qty) : r.level > 0 ? ROW_TEXT.upgrade : isSkillId(r.target) ? ROW_TEXT.learn : ROW_TEXT.acquire;
             row.coin.active = !r.maxed;
             placeNode(row.title.node, r.maxed ? ROW_LAYOUT.buttonTitleMaxed : ROW_LAYOUT.buttonTitle);
             placeCost(row.coin, row.cost, r.maxed ? '' : formatNumber(r.cost));

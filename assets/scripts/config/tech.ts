@@ -83,3 +83,14 @@ export const TECH_TEXT = t({
 
 // The upgrade list's header: the whole strip opens the list or folds it.
 export const LIST_HEADER_TEXT = t({ expand: '展开', collapse: '收起' }, { expand: 'Expand', collapse: 'Collapse' });
+
+// The buying step on the right of the list's header strip (core/rules
+// BUY_MODES): one press of a row's button buys this many levels.
+export const BUY_MODE_TEXT = t(
+    { one: '×1', ten: '×10', next: '到突破', max: '最大' },
+    { one: '×1', ten: '×10', next: 'Next', max: 'Max' },
+);
+// Placeholder until the release-ui-art mock-up is chosen: a stretched pill
+// at the strip's right end, inside the list window's inner edge.
+export const BUY_MODE_BUTTON = { sprite: 'ui/pill_rate', w: 118, h: 36, right: 30, y: 3.4 };
+export const BUY_MODE_KEY = 'pizza.buyMode';

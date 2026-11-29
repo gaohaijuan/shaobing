@@ -5,7 +5,7 @@ import { CardDef, CardEffect, CardFamily, CARDS, FAMILIES } from '../config/upgr
 import { availableCards, cardOwned } from './cards';
 import { formatDuration, formatNumber } from './format';
 import {
-    affordableLevels, blazeRate, blazeSeconds, bondTier, breakthroughCount, computeRates, holdTapsPerSec, isItemVisible, isSkillVisible, levelCost,
+    blazeRate, blazeSeconds, bondTier, breakthroughCount, BuyMode, buyQty, computeRates, holdTapsPerSec, isItemVisible, isSkillVisible, levelCost,
     nextBreakthrough, previewCard, previewRates, RateContext, skillEffect, staffSteps, Target,
 } from './rules';
 import { GameState } from './state';
@@ -28,6 +28,9 @@ export interface PanelRow {
     // Second line: staff bonus, next craft breakthrough, bond status or the
     // skill's description.
     extra: string;
+    // Levels one press buys in the chosen buying step, what they cost
+    // together, and whether the coins cover all of them.
+    qty: number;
     cost: number;
     affordable: boolean;
     // Skills stop at their top level.
@@ -94,11 +97,11 @@ function staffBonusText(def: ItemDef, level: number): string {
     return t(`${def.bonusText}${fmt(steps)} Lv.${next.level}再升`, `${def.bonusText} ${fmt(steps)} ↑Lv.${next.level}`);
 }
 
-// The value after the next level, for after the arrow.
-function nextText(before: number, after: number, level: number): { text: string; breakthrough: boolean } {
+// The value after the levels one press buys, for after the arrow.
+function nextText(before: number, after: number, level: number, qty = 1): { text: string; breakthrough: boolean } {
     const nb = nextBreakthrough(level);
     // A breakthrough shows in orange; the row's badge says what it is.
-    if (nb.level === level + 1) return { text: formatNumber(after), breakthrough: true };
+    if (nb.level <= level + qty) return { text: formatNumber(after), breakthrough: true };
     // Large numbers often round to the same display ("10.7M -> 10.7M"),
     // which reads as "upgrading does nothing"; show the gain instead.
     if (formatNumber(after) === formatNumber(before)) return { text: `+${formatNumber(after - before)}`, breakthrough: false };
@@ -150,16 +153,17 @@ function craftExtra(state: GameState): string {
     return t(`下次突破Lv.${nb.level} ×${nb.mult}`, `Break Lv.${nb.level} ×${nb.mult}`);
 }
 
-function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
+function craftPanel(state: GameState, ctx: RateContext, click: number, mode: BuyMode): Panel {
     const level = state.run.tapLevel;
-    const after = previewRates(state, ctx, 'tap', 1).click;
-    const n = nextText(click, after, level);
+    const qty = buyQty(state, 'tap', mode);
+    const after = previewRates(state, ctx, 'tap', qty).click;
+    const n = nextText(click, after, level, qty);
     const extra = craftExtra(state);
-    const cost = levelCost(state, 'tap', 1);
+    const cost = levelCost(state, 'tap', qty);
     const rows: PanelRow[] = [{
         target: 'tap', name: TAP.name, level,
         now: t(`点击 ${formatNumber(click)}`, `${formatNumber(click)}/tap`), next: n.text, breakthrough: n.breakthrough,
-        extra, cost, affordable: cost <= state.run.coins, maxed: false,
+        extra, qty, cost, affordable: cost <= state.run.coins, maxed: false,
     }];
     let locked: LockedRow | null = null;
     for (const def of SKILLS) {
@@ -169,14 +173,16 @@ function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
         }
         const lv = state.run.skills[def.id];
         const maxed = lv >= def.maxLevel;
-        const texts = def.id === 'blaze' ? blazeTexts(lv) : { ...skillTexts(def, skillEffect(state, def.id), skillEffect(state, def.id, 1)), breakthrough: false };
-        const skillCost = levelCost(state, def.id, 1);
+        // Skills learn one level at a time unless the step asks for more.
+        const skillQty = maxed ? 1 : buyQty(state, def.id, mode);
+        const texts = def.id === 'blaze' ? blazeTexts(lv) : { ...skillTexts(def, skillEffect(state, def.id), skillEffect(state, def.id, skillQty)), breakthrough: false };
+        const skillCost = maxed ? Infinity : levelCost(state, def.id, skillQty);
         rows.push({
             target: def.id, name: def.name, level: lv,
             now: texts.now, next: maxed ? '' : texts.next,
             breakthrough: texts.breakthrough && !maxed,
             extra: def.id === 'blaze' ? t(`冷却${BLAZE.cooldownSec / 60}分钟 可看视频试用`, `Cooldown ${BLAZE.cooldownSec / 60} min`) : def.desc,
-            cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed,
+            qty: skillQty, cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed,
         });
     }
     return { rows, locked };
@@ -236,8 +242,8 @@ export function techFamilies(state: GameState, ctx: RateContext): TechFamily[] {
     return out.sort((a, b) => Number(b.affordable) - Number(a.affordable) || a.cost - b.cost);
 }
 
-export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, now: { click: number; perItem: Record<ItemId, number> }): Panel {
-    if (tab === 'craft') return craftPanel(state, ctx, now.click);
+export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, now: { click: number; perItem: Record<ItemId, number> }, mode: BuyMode = 'one'): Panel {
+    if (tab === 'craft') return craftPanel(state, ctx, now.click, mode);
 
     const line = tab === 'tools' ? TOOLS : STAFF;
     const rows: PanelRow[] = [];
@@ -251,14 +257,15 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
             continue;
         }
         const level = state.run.levels[def.id];
-        const after = previewRates(state, ctx, def.id, 1).perItem[def.id];
-        const n = level === 0 ? { text: formatNumber(after), breakthrough: false } : nextText(now.perItem[def.id], after, level);
+        const qty = buyQty(state, def.id, mode);
+        const after = previewRates(state, ctx, def.id, qty).perItem[def.id];
+        const n = level === 0 && qty === 1 ? { text: formatNumber(after), breakthrough: false } : nextText(now.perItem[def.id], after, level, qty);
         const extra = def.line === 'staff' ? staffBonusText(def, level) : bondText(state, def.id);
-        const cost = levelCost(state, def.id, 1);
+        const cost = levelCost(state, def.id, qty);
         rows.push({
             target: def.id, name: def.name, level,
             now: t(`每秒 ${formatNumber(now.perItem[def.id])}`, `${formatNumber(now.perItem[def.id])}/s`), next: n.text, breakthrough: n.breakthrough,
-            extra, cost, affordable: affordableLevels(state, def.id, 1) > 0, maxed: false,
+            extra, qty, cost, affordable: cost <= state.run.coins, maxed: false,
         });
     }
     return { rows, locked };

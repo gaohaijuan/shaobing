@@ -225,6 +225,7 @@ export const TEXT_STYLE = {
     nextBuy: { size: 46, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2.5 },
     blazeName: { size: 25, color: '#35150A', bold: true },
     listHeader: { size: 29, color: '#FFFFFF', bold: true, outline: '#0F3A10', outlineWidth: 2 },
+    buyMode: { size: 24, color: '#35150A', bold: true },
     hud: { size: 29, color: '#522306', bold: true },
     rank: { size: 25, color: '#FCF9F9', bold: true, outline: '#8E2515', outlineWidth: 2 },
     news: { size: 27, color: '#532306', bold: true },

@@ -292,11 +292,44 @@ export function levelCost(state: GameState, target: Target, qty = 1): number {
     return Math.ceil(first * series * levelCostMult(state));
 }
 
-// How many levels can be bought right now, capped at `limit`.
+// How many levels can be bought right now, capped at `limit`. Solved from
+// the geometric series, then nudged by one either way for rounding, so a
+// "max" button costs nothing per frame however many levels it covers.
 export function affordableLevels(state: GameState, target: Target, limit: number): number {
-    let n = 0;
-    while (n < limit && levelCost(state, target, n + 1) <= state.run.coins) n++;
+    const cap = Math.min(limit, levelsLeft(state, target));
+    if (cap < 1) return 0;
+    const one = levelCost(state, target, 1);
+    if (one > state.run.coins) return 0;
+    const growth = target === 'tap' ? TAP.growth : isSkillId(target) ? skillDef(target).growth : ECONOMY.levelGrowth;
+    // coins >= one x (g^n - 1) / (g - 1)  =>  n <= log(1 + coins (g - 1) / one) / log g
+    let n = Math.floor(Math.log(1 + (state.run.coins * (growth - 1)) / one) / Math.log(growth));
+    n = Math.max(1, Math.min(cap, Number.isFinite(n) ? n : cap));
+    while (n > 1 && levelCost(state, target, n) > state.run.coins) n--;
+    while (n < cap && levelCost(state, target, n + 1) <= state.run.coins) n++;
     return n;
+}
+
+// The upgrade list's buying step (producer audit 2026-11-29: after a restart
+// every item had to be bought back one level at a time).
+export type BuyMode = 'one' | 'ten' | 'next' | 'max';
+export const BUY_MODES: readonly BuyMode[] = ['one', 'ten', 'next', 'max'];
+
+// Levels one press buys in this mode: 1; 10; up to the next breakthrough;
+// as many as the coins cover (at least 1, to show its price). Never more
+// than a skill has left.
+export function buyQty(state: GameState, target: Target, mode: BuyMode): number {
+    const left = levelsLeft(state, target);
+    if (left < 1) return 0;
+    switch (mode) {
+        case 'one': return 1;
+        case 'ten': return Math.min(10, left);
+        case 'next': {
+            if (isSkillId(target)) return Math.min(10, left);
+            const level = currentLevel(state, target);
+            return Math.min(left, Math.max(1, nextBreakthrough(level).level - level));
+        }
+        case 'max': return Math.max(1, affordableLevels(state, target, left));
+    }
 }
 
 // ---- Craft skills ----

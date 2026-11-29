@@ -454,6 +454,8 @@ export const ROW_TEXT = t({
     notOwned: '未获得',
     notLearned: '未学会',
     buy: '购买',
+    // Several levels at one press.
+    levels: (n: number) => `+${n}级`,
 }, {
     upgrade: 'Upgrade',
     acquire: 'Get',
@@ -462,6 +464,7 @@ export const ROW_TEXT = t({
     notOwned: 'Not owned',
     notLearned: 'Not learned',
     buy: 'Buy',
+    levels: (n: number) => `+${n} Lv`,
 });
 
 export const GOAL_TITLE = t('目标', 'Goal');
