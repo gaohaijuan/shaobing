@@ -107,6 +107,23 @@ describe('street scene', () => {
         expect(sceneStage(g.state).id).toBe('stall');
     });
 
+    it('stands the shop machine left of the staff in the window, without overlapping them', () => {
+        const shop = STAGES.find(st => st.id === 'shop')!;
+        const w = shop.window!;
+        const staffLeft = Math.min(...w.staff.map(r => r.x));
+        for (const id of shop.tools) {
+            const r = SCENE_TOOLS[id]!.rect;
+            expect(r.x, id).toBeGreaterThanOrEqual(w.sillRect.x);
+            expect(r.x + r.w, id).toBeLessThanOrEqual(staffLeft);
+            // Its foot is behind the sill; most of it shows above.
+            expect(r.y + r.h, id).toBeGreaterThan(w.sillRect.y);
+            expect(w.sillRect.y - r.y, id).toBeGreaterThan(r.h / 2);
+        }
+        // The stall's ovens stand against the cart.
+        const c = SCENE_LAYOUT.stallCart;
+        for (const id of STAGES[0].tools) expect(c.x - (SCENE_TOOLS[id]!.rect.x + SCENE_TOOLS[id]!.rect.w), id).toBeLessThan(12);
+    });
+
     it('gives street customers a four-frame walk cycle and staff four work frames', () => {
         for (const k of SCENE_LAYOUT.customers) {
             expect(k.cycle, k.stand).toBe(true);

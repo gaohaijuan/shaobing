@@ -140,13 +140,15 @@ export const SCENE_TOOLS: Partial<Record<ToolId, { sprite: string; rect: LayoutR
     // of the cafe next door, read as not ours).
     oven: { sprite: 'stage-stall/oven_small', rect: B(150, 503.76, 94, 95.3333) },
     doubleOven: { sprite: 'stage-stall/tool_double_oven', rect: B(144.6, 489.2221, 99.3333, 108) },
-    // In the shop the machine stands on the back counter left of the staff,
-    // its foot behind the window sill (14 lower than first measured, where it
-    // hung level with their heads).
-    mixer: { sprite: 'stage-shop/shop_mixer', rect: B(250.6667, 469.3333, 70.6667, 56) },
-    stoneOven: { sprite: 'stage-shop/shop_stoneOven', rect: B(243.3333, 457.3333, 85.3333, 68) },
-    tunnel: { sprite: 'stage-shop/shop_tunnel', rect: B(243.3333, 457.3333, 85.3333, 68) },
-    line: { sprite: 'stage-shop/shop_line', rect: B(243.3333, 457.3333, 85.3333, 68) },
+    // In the shop the machine stands at the left end of the window, clear
+    // of the staff (the window holds machine | master | apprentice side by
+    // side), its lower third behind the window sill like something standing
+    // on the floor inside (producer 2026-11-29: at 85 wide and level with
+    // their heads it overlapped the master and looked stuck on the glass).
+    mixer: { sprite: 'stage-shop/shop_mixer', rect: B(248, 462, 70.6667, 56) },
+    stoneOven: { sprite: 'stage-shop/shop_stoneOven', rect: B(248, 462, 70, 55.8) },
+    tunnel: { sprite: 'stage-shop/shop_tunnel', rect: B(248, 462, 70, 55.8) },
+    line: { sprite: 'stage-shop/shop_line', rect: B(248, 462, 70, 55.8) },
 };
 
 // The business moves with its equipment (producer feedback 2026-11-22 and
