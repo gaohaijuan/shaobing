@@ -31,7 +31,7 @@ public final class GameBridge {
             // consent mode in the EEA / UK / Switzerland (studio rule
             // 2026-11-29, baseline item 33).
             GameAnalytics.start(activity, o.optBoolean("analytics", false));
-            GameAds.consent(o.optBoolean("ads", false), o.optString("maxAdRating", ""));
+            GameAds.consent(o.optBoolean("ads", false), o.optString("maxAdRating", ""), o.optBoolean("child", true));
         }));
         bridge.addScriptEventListener("game.rewarded", arg -> ui(() -> GameAds.showRewarded(parse(arg).optString("placement", ""))));
         bridge.addScriptEventListener("game.privacy", arg -> ui(GameAds::openPrivacyOptions));

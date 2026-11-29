@@ -5,17 +5,22 @@ import { Game } from '../../assets/scripts/core/game';
 import { tutorialDone, tutorialStep } from '../../assets/scripts/core/tutorial';
 
 describe('age question and what it allows', () => {
-    it('runs ads and analytics for adults only; nothing for teens, children or no answer', () => {
-        expect(eligibility('adult')).toEqual({ ads: true, analytics: true, maxAdRating: 'T' });
-        for (const age of ['under13', 'from13', 'from16', 'skip', null] as const) {
-            expect(eligibility(age), String(age)).toEqual({ ads: false, analytics: false, maxAdRating: null });
-        }
+    it('gives under-18s child-treated ads and no analytics, adults ordinary ads and analytics, and nothing before an answer', () => {
+        expect(eligibility('adult')).toEqual({ ads: true, child: false, analytics: true, maxAdRating: 'T', autoOffers: true });
+        expect(eligibility('teen')).toEqual({ ads: true, child: true, analytics: false, maxAdRating: 'G', autoOffers: true });
+        // 12 and under: also no paid offer opening by itself (families policy).
+        expect(eligibility('under13')).toEqual({ ads: true, child: true, analytics: false, maxAdRating: 'G', autoOffers: false });
+        expect(eligibility(null)).toEqual({ ads: false, child: true, analytics: false, maxAdRating: null, autoOffers: false });
     });
 
-    it('lists five answers, and reads back only those', () => {
-        expect(AGE_BANDS).toEqual(['under13', 'from13', 'from16', 'adult', 'skip']);
+    it('lists three answers with no way to skip, and maps the five-answer builds\' saves onto them', () => {
+        expect(AGE_BANDS).toEqual(['under13', 'teen', 'adult']);
+        expect(AGE_TEXT.options.length).toBe(AGE_BANDS.length);
         for (const a of AGE_BANDS) expect(parseAge(a)).toBe(a);
-        for (const v of ['', 'Adult', 18, null, undefined, {}]) expect(parseAge(v)).toBeNull();
+        expect(parseAge('from13')).toBe('teen');
+        expect(parseAge('from16')).toBe('teen');
+        // "Prefer not to say" is no answer: the question comes again.
+        for (const v of ['skip', '', 'Adult', 18, null, undefined, {}]) expect(parseAge(v)).toBeNull();
     });
 
     it('asks once the tutorial is behind the player (before the first ad could be offered), never at the first launch, never again after an answer', () => {
@@ -25,9 +30,9 @@ describe('age question and what it allows', () => {
     });
 
     it('lets adults switch analytics off and on; the switch never turns it on for anyone else', () => {
-        expect(eligibility('adult', false)).toEqual({ ads: true, analytics: false, maxAdRating: 'T' });
+        expect(eligibility('adult', false)).toMatchObject({ ads: true, analytics: false, maxAdRating: 'T' });
         expect(eligibility('adult', true).analytics).toBe(true);
-        for (const age of ['under13', 'from13', 'from16', 'skip', null] as const) expect(eligibility(age, true).analytics).toBe(false);
+        for (const age of ['under13', 'teen', null] as const) expect(eligibility(age, true).analytics).toBe(false);
     });
 
     it('knows the tutorial is done once something is bought with no step left, or after a restart', () => {

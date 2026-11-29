@@ -2,12 +2,20 @@
 // asked first where it is required. Called from GameBridge; events are listed
 // at the top of assets/scripts/platform/Platform.ts.
 //
-// Order (game-studio-pipeline 07): nothing runs before game.consent says the
-// age answer allows ads (adults only in this game). Then the consent form
-// where required; then, only when consent allows requests (and, where GDPR
-// applies, TCF purpose 1 is consented), the request configuration is set,
-// read back, and the SDK starts and loads. The SDK's own start-up provider
-// is removed from the manifest so it cannot start earlier.
+// Order (game-studio-pipeline 07 sections 2-3): nothing runs before
+// game.consent brings the age answer. Then one of two paths:
+//   under 18 (child): the consent request is tagged under the age of
+//     consent, so no form is shown; the request configuration is child
+//     directed with content rated G (never personalised, no advertising
+//     ID), read back, and the SDK starts and loads. No consent is needed
+//     for these limited requests, so TCF does not gate them.
+//   18 or over: the consent form where required; then, only when consent
+//     allows requests (and, where GDPR applies, TCF purpose 1 is
+//     consented), the configuration (content up to T, no child tag) is
+//     set, read back, and the SDK starts and loads.
+// The SDK's own start-up provider is removed from the manifest so it cannot
+// start earlier. With play-services-ads 25.3 or later, setAgeRestrictedTreatment
+// replaces the child-directed tag used here (23.6).
 package com.cocos.game;
 
 import android.app.Activity;
@@ -40,6 +48,8 @@ final class GameAds {
     private static Activity activity;
     // The age answer allows ads, and the highest content rating it allows.
     private static boolean allowed;
+    // The player is under 18: child treatment on every request.
+    private static boolean child = true;
     private static String maxRating = RequestConfiguration.MAX_AD_CONTENT_RATING_T;
     private static boolean sdkStarted;
     private static boolean verbose;
@@ -72,10 +82,11 @@ final class GameAds {
 
     /** game.consent: the age answer. Ads off: drop anything loaded and never
      *  touch the SDK or the consent form. Ads on: the consent form, then the SDK. */
-    static void consent(boolean adsAllowed, String rating) {
+    static void consent(boolean adsAllowed, String rating, boolean childTreatment) {
         allowed = adsAllowed;
+        child = childTreatment;
         if (!rating.isEmpty()) maxRating = rating;
-        log("AGE eligibility ads=" + adsAllowed);
+        log("AGE eligibility ads=" + adsAllowed + " mode=" + (child ? "child" : "adult") + " rating=" + maxRating);
         // No unit: this build has no ads; the scripts hide the offers.
         if (!allowed || rewardedUnit.isEmpty()) {
             rewarded = null;
@@ -86,7 +97,8 @@ final class GameAds {
             return;
         }
         ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
-        ConsentRequestParameters params = new ConsentRequestParameters.Builder().build();
+        // Under 18: tagged under the age of consent, the form is never shown.
+        ConsentRequestParameters params = new ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(child).build();
         info.requestConsentInfoUpdate(activity, params,
             () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity, formError -> startSdk(info)),
             requestError -> startSdk(info));
@@ -94,7 +106,7 @@ final class GameAds {
 
     /** game.privacy: the consent options; a changed answer applies at once. */
     static void openPrivacyOptions() {
-        if (!allowed) return;
+        if (!allowed || child) return;
         UserMessagingPlatform.showPrivacyOptionsForm(activity, error -> startSdk(UserMessagingPlatform.getConsentInformation(activity)));
     }
 
@@ -115,9 +127,11 @@ final class GameAds {
         // The form is settled: outside the regions that need it analytics
         // storage is granted; inside, UMP's consent mode already wrote the
         // answer to Firebase.
-        GameAnalytics.consentSettled(info.getConsentStatus() == ConsentInformation.ConsentStatus.NOT_REQUIRED);
-        boolean privacy = privacyRequired(info);
-        boolean ok = allowed && info.canRequestAds() && tcfAllows();
+        if (!child) GameAnalytics.consentSettled(info.getConsentStatus() == ConsentInformation.ConsentStatus.NOT_REQUIRED);
+        boolean privacy = !child && privacyRequired(info);
+        // Child requests are limited ads and need no consent; adults need the
+        // form's leave.
+        boolean ok = allowed && (child || (info.canRequestAds() && tcfAllows()));
         log("UMP status=" + info.getConsentStatus() + " canRequestAds=" + info.canRequestAds() + " tcf=" + tcfAllows() + " privacy=" + privacy);
         if (!ok) {
             rewarded = null;
@@ -126,7 +140,9 @@ final class GameAds {
             return;
         }
         send("game.ads", "{\"ready\":false,\"privacy\":" + privacy + "}");
-        MobileAds.setRequestConfiguration(MobileAds.getRequestConfiguration().toBuilder().setMaxAdContentRating(maxRating).build());
+        MobileAds.setRequestConfiguration(MobileAds.getRequestConfiguration().toBuilder()
+            .setTagForChildDirectedTreatment(childTag())
+            .setMaxAdContentRating(maxRating).build());
         if (!configOk()) return;
         if (sdkStarted) {
             load();
@@ -141,10 +157,15 @@ final class GameAds {
 
     // The request configuration as the SDK holds it: anything else, no ads.
     private static boolean configOk() {
-        String rating = MobileAds.getRequestConfiguration().getMaxAdContentRating();
-        boolean ok = maxRating.equals(rating);
-        if (!ok) log("ADS readback mismatch rating=" + rating);
+        RequestConfiguration c = MobileAds.getRequestConfiguration();
+        String rating = c.getMaxAdContentRating();
+        boolean ok = maxRating.equals(rating) && c.getTagForChildDirectedTreatment() == childTag();
+        if (!ok) log("ADS readback mismatch rating=" + rating + " childTag=" + c.getTagForChildDirectedTreatment());
         return ok;
+    }
+
+    private static int childTag() {
+        return child ? RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE : RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_FALSE;
     }
 
     private static void log(String line) {

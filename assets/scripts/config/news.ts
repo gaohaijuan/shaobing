@@ -583,18 +583,18 @@ export const SPEND_CONFIRM_TEXT = t({
     },
 });
 
-// The neutral age question (core/consent): five answers alike, nothing
-// hinting that one pays better.
+// The neutral age question (core/consent): three answers alike, none
+// preselected, no way round it, nothing hinting that one pays better.
 export const AGE_TEXT = t({
     title: '你的年龄',
     intro: '请选择你的年龄段，以便提供适合你的游戏体验。',
-    options: ['12 岁及以下', '13–15 岁', '16–17 岁', '18 岁及以上', '暂不回答'],
+    options: ['12 岁及以下', '13–17 岁', '18 岁及以上'],
     confirm: '确定',
     pick: '请先选择一项',
 }, {
     title: 'Your Age',
     intro: 'Choose your age group so we can suit the game to you.',
-    options: ['12 or under', '13–15', '16–17', '18 or over', 'Prefer not to say'],
+    options: ['12 or under', '13–17', '18 or over'],
     confirm: 'OK',
     pick: 'Choose one first',
 });
@@ -606,7 +606,7 @@ export const LEGAL_TEXT = t({
     title: '隐私与帮助',
     privacyOptions: '隐私选项',
     analytics: (on: boolean) => `数据统计：${on ? '开' : '关'}`,
-    analyticsNote: '帮助我们改进游戏的匿名统计，只对 18 岁及以上的玩家启用，可随时关闭。',
+    analyticsNote: '帮助我们改进游戏的匿名统计，可随时关闭。',
     privacy: '隐私政策',
     terms: '用户协议',
     contact: '联系我们',
@@ -621,7 +621,7 @@ export const LEGAL_TEXT = t({
     title: 'Privacy & Help',
     privacyOptions: 'Privacy choices',
     analytics: (on: boolean) => `Analytics: ${on ? 'On' : 'Off'}`,
-    analyticsNote: 'Anonymous statistics that help us improve the game, only for players 18 or over. Turn it off any time.',
+    analyticsNote: 'Anonymous statistics that help us improve the game. Turn it off any time.',
     privacy: 'Privacy Policy',
     terms: 'Terms of Use',
     contact: 'Contact us',

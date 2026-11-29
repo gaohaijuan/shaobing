@@ -110,6 +110,21 @@ describe('nothing starts before the age answer (Android)', () => {
         expect(start.indexOf('configOk()')).toBeLessThan(start.indexOf('MobileAds.initialize'));
     });
 
+    it('requests child-treated ads for under-18s: no consent form, child-directed and read back, not gated by consent (ads 07 section 3)', () => {
+        const ads = read('src/com/cocos/game/GameAds.java');
+        expect(ads).toMatch(/setTagForUnderAgeOfConsent\(child\)/);
+        const start = ads.slice(ads.indexOf('private static void startSdk'), ads.indexOf('private static boolean configOk'));
+        expect(start).toMatch(/allowed && \(child \|\| \(info\.canRequestAds\(\) && tcfAllows\(\)\)\)/);
+        expect(start).toMatch(/setTagForChildDirectedTreatment\(childTag\(\)\)/);
+        const ok = ads.slice(ads.indexOf('private static boolean configOk'), ads.indexOf('private static void log'));
+        expect(ok).toMatch(/getTagForChildDirectedTreatment\(\) == childTag\(\)/);
+        // The consent options and analytics are for adults only.
+        expect(ads).toMatch(/static void openPrivacyOptions\(\) \{\s*if \(!allowed \|\| child\) return;/);
+        expect(start).toMatch(/if \(!child\) GameAnalytics\.consentSettled/);
+        // A missing flag from the scripts means child, never adult.
+        expect(read('src/com/cocos/game/GameBridge.java')).toMatch(/optBoolean\("child", true\)/);
+    });
+
     it('starts Firebase before the consent form, leaves Europe to UMP\'s consent mode, and withdraws completely (baseline item 33)', () => {
         const bridge = read('src/com/cocos/game/GameBridge.java');
         const listener = bridge.slice(bridge.indexOf('"game.consent"'), bridge.indexOf('"game.rewarded"'));

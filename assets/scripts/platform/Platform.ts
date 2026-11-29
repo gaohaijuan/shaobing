@@ -17,7 +17,7 @@ import { computeSafeInsets, previewDeviceFor, previewInsets, SafeInsets } from '
 // both ways (Android: native/engine/android/app/src/com/cocos/game/GameBridge.java):
 //   script -> native                      native -> script
 //   game.init     {ads: {rewarded}}       game.ads      {ready, off, privacy}
-//   game.consent  {ads, analytics, maxAdRating}
+//   game.consent  {ads, child, analytics, maxAdRating, autoOffers}
 //   game.rewarded {placement}             game.rewarded {result: done | skipped | unavailable}
 //   game.log      {name, params}          (Firebase Analytics event)
 //   game.privacy  {}                      (the ad consent options form)
