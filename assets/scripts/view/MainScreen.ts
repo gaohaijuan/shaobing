@@ -2581,7 +2581,9 @@ export class MainScreen {
             row.coin.active = !r.maxed;
             placeNode(row.title.node, r.maxed ? ROW_LAYOUT.buttonTitleMaxed : ROW_LAYOUT.buttonTitle);
             placeCost(row.coin, row.cost, r.maxed ? '' : formatNumber(r.cost));
-            row.badge.active = r.breakthrough;
+            // Several levels at once: the orange value says it; the badge
+            // would cover the "+N Lv" on the button.
+            row.badge.active = r.breakthrough && r.qty === 1;
             const text = this.effectText(r);
             if (text !== row.shown) {
                 row.shown = text;
