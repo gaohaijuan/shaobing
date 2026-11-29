@@ -52,7 +52,7 @@
 Firebase 自带的 first_open、session_start、user_engagement、app_update 等不用自己发。
 
 ## 3. 上线前要换的
-- 正式包名（现为 com.example.pizzabillionaire）。
+- 正式包名已定为 com.tengdagames.pizza（制作人 2026-11-29）；工程里现为占位 com.example.pizzabillionaire，建 Firebase 项目时一起换。
 - google-services.json 放到 native/engine/android/app/（没有这个文件时构建照常，Firebase 不生效）。
 - AdMob 应用 ID（AndroidManifest.xml）和激励视频广告位 ID（config/analytics.ts 的 ADMOB，并改 analytics.test.ts 里那条“仍是测试 ID”的检查）。
 - 隐私政策网页、app-ads.txt、Play 后台的“含广告”和数据安全表单（收集广告 ID、应用互动、诊断数据）。

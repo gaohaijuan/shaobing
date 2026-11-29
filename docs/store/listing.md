@@ -4,7 +4,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 包名 | com.tengdagames.pizzabillionaire ❓（待制作人确认，永久不能改） |
+| 包名 | com.tengdagames.pizza（制作人 2026-11-29 定，永久不能改） |
 | 类别 | 游戏 → 模拟 ❓（备选：休闲） |
 | 标签 | 放置、点击、经营、模拟 |
 | 联系邮箱 | tengdagames@gmail.com |
