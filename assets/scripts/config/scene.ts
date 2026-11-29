@@ -81,8 +81,9 @@ export const SCENE_LAYOUT = {
         // The apprentice (docs/work-log/scene-flow-art) faces right: holds
         // a closed box taken from the left, brings it in front (these two
         // loop), holds it out to the customer, draws back empty hands. The
-        // figure is drawn at two thirds of the old frames' size, so the
-        // frame shows 1.5 times larger, eyes where the old ones were.
+        // frame (176 x 203 texture pixels, re-cut in scene-flow-staff-hd) has
+        // room on both sides for the reach; the eyes are where the old
+        // frames had them.
         {
             id: 'apprentice', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_apprentice_r${i}`), rect: B(344.2, 444.9, 117, 135), frameSec: 0.5,
             // The top 21 of the frame are empty above the cap.
@@ -91,8 +92,8 @@ export const SCENE_LAYOUT = {
         // The master tosses the dough (approved K2; the frames are 21.33
         // taller than the body for the dough in the air). Beside a conveyor
         // oven he packs instead: takes a pizza from the left, boxes it,
-        // shuts the lid, pushes the box to the right (frames 1.5 times
-        // larger like the apprentice's).
+        // shuts the lid, pushes the box to the right (242 x 212 texture
+        // pixels, the head as large as in the tossing frames).
         {
             id: 'master', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_${i}`), rect: B(264.6816, 432.6922, 107.3333, 115.3333), frameSec: 0.2, headroom: 21.3333, peak: 2,
             packing: { sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_pack${i}`), window: B(304, 431.7, 124.5, 109), frameSec: 0.3 },
