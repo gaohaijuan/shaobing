@@ -1,13 +1,13 @@
 import { _decorator, Camera, Component, EventKeyboard, Input, input, KeyCode } from 'cc';
 import { SCREEN_FIT } from './config/mainLayout';
-import { FRAMES, LETTERBOX_COLOR } from './config/slices';
+import { DISPLAY_FONT, FRAMES, LETTERBOX_COLOR } from './config/slices';
 import { Game } from './core/game';
 import { eligibility } from './core/consent';
 import { recoverSave, SAVE_KEYS, serialize } from './core/save';
 import { Platform } from './platform/Platform';
 import { loadSettings } from './platform/Settings';
 import { MainScreen } from './view/MainScreen';
-import { hex, loadFrames } from './view/ui';
+import { hex, loadDisplayFont, loadFrames } from './view/ui';
 
 const { ccclass } = _decorator;
 
@@ -42,6 +42,7 @@ export class Boot extends Component {
 
         const missing = await loadFrames(FRAMES);
         if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
+        if (!(await loadDisplayFont(DISPLAY_FONT))) console.warn(`MISSING_FONT ${DISPLAY_FONT}`);
 
         this.buildScreen();
         if (offline) this.screen!.showOfflineReport(offline);
