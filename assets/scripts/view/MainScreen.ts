@@ -1408,14 +1408,15 @@ export class MainScreen {
     private confirmSpend(ask: SpendAsk, then: () => void): void {
         const gems = ask.gems ?? 0;
         const medals = ask.medals ?? 0;
-        if (medals <= 0 && (gems < SPEND_CONFIRM.fromGems || gems > this.game.state.perm.gems)) {
+        const coins = ask.coins ?? 0;
+        if (medals <= 0 && coins <= 0 && (gems < SPEND_CONFIRM.fromGems || gems > this.game.state.perm.gems)) {
             then();
             return;
         }
         const T = SPEND_CONFIRM_TEXT;
         this.dialogs.show({
             title: T.title,
-            body: medals > 0 ? T.medals(formatNumber(medals), ask.what) : T.gems(formatNumber(gems), ask.what),
+            body: medals > 0 ? T.medals(formatNumber(medals), ask.what) : coins > 0 ? T.coins(formatNumber(coins), ask.what) : T.gems(formatNumber(gems), ask.what),
             bodyHeight: DIALOG_FRAME.bodyHeights.help,
             buttons: [{ text: T.no }, { text: T.yes, primary: true, onTap: () => then() }],
         });

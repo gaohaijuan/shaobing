@@ -4,6 +4,8 @@
 export interface SpendAsk {
     gems?: number;
     medals?: number;
+    // Coins always ask (only used for big one-off spends, like a branch).
+    coins?: number;
     // What the spending buys, as a short phrase ("Speed up the build").
     what: string;
 }

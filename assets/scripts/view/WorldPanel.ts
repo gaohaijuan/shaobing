@@ -9,7 +9,7 @@ import { CITIES, CITY_MAP, CityDef, WORLD, WORLD_BUNDLE, WORLD_FRAMES, WORLD_PAG
 import { formatDuration, formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
-import { cityBonus, cityStatus, speedUpGems } from '../core/world';
+import { cityBonus, cityStatus, nextStarCost, speedUpGems } from '../core/world';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addDim, addSheet, rel } from './Dialog';
@@ -93,10 +93,14 @@ export class WorldPanel {
                 this.buildPage();
                 this.built = true;
             }
-            // Start on the branch being built, else the newest one available.
+            // With an order to hand in, start on the branch that takes it
+            // (audit P1: claiming did nothing on a branch not open yet);
+            // else on the branch being built, else the newest available.
             const w = this.game.state.perm.world;
             const avail = CITIES.filter(c => cityStatus(this.game.state, c) !== 'locked');
-            this.chosen = w.building?.city ?? avail[avail.length - 1]?.id ?? CITIES[0].id;
+            const due = this.game.cityOrders(Platform.now()).some(o => !o.claimed && o.have >= o.target);
+            const taker = due ? this.orderTaker() : null;
+            this.chosen = taker?.id ?? w.building?.city ?? avail[avail.length - 1]?.id ?? CITIES[0].id;
             this.root.active = true;
             overlayIn(this.root, 'panel');
             this.host.feedback('dialog');
@@ -284,15 +288,35 @@ export class WorldPanel {
             return;
         }
         const cost = this.game.branchCost(now);
-        if (!this.game.startBuild(now, city.id)) {
+        if (this.game.state.run.coins < cost) {
             this.host.toast(T.noCoins(formatNumber(cost)), 'now');
             return;
         }
-        Platform.track(EVENT.branchStart, { city: city.id, hours: city.hours });
-        this.host.feedback('buy');
-        this.host.toast(T.started(city.name, formatDuration(city.hours * 3600)), 'now');
-        this.host.save();
-        this.refresh();
+        // It ties up the only building slot for hours: ask first (audit P1).
+        this.host.confirm({ coins: cost, what: SPEND_CONFIRM_TEXT.what.branch(city.name, formatDuration(city.hours * 3600)) }, () => {
+            const at = Platform.now();
+            if (!this.game.startBuild(at, city.id)) {
+                this.host.toast(T.noCoins(formatNumber(this.game.branchCost(at))), 'now');
+                return;
+            }
+            Platform.track(EVENT.branchStart, { city: city.id, hours: city.hours });
+            this.host.feedback('buy');
+            this.host.toast(T.started(city.name, formatDuration(city.hours * 3600)), 'now');
+            this.host.save();
+            this.refresh();
+        });
+    }
+
+    // The open branch an order's point goes to: the chosen one if it can take
+    // it, else the open branch with the fewest stars (the latest opened on a tie).
+    private orderTaker(): CityDef | null {
+        const built = this.game.state.perm.world.built;
+        const takes = (c: CityDef) => !!built[c.id] && nextStarCost(built[c.id].stars) !== null;
+        const chosen = CITIES.find(c => c.id === this.chosen);
+        if (chosen && takes(chosen)) return chosen;
+        let best: CityDef | null = null;
+        for (const c of CITIES) if (takes(c) && (!best || built[c.id].stars <= built[best.id].stars)) best = c;
+        return best;
     }
 
     private speedUp(): void {
@@ -324,12 +348,14 @@ export class WorldPanel {
         const now = Platform.now();
         const o = this.game.cityOrders(now)[i];
         if (o.claimed || o.have < o.target) return;
-        const city: CityDef = CITIES.find(c => c.id === this.chosen)!;
-        const b = this.game.state.perm.world.built[city.id];
-        if (!b) {
-            this.host.toast(T.pickOpen, 'now');
+        // A branch not open yet (or full) passes the point to one that is.
+        const city = this.orderTaker();
+        if (!city) {
+            this.host.toast(Object.keys(this.game.state.perm.world.built).length > 0 ? T.maxStars : T.pickOpen, 'now');
             return;
         }
+        this.chosen = city.id;
+        const b = this.game.state.perm.world.built[city.id];
         const stars = b.stars;
         if (!this.game.claimOrder(now, i, city.id)) {
             this.host.toast(T.maxStars, 'now');
