@@ -545,3 +545,42 @@ export const ENTRY_LOCKED = t({
     item: (name: string) => `Opens once you buy the ${name}`,
     restarts: (n: number) => `Opens after you Start Over ${n} time${n === 1 ? '' : 's'}`,
 });
+
+// The question before gems or medals are spent (view/confirm). Small gem
+// amounts go through without asking; medals always ask.
+export const SPEND_CONFIRM = { fromGems: 50 };
+export const SPEND_CONFIRM_TEXT = t({
+    title: '确认花费',
+    gems: (n: string, what: string) => `花 ${n} 颗钻石：${what}？`,
+    medals: (n: string, what: string) => `花 ${n} 枚勋章：${what}？`,
+    yes: '确定',
+    no: '取消',
+    what: {
+        speedBuild: '分店立即建好',
+        speedStudy: '研究立即完成',
+        pass: '解锁本季高级通行证',
+        festivalWarp: '立即获得美食节收入',
+        warp: (hours: number) => `立即获得 ${hours} 小时的营业额`,
+        blazeRefill: '火力全开立即冷却',
+        licence: (name: string) => `购买${name}`,
+        market: (name: string) => `购买${name}`,
+        dynasty: (name: string) => `解锁${name}`,
+    },
+}, {
+    title: 'Confirm',
+    gems: (n: string, what: string) => `Spend ${n} gems: ${what}?`,
+    medals: (n: string, what: string) => `Spend ${n} medals: ${what}?`,
+    yes: 'Yes',
+    no: 'Cancel',
+    what: {
+        speedBuild: 'finish the branch now',
+        speedStudy: 'finish the study now',
+        pass: 'unlock this season\'s premium pass',
+        festivalWarp: 'get festival earnings now',
+        warp: (hours: number) => `get ${hours} hours of sales now`,
+        blazeRefill: 'cool Full Blast down now',
+        licence: (name: string) => `buy ${name}`,
+        market: (name: string) => `buy ${name}`,
+        dynasty: (name: string) => `unlock ${name}`,
+    },
+});

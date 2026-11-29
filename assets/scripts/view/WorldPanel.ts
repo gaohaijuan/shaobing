@@ -1,4 +1,6 @@
 import { Label, Node, Sprite } from 'cc';
+import { SPEND_CONFIRM_TEXT } from '../config/news';
+import { ConfirmSpend } from './confirm';
 import { FeedbackId } from '../config/audio';
 import { kindById } from '../core/collection';
 import { LocalRect } from '../config/mainLayout';
@@ -16,6 +18,8 @@ import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode,
 
 export interface WorldHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
+    // Asks before gems or medals are spent (view/confirm).
+    confirm: ConfirmSpend;
     feedback(id: FeedbackId): void;
     save(): void;
     // A collection kind's picture (the plain pizza while art loads).
@@ -299,13 +303,19 @@ export class WorldPanel {
             if (this.game.state.perm.world.building) this.host.toast(T.speedLater, 'now');
             return;
         }
-        if (!this.game.speedUpBuild(now)) {
+        if (this.game.state.perm.gems < gems) {
             this.host.toast(T.noGems, 'now');
             return;
         }
-        this.host.feedback('buy');
-        this.host.save();
-        this.refresh();
+        this.host.confirm({ gems, what: SPEND_CONFIRM_TEXT.what.speedBuild }, () => {
+            if (!this.game.speedUpBuild(Platform.now())) {
+                this.host.toast(T.noGems, 'now');
+                return;
+            }
+            this.host.feedback('buy');
+            this.host.save();
+            this.refresh();
+        });
     }
 
     // A done order's point goes to the chosen branch.

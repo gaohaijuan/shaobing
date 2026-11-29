@@ -1,4 +1,6 @@
 import { EventTouch, Label, Node, Sprite } from 'cc';
+import { SPEND_CONFIRM_TEXT } from '../config/news';
+import { ConfirmSpend } from './confirm';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
 import { ingredientDef, PANTRY_BUNDLE, PANTRY_FRAMES } from '../config/pantry';
@@ -16,6 +18,8 @@ import { addLabel, addSprite, fitRect, hex, loadBundleFrames, makeNode, onTap, p
 
 export interface PassHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
+    // Asks before gems or medals are spent (view/confirm).
+    confirm: ConfirmSpend;
     feedback(id: FeedbackId): void;
     save(): void;
 }
@@ -319,14 +323,20 @@ export class PassPanel {
     }
 
     private buyWithGems(): void {
-        if (!this.game.buyPassWithGems(Platform.now())) {
+        if (this.game.state.perm.gems < PASS.premiumGems) {
             this.host.toast(PASS_TEXT.noGems(PASS.premiumGems), 'now');
             return;
         }
-        this.host.feedback('buy');
-        this.host.toast(PASS_TEXT.bought, 'now');
-        this.host.save();
-        this.refresh();
+        this.host.confirm({ gems: PASS.premiumGems, what: SPEND_CONFIRM_TEXT.what.pass }, () => {
+            if (!this.game.buyPassWithGems(Platform.now())) {
+                this.host.toast(PASS_TEXT.noGems(PASS.premiumGems), 'now');
+                return;
+            }
+            this.host.feedback('buy');
+            this.host.toast(PASS_TEXT.bought, 'now');
+            this.host.save();
+            this.refresh();
+        });
     }
 }
 

@@ -1,4 +1,6 @@
 import { EventTouch, Label, Mask, Node, Sprite, UITransform } from 'cc';
+import { SPEND_CONFIRM_TEXT } from '../config/news';
+import { ConfirmSpend } from './confirm';
 import { FeedbackId } from '../config/audio';
 import { LAB_BUNDLE, LAB_FRAMES, LAB_PAGE, LAB_STYLE, LAB_TEXT, RESEARCH, ResearchDef } from '../config/lab';
 import { LocalRect } from '../config/mainLayout';
@@ -14,6 +16,8 @@ import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode,
 
 export interface LabHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
+    // Asks before gems or medals are spent (view/confirm).
+    confirm: ConfirmSpend;
     feedback(id: FeedbackId): void;
     save(): void;
 }
@@ -271,12 +275,19 @@ export class LabPanel {
     private onAction(): void {
         const s = this.game.state;
         if (s.run.study) {
-            if (!this.game.speedUpStudy(Platform.now())) this.host.toast(LAB_TEXT.noGems, 'now');
-            else {
-                this.host.feedback('buy');
-                this.host.save();
+            const gems = studyGems(s, Platform.now()) ?? 0;
+            if (s.perm.gems < gems) {
+                this.host.toast(LAB_TEXT.noGems, 'now');
+                return;
             }
-            this.refresh();
+            this.host.confirm({ gems, what: SPEND_CONFIRM_TEXT.what.speedStudy }, () => {
+                if (!this.game.speedUpStudy(Platform.now())) this.host.toast(LAB_TEXT.noGems, 'now');
+                else {
+                    this.host.feedback('buy');
+                    this.host.save();
+                }
+                this.refresh();
+            });
             return;
         }
         const def = this.featured();

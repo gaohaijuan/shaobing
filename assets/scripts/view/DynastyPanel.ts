@@ -1,4 +1,6 @@
 import { Label, Node, Sprite } from 'cc';
+import { SPEND_CONFIRM_TEXT } from '../config/news';
+import { ConfirmSpend } from './confirm';
 import { FeedbackId } from '../config/audio';
 import { DYNASTY_BUNDLE, DYNASTY_FRAMES, DYNASTY_PAGE, DYNASTY_PERKS, DYNASTY_STYLE, DYNASTY_TEXT, DynastyPerkDef } from '../config/dynasty';
 import { DIALOG_FRAME } from '../config/heritageLayout';
@@ -16,6 +18,8 @@ import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap } from './u
 
 export interface DynastyHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
+    // Asks before gems or medals are spent (view/confirm).
+    confirm: ConfirmSpend;
     feedback(id: FeedbackId): void;
     save(): void;
     // The shop started over: the main screen rebuilds what depends on it.
@@ -183,11 +187,14 @@ export class DynastyPanel {
         const s = this.game.state;
         const state = dynastyNodeState(s, def);
         const what = `${def.name}: ${def.desc}`;
-        if (state === 'buyable' && this.game.buyDynastyPerk(def.id)) {
-            this.host.feedback('buy');
-            this.host.toast(`${T.bought(def.name)} ${def.desc}`, 'now');
-            this.host.save();
-            this.refresh();
+        if (state === 'buyable') {
+            this.host.confirm({ medals: def.cost, what: `${SPEND_CONFIRM_TEXT.what.dynasty(def.name)}（${def.desc}）` }, () => {
+                if (!this.game.buyDynastyPerk(def.id)) return;
+                this.host.feedback('buy');
+                this.host.toast(`${T.bought(def.name)} ${def.desc}`, 'now');
+                this.host.save();
+                this.refresh();
+            });
             return;
         }
         const why = state === 'owned' ? T.owned : state === 'locked' ? T.lockedRow : T.short(def.cost - s.perm.dynasty.medals);

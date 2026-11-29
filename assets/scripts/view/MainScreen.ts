@@ -16,6 +16,7 @@ import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, LIST_HEADER_TEXT, SKILL_B
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, NEXT_LINE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, NEWS_SHOW_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
+    SPEND_CONFIRM, SPEND_CONFIRM_TEXT,
 } from '../config/news';
 import { BOSS_AVATARS, BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
@@ -48,6 +49,7 @@ import { HeritagePanel } from './HeritagePanel';
 import { placeCost } from './rowCost';
 import { TechPanel } from './TechPanel';
 import { StallScene } from './StallScene';
+import { SpendAsk } from './confirm';
 import { addLabel, addRichText, addSprite, colored, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
 import { INGREDIENTS, PANTRY, PANTRY_TEXT } from '../config/pantry';
@@ -408,6 +410,7 @@ export class MainScreen {
         });
         this.dynasty = new DynastyPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
+            confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
             save: this.save,
             onRestarted: () => this.onRestarted(),
@@ -425,27 +428,32 @@ export class MainScreen {
         });
         this.world = new WorldPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
+            confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
             save: this.save,
             sprite: kind => this.kindSprite(kind),
         });
         this.lab = new LabPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
+            confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
             save: this.save,
         });
         this.pass = new PassPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
+            confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
             save: this.save,
         });
         this.festival = new FestivalPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
+            confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
             save: this.save,
         });
         this.pantry = new PantryPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
+            confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
             save: this.save,
         });
@@ -1391,6 +1399,24 @@ export class MainScreen {
     // ---- Side buttons, gems, shop and daily (approved B1, G1, T1) ----
 
     // Replaces the placeholder settings and boost buttons with B1's column.
+    // Asks before gems or medals go (view/confirm). Small gem amounts, and
+    // ones the player cannot cover (the caller says so), go straight on.
+    private confirmSpend(ask: SpendAsk, then: () => void): void {
+        const gems = ask.gems ?? 0;
+        const medals = ask.medals ?? 0;
+        if (medals <= 0 && (gems < SPEND_CONFIRM.fromGems || gems > this.game.state.perm.gems)) {
+            then();
+            return;
+        }
+        const T = SPEND_CONFIRM_TEXT;
+        this.dialogs.show({
+            title: T.title,
+            body: medals > 0 ? T.medals(formatNumber(medals), ask.what) : T.gems(formatNumber(gems), ask.what),
+            bodyHeight: DIALOG_FRAME.bodyHeights.help,
+            buttons: [{ text: T.no }, { text: T.yes, primary: true, onTap: () => then() }],
+        });
+    }
+
     private gemsOk(gems: number): boolean {
         if (this.game.state.perm.gems >= gems) return true;
         this.toast(SHOP_TEXT.noGems, 'now');
@@ -1419,12 +1445,25 @@ export class MainScreen {
             taps[`consumable${i + 1}Buy`] = () => {
                 const now = Platform.now();
                 if (g.warpsLeft(now) <= 0) this.toast(T.noWarps, 'now');
-                else if (this.gemsOk(w.gems)) this.toast(T.warped(formatNumber(g.buyWarp(now, w.id))), 'now');
+                else if (this.gemsOk(w.gems)) {
+                    this.confirmSpend({ gems: w.gems, what: SPEND_CONFIRM_TEXT.what.warp(w.seconds / 3600) }, () => {
+                        const coins = g.buyWarp(Platform.now(), w.id);
+                        if (coins > 0) this.toast(T.warped(formatNumber(coins)), 'now');
+                        again();
+                    });
+                    return;
+                }
                 again();
             };
         });
         taps.consumable3Buy = () => {
-            if (this.gemsOk(GEM_SHOP.blazeRefillGems) && !g.refillBlaze(Platform.now())) this.toast(T.notNow, 'now');
+            if (this.gemsOk(GEM_SHOP.blazeRefillGems)) {
+                this.confirmSpend({ gems: GEM_SHOP.blazeRefillGems, what: SPEND_CONFIRM_TEXT.what.blazeRefill }, () => {
+                    if (!g.refillBlaze(Platform.now())) this.toast(T.notNow, 'now');
+                    again();
+                });
+                return;
+            }
             again();
         };
         const roman = ['I', 'II', 'III'];
@@ -1436,7 +1475,13 @@ export class MainScreen {
             texts[`${id}Price`] = owned ? T.owned : formatNumber(l.gems);
             if (owned || i > perm.licences) tint[`${id}Buy`] = DISABLED_TINT;
             if (i === perm.licences) taps[`${id}Buy`] = () => {
-                if (this.gemsOk(l.gems) && g.buyLicence()) this.toast(T.bought, 'now');
+                if (this.gemsOk(l.gems)) {
+                    this.confirmSpend({ gems: l.gems, what: SPEND_CONFIRM_TEXT.what.licence(T.licence(roman[i])) }, () => {
+                        if (g.buyLicence()) this.toast(T.bought, 'now');
+                        again();
+                    });
+                    return;
+                }
                 again();
             };
         });
@@ -1458,8 +1503,7 @@ export class MainScreen {
             taps[`gemPack${i + 1}Buy`] = buy(p.id);
         });
         taps.button_restore = () => this.toast(T.restored, 'now');
-        // Tapping the frame outside the items closes the page.
-        taps.panel_shop = () => undefined;
+        // Only the X closes the page (audit P1: a stray tap on the frame shut it).
         taps.close = () => undefined;
         this.dialogs.show({ elements: V3_PAGES.shop, texts, tint, taps });
     }
@@ -1516,7 +1560,6 @@ export class MainScreen {
             if (gems > 0) this.toast(T.got(T.gems(gems)), 'now');
             if (gems > 0) again();
         };
-        taps.pageFrame = () => undefined;
         taps.close = () => undefined;
         this.dialogs.show({ elements: V3_PAGES.daily, texts, hide, widths, taps });
     }

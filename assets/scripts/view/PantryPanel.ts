@@ -1,4 +1,6 @@
 import { EventTouch, Label, Mask, Node, Sprite, UITransform } from 'cc';
+import { SPEND_CONFIRM_TEXT } from '../config/news';
+import { ConfirmSpend } from './confirm';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
 import { INGREDIENT_KIND_TEXT, INGREDIENTS, IngredientDef, PANTRY, PANTRY_BUNDLE, PANTRY_FRAMES, PANTRY_PAGE, PANTRY_STYLE, PANTRY_TEXT, RARITIES, RARITY_NAME } from '../config/pantry';
@@ -12,6 +14,8 @@ import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode,
 
 export interface PantryHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
+    // Asks before gems or medals are spent (view/confirm).
+    confirm: ConfirmSpend;
     feedback(id: FeedbackId): void;
     save(): void;
 }
@@ -325,12 +329,15 @@ export class PantryPanel {
             this.host.toast(T.noGems, 'now');
             return;
         }
-        const drop = this.game.buyOffer(Platform.now(), id);
-        if (!drop) return;
-        this.host.feedback('buy');
-        this.host.toast(T.bought(this.dropText(drop)), 'now');
-        this.host.save();
-        this.rebuild();
+        const name = INGREDIENTS.find(d => d.id === id)?.name ?? '';
+        this.host.confirm({ gems: price, what: SPEND_CONFIRM_TEXT.what.market(name) }, () => {
+            const drop = this.game.buyOffer(Platform.now(), id);
+            if (!drop) return;
+            this.host.feedback('buy');
+            this.host.toast(T.bought(this.dropText(drop)), 'now');
+            this.host.save();
+            this.rebuild();
+        });
     }
 
     // Content is top-aligned at offset 0; positive offsets reveal lower rows.

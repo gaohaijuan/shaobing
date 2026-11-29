@@ -1,4 +1,6 @@
 import { Label, Mask, Node, Sprite } from 'cc';
+import { SPEND_CONFIRM_TEXT } from '../config/news';
+import { ConfirmSpend } from './confirm';
 import { FeedbackId } from '../config/audio';
 import { FESTIVAL, FESTIVAL_BUNDLE, FESTIVAL_FRAMES, FESTIVAL_PAGE, FESTIVAL_STAGES, FESTIVAL_STYLE, FESTIVAL_TEXT } from '../config/festival';
 import { LocalRect } from '../config/mainLayout';
@@ -14,6 +16,8 @@ import { addLabel, addSprite, fitRect, hex, loadBundleFrames, makeNode, onTap, p
 
 export interface FestivalHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
+    // Asks before gems or medals are spent (view/confirm).
+    confirm: ConfirmSpend;
     feedback(id: FeedbackId): void;
     save(): void;
 }
@@ -256,10 +260,13 @@ export class FestivalPanel {
             this.host.toast(T.noGems(W.gems), 'now');
             return;
         }
-        const coins = this.game.buyFestivalWarp(Platform.now());
-        this.host.feedback('buy');
-        this.host.toast(`${T.warped(formatNumber(coins))} ${T.warpsLeft(W.perFestival - f.warps)}`, 'now');
-        this.host.save();
-        this.refresh();
+        this.host.confirm({ gems: W.gems, what: SPEND_CONFIRM_TEXT.what.festivalWarp }, () => {
+            const coins = this.game.buyFestivalWarp(Platform.now());
+            if (coins <= 0) return;
+            this.host.feedback('buy');
+            this.host.toast(`${T.warped(formatNumber(coins))} ${T.warpsLeft(W.perFestival - f.warps)}`, 'now');
+            this.host.save();
+            this.refresh();
+        });
     }
 }
