@@ -9,6 +9,10 @@ import { MENU, STALL_ART } from './mainLayout';
 
 export const TEXTURE_SCALE = 1.5;
 
+// Headings, figures and buttons (Lilita One, SIL OFL 1.1:
+// docs/licenses/LilitaOne-OFL.txt), in the main package.
+export const DISPLAY_FONT = 'fonts/LilitaOne-Regular';
+
 export interface SliceBorder {
     top: number;
     bottom: number;

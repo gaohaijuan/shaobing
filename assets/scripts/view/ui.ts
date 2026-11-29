@@ -1,4 +1,4 @@
-import { assetManager, Color, Label, LabelOutline, Node, Rect as TextureRect, resources, RichText, Size, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
+import { assetManager, Color, Font, Label, LabelOutline, Node, Rect as TextureRect, resources, RichText, Size, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
 import { SLICED, TEXTURE_SCALE } from '../config/slices';
 
 // Small helpers for building UI from code. Rectangles are top-left based in
@@ -15,6 +15,9 @@ export interface TextStyle {
     size: number;
     color: string;
     bold?: boolean;
+    // Set in the display font (config/slices DISPLAY_FONT: headings,
+    // figures, buttons) rather than the system's.
+    display?: boolean;
     outline?: string;
     outlineWidth?: number;
 }
@@ -24,6 +27,28 @@ export function hex(color: string): Color {
 }
 
 const frames = new Map<string, SpriteFrame>();
+
+// The display font, once loaded. Characters it lacks (Chinese, arrows) fall
+// back to the system font.
+let displayFont: Font | null = null;
+
+// Resolves with whether the font loaded; without it labels keep the system font.
+export function loadDisplayFont(path: string): Promise<boolean> {
+    return new Promise(resolve => {
+        resources.load(path, Font, (err, font) => {
+            if (!err && font) displayFont = font;
+            resolve(!err && !!font);
+        });
+    });
+}
+
+function setFont(l: Label, style: TextStyle): void {
+    const display = !!style.display && displayFont !== null;
+    l.useSystemFont = !display;
+    if (display) l.font = displayFont;
+    // The display font is heavy already; faux bold would smear it.
+    l.isBold = !!style.bold && !display;
+}
 
 // Loads every listed sprite frame; resolves with the paths that failed so the
 // caller can report them instead of crashing on missing art.
@@ -171,7 +196,7 @@ export function addLabel(n: Node, text: string, style: TextStyle, align: 'left' 
     l.fontSize = style.size;
     l.lineHeight = Math.round(style.size * 1.2);
     l.color = hex(style.color);
-    l.isBold = !!style.bold;
+    setFont(l, style);
     l.horizontalAlign = align === 'left' ? Label.HorizontalAlign.LEFT : align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.CENTER;
     l.verticalAlign = Label.VerticalAlign.CENTER;
     // Single-line labels: shrink to fit instead of wrapping (a long rank name
@@ -188,6 +213,7 @@ export function addLabel(n: Node, text: string, style: TextStyle, align: 'left' 
 
 // A label's size and colour changed in place (a tab chosen or not).
 export function styleLabel(l: Label, style: TextStyle): void {
+    setFont(l, style);
     l.fontSize = style.size;
     l.lineHeight = Math.round(style.size * 1.2);
     l.color = hex(style.color);
