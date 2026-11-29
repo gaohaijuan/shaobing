@@ -14,6 +14,7 @@ export class Feedback {
     private readonly sfx: AudioSource;
     private readonly music: AudioSource;
     private lastTapAt = 0;
+    private lastTapFeltAt = 0;
 
     constructor(parent: Node) {
         const node = new Node('Audio');
@@ -42,10 +43,14 @@ export class Feedback {
 
     on(id: FeedbackId): void {
         const f = FEEDBACK[id];
-        if (f.vibrate && this.settings.vibration) Platform.vibrate(f.vibrate);
+        const tap = id === 'tap' || id === 'handTap';
+        const now = Platform.now();
+        if (f.vibrate && this.settings.vibration && !(tap && now - this.lastTapFeltAt < AUDIO.tapVibrateMinMs)) {
+            if (tap) this.lastTapFeltAt = now;
+            Platform.vibrate(f.vibrate);
+        }
         if (!f.sound || !this.settings.sfx) return;
-        if (id === 'tap') {
-            const now = Platform.now();
+        if (tap) {
             if (now - this.lastTapAt < AUDIO.tapMinIntervalMs) return;
             this.lastTapAt = now;
         }

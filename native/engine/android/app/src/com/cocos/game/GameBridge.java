@@ -1,7 +1,7 @@
 // The bridge between the game scripts and the Android app. Events and their
 // JSON payloads are listed at the top of assets/scripts/platform/Platform.ts.
 // Ads live in GameAds (AdMob rewarded video + the consent form), analytics
-// in GameAnalytics (Firebase).
+// in GameAnalytics (Firebase), vibration in GameHaptics.
 package com.cocos.game;
 
 import android.app.Activity;
@@ -31,6 +31,7 @@ public final class GameBridge {
         }));
         bridge.addScriptEventListener("game.rewarded", arg -> ui(() -> GameAds.showRewarded(parse(arg).optString("placement", ""))));
         bridge.addScriptEventListener("game.privacy", arg -> ui(GameAds::openPrivacyOptions));
+        bridge.addScriptEventListener("game.vibrate", arg -> GameHaptics.vibrate(activity, parse(arg)));
         bridge.addScriptEventListener("game.log", arg -> {
             JSONObject o = parse(arg);
             GameAnalytics.log(o.optString("name", ""), o.optJSONObject("params"));

@@ -2,7 +2,7 @@ import { game, Game as CCGame, native, ResolutionPolicy, screen, sys, view } fro
 import { ADS } from '../config/ads';
 import { ADMOB, AdPlacement, ANALYTICS, TrackParams } from '../config/analytics';
 import { IAP } from '../config/shop';
-import { Vibration, VIBRATION_MS } from '../config/audio';
+import { Vibration, VIBRATION } from '../config/audio';
 import { MOCKUP, NATIVE_INSETS, SCREEN_FIT } from '../config/mainLayout';
 import { fitDesignHeight } from '../core/layout';
 import { Eligibility } from '../core/consent';
@@ -21,6 +21,7 @@ import { computeSafeInsets, previewDeviceFor, previewInsets, SafeInsets } from '
 //   game.rewarded {placement}             game.rewarded {result: done | skipped | unavailable}
 //   game.log      {name, params}          (Firebase Analytics event)
 //   game.privacy  {}                      (the ad consent options form)
+//   game.vibrate  {ms, amp, coarseMs}     (config/audio VIBRATION; GameHaptics.java)
 // Nothing starts before game.consent: the ads SDK, the consent form and
 // analytics wait for the age answer (core/consent), and stay off unless it
 // allows them.
@@ -35,7 +36,7 @@ function isNative(): boolean {
     return sys.isNative && (sys.os === sys.OS.ANDROID || sys.os === sys.OS.IOS);
 }
 
-const EV = { init: 'game.init', consent: 'game.consent', ads: 'game.ads', rewarded: 'game.rewarded', log: 'game.log', privacy: 'game.privacy' } as const;
+const EV = { init: 'game.init', consent: 'game.consent', ads: 'game.ads', rewarded: 'game.rewarded', log: 'game.log', privacy: 'game.privacy', vibrate: 'game.vibrate' } as const;
 
 let rewardedAd: any = null;
 // Native: a rewarded video is loaded and can play; the build has no ads at all.
@@ -301,8 +302,14 @@ export const Platform = {
             else if (typeof wx.vibrateShort === 'function') wx.vibrateShort({ type: kind === 'long' ? 'heavy' : kind });
             return;
         }
+        // Native: the app's own vibrator (a web view's navigator.vibrate is
+        // missing or too weak); it picks by what the motor can do.
+        if (isNative()) {
+            native.jsbBridgeWrapper.dispatchEventToNative(EV.vibrate, JSON.stringify(VIBRATION[kind]));
+            return;
+        }
         // Browsers refuse (and log an error) until the page has been tapped.
         const nav = typeof navigator !== 'undefined' ? navigator as Navigator & { userActivation?: { hasBeenActive: boolean } } : null;
-        if (nav && typeof nav.vibrate === 'function' && nav.userActivation?.hasBeenActive !== false) nav.vibrate(VIBRATION_MS[kind]);
+        if (nav && typeof nav.vibrate === 'function' && nav.userActivation?.hasBeenActive !== false) nav.vibrate(VIBRATION[kind].ms);
     },
 };

@@ -9,15 +9,18 @@ export type Vibration = 'light' | 'medium' | 'heavy' | 'long';
 
 // Game moments and how each one sounds and feels.
 export type FeedbackId =
-    | 'tap' | 'double' | 'crit' | 'buy' | 'breakthrough' | 'goldenSpawn' | 'goldenClick'
+    | 'tap' | 'handTap' | 'double' | 'crit' | 'buy' | 'breakthrough' | 'goldenSpawn' | 'goldenClick'
     | 'rankUp' | 'achievement' | 'perk' | 'prestige' | 'tycoon' | 'dialog' | 'button' | 'rush';
 
 export const FEEDBACK: Record<FeedbackId, { sound?: SoundId; volume?: number; vibrate?: Vibration }> = {
+    // An automatic tap (holding, 火力全开): heard, not felt.
     tap: { sound: 'tap', volume: 0.35 },
+    // The player's own tap on the pizza: a tick under the finger.
+    handTap: { sound: 'tap', volume: 0.35, vibrate: 'light' },
     double: { sound: 'crit', volume: 0.6, vibrate: 'light' },
     // A ten-fold tap or a finished combo: louder, and felt.
     crit: { sound: 'crit', volume: 0.9, vibrate: 'medium' },
-    buy: { sound: 'buy', volume: 0.55 },
+    buy: { sound: 'buy', volume: 0.55, vibrate: 'light' },
     breakthrough: { sound: 'breakthrough', volume: 0.8, vibrate: 'medium' },
     goldenSpawn: { sound: 'golden_spawn', volume: 0.7 },
     goldenClick: { sound: 'golden_click', volume: 0.85, vibrate: 'heavy' },
@@ -37,7 +40,19 @@ export const AUDIO = {
     musicVolume: 0.35,
     // Taps can come ten times a second: play at most one tap sound per interval.
     tapMinIntervalMs: 70,
+    // And at most one tap tick per interval, so fast tapping is a patter
+    // rather than one long buzz.
+    tapVibrateMinMs: 110,
 };
 
-// Browser fallback (navigator.vibrate) durations in ms.
-export const VIBRATION_MS: Record<Vibration, number> = { light: 15, medium: 25, heavy: 40, long: 400 };
+// How each strength plays. Android (GameHaptics.java): a motor with
+// amplitude control plays `ms` at `amp` (1-255); one without it (many budget
+// phones) plays `coarseMs` at its only strength, since pulses under 40 ms
+// are logged but cannot be felt there (studio finding, Block Spree 0.8.2).
+// Browsers (navigator.vibrate) use `ms`.
+export const VIBRATION: Record<Vibration, { ms: number; amp: number; coarseMs: number }> = {
+    light: { ms: 15, amp: 90, coarseMs: 40 },
+    medium: { ms: 25, amp: 170, coarseMs: 60 },
+    heavy: { ms: 40, amp: 255, coarseMs: 90 },
+    long: { ms: 400, amp: 255, coarseMs: 400 },
+};

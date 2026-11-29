@@ -796,7 +796,7 @@ export class MainScreen {
         } else if (r.double) {
             this.fx.on('double');
             this.flashSparks();
-        } else this.fx.on('tap');
+        } else this.fx.on('handTap');
         if (r.calledGolden) this.toast(NEWS_EVENTS.goldenCalled, 'now');
         this.squash(big ? 'crit' : auto ? 'auto' : 'tap');
     }

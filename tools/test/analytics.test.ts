@@ -84,3 +84,26 @@ describe('nothing starts before the age answer (Android)', () => {
         expect(start.indexOf('configOk()')).toBeLessThan(start.indexOf('MobileAds.initialize'));
     });
 });
+
+describe('vibration', () => {
+    const read = (p: string) => require('fs').readFileSync(require('path').join(__dirname, '../../', p), 'utf8') as string;
+
+    it('goes through the app on Android: permission, bridge event, both kinds of motor', () => {
+        expect(read('native/engine/android/app/AndroidManifest.xml')).toContain('android.permission.VIBRATE');
+        expect(read('native/engine/android/app/src/com/cocos/game/GameBridge.java')).toContain('"game.vibrate"');
+        const java = read('native/engine/android/app/src/com/cocos/game/GameHaptics.java');
+        expect(java).toContain('hasAmplitudeControl');
+        expect(java).toContain('coarseMs');
+        expect(read('assets/scripts/platform/Platform.ts')).toContain("vibrate: 'game.vibrate'");
+    });
+
+    it('can be felt on motors without amplitude control, and the player\'s own taps and purchases are felt', async () => {
+        const { FEEDBACK, VIBRATION } = await import('../../assets/scripts/config/audio');
+        // Under 40 ms such motors log a pulse nobody feels (studio finding).
+        for (const v of Object.values(VIBRATION)) expect(v.coarseMs).toBeGreaterThanOrEqual(40);
+        expect(FEEDBACK.handTap.vibrate).toBe('light');
+        expect(FEEDBACK.buy.vibrate).toBe('light');
+        // Automatic taps (holding, Full Blast) stay unfelt.
+        expect(FEEDBACK.tap.vibrate).toBeUndefined();
+    });
+});
