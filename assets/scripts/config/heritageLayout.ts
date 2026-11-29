@@ -125,7 +125,7 @@ export const DIALOG_FRAME = {
     // R2's centre is this far below the mock-up's centre.
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy.
-    bodyHeights: { offline: 170, influencer: 190, poach: 270, tycoon: 420, settings: 440, perk: 360, help: 360, blaze: 200, age: 540, legal: 570 },
+    bodyHeights: { offline: 170, influencer: 190, poach: 270, tycoon: 420, settings: 440, perk: 360, help: 360, blaze: 200, age: 476, legal: 570 },
 };
 
 // Settings dialog: one toggle button per row in the body area.
