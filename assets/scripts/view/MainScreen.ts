@@ -73,6 +73,8 @@ type FloatKind = 'plain' | 'double' | 'crit';
 // Holding an upgrade button repeats after this delay, then every interval.
 const REPEAT_AFTER_MS = 400;
 const REPEAT_EVERY_MS = 110;
+// The HUD backing starts this far above the screen, hiding its top border.
+const HUD_TOP_OVERSCAN = 12;
 // The skill bar works out its families again this often.
 const TECH_REFRESH_MS = 250;
 const PANEL_TABS: readonly PanelTab[] = ['craft', 'tools', 'staff'];
@@ -461,6 +463,15 @@ export class MainScreen {
             return n;
         };
         this.hudPanel = sprite('HudPanel', L.hudPanel, 'ui/hud_panel');
+        // On phones with a status bar or a notch the panel's backing runs on
+        // up to the screen's top edge, so that row is part of the HUD rather
+        // than a strip of street (producer 2026-11-29); its contents stay
+        // below the reserved row.
+        const hud = this.at(L.hudPanel);
+        if (hud.y > 0) {
+            placeNode(this.hudPanel, { x: hud.x, y: -HUD_TOP_OVERSCAN, w: hud.w, h: hud.y + hud.h + HUD_TOP_OVERSCAN });
+            resizeSprite(this.hudPanel, hud.w, hud.y + hud.h + HUD_TOP_OVERSCAN);
+        }
         sprite('IconCoin', L.iconCoinHud, 'ui/icon_coin');
         this.coinLabel = addLabel(makeNode('Coins', this.root, this.at(L.coinText)), '0', TEXT_STYLE.coin);
         this.pillRate = sprite('PillRate', L.pillRate, 'ui/pill_rate').getComponentInChildren(Sprite)!;

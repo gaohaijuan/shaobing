@@ -135,13 +135,18 @@ export const QUEUE = {
 // the stall it stands on the pavement; in the shop it stands inside, behind
 // the counter (docs/work-log/v3c-slices/layout.json `shop`).
 export const SCENE_TOOLS: Partial<Record<ToolId, { sprite: string; rect: LayoutRect }>> = {
-    // Centred behind the left rope (W2 shows both side by side).
-    oven: { sprite: 'stage-stall/oven_small', rect: B(89.6, 503.76, 94, 95.3333) },
-    doubleOven: { sprite: 'stage-stall/tool_double_oven', rect: B(86.9, 489.2221, 99.3333, 108) },
-    mixer: { sprite: 'stage-shop/shop_mixer', rect: B(250.6667, 455.3333, 70.6667, 56) },
-    stoneOven: { sprite: 'stage-shop/shop_stoneOven', rect: B(243.3333, 443.3333, 85.3333, 68) },
-    tunnel: { sprite: 'stage-shop/shop_tunnel', rect: B(243.3333, 443.3333, 85.3333, 68) },
-    line: { sprite: 'stage-shop/shop_line', rect: B(243.3333, 443.3333, 85.3333, 68) },
+    // At the stall the oven stands against the cart's left side, behind the
+    // left rope (producer 2026-11-29: W2's spot, half a metre away in front
+    // of the cafe next door, read as not ours).
+    oven: { sprite: 'stage-stall/oven_small', rect: B(150, 503.76, 94, 95.3333) },
+    doubleOven: { sprite: 'stage-stall/tool_double_oven', rect: B(144.6, 489.2221, 99.3333, 108) },
+    // In the shop the machine stands on the back counter left of the staff,
+    // its foot behind the window sill (14 lower than first measured, where it
+    // hung level with their heads).
+    mixer: { sprite: 'stage-shop/shop_mixer', rect: B(250.6667, 469.3333, 70.6667, 56) },
+    stoneOven: { sprite: 'stage-shop/shop_stoneOven', rect: B(243.3333, 457.3333, 85.3333, 68) },
+    tunnel: { sprite: 'stage-shop/shop_tunnel', rect: B(243.3333, 457.3333, 85.3333, 68) },
+    line: { sprite: 'stage-shop/shop_line', rect: B(243.3333, 457.3333, 85.3333, 68) },
 };
 
 // The business moves with its equipment (producer feedback 2026-11-22 and
