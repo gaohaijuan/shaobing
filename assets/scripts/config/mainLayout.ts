@@ -142,8 +142,10 @@ export const MAIN_LAYOUT = {
     // and the "next" bar.
     listExpandedGap: 2.3,
     listFrame: { inset: { t: 52.8, b: 19.9, l: 23, r: 20.6 } },
-    // The header's tap strip, its chevron (the texture points up) and word.
-    listHeader: { h: 42.8, chevron: { x: 270.9, y: 5.3, w: 36, h: 26 }, text: { x: 322, y: 3.8, w: 150, h: 35.2 } },
+    // The header's tap strip. Its chevron (the texture points up) and word
+    // are centred together: `gap` between them, and a Latin letter taken as
+    // `latinEm` of the font size wide (a CJK character as one).
+    listHeader: { h: 42.8, chevron: { y: 8.4, w: 36, h: 26, gap: 14 }, text: { y: 3.8, w: 220, h: 35.2 }, latinEm: 0.56 },
     // Rows sit 78.8 apart, edge to edge: four show on a 16:9 screen.
     rowHeight: 78.5,
     rowGap: 0.3,

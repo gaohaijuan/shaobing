@@ -529,8 +529,8 @@ export class MainScreen {
         // the list or folds it.
         const H = L.listHeader;
         this.listHeader = makeNode('ListHeader', this.root, { x: 0, y: 0, w: base.w, h: H.h });
-        this.listHeaderText = addLabel(makeNode('Text', this.listHeader, H.text), '', TEXT_STYLE.listHeader, 'left');
-        this.listChevron = makeNode('Chevron', this.listHeader, H.chevron);
+        this.listHeaderText = addLabel(makeNode('Text', this.listHeader, { x: 0, ...H.text }), '', TEXT_STYLE.listHeader, 'left');
+        this.listChevron = makeNode('Chevron', this.listHeader, { x: 0, ...H.chevron });
         addSprite(this.listChevron, 'ui/list_chevron_gold');
         this.listHeader.on(Node.EventType.TOUCH_START, () => press(this.listHeader));
         this.listHeader.on(Node.EventType.TOUCH_CANCEL, () => release(this.listHeader));
@@ -2243,7 +2243,14 @@ export class MainScreen {
         placeNode(this.listFrame, frame);
         resizeSprite(this.listFrame, frame.w, frame.h);
         placeNode(this.listHeader, { x: frame.x, y: frame.y, w: frame.w, h: MAIN_LAYOUT.listHeader.h });
-        this.listHeaderText.string = this.listExpanded ? LIST_HEADER_TEXT.collapse : LIST_HEADER_TEXT.expand;
+        const H = MAIN_LAYOUT.listHeader;
+        const word = this.listExpanded ? LIST_HEADER_TEXT.collapse : LIST_HEADER_TEXT.expand;
+        this.listHeaderText.string = word;
+        // The chevron and the word, centred as one group.
+        const wordW = [...word].reduce((w, ch) => w + (ch.charCodeAt(0) < 128 ? H.latinEm : 1), 0) * TEXT_STYLE.listHeader.size;
+        const x = (frame.w - (H.chevron.w + H.chevron.gap + wordW)) / 2;
+        placeNode(this.listChevron, { ...H.chevron, x });
+        placeNode(this.listHeaderText.node, { ...H.text, x: x + H.chevron.w + H.chevron.gap });
         this.listChevron.setScale(1, this.listExpanded ? -1 : 1, 1);
     }
 
