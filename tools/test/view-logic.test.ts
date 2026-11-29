@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitDesignHeight, resolveRect, tallListLift } from '../../assets/scripts/core/layout';
+import { fitDesignHeight, listWindowH, mainLifts, resolveRect } from '../../assets/scripts/core/layout';
 import { currentGoal } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
 import { BACKGROUND, ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, skillSlot } from '../../assets/scripts/config/mainLayout';
@@ -27,13 +27,12 @@ describe('layout', () => {
         const board = resolveRect(MAIN_LAYOUT.pizzaBoard, l3);
         const pizza = resolveRect(MAIN_LAYOUT.shaobing, l3);
         const bar = resolveRect(MAIN_LAYOUT.nextBar, l3);
-        const slots = SKILL_BAR.slots.map(r => resolveRect(skillSlot(r), l3));
-        for (const s of slots) {
-            expect(s.x).toBeGreaterThanOrEqual(board.x + board.w);
-            expect(s.x + s.w).toBeLessThanOrEqual(720);
-            expect(s.y + s.h).toBeLessThanOrEqual(bar.y);
-        }
-        expect(slots[1].y).toBeGreaterThanOrEqual(slots[0].y + slots[0].h);
+        const s = resolveRect(skillSlot(SKILL_BAR.slot), l3);
+        expect(s.x).toBeGreaterThanOrEqual(board.x + board.w);
+        expect(s.x + s.w).toBeLessThanOrEqual(720);
+        expect(s.y + s.h).toBeLessThanOrEqual(bar.y);
+        // Level with 火力全开 across the pizza.
+        expect(Math.abs(s.y + s.h / 2 - (blaze.y + blaze.h / 2))).toBeLessThan(4);
         expect(blaze.x + blaze.w).toBeLessThanOrEqual(pizza.x);
         // The pizza lies inside its board, and the board ends above the bar.
         expect(pizza.x).toBeGreaterThan(board.x);
@@ -84,11 +83,24 @@ describe('layout', () => {
         expect(resolveRect(MAIN_LAYOUT.hudPanel, { ...l3, lift: 30 }).y).toBeCloseTo(0);
     });
 
-    it('gives tall screens up to the cap to the list and nothing to short ones', () => {
-        const cap = 186;
-        expect(tallListLift(l3, L3_HEIGHT, cap)).toBe(0);
-        expect(tallListLift({ visibleHeight: 1386, safeTop: 0, safeBottom: 0 }, L3_HEIGHT, cap)).toBe(106);
-        expect(tallListLift({ visibleHeight: 1688, safeTop: 90, safeBottom: 60 }, L3_HEIGHT, cap)).toBe(cap);
+    it('rests the list at three rows on every screen and gives tall screens\' extra to the street', () => {
+        const L = MAIN_LAYOUT;
+        const pitch = L.rowHeight + L.rowGap;
+        // L3's window holds four rows; resting at three moves everything above down one.
+        expect(listWindowH(4)).toBeCloseTo(L.list.h, 1);
+        const short = mainLifts(l3);
+        expect(short.upper).toBeCloseTo(-pitch, 1);
+        expect(short.scene).toBeCloseTo(-pitch + SCENE_LIFT, 1);
+        // The extra never goes to the list: the same `upper` on any height.
+        for (const h of [1386, 1560, 1688, 1760]) {
+            const m = { visibleHeight: h, safeTop: 90, safeBottom: 60 };
+            const lifts = mainLifts(m);
+            expect(lifts.upper).toBe(short.upper);
+            const spare = Math.max(0, h - 150 - L3_HEIGHT);
+            expect(lifts.scene - short.scene).toBeCloseTo(Math.min(L.streetGap.max, spare * L.streetGap.share));
+        }
+        // The open steps hold more rows than the resting one.
+        expect(L.listRows.mid).toBeGreaterThan(L.listRows.rest);
     });
 
     it('keeps top items under the notch and bottom items above the home bar on tall screens', () => {

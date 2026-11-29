@@ -30,6 +30,14 @@ export const SLICED: Record<string, SliceBorder> = {
     // Home stage: the list window (its top border holds the header strip) and a skill tile.
     'ui/list_window': b(67, 36, 53, 53),
     'ui/skill_tile': b(34, 34, 35, 35),
+    // The buying step on the list's header strip (release-ui-art S3A).
+    'ui/buy_mode_pill': b(9, 9, 34, 34),
+    // Release-ui-art S1A / S2 (popups bundle, borders as in their .meta).
+    'popups/row_settings': b(47, 47, 47, 47),
+    'popups/age_row': b(40, 40, 40, 40),
+    'popups/age_row_picked': b(40, 40, 40, 40),
+    'popups/age_confirm_off': b(17, 17, 74, 74),
+    'popups/age_confirm_on': b(17, 17, 74, 74),
     // Frenzy: the glow round the screen's edges, and the rate pill's orange look.
     'fx/frenzy_edge': b(74, 74, 74, 74),
     'ui/pill_frenzy': b(17, 17, 32, 32),
@@ -101,7 +109,7 @@ export const FRAMES: readonly string[] = [
     'ui/hud_panel', 'ui/tile_button', 'ui/tile_settings', 'ui/icon_gear', 'ui/icon_gem', 'ui/icon_daily', 'ui/icon_crown',
     'ui/pill_boost', 'ui/icon_boost', 'ui/entry_bar', 'ui/entry_pill', 'ui/icon_world', 'ui/icon_lab', 'ui/icon_pantry', 'ui/icon_pass',
     'ui/next_bar', 'ui/card_slot', 'ui/shop_buy_pill', 'ui/icon_delivery_bike',
-    'ui/list_window', 'ui/list_chevron_gold', 'ui/skill_tile',
+    'ui/list_window', 'ui/list_chevron_gold', 'ui/skill_tile', 'ui/buy_mode_pill',
     'fx/crumb_cheese', 'fx/crumb_basil', 'fx/crumb_tomato', 'fx/crumb_crust', 'fx/crumb_flour',
     'fx/sheen', 'fx/frenzy_ring', 'fx/frenzy_wisp', 'fx/frenzy_edge', 'ui/pill_frenzy',
     'ui/blaze_base', 'ui/blaze_track', 'ui/blaze_ring', 'ui/blaze_flame', 'ui/blaze_glow',
@@ -230,6 +238,8 @@ export const EXTRA_POPUP_FRAMES: readonly string[] = [
     'panel_green_gold', 'panel_clasp', 'plate_heading', 'row_settings', 'setting_divider', 'button_confirm', 'button_deep_green',
     'card_collection', 'collection_locked', 'card_reopen', 'card_reopen_active', 'route_classic', 'route_delivery', 'route_global', 'route_rule',
     'setting_music', 'setting_sound', 'setting_vibration', 'setting_language', 'setting_avatar', 'setting_portrait',
+    'setting_privacy', 'legal_options', 'legal_policy', 'legal_terms', 'legal_contact', 'legal_restore', 'legal_delete',
+    'age_row', 'age_row_picked', 'age_confirm_off', 'age_confirm_on',
     'tech_panel', 'tech_close', 'tech_owned', 'tech_row', 'tech_icon_tile',
     'rank_panel', 'rank_portrait', 'rank_ribbon', 'rank_confetti_gold',
 ];

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeSafeInsets, PREVIEW_DEVICES, previewDeviceFor, previewInsets } from '../../assets/scripts/core/safeArea';
-import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
-import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
+import { mainLifts, resolveRect } from '../../assets/scripts/core/layout';
+import { ENTRY_LAYOUT, MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
 import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 
 const PREVIEW_NOTCH_PHONE = PREVIEW_DEVICES.notch;
@@ -52,9 +52,8 @@ describe('safe area', () => {
     it('keeps the staff clear of the entry bar on a classic 16:9 phone', () => {
         const s = previewInsets('classic', 1280, 720);
         const m = { visibleHeight: s.visibleHeight, safeTop: s.top, safeBottom: s.bottom };
-        const tall = tallListLift(m, L3_HEIGHT, MAIN_LAYOUT.tallListRows * (MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap));
         const bar = resolveRect(ENTRY_LAYOUT.bar, m);
         // Heads stay clear; the room above for the tossed dough may not.
-        for (const p of SCENE_LAYOUT.staff) expect(resolveRect(p.rect, { ...m, lift: tall + SCENE_LIFT }).y + (p.headroom ?? 0)).toBeGreaterThanOrEqual(bar.y + bar.h);
+        for (const p of SCENE_LAYOUT.staff) expect(resolveRect(p.rect, { ...m, lift: mainLifts(m).scene }).y + (p.headroom ?? 0)).toBeGreaterThanOrEqual(bar.y + bar.h);
     });
 });

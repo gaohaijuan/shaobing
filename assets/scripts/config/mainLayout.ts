@@ -152,20 +152,26 @@ export const MAIN_LAYOUT = {
     // scrolling inside. `list` is the whole window; `listFrame.inset` is
     // where the rows' viewport sits inside it.
     list: HB(0, 740.7, 720, 387.9),
-    // Open, the window reaches this far below the entry bar, over the street
-    // and the "next" bar.
+    // Fully open, the window reaches this far below the entry bar, over the
+    // street and the "next" bar.
     listExpandedGap: 2.3,
     listFrame: { inset: { t: 52.8, b: 19.9, l: 23, r: 20.6 } },
     // The header's tap strip. Its chevron (the texture points up) and word
     // are centred together: `gap` between them, and a Latin letter taken as
     // `latinEm` of the font size wide (a CJK character as one).
     listHeader: { h: 42.8, chevron: { y: 8.4, w: 36, h: 26, gap: 14 }, text: { y: 3.8, w: 220, h: 35.2 }, latinEm: 0.56 },
-    // Rows sit 78.8 apart, edge to edge: four show on a 16:9 screen.
+    // Rows sit 78.8 apart, edge to edge (L3's window holds four).
     rowHeight: 78.5,
     rowGap: 0.3,
-    // Tall screens: up to this many extra rows of height go to the list
-    // (lifting everything above it); the rest goes to the street.
-    tallListRows: 2,
+    // Producer 2026-11-29: the list rests showing `rest` rows on every
+    // screen, everything above it moving down to match; a tap on the header
+    // opens it over the "next" bar to `mid` rows, a second tap to the whole
+    // height under the entry bar, a third folds it back.
+    listRows: { rest: 3, mid: 6 },
+    // Height a screen has beyond L3's frame goes to the street: `share` of
+    // it (at most `max`) between the shop row and the pizza, the rest above
+    // the shop row (upper floors, roofs, sky).
+    streetGap: { share: 0.3, max: 100 },
 
     tabbar: HB(0, 1137, 720, 142.4),
     tabs: [

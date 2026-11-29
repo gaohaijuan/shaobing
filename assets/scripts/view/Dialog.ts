@@ -38,6 +38,10 @@ export const bold = (text: string) => `<b>${text}</b>`;
 export interface DialogButton {
     text: string;
     primary?: boolean;
+    // Its own art, drawn at the button's size, in place of the dialog's;
+    // `built` gets the sprite to change its look later.
+    sprite?: string;
+    built?: (sprite: Sprite) => void;
     // Return false to keep the dialog open (e.g. a choice is still missing).
     onTap?: () => boolean | void;
 }
@@ -141,7 +145,10 @@ export class Dialogs {
         spec.buttons.forEach((b, i) => {
             const r = at({ x: slots[i].x, y: buttonsY, w: slots[i].w, h: F.buttonHeight });
             let node: Node;
-            if (b.primary) {
+            if (b.sprite) {
+                node = makeNode(`Button${i}`, sheet, r);
+                b.built?.(addSprite(node, b.sprite));
+            } else if (b.primary) {
                 // button_primary is H3's button: draw it at H3's size and scale it up.
                 const k = DIALOG_CONFIRM_SCALE;
                 node = makeNode(`Button${i}`, sheet, { x: r.x + (r.w - r.w / k) / 2, y: r.y + (r.h - r.h / k) / 2, w: r.w / k, h: r.h / k });

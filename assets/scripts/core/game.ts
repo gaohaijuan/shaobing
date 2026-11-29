@@ -22,7 +22,7 @@ import { festivalDef, festivalOf, festivalOn, festivalRate, festivalUnlocked, st
 import { dynastyNodeState, dynastyUnlocked, medalsFor } from './dynasty';
 import { addDrop, levelUpCost, marketFor, ofRarity, pantryUnlocked, PantryDrop, rarityFor } from './pantry';
 import { newlyReached } from './achievements';
-import { kindUnlocked } from './collection';
+import { kindPrice, kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
     blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
@@ -250,6 +250,17 @@ export class Game {
         }
     }
 
+    // Buys a kind sold for gems and puts it on the big pizza; looks only.
+    buyKind(kind: string): boolean {
+        const perm = this.state.perm;
+        const def = SHAOBING_KINDS.find(k => k.id === kind);
+        const price = def ? kindPrice(def) : null;
+        if (price === null || perm.collection.includes(kind) || !this.spendGems(price)) return false;
+        perm.collection.push(kind);
+        perm.skin = kind;
+        return true;
+    }
+
     // Puts an unlocked kind on the big shaobing; looks only.
     wear(kind: string): boolean {
         const perm = this.state.perm;
@@ -306,10 +317,13 @@ export class Game {
     // ---- Achievements ----
 
     checkAchievements(now: number): void {
-        for (const a of newlyReached(this.state, this.rates(now))) {
+        const reached = newlyReached(this.state, this.rates(now));
+        for (const a of reached) {
             this.state.perm.achievements.push(a.id);
             this.events.push({ type: 'achievement', id: a.id });
         }
+        // Some pizza kinds come with an achievement.
+        if (reached.length > 0) this.checkCollection();
     }
 
     // ---- Choice events ----

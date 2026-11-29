@@ -8,12 +8,13 @@ import { t } from './locale';
 // the approved home stage and S3A (docs/work-log/home-stage-final-slices).
 
 export const SKILL_BAR = {
-    // Tiles right of the pizza, top first, in mock-up coordinates
-    // (config/mainLayout skillSlot); 火力全开 is on the pizza's left.
-    slots: [{ x: 586.1, y: 428, w: 107.1, h: 100 }, { x: 586.1, y: 532, w: 107.1, h: 100 }],
+    // One tile right of the pizza, level with 火力全开 on its left, in
+    // mock-up coordinates (config/mainLayout skillSlot). Producer
+    // 2026-11-29: a single button that opens every upgrade card on offer.
+    slot: { x: 586.1, y: 452, w: 107.1, h: 100 },
     tile: 'ui/skill_tile',
-    // Inside a tile: the family's picture, the coin and the cheapest price
-    // under it, and the red dot when the coins cover it.
+    // Inside the tile: the picture of the family to buy from next, the coin
+    // and its cheapest price under it, and the red dot when coins cover one.
     icon: { x: 20, y: 9, w: 67, h: 52 },
     coin: { x: 14, y: 65, w: 25, h: 25 },
     price: { x: 41, y: 63, w: 54, h: 29 },
@@ -21,10 +22,6 @@ export const SKILL_BAR = {
     priceStyle: { size: 25, color: '#35150A', bold: true },
     // The price when the coins do not cover it yet.
     priceDim: '#8A7460',
-    // With more families than tiles, the last tile shows how many more
-    // there are and opens them all.
-    more: { x: 8, y: 14, w: 91, h: 70 },
-    moreStyle: { size: 50, color: '#2E9A1A', bold: true, outline: '#0F3A10', outlineWidth: 2.5 },
 };
 
 export const TECH_WINDOW = {
@@ -70,13 +67,11 @@ export const TECH_STYLE = {
 export const TECH_TEXT = t({
     title: '科技',
     owned: (n: number, total: number) => `已拥有 ${n}/${total}`,
-    more: (n: number) => `+${n}`,
     noCoins: (price: string) => `金币不够，还差一点（需要 ${price}）。`,
     bought: (name: string) => `已买下：${name}`,
 }, {
     title: 'Upgrades',
     owned: (n: number, total: number) => `Owned ${n}/${total}`,
-    more: (n: number) => `+${n}`,
     noCoins: (price: string) => `Not enough coins (${price} needed).`,
     bought: (name: string) => `Bought: ${name}`,
 });
@@ -90,7 +85,7 @@ export const BUY_MODE_TEXT = t(
     { one: '×1', ten: '×10', next: '到突破', max: '最大' },
     { one: '×1', ten: '×10', next: 'Next', max: 'Max' },
 );
-// Placeholder until the release-ui-art mock-up is chosen: a stretched pill
-// at the strip's right end, inside the list window's inner edge.
-export const BUY_MODE_BUTTON = { sprite: 'ui/pill_rate', w: 118, h: 36, right: 30, y: 3.4 };
+// Approved release-ui-art S3A (授权 Claude 选定, 2026-11-29): a pill at the
+// strip's right end, inside the list window's inner edge.
+export const BUY_MODE_BUTTON = { sprite: 'ui/buy_mode_pill', w: 118, h: 36, right: 30, y: 3.4 };
 export const BUY_MODE_KEY = 'pizza.buyMode';

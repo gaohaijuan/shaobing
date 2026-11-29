@@ -4,8 +4,8 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { QUEUE, SALE, SCENE_FRAMES, SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES, TAKEAWAY, TRAFFIC, VEHICLES } from '../../assets/scripts/config/scene';
 import { FRAMES } from '../../assets/scripts/config/slices';
-import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
-import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
+import { ENTRY_LAYOUT, MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
+import { mainLifts, resolveRect } from '../../assets/scripts/core/layout';
 import { previewInsets } from '../../assets/scripts/core/safeArea';
 import { queuePlace, queueRopes, queueTarget, sceneBusy, sceneProps, sceneStage, sceneTool, serveInterval, stageFrames, stageProgress, truckLoadSec, trucksWanted } from '../../assets/scripts/core/scene';
 import { Game } from '../../assets/scripts/core/game';
@@ -49,10 +49,10 @@ describe('street scene', () => {
             const s = previewInsets(dev, h, 720);
             const m = { visibleHeight: s.visibleHeight, safeTop: s.top, safeBottom: s.bottom };
             // As the main screen lifts them (view/MainScreen constructor).
-            const tall = tallListLift(m, L3_HEIGHT, MAIN_LAYOUT.tallListRows * (MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap));
-            const scene = { ...m, lift: tall + SCENE_LIFT };
+            const lifts = mainLifts(m);
+            const scene = { ...m, lift: lifts.scene };
             const bar = resolveRect(ENTRY_LAYOUT.bar, m);
-            const pizza = resolveRect(MAIN_LAYOUT.shaobing, { ...m, lift: tall });
+            const pizza = resolveRect(MAIN_LAYOUT.shaobing, { ...m, lift: lifts.upper });
             places(STALL).forEach(q => {
                 const feet = resolveRect({ x: q.x, y: q.y, w: 0, h: 0, anchor: 'bottom' }, scene);
                 expect(feet.y - (SCENE_LAYOUT.personMaxH + QUEUE.stepHeight)).toBeGreaterThanOrEqual(bar.y + bar.h);

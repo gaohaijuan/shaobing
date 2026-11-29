@@ -15,6 +15,8 @@ export interface CollectionHost {
     // The big pizza's picture for a kind (the plain one while art loads).
     sprite(kind: string): string;
     wear(kind: string): void;
+    // Asks, then buys a kind sold for gems; `done` runs once it is bought.
+    buy(kind: string, done: () => void): void;
     openAchievements(): void;
     feedback(id: FeedbackId): void;
 }
@@ -129,7 +131,7 @@ export class CollectionPanel {
         const S = COLLECTION_STYLE;
         const T = COLLECTION_TEXT;
         const cards = collectionCards(this.host.state());
-        this.count.string = T.progress(cards.filter(c => c.status !== 'locked').length, cards.length);
+        this.count.string = T.progress(cards.filter(c => c.status === 'inUse' || c.status === 'wear').length, cards.length);
         this.content.removeAllChildren();
         const rows = Math.ceil(cards.length / P.columns.length);
         const w = this.content.getComponent(UITransform)!.width;
@@ -147,6 +149,17 @@ export class CollectionPanel {
                 return;
             }
             addSprite(makeNode('Art', card, P.art), this.host.sprite(c.kind.id));
+            if (c.status === 'buy') {
+                addSprite(makeNode('Use', card, P.use), 'popups/button_gem').type = Sprite.Type.SLICED;
+                addSprite(makeNode('Gem', card, P.gemIcon), 'ui/icon_gem');
+                addLabel(makeNode('Price', card, P.gemText), c.text, S.use, 'left').overflow = Label.Overflow.SHRINK;
+                onTap(card, () => {
+                    if (this.dragged) return;
+                    this.host.feedback('button');
+                    this.host.buy(c.kind.id, () => this.rebuild(this.offset));
+                });
+                return;
+            }
             const worn = c.status === 'inUse';
             addSprite(makeNode('Use', card, P.use), worn ? 'popups/button_restore' : 'popups/button_confirm').type = Sprite.Type.SLICED;
             addLabel(makeNode('UseText', card, P.useText), c.text, worn ? S.inUse : S.use).overflow = Label.Overflow.SHRINK;

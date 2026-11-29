@@ -11,8 +11,8 @@ import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { AGE_LAYOUT, DIALOG_FRAME, HERITAGE_TEXT_STYLE, LEGAL_LAYOUT, LEGAL_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
-import { BACKGROUND, DISABLED_TINT, ENTRY_LAYOUT, EFFECT_COLORS, L3_HEIGHT, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCENE_LIFT, skillSlot, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
-import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, LIST_HEADER_TEXT, SKILL_BAR, TECH_TEXT } from '../config/tech';
+import { BACKGROUND, DISABLED_TINT, ENTRY_LAYOUT, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, skillSlot, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, LIST_HEADER_TEXT, SKILL_BAR } from '../config/tech';
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, NEXT_LINE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, NEWS_SHOW_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
@@ -24,13 +24,13 @@ import { BOSS_AVATARS, BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES,
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
-import { collectionCards, kindById } from '../core/collection';
+import { collectionCards, kindById, kindPrice } from '../core/collection';
 import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber, unitMeaning } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { trackedEvent, tutorialProgress } from '../core/analytics';
 import { currentGoal } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
-import { resolveRect, ScreenMetrics, tallListLift } from '../core/layout';
+import { listWindowH, mainLifts, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
@@ -138,26 +138,23 @@ interface Entry {
     text: Label;
 }
 
-// A skill tile: a family of upgrade cards, or the rest of them.
-interface SkillSlot {
+// The upgrade-card tile beside the pizza.
+interface SkillTile {
     node: Node;
     icon: Node;
-    coin: Node;
     price: Label;
-    // "+N" when the tile stands for the rest of the families.
-    more: Label;
     dot: Node;
-    // What the tile shows now: a family, 'more', or nothing (hidden).
+    // The family it shows now, or '' (hidden).
     shown: string;
-    family: TechFamily | null;
 }
 
 export class MainScreen {
     private readonly root: Node;
     private readonly m: ScreenMetrics;
-    // Bottom-anchored parts above the upgrade list sit higher on tall screens
-    // (the list takes the extra height); the street, measured on M1, also
-    // rises by SCENE_LIFT for L3.
+    // Bottom-anchored parts above the upgrade list sit lower than in L3 (the
+    // list rests shorter); the street, measured on M1, moves with them, rises
+    // by SCENE_LIFT for L3 and, on tall screens, stands a little further back
+    // (core/layout mainLifts).
     private readonly mUpper: ScreenMetrics;
     private readonly mScene: ScreenMetrics;
 
@@ -180,6 +177,8 @@ export class MainScreen {
     // Popup art (a subpackage); until it is in, popups use the R2 frame.
     private popupsLoad!: Promise<boolean>;
     private popupsReady = false;
+    // The popups bundle has finished loading, whether or not all of it came.
+    private popupsSettled = false;
     private collectionLoad: Promise<void> | null = null;
     private goalText!: Label;
     // The tutorial step last reported to analytics.
@@ -193,9 +192,11 @@ export class MainScreen {
     private listHeader!: Node;
     private listHeaderText!: Label;
     private listChevron!: Node;
-    private listExpanded = false;
+    // The upgrade list: resting, open to MAIN_LAYOUT.listRows.mid rows, or
+    // open to the whole height under the entry bar.
+    private listOpen: 0 | 1 | 2 = 0;
     private rows: Row[] = [];
-    private skillSlots: SkillSlot[] = [];
+    private skill!: SkillTile;
     private tech!: TechPanel;
     private techList: TechFamily[] = [];
     private techAt = 0;
@@ -302,10 +303,9 @@ export class MainScreen {
 
     constructor(parent: Node, private readonly game: Game, metrics: ScreenMetrics, private readonly save: () => void) {
         this.m = metrics;
-        const L = MAIN_LAYOUT;
-        const tall = tallListLift(metrics, L3_HEIGHT, L.tallListRows * (L.rowHeight + L.rowGap));
-        this.mUpper = { ...metrics, lift: tall };
-        this.mScene = { ...metrics, lift: tall + SCENE_LIFT };
+        const lifts = mainLifts(metrics);
+        this.mUpper = { ...metrics, lift: lifts.upper };
+        this.mScene = { ...metrics, lift: lifts.scene };
         this.root = makeNode('MainScreen', parent, { x: 0, y: 0, w: 720, h: metrics.visibleHeight });
         this.root.setPosition(0, 0);
         this.fx = new Feedback(this.root);
@@ -359,6 +359,7 @@ export class MainScreen {
         this.popupsLoad = loadBundleFrames(POPUP_BUNDLE, [...POPUP_FRAMES, ...PERK_TILE_FRAMES, ...EXTRA_POPUP_FRAMES]).then(missing => {
             if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
             this.popupsReady = missing.length === 0;
+            this.popupsSettled = true;
             if (this.popupsReady && this.game.loginAvailable(Platform.now())) this.toast(DAILY_TEXT.ready);
             return this.popupsReady;
         });
@@ -430,6 +431,7 @@ export class MainScreen {
             state: () => this.game.state,
             sprite: kind => this.kindSprite(kind),
             wear: kind => this.wearKind(kind),
+            buy: (kind, done) => this.buyKind(kind, done),
             openAchievements: () => this.openAchievements(),
             feedback: id => this.fx.on(id),
         });
@@ -943,33 +945,28 @@ export class MainScreen {
         this.buildSkillBar();
     }
 
-    // The skill tiles right of the pizza (config/tech): one per family of
-    // upgrade cards with something on offer; hidden until there is one. They
-    // are not part of the 火力全开 group, which hides until that is learned.
+    // The upgrade-card tile right of the pizza (config/tech): hidden until
+    // a card is on offer; a tap opens every family on offer. It is not part
+    // of the 火力全开 group, which hides until that is learned.
     private buildSkillBar(): void {
         const B = SKILL_BAR;
-        this.skillSlots = B.slots.map((r, i) => {
-            const node = makeNode(`Skill${i}`, this.root, this.up(skillSlot(r)));
-            addSprite(node, B.tile);
-            const icon = makeNode('Icon', node, B.icon);
-            const coin = makeNode('Coin', node, B.coin);
-            addSprite(coin, 'ui/icon_coin');
-            const price = addLabel(makeNode('Price', node, B.price), '', B.priceStyle, 'left');
-            const more = addLabel(makeNode('More', node, B.more), '', B.moreStyle);
-            const dot = makeNode('Dot', node, B.dot);
-            addSprite(dot, 'ui/dot_red');
-            const slot: SkillSlot = { node, icon, coin, price, more, dot, shown: '', family: null };
-            node.active = false;
-            node.on(Node.EventType.TOUCH_START, () => press(node));
-            node.on(Node.EventType.TOUCH_CANCEL, () => release(node));
-            node.on(Node.EventType.TOUCH_END, () => {
-                release(node);
-                this.fx.on('button');
-                void this.popupsLoad.then(ok => {
-                    if (ok) this.tech.open(slot.family ? slot.family.id : null);
-                });
+        const node = makeNode('Skill', this.root, this.up(skillSlot(B.slot)));
+        addSprite(node, B.tile);
+        const icon = makeNode('Icon', node, B.icon);
+        addSprite(makeNode('Coin', node, B.coin), 'ui/icon_coin');
+        const price = addLabel(makeNode('Price', node, B.price), '', B.priceStyle, 'left');
+        const dot = makeNode('Dot', node, B.dot);
+        addSprite(dot, 'ui/dot_red');
+        this.skill = { node, icon, price, dot, shown: '' };
+        node.active = false;
+        node.on(Node.EventType.TOUCH_START, () => press(node));
+        node.on(Node.EventType.TOUCH_CANCEL, () => release(node));
+        node.on(Node.EventType.TOUCH_END, () => {
+            release(node);
+            this.fx.on('button');
+            void this.popupsLoad.then(ok => {
+                if (ok) this.tech.open(null);
             });
-            return slot;
         });
     }
 
@@ -990,46 +987,33 @@ export class MainScreen {
         addSprite(makeNode('Icon', parent, ICON_FIT[sprite] ? iconRect(slot, sprite) : fitRect(sprite, slot)), sprite);
     }
 
-    // One tile per family; with more families than tiles, the last tile
-    // stands for all the rest and opens the whole list.
+    // The tile shows the family the window lists first (one the coins
+    // cover, else the cheapest) with its price; the dot says some card is
+    // affordable.
     private refreshSkillBar(now: number): void {
         const B = SKILL_BAR;
-        const families = this.families(now);
-        const n = this.skillSlots.length;
-        this.skillSlots.forEach((slot, i) => {
-            const more = i === n - 1 && families.length > n;
-            const family = more ? null : families[i] ?? null;
-            const rest = more ? families.slice(i) : [];
-            const shown = more ? `more:${rest.length}` : family ? family.id : '';
-            const affordable = more ? rest.some(f => f.affordable) : !!family?.affordable;
-            if (shown !== slot.shown) {
-                const was = slot.shown;
-                slot.shown = shown;
-                slot.family = family;
-                slot.node.active = shown !== '';
-                slot.icon.destroyAllChildren();
-                slot.coin.active = !more;
-                slot.price.node.active = !more;
-                slot.more.node.active = more;
-                slot.more.string = more ? TECH_TEXT.more(rest.length) : '';
-                if (family) {
-                    const t = slot.icon.getComponent(UITransform)!;
-                    this.addCardIcon(slot.icon, { x: 0, y: 0, w: t.width, h: t.height }, family.icon);
-                }
-                if (shown !== '' && was === '') appear(slot.node);
+        const tile = this.skill;
+        const family = this.families(now)[0] ?? null;
+        const shown = family ? family.id : '';
+        if (shown !== tile.shown) {
+            const was = tile.shown;
+            tile.shown = shown;
+            tile.node.active = shown !== '';
+            tile.icon.destroyAllChildren();
+            if (family) {
+                const t = tile.icon.getComponent(UITransform)!;
+                this.addCardIcon(tile.icon, { x: 0, y: 0, w: t.width, h: t.height }, family.icon);
             }
-            if (!family) {
-                if (shown !== '' && slot.dot.active !== affordable) slot.dot.active = affordable;
-                return;
-            }
-            const text = formatNumber(family.cost);
-            if (slot.price.string !== text) slot.price.string = text;
-            slot.price.color = hex(affordable ? B.priceStyle.color : B.priceDim);
-            if (slot.dot.active !== affordable) {
-                slot.dot.active = affordable;
-                if (affordable) punch(slot.node, ANIM.punchSoft);
-            }
-        });
+            if (shown !== '' && was === '') appear(tile.node);
+        }
+        if (!family) return;
+        const text = formatNumber(family.cost);
+        if (tile.price.string !== text) tile.price.string = text;
+        tile.price.color = hex(family.affordable ? B.priceStyle.color : B.priceDim);
+        if (tile.dot.active !== family.affordable) {
+            tile.dot.active = family.affordable;
+            if (family.affordable) punch(tile.node, ANIM.punchSoft);
+        }
     }
 
     private refreshBlaze(now: number): void {
@@ -1995,6 +1979,21 @@ export class MainScreen {
         });
     }
 
+    // A pizza look sold for gems: asks, spends, puts it on.
+    private buyKind(id: string, done: () => void): void {
+        const k = kindById(id);
+        const price = kindPrice(k);
+        if (price === null || !this.gemsOk(price)) return;
+        this.confirmSpend({ gems: price, what: COLLECTION_TEXT.buyWhat(k.name) }, () => {
+            if (!this.game.buyKind(id)) return;
+            this.fx.on('buy');
+            this.showKind();
+            this.save();
+            this.toast(COLLECTION_TEXT.worn(k.name), 'now');
+            done();
+        });
+    }
+
     private wearKind(id: string): void {
         if (!this.game.wear(id)) return;
         this.showKind();
@@ -2053,7 +2052,7 @@ export class MainScreen {
             texts: {
                 title: T.title, musicTitle: T.names.music, soundTitle: T.names.sfx, vibrationTitle: T.names.vibration,
                 languageTitle: T.languageTitle, locale: LOCALE_NAMES[LOCALE], avatarTitle: T.avatar, confirmText: T.done,
-                resetText: LEGAL_TEXT.entry,
+                privacyTitle: LEGAL_TEXT.entry,
             },
             taps: {
                 musicRow: toggle('music'), musicSwitch: toggle('music'),
@@ -2062,11 +2061,9 @@ export class MainScreen {
                 languageRow: language, localeArrow: language,
                 avatarRow: avatar, portrait: avatar, portraitArrow: avatar,
                 confirm: () => undefined,
-                reset: () => {
-                    this.openLegal();
-                },
+                privacyRow: () => this.openLegal(),
+                privacyArrow: () => this.openLegal(),
             },
-            tint: { resetText: LEGAL_STYLE.entry },
             decorate: n => {
                 nodes = n;
                 show();
@@ -2083,6 +2080,9 @@ export class MainScreen {
         const A = AGE_LAYOUT;
         let chosen: AgeBand | null = null;
         const rows: { band: AgeBand; sprite: Sprite }[] = [];
+        let ok: Sprite | null = null;
+        const art = this.popupsReady;
+        const rowSprite = art ? A.rowSprite : 'ui/button_secondary';
         this.dialogs.show({
             title: T.title,
             bodyHeight: DIALOG_FRAME.bodyHeights.age,
@@ -2097,18 +2097,26 @@ export class MainScreen {
                 AGE_BANDS.forEach((band, i) => {
                     const r = at({ ...A.row, y: A.row.y + i * A.rowStep });
                     const node = makeNode(`Age_${band}`, sheet, r);
-                    rows.push({ band, sprite: addSprite(node, 'ui/button_secondary') });
-                    addLabel(makeNode('Text', node, { x: 24, y: 6, w: r.w - 48, h: r.h - 18 }), T.options[i], HERITAGE_TEXT_STYLE.cancel);
+                    const sprite = addSprite(node, rowSprite);
+                    rows.push({ band, sprite });
+                    addLabel(makeNode('Text', node, { x: 24, y: 4, w: r.w - 48, h: r.h - 8 }), T.options[i], HERITAGE_TEXT_STYLE.cancel);
                     onTap(node, () => {
                         this.fx.on('button');
                         chosen = band;
-                        for (const x of rows) x.sprite.color = hex(x.band === band ? LEGAL_STYLE.picked : '#FFFFFF');
+                        if (art) {
+                            for (const x of rows) setSprite(x.sprite, x.band === band ? A.rowPicked : A.rowSprite);
+                            if (ok) setSprite(ok, A.confirmOn);
+                        } else for (const x of rows) x.sprite.color = hex(x.band === band ? A.pickedTint : '#FFFFFF');
                     });
                 });
             },
             buttons: [{
                 text: T.confirm,
                 primary: true,
+                sprite: art ? A.confirmOff : undefined,
+                built: s => {
+                    ok = s;
+                },
                 onTap: () => {
                     if (chosen === null) {
                         this.toast(T.pick, 'now');
@@ -2129,15 +2137,15 @@ export class MainScreen {
     private openLegal(): void {
         const T = LEGAL_TEXT;
         const L = LEGAL_LAYOUT;
-        const items: { text: string; danger?: boolean; tap: () => void }[] = [];
-        if (Platform.privacyOptionsRequired()) items.push({ text: T.privacyOptions, tap: () => Platform.openPrivacyOptions() });
+        const items: { text: string; icon: string; danger?: boolean; tap: () => void }[] = [];
+        if (Platform.privacyOptionsRequired()) items.push({ text: T.privacyOptions, icon: 'legal_options', tap: () => Platform.openPrivacyOptions() });
         items.push(
-            { text: T.privacy, tap: () => Platform.openURL(legalUrl('privacy')) },
-            { text: T.terms, tap: () => Platform.openURL(legalUrl('terms')) },
-            { text: T.contact, tap: () => Platform.openURL(supportMail()) },
-            { text: T.restore, tap: () => this.restorePurchases() },
+            { text: T.privacy, icon: 'legal_policy', tap: () => Platform.openURL(legalUrl('privacy')) },
+            { text: T.terms, icon: 'legal_terms', tap: () => Platform.openURL(legalUrl('terms')) },
+            { text: T.contact, icon: 'legal_contact', tap: () => Platform.openURL(supportMail()) },
+            { text: T.restore, icon: 'legal_restore', tap: () => this.restorePurchases() },
             {
-                text: T.delete, danger: true,
+                text: T.delete, icon: 'legal_delete', danger: true,
                 tap: () => {
                     this.dialogs.close();
                     this.askReset();
@@ -2151,9 +2159,13 @@ export class MainScreen {
                 items.forEach((item, i) => {
                     const r = at({ ...L.row, y: L.row.y + i * L.rowStep });
                     const node = makeNode(`Legal${i}`, sheet, r);
-                    addSprite(node, 'ui/button_secondary');
-                    const label = addLabel(makeNode('Text', node, { x: 24, y: 6, w: r.w - 48, h: r.h - 18 }), item.text, HERITAGE_TEXT_STYLE.cancel);
+                    addSprite(node, L.rowSprite);
+                    const icon = `popups/${item.icon}`;
+                    addSprite(makeNode('Icon', node, fitRect(icon, L.icon)), icon);
+                    addSprite(makeNode('Rule', node, L.rule), 'popups/setting_divider');
+                    const label = addLabel(makeNode('Text', node, L.text), item.text, L.textStyle, 'left');
                     if (item.danger) label.color = hex(LEGAL_STYLE.danger);
+                    addSprite(makeNode('Arrow', node, L.arrow), 'ui/arrow_right');
                     onTap(node, () => {
                         this.fx.on('button');
                         item.tap();
@@ -2352,7 +2364,8 @@ export class MainScreen {
 
         this.refreshGoal();
         this.refreshLegacy();
-        if (!this.askingAge && shouldAskAge(this.fx.settings.age)) this.askAge();
+        // Asked once the popups' art has loaded (or failed to: plain buttons then).
+        if (!this.askingAge && this.popupsSettled && shouldAskAge(this.fx.settings.age)) this.askAge();
         // The rows' figures (each row previews its next levels against every
         // modifier) a few times a second, not every frame (audit P2,
         // performance); at once after a purchase.
@@ -2721,24 +2734,30 @@ export class MainScreen {
         resizeSprite(this.listFrame, frame.w, frame.h);
         placeNode(this.listHeader, { x: frame.x, y: frame.y, w: frame.w, h: MAIN_LAYOUT.listHeader.h });
         const H = MAIN_LAYOUT.listHeader;
-        const word = this.listExpanded ? LIST_HEADER_TEXT.collapse : LIST_HEADER_TEXT.expand;
+        const full = this.listOpen === 2;
+        const word = full ? LIST_HEADER_TEXT.collapse : LIST_HEADER_TEXT.expand;
         this.listHeaderText.string = word;
         // The chevron and the word, centred as one group.
         const wordW = word.split('').reduce((w, ch) => w + (ch.charCodeAt(0) < 128 ? H.latinEm : 1), 0) * TEXT_STYLE.listHeader.size;
         const x = (frame.w - (H.chevron.w + H.chevron.gap + wordW)) / 2;
         placeNode(this.listChevron, { ...H.chevron, x });
         placeNode(this.listHeaderText.node, { ...H.text, x: x + H.chevron.w + H.chevron.gap });
-        this.listChevron.setScale(1, this.listExpanded ? -1 : 1, 1);
+        this.listChevron.setScale(1, full ? -1 : 1, 1);
     }
 
-    // Grows the upgrade list to half the screen, or back, sliding its top
-    // edge; the rows are laid out again for the new height at the end.
+    // Opens the upgrade list one step (from resting to `mid` rows over the
+    // "next" bar, then to the whole height under the entry bar) or, fully
+    // open, folds it back, sliding its top edge; the rows are laid out again
+    // for the new height at the end.
     private toggleList(): void {
         this.fx.on('button');
-        this.listExpanded = !this.listExpanded;
         const base = this.listBase();
         const bar = this.at(ENTRY_LAYOUT.bar);
-        const to = this.listExpanded ? Math.min(base.y, bar.y + bar.h + MAIN_LAYOUT.listExpandedGap) : base.y;
+        const full = Math.min(base.y, bar.y + bar.h + MAIN_LAYOUT.listExpandedGap);
+        const mid = base.y + base.h - listWindowH(MAIN_LAYOUT.listRows.mid);
+        // A screen with no room for the middle step goes straight to full.
+        this.listOpen = this.listOpen === 0 && mid > full ? 1 : this.listOpen === 2 ? 0 : 2;
+        const to = [base.y, mid, full][this.listOpen];
         const edge = { top: this.listTop ?? base.y };
         this.listTween?.stop();
         this.listTween = tween(edge)

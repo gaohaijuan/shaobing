@@ -138,23 +138,36 @@ export const SETTINGS_LAYOUT = {
     rowStep: 108,
 };
 
-// The age question and the privacy and help list (placeholders built from
-// the settings row until release-ui-art is chosen): rows in the body area.
+// The age question (release-ui-art S2) and the privacy and help list (S1A
+// page two, 授权 Claude 选定 2026-11-29): rows in the body area.
 export const AGE_LAYOUT = {
     intro: { x: 110, y: 432, w: 500, h: 76 },
-    row: { x: 179.6, y: 516, w: 360, h: 70 },
+    row: { x: 115, y: 516, w: 490, h: 70 },
     rowStep: 78,
+    // A picked answer has the green-edged row; OK stays grey until one is.
+    rowSprite: 'popups/age_row',
+    rowPicked: 'popups/age_row_picked',
+    confirmOff: 'popups/age_confirm_off',
+    confirmOn: 'popups/age_confirm_on',
+    // Without the popups' art: plain buttons, a picked one tinted.
+    pickedTint: '#9BE07A',
     // The terms and the policy, side by side under the answers.
     links: [{ x: 140, y: 912, w: 210, h: 54 }, { x: 370, y: 912, w: 210, h: 54 }],
     introStyle: { size: 24, color: '#512003', bold: true },
     linkStyle: { size: 26, color: '#1F5FAF', bold: true },
 };
-// The settings' privacy and help entry (on the old red reset button), a
-// picked age, and the delete-save row.
-export const LEGAL_STYLE = { entry: '#35150C', picked: '#9BE07A', danger: '#B3261E' };
+// The delete-save row's words.
+export const LEGAL_STYLE = { danger: '#B3261E' };
 export const LEGAL_LAYOUT = {
-    row: { x: 179.6, y: 446, w: 360, h: 70 },
-    rowStep: 78,
+    row: { x: 84, y: 446, w: 552, h: 74 },
+    rowStep: 80,
+    rowSprite: 'popups/row_settings',
+    // Inside a row: the icon, the rule, the name, the arrow.
+    icon: { x: 18, y: 9, w: 56, h: 56 },
+    rule: { x: 88, y: 12, w: 4, h: 50 },
+    text: { x: 106, y: 8, w: 380, h: 58 },
+    arrow: { x: 512, y: 22, w: 19, h: 29 },
+    textStyle: { size: 30, color: '#35150C', bold: true },
     version: { x: 160, y: 0, w: 400, h: 40 },
 };
 

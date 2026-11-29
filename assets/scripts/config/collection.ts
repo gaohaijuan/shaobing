@@ -12,9 +12,10 @@ export interface ShaobingKind {
     name: string;
     // News line when it unlocks.
     intro: string;
-    // Lifetime sales that unlock it, becoming world-richest, or opening the
-    // branch in its city (config/world).
-    at: number | 'tycoon' | { branch: string };
+    // Lifetime sales that unlock it, becoming world-richest, opening the
+    // branch in its city (config/world), reaching an achievement
+    // (config/achievements), or bought with gems.
+    at: number | 'tycoon' | { branch: string } | { achievement: string } | { gems: number };
     sprite: string;
 }
 
@@ -26,6 +27,15 @@ const kind = (id: string) => `${COLLECTION_BUNDLE}/kind_${id}`;
 export const SHAOBING_KINDS: readonly ShaobingKind[] = [
     { id: 'plain', name: t('那不勒斯玛格丽特', 'Naples Margherita'), intro: t('番茄、芝士、罗勒，最经典的那一张。', 'Tomato, mozzarella, basil. The classic.'), at: 0, sprite: 'stage-stall/shaobing_main' },
     { id: 'newyork', name: t('纽约大片', 'New York Slice'), intro: t('又大又薄，对折着边走边吃。', 'Big and thin. Fold it and eat on the go.'), at: 1e5, sprite: kind('newyork') },
+    // Producer 2026-11-29: new kinds won by achievements or bought with gems
+    // (art pizza-skins-art, 授权 Claude 选定). Gem prices PROVISIONAL until
+    // the producer signs them off.
+    { id: 'garden', name: t('田园蔬菜', 'Garden Veggie'), intro: t('三色甜椒、蘑菇和樱桃番茄，满满一园子。', 'Peppers, mushrooms and cherry tomatoes. A whole garden.'), at: { achievement: 'taps_1' }, sprite: kind('garden') },
+    { id: 'fourseasons', name: t('四季披萨', 'Four Seasons'), intro: t('蘑菇、洋蓟、橄榄、烤红椒，一张吃遍四季。', 'Mushrooms, artichokes, olives and peppers. Four seasons in one.'), at: { achievement: 'drones_2' }, sprite: kind('fourseasons') },
+    { id: 'heart', name: t('甜心披萨', 'Sweetheart'), intro: t('心形的玛格丽特，送给每一位回头客。', 'A heart-shaped Margherita for every regular.'), at: { achievement: 'heritage' }, sprite: kind('heart') },
+    { id: 'lava', name: t('熔岩芝士', 'Molten Lava'), intro: t('芝士像岩浆一样流下来，配上辣椒圈。小心烫！', 'Cheese flowing like lava, with jalapeños. Hot!'), at: { gems: 300 }, sprite: kind('lava') },
+    { id: 'dessert', name: t('甜品披萨', 'Dessert Pizza'), intro: t('巧克力底，铺满草莓、香蕉和棉花糖。', 'Chocolate base with strawberries, banana and marshmallows.'), at: { gems: 600 }, sprite: kind('dessert') },
+    { id: 'rainbow', name: t('彩虹披萨', 'Rainbow Pizza'), intro: t('红橙黄绿紫，一圈一圈排成彩虹。', 'Red, orange, yellow, green, purple, ring by ring.'), at: { gems: 1000 }, sprite: kind('rainbow') },
     { id: 'chicago', name: t('芝加哥深盘', 'Chicago Deep-Dish'), intro: t('厚得像蛋糕，芝士在下、番茄酱在上。', 'Thick as a pie, cheese below, sauce on top.'), at: { branch: 'chicago' }, sprite: kind('chicago') },
     { id: 'detroit', name: t('底特律方形', 'Detroit Square'), intro: t('方形厚底，四边烤出焦脆的芝士边。', 'Square and thick, with crispy cheese edges.'), at: { branch: 'detroit' }, sprite: kind('detroit') },
     { id: 'saopaulo', name: t('圣保罗玉米奶酪', 'São Paulo Corn'), intro: t('甜玉米配软白奶酪，巴西人的最爱。', 'Sweet corn and creamy cheese, a Brazilian favorite.'), at: { branch: 'saopaulo' }, sprite: kind('saopaulo') },
@@ -51,6 +61,8 @@ export const COLLECTION_TEXT = t({
     lockedAt: (amount: string) => `身价${amount}解锁`,
     lockedTycoon: '成为首富解锁',
     lockedBranch: (city: string) => `在${city}开分店解锁`,
+    lockedAchievement: (name: string) => `达成成就「${name}」解锁`,
+    buyWhat: (name: string) => `买下披萨样式「${name}」并换上`,
     note: '去世界各地开分店，就能解锁当地披萨。换上后只改样子，不改产量。',
     unlocked: (name: string, intro: string) => `解锁图鉴「${name}」：${intro}`,
     worn: (name: string) => `大披萨换成了${name}。`,
@@ -63,6 +75,8 @@ export const COLLECTION_TEXT = t({
     lockedAt: (amount: string) => `Unlocks at ${amount}`,
     lockedTycoon: "At World's Richest",
     lockedBranch: (city: string) => `Open a branch in ${city}`,
+    lockedAchievement: (name: string) => `Achievement: ${name}`,
+    buyWhat: (name: string) => `buy the ${name} look and use it`,
     note: 'Open branches around the world to unlock their pizzas. Looks only.',
     unlocked: (name: string, intro: string) => `New pizza: ${name}. ${intro}`,
     worn: (name: string) => `Your big pizza is now ${name}.`,
@@ -97,6 +111,9 @@ export const COLLECTION_PAGE = {
     use: { x: 11.3, y: 250, w: 172, h: 58.7 },
     useText: { x: 19, y: 253, w: 156, h: 52 },
     requirement: { x: 9, y: 236, w: 176, h: 72 },
+    // A kind sold for gems: its picture, and the price on a gem button.
+    gemIcon: { x: 30, y: 258, w: 40, h: 40 },
+    gemText: { x: 72, y: 253, w: 100, h: 52 },
     achievements: { x: 117.3, y: 990.7, w: 482.7, h: 99.3 },
     achievementsText: { x: 125, y: 994, w: 467, h: 92 },
     confirm: { x: 117.3, y: 1098.7, w: 480, h: 98.7 },

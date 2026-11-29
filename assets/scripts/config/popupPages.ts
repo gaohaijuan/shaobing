@@ -148,7 +148,9 @@ export const BREAKTHROUGH_FX: { row: PageElement[]; bread: PageElement[] } = {
 // v4-slices-a layout.json), top-anchored mock-up coordinates.
 export const V4_PAGES: Record<string, PageElement[]> = {
     settings: [
-        { kind: 'sprite', id: 'panel', sprite: 'popups/panel_green_gold', rect: { x: 73, y: 322, w: 576, h: 731 }, sliced: true },
+        // Release-ui-art S1A (授权 Claude 选定, 2026-11-29): R5 plus a sixth
+        // row, Privacy & Help, the panel and OK moved down one row for it.
+        { kind: 'sprite', id: 'panel', sprite: 'popups/panel_green_gold', rect: { x: 73, y: 322, w: 576, h: 832 }, sliced: true },
         { kind: 'sprite', id: 'sideClasp1', sprite: 'popups/panel_clasp', rect: { x: 73, y: 414, w: 32, h: 26 } },
         { kind: 'sprite', id: 'sideClasp2', sprite: 'popups/panel_clasp', rect: { x: 618, y: 414, w: 32, h: 26 } },
         { kind: 'sprite', id: 'plate', sprite: 'popups/plate_heading', rect: { x: 172, y: 278, w: 381, h: 86 }, sliced: true },
@@ -184,11 +186,13 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         // The chosen boss, fitted in R5's portrait slot; tapping shows the next.
         { kind: 'sprite', id: 'portrait', sprite: 'icons/tap', rect: { x: 451.4, y: 803, w: 128, h: 104 } },
         { kind: 'sprite', id: 'portraitArrow', sprite: 'ui/arrow_right', rect: { x: 583, y: 840, w: 19, h: 29 } },
-        { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 213, y: 940, w: 296, h: 85 }, sliced: true },
-        { kind: 'text', id: 'confirmText', rect: { x: 221, y: 943, w: 280, h: 78 }, style: { size: 53, color: '#FFF6E2', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
-        // Under the panel, for playtests: back to a new game (producer 2026-11-25).
-        { kind: 'sprite', id: 'reset', sprite: 'popups/button_restore', rect: { x: 240, y: 1075, w: 240, h: 62 }, sliced: true },
-        { kind: 'text', id: 'resetText', rect: { x: 252, y: 1079, w: 216, h: 54 }, style: { size: 27, color: '#B3261E', bold: true }, align: 'center' },
+        { kind: 'sprite', id: 'privacyRow', sprite: 'popups/row_settings', rect: { x: 114, y: 935, w: 498, h: 91 }, sliced: true },
+        { kind: 'sprite', id: 'privacyIcon', sprite: 'popups/setting_privacy', rect: { x: 145.5, y: 946.5, w: 62.3, h: 68 } },
+        { kind: 'sprite', id: 'privacyDivider', sprite: 'popups/setting_divider', rect: { x: 235, y: 952, w: 4, h: 56 } },
+        { kind: 'text', id: 'privacyTitle', rect: { x: 256, y: 946, w: 310, h: 65 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'sprite', id: 'privacyArrow', sprite: 'ui/arrow_right', rect: { x: 579, y: 965, w: 19, h: 29 } },
+        { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 213, y: 1041, w: 296, h: 85 }, sliced: true },
+        { kind: 'text', id: 'confirmText', rect: { x: 221, y: 1044, w: 280, h: 78 }, style: { size: 53, color: '#FFF6E2', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
     ],
     // Full Blast cooling down or not learnt yet (approved R7).
     blaze: [

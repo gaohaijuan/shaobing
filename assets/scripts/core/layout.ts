@@ -1,4 +1,4 @@
-import { LayoutRect, MOCKUP } from '../config/mainLayout';
+import { L3_HEIGHT, LayoutRect, MAIN_LAYOUT, MOCKUP, SCENE_LIFT } from '../config/mainLayout';
 
 // Screen-space rectangle in design pixels, top-left origin, y down.
 export interface ScreenRect {
@@ -36,8 +36,26 @@ export function resolveRect(r: LayoutRect, m: ScreenMetrics): ScreenRect {
     return { x: r.x, y, w: r.w, h: r.h };
 }
 
-// Extra screen height beyond the main screen's mock-up frame that goes to the
-// upgrade list (capped), the rest being left to the street.
-export function tallListLift(m: ScreenMetrics, frameHeight: number, cap: number): number {
-    return Math.max(0, Math.min(cap, m.visibleHeight - m.safeTop - m.safeBottom - frameHeight));
+// The upgrade list window's height when it shows `rows` rows.
+export function listWindowH(rows: number): number {
+    const L = MAIN_LAYOUT;
+    return rows * (L.rowHeight + L.rowGap) + L.listFrame.inset.t + L.listFrame.inset.b;
+}
+
+// How the main screen shares out its height (config MAIN_LAYOUT listRows,
+// streetGap): the upgrade list rests at the same height on every screen,
+// unlike L3's window, so what sits above it moves by the difference (`upper`,
+// negative = down); the street moves with it and, on a screen taller than
+// L3's frame, a share of the extra goes between the shop row and the pizza
+// (`scene` adds that and the street's own lift over L3, SCENE_LIFT).
+export interface MainLifts {
+    upper: number;
+    scene: number;
+}
+
+export function mainLifts(m: ScreenMetrics): MainLifts {
+    const L = MAIN_LAYOUT;
+    const spare = Math.max(0, m.visibleHeight - m.safeTop - m.safeBottom - L3_HEIGHT);
+    const upper = listWindowH(L.listRows.rest) - L.list.h;
+    return { upper, scene: upper + SCENE_LIFT + Math.min(L.streetGap.max, spare * L.streetGap.share) };
 }
