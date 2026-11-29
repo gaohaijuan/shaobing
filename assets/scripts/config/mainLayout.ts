@@ -74,9 +74,9 @@ const QB = (x: number, y: number, w: number, h: number): LayoutRect => HB(x, y +
 export const stallTop = QT;
 
 // The street scene (config/scene) is still measured on M1; the mock-up shows
-// it this much higher (negative: lower), the front customer's feet at its
-// y 572 just above the pizza's board.
-export const SCENE_LIFT = -11;
+// it about this much higher: the cart's wheels and the queue's feet just
+// clear of the pizza's far edge.
+export const SCENE_LIFT = 19;
 
 // Sprites drawn for the stall page, in the main bundle (measured in
 // docs/work-log/stall-page-slices/layout.json, page stall16 and row88).
@@ -196,7 +196,7 @@ export const MAIN_LAYOUT = {
     // Height a screen has beyond the mock-up's frame goes to the street:
     // `share` of it (at most `max`) between the shop row and the pizza, the
     // rest above the shop row (roofs, sky).
-    streetGap: { share: 0.25, max: 70 },
+    streetGap: { share: 0.15, max: 40 },
 
     // The bottom menu: one bar of five cells, the open page's cell on a
     // terracotta plate.
@@ -243,10 +243,12 @@ export const ROW_LAYOUT = {
 export const NEWS_LAYOUT = {
     bar: QT(15, 161, 692, 54),
     icon: QT(46.6, 161.9, 77.7, 49.2),
-    text: QT(138, 163, 552, 50),
+    text: QT(138, 163, 536, 50),
     style: { size: 26, color: STALL_COLOR.ink, bold: true },
-    // The menu's pages start this far under the bar.
+    // The menu's pages start this far under the bar and end this far above
+    // the menu (their frames' clasps reach past their boxes).
     pageGap: 2,
+    pageGapBottom: 14,
 };
 
 // Round buttons on a dark rail at the street's top left, top first: daily,

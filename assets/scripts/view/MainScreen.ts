@@ -261,6 +261,9 @@ export class MainScreen {
     private gemLabel!: Label;
     private rankFill!: Node;
     private goalCard!: Node;
+    // What stands over the street but under the upgrade frame when that
+    // opens: the task block and the round buttons on their rail.
+    private streetLayer!: Node;
     // The row the task block was tapped for, until it is shown.
     private focusTarget: Target | null = null;
     private sparks: Node[] = [];
@@ -431,8 +434,8 @@ export class MainScreen {
         this.shaobing.on(Node.EventType.TOUCH_CANCEL, () => this.onRelease());
         this.buildBlaze();
 
+        this.streetLayer = makeNode('StreetUi', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         this.buildLower();
-        // The HUD band goes over the lifted street (its upper floors).
         this.buildHud();
 
         // Frenzy: the warm glow round the screen's edges, over the HUD.
@@ -591,15 +594,19 @@ export class MainScreen {
 
         // The task block: what to do next and how far along. A tap leads to
         // its row in the list; buying happens there.
-        const card = sprite('GoalCard', L.goalCard, A.task);
+        const under = (name: string, rect: LayoutRect) => makeNode(name, this.streetLayer, this.at(rect));
+        const card = under('GoalCard', L.goalCard);
+        addSprite(card, A.task);
         this.goalCard = card;
-        icon('GoalIcon', L.goalIcon, A.target);
-        addLabel(makeNode('GoalTitle', this.root, this.at(L.goalTitle)), GOAL_TITLE, TEXT_STYLE.goalTitle, 'left');
-        this.goalText = addLabel(makeNode('GoalText', this.root, this.at(L.goalText)), '', TEXT_STYLE.goal);
-        this.goalLevel = addLabel(makeNode('GoalLevel', this.root, this.at(L.goalLevel)), '', TEXT_STYLE.goalLevel);
-        this.goalTrack = sprite('GoalTrack', L.goalTrack, A.track);
-        this.goalFill = sprite('GoalFill', L.goalFill, A.fill);
-        this.goalProgressLabel = addLabel(makeNode('GoalLabel', this.root, this.at(L.goalLabel)), '', TEXT_STYLE.progress);
+        addSprite(makeNode('GoalIcon', this.streetLayer, fitRect(A.target, this.at(L.goalIcon))), A.target);
+        addLabel(under('GoalTitle', L.goalTitle), GOAL_TITLE, TEXT_STYLE.goalTitle, 'left');
+        this.goalText = addLabel(under('GoalText', L.goalText), '', TEXT_STYLE.goal);
+        this.goalLevel = addLabel(under('GoalLevel', L.goalLevel), '', TEXT_STYLE.goalLevel);
+        this.goalTrack = under('GoalTrack', L.goalTrack);
+        addSprite(this.goalTrack, A.track);
+        this.goalFill = under('GoalFill', L.goalFill);
+        addSprite(this.goalFill, A.fill);
+        this.goalProgressLabel = addLabel(under('GoalLabel', L.goalLabel), '', TEXT_STYLE.progress);
         onTap(card, () => this.onGoalTap());
     }
 
@@ -1181,7 +1188,7 @@ export class MainScreen {
     private pageArea(): Rect {
         const news = this.at(NEWS_LAYOUT.bar);
         const top = news.y + news.h + NEWS_LAYOUT.pageGap;
-        return { x: 0, y: top, w: 720, h: this.at(MAIN_LAYOUT.tabbar).y - top };
+        return { x: 0, y: top, w: 720, h: this.at(MAIN_LAYOUT.tabbar).y - NEWS_LAYOUT.pageGapBottom - top };
     }
 
     // The pages the bottom menu opens, between the news bar and the menu.
@@ -2612,13 +2619,12 @@ export class MainScreen {
     }
 
     // Round buttons on their rail at the street's top left: daily, the pass
-    // once open, the food festival while one is on. Under the floats, over
-    // the street.
+    // once open, the food festival while one is on. Over the street, under
+    // the upgrade frame.
     private buildRound(): void {
         const R = ROUND_LAYOUT;
         const A = STALL_ART;
-        const layer = makeNode('Round', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
-        layer.setSiblingIndex(this.floatLayer.getSiblingIndex());
+        const layer = this.streetLayer;
         this.roundRail = makeNode('Rail', layer, { x: R.rail.x, y: 0, w: R.rail.w, h: R.size });
         addSprite(this.roundRail, A.rail);
         const button = (id: RoundButton['id'], icon: string, onOpen: () => void): RoundButton => {
@@ -2823,7 +2829,7 @@ export class MainScreen {
     // line; the detail is the grey note under it.
     private effectText(r: PanelRow): string {
         const next = r.next ? ` ${colored(`→ ${r.next}`, r.breakthrough ? EFFECT_COLORS.breakthrough : EFFECT_COLORS.next)}` : '';
-        return `${r.now}${next}`;
+        return bold(`${r.now}${next}`);
     }
 
     private rebuildRows(panel: Panel, key: string): void {
