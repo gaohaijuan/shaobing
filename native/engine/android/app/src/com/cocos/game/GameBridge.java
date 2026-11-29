@@ -36,10 +36,16 @@ public final class GameBridge {
         bridge.addScriptEventListener("game.rewarded", arg -> ui(() -> GameAds.showRewarded(parse(arg).optString("placement", ""))));
         bridge.addScriptEventListener("game.privacy", arg -> ui(GameAds::openPrivacyOptions));
         bridge.addScriptEventListener("game.vibrate", arg -> GameHaptics.vibrate(activity, parse(arg)));
-        bridge.addScriptEventListener("game.log", arg -> {
+        // Events go through the UI thread like game.consent, so they are
+        // handled in the order the scripts sent them: run on the game thread,
+        // the events sent right after the age answer overtook the consent
+        // (still queued on the UI thread) and were dropped before analytics
+        // had started (android-consent-verify: the first tutorial step lost
+        // on a Redmi).
+        bridge.addScriptEventListener("game.log", arg -> ui(() -> {
             JSONObject o = parse(arg);
             GameAnalytics.log(o.optString("name", ""), o.optJSONObject("params"));
-        });
+        }));
     }
 
     private static void ui(Runnable r) {

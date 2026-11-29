@@ -123,6 +123,8 @@ describe('nothing starts before the age answer (Android)', () => {
         expect(start).toMatch(/if \(!child\) GameAnalytics\.consentSettled/);
         // A missing flag from the scripts means child, never adult.
         expect(read('src/com/cocos/game/GameBridge.java')).toMatch(/optBoolean\("child", true\)/);
+        // Events keep their order behind game.consent: both on the UI thread.
+        expect(read('src/com/cocos/game/GameBridge.java')).toMatch(/"game\.log", arg -> ui\(/);
     });
 
     it('starts Firebase before the consent form, leaves Europe to UMP\'s consent mode, and withdraws completely (baseline item 33)', () => {
