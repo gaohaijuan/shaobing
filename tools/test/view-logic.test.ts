@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { backgroundTop, fitDesignHeight, listWindowH, mainLifts, resolveRect } from '../../assets/scripts/core/layout';
 import { currentGoal, currentTask } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
-import { BACKGROUND, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, SEG_LAYOUT, skillSlot, TABS } from '../../assets/scripts/config/mainLayout';
+import { BACKGROUND, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, SEG_LAYOUT, skillSlot, STALL_ART, TABS } from '../../assets/scripts/config/mainLayout';
 import { BUY_MODE_BUTTON, SKILL_BAR } from '../../assets/scripts/config/tech';
 import { RANKS } from '../../assets/scripts/config/balance';
 import { breakthroughProgress, rankProgress } from '../../assets/scripts/core/rules';
@@ -329,5 +329,11 @@ describe('labels in the display font', () => {
         const body = src.slice(src.indexOf('export function addLabel'), src.indexOf('export function styleLabel'));
         expect(body.indexOf('l.overflow = Label.Overflow.SHRINK')).toBeGreaterThan(0);
         expect(body.indexOf('setFont(l, style)')).toBeGreaterThan(body.indexOf('l.overflow = Label.Overflow.SHRINK'));
+    });
+});
+
+describe('stall art', () => {
+    it('preloads every sprite the list rail draws', () => {
+        for (const p of [SEG_LAYOUT.onSprite, SEG_LAYOUT.offSprite]) expect(Object.values(STALL_ART)).toContain(p);
     });
 });

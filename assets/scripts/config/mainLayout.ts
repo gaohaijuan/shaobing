@@ -89,7 +89,7 @@ export const STALL_ART = {
     round: A('round'), timer: A('timer'), plus: A('plus'), iconTile: A('icon_tile'),
     blazeBase: A('blaze_base'), blazeTrack: A('blaze_track'), blazeRing: A('blaze_ring'),
     nameplate: A('nameplate'), menuButton: A('menu_button'), menuButtonOn: A('menu_button_on'), dot: A('dot'), track: A('track'), fill: A('fill'),
-    frame: A('frame'), tabOn: A('tab_on'), railRule: A('rail_rule'), batch: A('batch'), rowRule: A('row_rule'), handleTab: A('handle_tab'), handleArrow: A('handle_arrow'),
+    frame: A('frame'), tabOn: A('tab_on'), railRule: A('rail_rule'), batch: A('batch'), rowRule: A('row_rule'), handleTab: A('handle_tab'), handleSlot: A('handle_slot'), handleArrow: A('handle_arrow'),
     priceOn: A('price_on'), priceOff: A('price_off'), levelTrack: A('level_track'), levelFill: A('level_fill'),
     coin: A('icon_coin'), crown: A('icon_crown'), gem: A('icon_gem'), gear: A('icon_gear'), bolt: A('icon_bolt'),
     megaphone: A('icon_megaphone'), target: A('icon_target'), daily: A('icon_daily'), pass: A('icon_pass'), festival: A('icon_festival'),
