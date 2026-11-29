@@ -173,6 +173,14 @@ export const LEGAL_LAYOUT = {
     bottom: 56,
 };
 
+// The Legacy page (N3): the frame ends this far under the perk tree, whose
+// viewport fills the page area's height but keeps at least `minTree`.
+export const LEGACY_PAGE_FIT = { underTree: 30, minTree: 240 };
+
+// Behind a page (Lab, Pantry, World, Legacy from the bottom menu): the cream
+// of the panel under the upgrade list, filling the page area.
+export const PAGE_BACK = { sprite: 'ui/card_row', tint: '#FFEDC6' };
+
 // The confirm button reuses H3's button_primary scaled up as a whole, so its
 // rounded caps grow with it (R2 is 93.5 tall, H3's button 59.7).
 export const DIALOG_CONFIRM_SCALE = 93.5 / 59.7;

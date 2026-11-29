@@ -12,9 +12,9 @@ import { ScreenMetrics } from '../core/layout';
 import { cityBonus, cityStatus, nextStarCost, speedUpGems } from '../core/world';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
-import { addDim, addSheet, rel } from './Dialog';
+import { mountSheet, rel } from './Dialog';
 import { closePanel, isClosing, overlayIn } from './anim';
-import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite, setSprite } from './ui';
+import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
 export interface WorldHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
@@ -24,6 +24,9 @@ export interface WorldHost {
     save(): void;
     // A collection kind's picture (the plain pizza while art loads).
     sprite(kind: string): string;
+    // Set: shown as a page between the news bar and the bottom menu, without
+    // its close button (view/Dialog mountSheet).
+    page?: Rect | null;
 }
 
 // What a branch's bonus looks like.
@@ -121,11 +124,8 @@ export class WorldPanel {
         const P = WORLD_PAGE;
         const S = WORLD_STYLE;
         const T = WORLD_TEXT;
-        addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
-        const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
-        const scale = Math.min(1, usable / this.box.h);
-        const sheet = addSheet(this.root, 'Sheet', this.box, 360, this.m.safeTop + usable / 2, scale);
+        const { sheet, scale } = mountSheet(this.root, this.m, this.box, this.host.page ?? null);
         this.sheet = sheet;
         const at = (r: LocalRect) => rel(r, this.box);
         const sprite = (name: string, r: LocalRect, path: string, sliced = false) => {
@@ -143,6 +143,8 @@ export class WorldPanel {
         addLabel(makeNode('Title', sheet, at(P.title)), T.title, S.title).overflow = Label.Overflow.SHRINK;
         const close = sprite('Close', P.close, 'popups/button_close').node.parent!;
         tap(close, () => this.close());
+        // A page leaves by the bottom menu.
+        close.active = !this.host.page;
         sprite('Map', P.map, `${WORLD_BUNDLE}/map_world`);
         this.gate = sprite('Gate', P.gate, `${WORLD_BUNDLE}/pill_city`, true).node.parent!;
         this.gateText = addLabel(makeNode('GateText', this.gate, rel(P.gateText, P.gate)), '', S.gate);

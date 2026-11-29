@@ -1,5 +1,5 @@
 import { EventTouch, Label, Mask, Node, Sprite, tween, UITransform, Vec3 } from 'cc';
-import { DIALOG_FRAME, HERITAGE_COLORS, HERITAGE_TEXT_STYLE, LEGACY_STYLE } from '../config/heritageLayout';
+import { DIALOG_FRAME, HERITAGE_COLORS, HERITAGE_TEXT_STYLE, LEGACY_PAGE_FIT, LEGACY_STYLE } from '../config/heritageLayout';
 import { LocalRect } from '../config/mainLayout';
 import { HERITAGE_TEXT } from '../config/news';
 import { LEGACY_LIST, LEGACY_NODE, LEGACY_PAGE, PageElement, ROUTE_ART, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
@@ -15,7 +15,7 @@ import { ScreenMetrics } from '../core/layout';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { FeedbackId } from '../config/audio';
-import { addDim, addSheet, bold, Dialogs, rel } from './Dialog';
+import { bold, Dialogs, mountSheet, rel } from './Dialog';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
@@ -35,6 +35,9 @@ export interface HeritageHost {
     // reached; its bundle loads first.
     loadDynasty(): Promise<boolean>;
     openDynasty(): void;
+    // Set: shown as a page between the news bar and the bottom menu (view/
+    // Dialog mountSheet), its tree as tall as the page leaves, no close button.
+    page?: Rect | null;
 }
 
 interface PerkView {
@@ -58,6 +61,9 @@ export class HeritagePanel {
     private box!: LocalRect;
     private treeContent!: Node;
     private treeViewH = 0;
+    // How much taller the tree's viewport is than in the mock-up (a page's).
+    private treeGrow = 0;
+    private trackRect: LocalRect = { x: 0, y: 0, w: 0, h: 0 };
     private treeOffset = 0;
     private thumb!: Node;
     private dragStartY = 0;
@@ -103,15 +109,26 @@ export class HeritagePanel {
     // ---- Build ----
 
     private build(): void {
-        addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        const page = this.host.page ?? null;
+        const V = LEGACY_LIST.viewport;
         const top = Math.min(...LEGACY_PAGE.map(e => e.rect.y));
-        const bottom = Math.max(...LEGACY_PAGE.map(e => e.rect.y + e.rect.h));
+        // As a page (N3) the close button goes and the tree's viewport takes
+        // the height the page area leaves (never less than LEGACY_PAGE_FIT.minTree).
+        const frameBottom = V.y + V.h + LEGACY_PAGE_FIT.underTree;
+        this.treeGrow = page ? Math.max(LEGACY_PAGE_FIT.minTree - V.h, page.h - (frameBottom - top)) : 0;
+        const grow = this.treeGrow;
+        const elements = page
+            ? LEGACY_PAGE.filter(e => e.id !== 'close' && e.id !== 'closeLabel').map(e => {
+                if (e.id === 'pageFrame') return { ...e, rect: { ...e.rect, h: frameBottom + grow - e.rect.y } };
+                if (e.id === 'scrollTrack') return { ...e, rect: { ...e.rect, h: e.rect.h + grow } };
+                return e;
+            })
+            : LEGACY_PAGE;
+        this.trackRect = elements.find(e => e.id === 'scrollTrack')!.rect;
+        const bottom = Math.max(...elements.map(e => e.rect.y + e.rect.h));
         this.box = { x: 0, y: top, w: 720, h: bottom - top };
-        const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
-        const scale = Math.min(1, usable / this.box.h);
-        const cy = this.m.safeTop + usable / 2;
-        const sheet = addSheet(this.root, 'Sheet', this.box, 360, cy, scale);
-        for (const e of LEGACY_PAGE) this.nodes.set(e.id, this.place(sheet, e, this.box));
+        const { sheet } = mountSheet(this.root, this.m, this.box, page);
+        for (const e of elements) this.nodes.set(e.id, this.place(sheet, e, this.box));
         const T = HERITAGE_TEXT;
         this.text('title', T.title);
         this.text('pointsLabel', T.pointsLabel);
@@ -143,7 +160,7 @@ export class HeritagePanel {
             tap(`branch${i}`, () => this.selectBranch(i));
         });
 
-        const viewRect = rel(LEGACY_LIST.viewport, this.box);
+        const viewRect = rel({ ...V, h: V.h + grow }, this.box);
         const viewport = makeNode('Tree', sheet, viewRect);
         viewport.addComponent(Mask);
         this.treeViewH = viewRect.h;
@@ -237,7 +254,7 @@ export class HeritagePanel {
         const t = LEGACY_LIST.thumb.rect;
         const track = this.nodes.get('scrollTrack');
         if (!track) return;
-        const tr = rel(LEGACY_PAGE.find(e => e.id === 'scrollTrack')!.rect, this.box);
+        const tr = rel(this.trackRect, this.box);
         const y = tr.y + (max > 0 ? (this.treeOffset / max) * (tr.h - t.h) : 0);
         placeNode(this.thumb, { x: tr.x + (tr.w - t.w) / 2, y, w: t.w, h: t.h });
         this.thumb.active = max > 0;

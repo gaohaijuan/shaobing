@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fitDesignHeight, listWindowH, mainLifts, resolveRect } from '../../assets/scripts/core/layout';
 import { currentGoal } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
-import { BACKGROUND, ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, skillSlot } from '../../assets/scripts/config/mainLayout';
+import { BACKGROUND, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, skillSlot } from '../../assets/scripts/config/mainLayout';
 import { SKILL_BAR } from '../../assets/scripts/config/tech';
 import { RANKS } from '../../assets/scripts/config/balance';
 import { rankProgress } from '../../assets/scripts/core/rules';
@@ -116,7 +116,7 @@ describe('layout', () => {
 
     it('keeps the staff clear of the entry bar on a 16:9 phone', () => {
         const scene = { ...l3, lift: SCENE_LIFT };
-        const bar = resolveRect(ENTRY_LAYOUT.bar, l3);
+        const bar = resolveRect(NEWS_LAYOUT.bar, l3);
         for (const s of SCENE_LAYOUT.staff) expect(resolveRect(s.rect, scene).y + (s.headroom ?? 0)).toBeGreaterThanOrEqual(bar.y + bar.h);
     });
 });

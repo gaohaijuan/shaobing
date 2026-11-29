@@ -10,9 +10,9 @@ import { studyGems, studyMs, studyStatus } from '../core/lab';
 import { ScreenMetrics } from '../core/layout';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
-import { addDim, addSheet, rel } from './Dialog';
+import { mountSheet, rel } from './Dialog';
 import { closePanel, isClosing, overlayIn } from './anim';
-import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite, setSprite } from './ui';
+import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
 export interface LabHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
@@ -20,6 +20,9 @@ export interface LabHost {
     confirm: ConfirmSpend;
     feedback(id: FeedbackId): void;
     save(): void;
+    // Set: shown as a page between the news bar and the bottom menu, without
+    // its close button (view/Dialog mountSheet).
+    page?: Rect | null;
 }
 
 // The test kitchen (approved K1): the study under way, or the next one to
@@ -94,11 +97,10 @@ export class LabPanel {
         const P = LAB_PAGE;
         const S = LAB_STYLE;
         const T = LAB_TEXT;
-        addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         this.box = { x: 0, y: P.plate.y, w: 720, h: P.close.y + P.close.h - P.plate.y };
-        const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
-        this.scale = Math.min(1, usable / this.box.h);
-        const sheet = addSheet(this.root, 'Sheet', this.box, 360, this.m.safeTop + usable / 2, this.scale);
+        const mounted = mountSheet(this.root, this.m, this.box, this.host.page ?? null);
+        this.scale = mounted.scale;
+        const sheet = mounted.sheet;
         const at = (r: LocalRect) => rel(r, this.box);
         const sprite = (name: string, r: LocalRect, path: string, sliced = false) => {
             const s = addSprite(makeNode(name, sheet, at(r)), path);
@@ -153,7 +155,10 @@ export class LabPanel {
         this.thumb = sprite('Thumb', { x: 0, y: 0, ...P.thumb }, 'popups/scroll_legacy_thumb', true).node.parent!;
 
         const close = sprite('Close', P.close, 'popups/button_confirm', true).node.parent!;
-        label('CloseText', P.closeText, S.close).string = T.close;
+        const closeText = label('CloseText', P.closeText, S.close);
+        closeText.string = T.close;
+        // A page leaves by the bottom menu.
+        close.active = closeText.node.active = !this.host.page;
         onTap(close, () => {
             this.host.feedback('button');
             this.close();

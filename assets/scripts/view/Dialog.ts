@@ -1,5 +1,5 @@
 import { BlockInputEvents, Label, Node, Sprite, UIOpacity } from 'cc';
-import { DIALOG_CONFIRM_SCALE, DIALOG_FRAME, DIALOG_LAYOUT, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE } from '../config/heritageLayout';
+import { DIALOG_CONFIRM_SCALE, DIALOG_FRAME, DIALOG_LAYOUT, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, PAGE_BACK } from '../config/heritageLayout';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
 import { PageElement } from '../config/popupPages';
@@ -30,6 +30,26 @@ export function addSheet(parent: Node, name: string, box: LocalRect, cx: number,
     const sheet = makeNode(name, parent, { x: cx - box.w / 2, y: cy - box.h / 2, w: box.w, h: box.h });
     sheet.setScale(scale, scale, 1);
     return sheet;
+}
+
+// A full-screen panel's sheet: as a popup over a dim covering the whole
+// screen, or (producer 2026-11-29: "传承页本来是一个独立的页面") as a page in
+// `page`, the area between the news bar and the bottom menu, which stay in
+// sight and live; an opaque backing there takes the page's touches. The sheet
+// is centred in its area and scaled down to fit it.
+export function mountSheet(parent: Node, m: ScreenMetrics, box: LocalRect, page: Rect | null): { sheet: Node; scale: number } {
+    let area: Rect;
+    if (page) {
+        const back = makeNode('PageBack', parent, page);
+        addSprite(back, PAGE_BACK.sprite).color = hex(PAGE_BACK.tint);
+        back.addComponent(BlockInputEvents);
+        area = page;
+    } else {
+        addDim(parent, { x: 0, y: 0, w: 720, h: m.visibleHeight });
+        area = { x: 0, y: m.safeTop, w: 720, h: m.visibleHeight - m.safeTop - m.safeBottom };
+    }
+    const scale = Math.min(1, area.h / box.h);
+    return { sheet: addSheet(parent, 'Sheet', box, 360, area.y + area.h / 2, scale), scale };
 }
 
 // H3 and R2 set their mixed-colour lines in bold, like the Labels.

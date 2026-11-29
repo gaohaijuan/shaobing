@@ -32,6 +32,9 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/skill_tile': b(34, 34, 35, 35),
     // The buying step on the list's header strip (release-ui-art S3A).
     'ui/buy_mode_pill': b(9, 9, 34, 34),
+    // Main menu redo A: the list's three-way switch (main-menu-slices).
+    'ui/seg_on': b(19, 19, 39, 39),
+    'ui/seg_off': b(19, 19, 39, 39),
     // Release-ui-art S1A / S2 (popups bundle, borders as in their .meta).
     'popups/row_settings': b(47, 47, 47, 47),
     'popups/age_row': b(40, 40, 40, 40),
@@ -110,6 +113,7 @@ export const FRAMES: readonly string[] = [
     'ui/pill_boost', 'ui/icon_boost', 'ui/entry_bar', 'ui/entry_pill', 'ui/icon_world', 'ui/icon_lab', 'ui/icon_pantry', 'ui/icon_pass',
     'ui/next_bar', 'ui/card_slot', 'ui/shop_buy_pill', 'ui/icon_delivery_bike',
     'ui/list_window', 'ui/list_chevron_gold', 'ui/skill_tile', 'ui/buy_mode_pill',
+    'ui/seg_on', 'ui/seg_off', 'ui/icon_stall', 'ui/round_button',
     'fx/crumb_cheese', 'fx/crumb_basil', 'fx/crumb_tomato', 'fx/crumb_crust', 'fx/crumb_flour',
     'fx/sheen', 'fx/frenzy_ring', 'fx/frenzy_wisp', 'fx/frenzy_edge', 'ui/pill_frenzy',
     'ui/blaze_base', 'ui/blaze_track', 'ui/blaze_ring', 'ui/blaze_flame', 'ui/blaze_glow',

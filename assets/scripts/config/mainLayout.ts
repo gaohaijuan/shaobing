@@ -82,38 +82,38 @@ const P = (x: number, y: number, w: number, h: number): LayoutRect => {
 export const skillSlot = (r: LocalRect): LayoutRect => HB(r.x, r.y, r.w, r.h);
 
 export const MAIN_LAYOUT = {
-    // HUD band: coins, production and the business boost on the left, the
-    // title with its progress in the middle, shop / daily / settings tiles.
-    hudPanel: HT(0, 0, 720, 128.5),
-    iconCoinHud: HT(16.1, 2.3, 54.3, 55.1),
-    coinText: HT(75.7, 2.3, 118.6, 45.1),
-    pillRate: HT(49.7, 45.9, 148.4, 33.7),
-    rateText: HT(61.2, 48.2, 127, 27.5),
-    boostPill: HT(32.9, 79.6, 165.3, 34.4),
-    boostIcon: HT(47.4, 77.3, 24.5, 34.4),
-    boostText: HT(73.5, 81.9, 116.3, 28.3),
-    coinDivider: HT(203.5, 16.1, 3.8, 91.1),
-    crown: HT(256.3, 3.8, 60.4, 48.2),
-    rankText: HT(212.7, 50.5, 148.4, 30.6),
-    rankTrack: HT(214.2, 85.7, 145.4, 22.2),
-    rankFill: HT(215.8, 87.2, 142.2, 19.1),
-    rankDivider: HT(365, 16.8, 3.8, 90.3),
-    shopTile: HT(369.6, 6.1, 121.7, 114),
-    gemTray: HT(374.2, 10.7, 110.2, 49.7),
-    shopGem: HT(378, 22.2, 42.8, 33.7),
-    shopGems: HT(420.1, 16.8, 58.9, 37.5),
-    shopButton: HT(374.2, 62, 109.4, 42.8),
-    shopLabel: HT(381.8, 63.5, 93.3, 36.7),
-    dailyTile: HT(492, 6.1, 106.4, 114),
-    dailyIcon: HT(514.9, 13, 59.7, 59.7),
-    dailyDot: HT(557.8, 3.8, 26, 27.5),
-    // On the Legacy tab when starting over is worth it: the top right corner
-    // of its button, like the daily button's.
-    legacyDot: HB(680, 1144, 26, 27.5),
-    dailyLabel: HT(501.2, 71.2, 88.8, 36),
-    settingsTile: HT(602.2, 6.1, 111.7, 114),
-    settingsFace: HT(612.1, 18.4, 90.3, 88),
-    settingsIcon: HT(623.6, 26.8, 68.1, 67.3),
+    // Main menu redo A (art/approved/main-menu/N1A_16x9.png, 用户授权 Claude
+    // 选定 2026-11-29): one HUD row — coins over production, the title with
+    // its progress (opens the collection), the gems (open the shop), the
+    // settings. Measured in docs/work-log/main-menu-slices/layout.json (page
+    // menu16); N1A's frame is L3's (720 x 1280, no reserved bands), so HT /
+    // HB map it too.
+    hudPanel: HT(0, 0, 720, 94),
+    iconCoinHud: HT(24, 11, 50, 62),
+    coinText: HT(84, 4, 136, 40),
+    pillRate: HT(86, 45, 130, 35),
+    rateText: HT(92, 47, 117, 30),
+    coinDivider: HT(233, 14, 3, 64),
+    crown: HT(268, 4, 48, 46),
+    rankText: HT(320, 6, 150, 40),
+    rankTrack: HT(259, 53, 201, 25),
+    rankFill: HT(261, 55, 197, 21),
+    rankDivider: HT(477, 14, 3, 64),
+    gemPill: HT(491, 17, 119, 59),
+    gemIcon: HT(507, 29, 35, 35),
+    gemText: HT(544, 22, 60, 46),
+    gemDivider: HT(620, 14, 3, 64),
+    settingsFace: HT(636, 10, 66, 72),
+    settingsIcon: HT(645, 20, 48, 52),
+    // The business boost (its timer, or how to get one): main-menu-slices'
+    // suggested slot above the roofs under the news bar, a little taller so
+    // it is easier to tap.
+    boostPill: HT(212, 167, 140, 30),
+    boostIcon: HT(220, 169, 19, 25),
+    boostText: HT(240, 168, 106, 28),
+    // On the Legacy button when starting over is worth it: its top right
+    // corner, like the other menu dots.
+    legacyDot: HB(682, 1140, 26, 27.5),
     // Progress fills are the orange texture tinted green, as in L3.
     rankFillTint: '#22FA05',
     nextFillTint: '#17FF08',
@@ -156,10 +156,10 @@ export const MAIN_LAYOUT = {
     // street and the "next" bar.
     listExpandedGap: 2.3,
     listFrame: { inset: { t: 52.8, b: 19.9, l: 23, r: 20.6 } },
-    // The header's tap strip. Its chevron (the texture points up) and word
-    // are centred together: `gap` between them, and a Latin letter taken as
-    // `latinEm` of the font size wide (a CJK character as one).
-    listHeader: { h: 42.8, chevron: { y: 8.4, w: 36, h: 26, gap: 14 }, text: { y: 3.8, w: 220, h: 35.2 }, latinEm: 0.56 },
+    // The header's tap strip, as tall as the window's top border: the chevron
+    // (its texture points up), the three-way switch and the buying step sit
+    // in it (SEG_LAYOUT, config/tech BUY_MODE_BUTTON).
+    listHeader: { h: 52 },
     // Rows sit 78.8 apart, edge to edge (L3's window holds four).
     rowHeight: 78.5,
     rowGap: 0.3,
@@ -173,13 +173,13 @@ export const MAIN_LAYOUT = {
     // the shop row (upper floors, roofs, sky).
     streetGap: { share: 0.3, max: 100 },
 
+    // The bottom menu, in L3's tab bar place: five equal buttons (N1A).
     tabbar: HB(0, 1137, 720, 142.4),
-    tabs: [
-        { button: HB(9.9, 1146.2, 175.2, 119.4), icon: HB(46.7, 1152.3, 110.9, 58.2), text: HB(27.5, 1210.5, 143.1, 42.8) },
-        { button: HB(190.5, 1146.2, 166, 119.4), icon: HB(225.7, 1153.8, 95.6, 55.9), text: HB(199.7, 1209.7, 145.4, 43.6) },
-        { button: HB(361.9, 1146.2, 166, 119.4), icon: HB(407.1, 1150.8, 75.7, 63.5), text: HB(383.3, 1210.5, 122.4, 42.8) },
-        { button: HB(532.5, 1146.2, 178.3, 119.4), icon: HB(571.6, 1152.3, 98.7, 55.1), text: HB(542.5, 1208.9, 159.2, 44.4) },
-    ],
+    tabs: [0, 1, 2, 3, 4].map(i => ({
+        button: HB(6 + i * 142.2, 1144, 139.2, 123),
+        icon: HB(6 + i * 142.2 + 22, 1151, 95, 64),
+        text: HB(6 + i * 142.2 + 4, 1216, 131, 39),
+    })),
 };
 
 // Positions inside one upgrade row (home stage rows, measured from row 1),
@@ -203,21 +203,53 @@ export const ROW_LAYOUT = {
     lockedHint: { x: 264, y: 9, w: 402, h: 60 },
 } satisfies Record<string, LocalRect>;
 
-// The entry bar under the HUD (L3): one pill per system, World / Lab /
-// Pantry / Pass, plus the food festival while one is on. Locked systems show
-// dimmed and say how they open. Pill parts are relative to the pill.
-export const ENTRY_LAYOUT = {
-    bar: HT(0, 128.5, 720, 97.2),
-    row: { x: 9.2, y: 136.2 + MOCKUP.topBandBottom, w: 702.4, h: 78.8, gap: 5 },
-    icon: { x: 11.5, y: 4.6, w: 65.8, h: 65 },
-    label: { x: 80.3, y: 14.5, w: 91.8, h: 41.3 },
-    labelStyle: { size: 30, color: '#35150A', bold: true },
-    // The festival pill's countdown in place of a name.
-    timeStyle: { size: 20, color: '#7A3A12', bold: true },
-    // From the pill's right edge.
-    dot: { x: -28.4, y: -3.1, w: 25.2, h: 26.8 },
-    lockedTint: '#9C958E',
-    lockedText: '#5E5650',
+// Under the HUD: M1's news bar, restored (producer 2026-11-29: "以前最早第一版
+//那个广告播报的感觉挺有意思的，应该保留"). It always shows a line: a toast
+// or the tutorial step while they last, else the news. The street starts
+// under it. PROVISIONAL (N1A).
+export const NEWS_LAYOUT = {
+    bar: HT(10, 99, 700, 63),
+    icon: HT(45, 101, 70, 56),
+    text: HT(132, 104, 566, 49),
+    style: { size: 26, color: '#4A2410', bold: true },
+    // The menu's pages start this far under the bar.
+    pageGap: 2,
+};
+
+// Round buttons at the street's top left (N1A), top first: daily, the pass
+// once it is open, the food festival while one is on (its time left under
+// it). Top-anchored, under the news bar. Parts are relative to a button.
+export const ROUND_LAYOUT = {
+    x: 5, y: 167, size: 62, gap: 4,
+    sprite: 'ui/round_button',
+    icon: { x: 10, y: 10, w: 42, h: 42 },
+    dot: { x: 45, y: -2, w: 20, h: 21 },
+    time: { x: -12, y: 56, w: 86, h: 24 },
+    timeStyle: { size: 18, color: '#FFFFFF', bold: true, outline: '#5B2009', outlineWidth: 2 },
+};
+
+// The bottom menu (N1A): the stall (the main screen), then the systems that
+// open as pages between the news bar and the menu, then Legacy. Locked
+// systems show dimmed and say how they open.
+export const MENU = [
+    { id: 'stall', label: t('经营', 'Stall'), icon: 'ui/icon_stall' },
+    { id: 'lab', label: t('研发', 'Lab'), icon: 'ui/icon_lab' },
+    { id: 'pantry', label: t('配料', 'Pantry'), icon: 'ui/icon_pantry' },
+    { id: 'world', label: t('全球', 'World'), icon: 'ui/icon_world' },
+    { id: 'legacy', label: t('传承', 'Legacy'), icon: 'ui/tab_heritage' },
+] as const;
+export type MenuId = (typeof MENU)[number]['id'];
+export const MENU_STYLE = { lockedTint: '#9C958E', lockedText: '#5E5650' };
+
+// The upgrade list's three-way switch on its header strip (N1A), after the
+// chevron; positions relative to the strip (main-menu-slices, menu16).
+export const SEG_LAYOUT = {
+    chevron: { x: 58, y: 12, w: 34, h: 24 },
+    first: { x: 122, y: 4, w: 145, h: 43 },
+    gap: 2,
+    on: 'ui/seg_on',
+    off: 'ui/seg_off',
+    style: { size: 25, color: '#35150A', bold: true },
 };
 
 // Text styles sampled from M1 (layout.json "texts"); the L3 HUD, entry bar
@@ -270,9 +302,8 @@ export const DISABLED_TINT = '#A9A39C';
 
 // 火力全开 button tint while it cannot be cast.
 
-// Bottom tabs (growth system v1.2, approved G2).
-export const TABS = [t('手艺', 'Craft'), t('设备', 'Ovens'), t('员工', 'Staff'), t('传承', 'Legacy')] as const;
-export const TAB_ICONS = ['ui/tab_craft', 'ui/icon_oven_small', 'ui/tab_staff', 'ui/tab_heritage'] as const;
+// The upgrade list's three pages, switched on its header strip.
+export const TABS = [t('手艺', 'Craft'), t('设备', 'Ovens'), t('员工', 'Staff')] as const;
 
 // Locked rows show the next item's own icon multiplied to a dark silhouette.
 export const LOCKED_TINT = '#3A2A22';

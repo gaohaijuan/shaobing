@@ -8,9 +8,9 @@ import { Game } from '../core/game';
 import { levelUpCost, PantryDrop } from '../core/pantry';
 import { ScreenMetrics } from '../core/layout';
 import { Platform } from '../platform/Platform';
-import { addDim, addSheet, rel } from './Dialog';
+import { mountSheet, rel } from './Dialog';
 import { closePanel, isClosing, overlayIn } from './anim';
-import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite } from './ui';
+import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite } from './ui';
 
 export interface PantryHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
@@ -18,6 +18,9 @@ export interface PantryHost {
     confirm: ConfirmSpend;
     feedback(id: FeedbackId): void;
     save(): void;
+    // Set: shown as a page between the news bar and the bottom menu, without
+    // its close button (view/Dialog mountSheet).
+    page?: Rect | null;
 }
 
 interface CardView {
@@ -89,11 +92,10 @@ export class PantryPanel {
         const P = PANTRY_PAGE;
         const S = PANTRY_STYLE;
         const T = PANTRY_TEXT;
-        addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
-        const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
-        this.scale = Math.min(1, usable / this.box.h);
-        const sheet = addSheet(this.root, 'Sheet', this.box, 360, this.m.safeTop + usable / 2, this.scale);
+        const mounted = mountSheet(this.root, this.m, this.box, this.host.page ?? null);
+        this.scale = mounted.scale;
+        const sheet = mounted.sheet;
         this.sheet = sheet;
         const at = (r: LocalRect) => rel(r, this.box);
         const sprite = (name: string, r: LocalRect, path: string, sliced = false) => {
@@ -108,6 +110,8 @@ export class PantryPanel {
         addLabel(makeNode('Title', sheet, at(P.title)), T.title, S.title);
         const close = makeNode('Close', sheet, at(P.close));
         addSprite(close, 'popups/button_close');
+        // A page leaves by the bottom menu.
+        close.active = !this.host.page;
         onTap(close, () => {
             this.host.feedback('button');
             this.close();

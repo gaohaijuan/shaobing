@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeSafeInsets, PREVIEW_DEVICES, previewDeviceFor, previewInsets } from '../../assets/scripts/core/safeArea';
 import { mainLifts, resolveRect } from '../../assets/scripts/core/layout';
-import { ENTRY_LAYOUT, MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
+import { NEWS_LAYOUT, MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
 import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 
 const PREVIEW_NOTCH_PHONE = PREVIEW_DEVICES.notch;
@@ -52,7 +52,7 @@ describe('safe area', () => {
     it('keeps the staff clear of the entry bar on a classic 16:9 phone', () => {
         const s = previewInsets('classic', 1280, 720);
         const m = { visibleHeight: s.visibleHeight, safeTop: s.top, safeBottom: s.bottom };
-        const bar = resolveRect(ENTRY_LAYOUT.bar, m);
+        const bar = resolveRect(NEWS_LAYOUT.bar, m);
         // Heads stay clear; the room above for the tossed dough may not.
         for (const p of SCENE_LAYOUT.staff) expect(resolveRect(p.rect, { ...m, lift: mainLifts(m).scene }).y + (p.headroom ?? 0)).toBeGreaterThanOrEqual(bar.y + bar.h);
     });

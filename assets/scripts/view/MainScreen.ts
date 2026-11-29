@@ -1,5 +1,5 @@
 import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, TweenEasing, UIOpacity, UITransform, Vec2, Vec3 } from 'cc';
-import { ANIM, NOTICE_LAYOUT, NOTICE_STYLE, SPEND_STYLE } from '../config/anim';
+import { ANIM, SPEND_STYLE } from '../config/anim';
 import { ADS, BOOST } from '../config/ads';
 import { AdPlacement, EVENT } from '../config/analytics';
 import { DRONE_FX } from '../config/drone';
@@ -11,10 +11,10 @@ import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { AGE_LAYOUT, DIALOG_FRAME, HERITAGE_TEXT_STYLE, LEGAL_LAYOUT, LEGAL_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
-import { BACKGROUND, DISABLED_TINT, ENTRY_LAYOUT, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, skillSlot, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
-import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, LIST_HEADER_TEXT, SKILL_BAR } from '../config/tech';
+import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, LOCKED_TINT, MAIN_LAYOUT, MENU, MENU_STYLE, MenuId, MOCKUP, NEWS_LAYOUT, ROUND_LAYOUT, ROW_LAYOUT, SEG_LAYOUT, skillSlot, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, SKILL_BAR } from '../config/tech';
 import {
-    ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, NEXT_LINE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, NEWS_SHOW_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
+    ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, NEXT_LINE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
     SPEND_CONFIRM, SPEND_CONFIRM_TEXT, AGE_TEXT, LEGAL_TEXT,
 } from '../config/news';
@@ -104,7 +104,6 @@ function iconRect(slot: Rect, sprite: string): Rect {
     return { x: slot.x + f.x * sx, y: slot.y + f.y * sy, w: f.w * sx, h: f.h * sy };
 }
 
-const HERITAGE_TAB = 3;
 const BADGE_TEXT_ANGLE = 10;
 
 interface Row {
@@ -122,20 +121,33 @@ interface Row {
 }
 
 // One button of the entry column: what it opens and when it shows.
+// A system opened from the bottom menu or a round button.
 interface Entry {
     id: string;
-    label: string;
     unlockNews: string;
-    // How it opens, said when its locked pill is tapped.
+    // How it opens, said when its locked button is tapped.
     lockedHint: () => string;
     unlocked: () => boolean;
     // Something to collect or do inside: the red dot.
     alert: () => boolean;
     open: () => void;
+}
+
+// A bottom menu button.
+interface MenuButton {
+    id: MenuId;
     node: Node;
-    dot: Node;
+    back: Sprite;
     icon: Sprite;
     text: Label;
+    dot: Node;
+}
+
+// A round button at the street's top left.
+interface RoundButton {
+    id: 'daily' | 'pass' | 'festival';
+    node: Node;
+    dot: Node;
 }
 
 // The upgrade-card tile beside the pizza.
@@ -190,7 +202,6 @@ export class MainScreen {
     private listViewport!: Node;
     private listFrame!: Node;
     private listHeader!: Node;
-    private listHeaderText!: Label;
     private listChevron!: Node;
     // The upgrade list: resting, open to MAIN_LAYOUT.listRows.mid rows, or
     // open to the whole height under the entry bar.
@@ -201,9 +212,15 @@ export class MainScreen {
     private techList: TechFamily[] = [];
     private techAt = 0;
     private rowsKey = '';
+    // The upgrade list's page (TABS) and the switch on its header strip.
     private tab = 0;
-    private tabButtons: Sprite[] = [];
-    private shownTab = 0;
+    private segButtons: Sprite[] = [];
+    private shownTab = -1;
+    // The bottom menu and which of its buttons shows as picked.
+    private menu: MenuButton[] = [];
+    private shownMenu: MenuId | '' = '';
+    private round: RoundButton[] = [];
+    private roundShown = '';
     private heritage!: HeritagePanel;
     private dynasty!: DynastyPanel;
     private achievements!: AchievementsPanel;
@@ -213,10 +230,8 @@ export class MainScreen {
     private lab!: LabPanel;
     private pass!: PassPanel;
     private festival!: FestivalPanel;
-    // The festival's pill in the entry bar, while one is on.
-    private festivalEntry!: Node;
+    // The festival's time left, under its round button.
     private festivalTime!: Label;
-    // The entry column under the goal block (approved M2).
     private entries: Entry[] = [];
     private entriesShown: string | null = null;
     private repeatTarget: Target | null = null;
@@ -231,7 +246,6 @@ export class MainScreen {
     private boostLabel!: Label;
     private hudPanel!: Node;
     private gemLabel!: Label;
-    private dailyDot!: Node;
     private rankFill!: Node;
     private nextBuy!: Sprite;
     private sparks: Node[] = [];
@@ -267,6 +281,8 @@ export class MainScreen {
     private shownRows = new Set<string>();
     private fadeRows = false;
     private notice!: Node;
+    // The news line the bar goes back to after a toast.
+    private newsLine = '';
     private noticeLabel!: Label;
     private noticePos!: Vec3;
     private newsTextPos: Vec3 | null = null;
@@ -364,7 +380,7 @@ export class MainScreen {
             return this.popupsReady;
         });
 
-        const bar = this.at(ENTRY_LAYOUT.bar);
+        const bar = this.at(NEWS_LAYOUT.bar);
         this.scene = new StallScene(this.root, this.mScene, bar.y + bar.h);
         this.scene.sync(this.game.state, false);
         this.applyStage();
@@ -406,6 +422,7 @@ export class MainScreen {
         this.floatLayer = makeNode('Floats', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         const screen = this;
         this.heritage = new HeritagePanel(this.root, this.game, this.m, {
+            page: this.pageArea(),
             toast: (text, mode) => this.toast(text, mode),
             onRestarted: () => this.onRestarted(),
             save: this.save,
@@ -436,6 +453,7 @@ export class MainScreen {
             feedback: id => this.fx.on(id),
         });
         this.world = new WorldPanel(this.root, this.game, this.m, {
+            page: this.pageArea(),
             toast: (text, mode) => this.toast(text, mode),
             confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
@@ -443,6 +461,7 @@ export class MainScreen {
             sprite: kind => this.kindSprite(kind),
         });
         this.lab = new LabPanel(this.root, this.game, this.m, {
+            page: this.pageArea(),
             toast: (text, mode) => this.toast(text, mode),
             confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
@@ -461,6 +480,7 @@ export class MainScreen {
             save: this.save,
         });
         this.pantry = new PantryPanel(this.root, this.game, this.m, {
+            page: this.pageArea(),
             toast: (text, mode) => this.toast(text, mode),
             confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
@@ -480,21 +500,29 @@ export class MainScreen {
         this.buildEntries();
         // Added last so dialogs cover everything, the heritage panel included.
         this.dialogs = new Dialogs(this.root, this.m, id => this.fx.on(id));
-        // Over the dialogs: notices while the news line is covered.
-        const N = NOTICE_LAYOUT;
-        this.notice = makeNode('Notice', this.root, { x: (720 - N.w) / 2, y: this.m.safeTop + N.y, w: N.w, h: N.h });
+        // The news bar under the HUD (M1's, restored): always up; over the
+        // dialogs while a toast shows on them.
+        const N = NEWS_LAYOUT;
+        const news = this.at(N.bar);
+        this.notice = makeNode('Notice', this.root, news);
         addSprite(this.notice, 'ui/bar_news');
-        this.noticeLabel = addLabel(makeNode('Text', this.notice, { x: N.textInset, y: 0, w: N.w - 2 * N.textInset, h: N.h }), '', NOTICE_STYLE);
+        const icon = this.at(N.icon);
+        addSprite(makeNode('Megaphone', this.notice, fitRect('ui/icon_megaphone', { ...icon, x: icon.x - news.x, y: icon.y - news.y })), 'ui/icon_megaphone');
+        const text = this.at(N.text);
+        this.noticeLabel = addLabel(makeNode('Text', this.notice, { x: text.x - news.x, y: text.y - news.y, w: text.w, h: text.h }), '', N.style);
         this.noticePos = this.notice.position.clone();
-        this.notice.active = false;
+        this.newsLine = this.rotatingNews();
+        this.noticeLabel.string = this.newsLine;
+        this.notice.setSiblingIndex(this.floatLayer.getSiblingIndex() + 1);
         // Tapping it puts it away (not the tutorial step, which stays).
         onTap(this.notice, () => {
             if (this.noticeLabel.string !== this.guideText) this.hidePill();
         });
     }
 
-    // HUD band (L3): coins, production and the business boost; the title and
-    // its progress (opens the collection); shop, daily and settings tiles.
+    // One HUD row (main menu redo A): coins over production; the title with
+    // its progress (opens the collection); the gems (open the shop); the
+    // settings. The business boost sits at the street's top right.
     private buildHud(): void {
         const L = MAIN_LAYOUT;
         const tap = (n: Node, f: () => void) => onTap(n, () => {
@@ -520,38 +548,32 @@ export class MainScreen {
         this.coinLabel = addLabel(makeNode('Coins', this.root, this.at(L.coinText)), '0', TEXT_STYLE.coin);
         this.pillRate = sprite('PillRate', L.pillRate, 'ui/pill_rate').getComponentInChildren(Sprite)!;
         this.rateLabel = addLabel(makeNode('Rate', this.root, this.at(L.rateText)), '', TEXT_STYLE.rate);
-        const boost = sprite('BoostPill', L.boostPill, 'ui/pill_boost');
-        tap(boost, () => this.showBoost());
-        sprite('BoostIcon', L.boostIcon, 'ui/icon_boost');
-        this.boostLabel = addLabel(makeNode('BoostText', this.root, this.at(L.boostText)), BOOST_TEXT.badge, TEXT_STYLE.boost);
         sprite('CoinDivider', L.coinDivider, 'ui/divider');
 
         // The title: crown, name and progress toward the next one.
-        const rankArea = makeNode('RankArea', this.root, { ...this.at(L.rankText), y: this.at(L.crown).y, h: this.at(L.rankTrack).y + L.rankTrack.h - this.at(L.crown).y });
+        const rankArea = makeNode('RankArea', this.root, { ...this.at(L.rankTrack), y: this.at(L.crown).y, h: this.at(L.rankTrack).y + L.rankTrack.h - this.at(L.crown).y });
         tap(rankArea, () => this.openCollection());
         sprite('BadgeRank', L.crown, 'ui/icon_crown');
-        this.rankLabel = addLabel(makeNode('Rank', this.root, this.at(L.rankText)), '', TEXT_STYLE.rankName);
+        this.rankLabel = addLabel(makeNode('Rank', this.root, this.at(L.rankText)), '', TEXT_STYLE.rankName, 'left');
         sprite('RankTrack', L.rankTrack, 'ui/progress_track');
         this.rankFill = sprite('RankFill', L.rankFill, 'ui/progress_fill');
         this.rankFill.getComponentInChildren(Sprite)!.color = hex(L.rankFillTint);
         sprite('RankDivider', L.rankDivider, 'ui/divider');
+        sprite('GemDivider', L.gemDivider, 'ui/divider');
 
-        const shop = sprite('ShopTile', L.shopTile, 'ui/tile_button');
-        tap(shop, () => this.showShop());
-        sprite('GemTray', L.gemTray, 'ui/card_row');
-        sprite('ShopGem', L.shopGem, 'ui/icon_gem');
-        this.gemLabel = addLabel(makeNode('Gems', this.root, this.at(L.shopGems)), '0', TEXT_STYLE.tileValue);
-        sprite('ShopButton', L.shopButton, 'ui/shop_buy_pill');
-        addLabel(makeNode('ShopLabel', this.root, this.at(L.shopLabel)), SHOP_TEXT.title, TEXT_STYLE.tileLabel);
-        const daily = sprite('DailyTile', L.dailyTile, 'ui/tile_button');
-        tap(daily, () => this.showDaily());
-        sprite('DailyIcon', L.dailyIcon, 'ui/icon_daily');
-        addLabel(makeNode('DailyLabel', this.root, this.at(L.dailyLabel)), DAILY_TEXT.title, TEXT_STYLE.tileLabel);
-        this.dailyDot = sprite('DailyDot', L.dailyDot, 'ui/dot_red');
-        const settings = sprite('SettingsTile', L.settingsTile, 'ui/tile_button');
+        // The gems; the shop is behind them.
+        const gems = sprite('GemPill', L.gemPill, 'ui/pill_coin');
+        tap(gems, () => this.showShop());
+        sprite('GemIcon', L.gemIcon, 'ui/icon_gem');
+        this.gemLabel = addLabel(makeNode('Gems', this.root, this.at(L.gemText)), '0', TEXT_STYLE.tileValue);
+        const settings = sprite('SettingsFace', L.settingsFace, 'ui/tile_settings');
         tap(settings, () => this.openSettings());
-        sprite('SettingsFace', L.settingsFace, 'ui/tile_settings');
         sprite('SettingsIcon', L.settingsIcon, 'ui/icon_gear');
+
+        const boost = sprite('BoostPill', L.boostPill, 'ui/pill_boost');
+        tap(boost, () => this.showBoost());
+        sprite('BoostIcon', L.boostIcon, 'ui/icon_boost');
+        this.boostLabel = addLabel(makeNode('BoostText', this.root, this.at(L.boostText)), BOOST_TEXT.badge, TEXT_STYLE.boost);
     }
 
     // Below the street: the cream panel, the "next" bar (goal, progress, Buy),
@@ -602,13 +624,33 @@ export class MainScreen {
             this.scrollListTo(this.dragStartOffset + dy);
         });
 
-        // The header strip is the list's top edge: tapping it anywhere opens
-        // the list or folds it.
+        // The header strip is the list's top edge: tapping it outside its
+        // buttons opens the list a step or folds it. After the chevron, the
+        // switch between the list's three pages (main menu redo A).
         const H = L.listHeader;
+        const G = SEG_LAYOUT;
         this.listHeader = makeNode('ListHeader', this.root, { x: 0, y: 0, w: base.w, h: H.h });
-        this.listHeaderText = addLabel(makeNode('Text', this.listHeader, { x: 0, ...H.text }), '', TEXT_STYLE.listHeader, 'left');
-        this.listChevron = makeNode('Chevron', this.listHeader, { x: 0, ...H.chevron });
+        this.listChevron = makeNode('Chevron', this.listHeader, G.chevron);
         addSprite(this.listChevron, 'ui/list_chevron_gold');
+        TABS.forEach((name, i) => {
+            const r = { ...G.first, x: G.first.x + i * (G.first.w + G.gap) };
+            const seg = makeNode(`Seg${i}`, this.listHeader, r);
+            this.segButtons.push(addSprite(seg, i === this.tab ? G.on : G.off));
+            addLabel(makeNode('Text', seg, { x: 4, y: 0, w: r.w - 8, h: r.h }), name, G.style);
+            seg.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
+                e.propagationStopped = true;
+                press(seg);
+            });
+            seg.on(Node.EventType.TOUCH_CANCEL, (e: EventTouch) => {
+                e.propagationStopped = true;
+                release(seg);
+            });
+            seg.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                e.propagationStopped = true;
+                release(seg);
+                this.selectTab(i);
+            });
+        });
         this.listHeader.on(Node.EventType.TOUCH_START, () => press(this.listHeader));
         this.listHeader.on(Node.EventType.TOUCH_CANCEL, () => release(this.listHeader));
         this.listHeader.on(Node.EventType.TOUCH_END, () => {
@@ -635,22 +677,34 @@ export class MainScreen {
         });
         this.placeListFrame(base);
 
-        // Tab bar
+        this.buildMenu();
+    }
+
+    // The bottom menu (main menu redo A), in L3's tab bar place: the stall
+    // (the main screen), Lab, Pantry, World and Legacy, which open as pages
+    // between the news bar and the menu.
+    private buildMenu(): void {
+        const L = MAIN_LAYOUT;
         const tabbar = this.at(L.tabbar);
         // L3's bar ends at the screen edge: run it on under the home
         // indicator, so no sky shows under it.
         const extra = this.m.safeBottom + 20;
         addSprite(makeNode('TabBar', this.root, { ...tabbar, h: tabbar.h + extra }), 'ui/tabbar_bg');
-        L.tabs.forEach((t, i) => {
-            const tab = makeNode(`Tab${i}`, this.root, this.at(t.button));
-            this.tabButtons.push(addSprite(tab, i === this.tab ? 'ui/tab_button_selected' : 'ui/tab_button'));
-            addSprite(makeNode(`TabIcon${i}`, this.root, this.at(t.icon)), TAB_ICONS[i]);
-            addLabel(makeNode(`TabText${i}`, this.root, this.at(t.text)), TABS[i], TEXT_STYLE.tab);
-            onTap(tab, () => this.selectTab(i));
+        MENU.forEach((m, i) => {
+            const t = L.tabs[i];
+            const node = makeNode(`Menu_${m.id}`, this.root, this.at(t.button));
+            const back = addSprite(node, i === 0 ? 'ui/tab_button_selected' : 'ui/tab_button');
+            const ir = this.at(t.icon);
+            const icon = addSprite(makeNode(`MenuIcon_${m.id}`, this.root, fitRect(m.icon, ir)), m.icon);
+            const text = addLabel(makeNode(`MenuText_${m.id}`, this.root, this.at(t.text)), m.label, TEXT_STYLE.tab);
+            const b = this.at(t.button);
+            const dot = makeNode(`MenuDot_${m.id}`, this.root, { ...this.at(L.legacyDot), x: b.x + b.w - 30 });
+            addSprite(dot, 'ui/dot_red');
+            dot.active = false;
+            onTap(node, () => this.selectMenu(m.id));
+            this.menu.push({ id: m.id, node, back, icon, text, dot });
         });
-        this.legacyDot = makeNode('LegacyDot', this.root, this.at(L.legacyDot));
-        addSprite(this.legacyDot, 'ui/dot_red');
-        this.legacyDot.active = false;
+        this.legacyDot = this.menu.find(b => b.id === 'legacy')!.dot;
     }
 
     // Gift drone (D1): the airframe, the box hanging from its straps.
@@ -1090,22 +1144,11 @@ export class MainScreen {
         });
     }
 
+    // The upgrade list's page, from the switch on its header strip.
     private selectTab(i: number): void {
-        if (i === HERITAGE_TAB) {
-            this.punchTab(i);
-            // The page's art comes with the popups bundle.
-            void this.popupsLoad.then(() => {
-                if (!this.heritage.isOpen) this.heritage.open();
-            });
-            return;
-        }
-        if (i >= PANEL_TABS.length) {
-            this.toast(t(`${TABS[i]}即将开放`, `${TABS[i]} is coming soon`), 'now');
-            return;
-        }
-        this.heritage.close();
         if (i === this.tab) return;
-        this.punchTab(i);
+        this.fx.on('button');
+        punch(this.segButtons[i].node.parent!, ANIM.tabPunch);
         this.tab = i;
         this.listOffset = 0;
         this.rowsKey = '';
@@ -1113,11 +1156,52 @@ export class MainScreen {
         this.fadeRows = true;
     }
 
-    private punchTab(i: number): void {
-        const button = this.tabButtons[i]?.node.parent;
-        if (button) punch(button, ANIM.tabPunch);
-        const icon = this.root.getChildByName(`TabIcon${i}`);
-        if (icon) punch(icon, ANIM.tabPunch);
+    // Where the bottom menu's pages sit: from under the news bar to the menu.
+    private pageArea(): Rect {
+        const news = this.at(NEWS_LAYOUT.bar);
+        const top = news.y + news.h + NEWS_LAYOUT.pageGap;
+        return { x: 0, y: top, w: 720, h: this.at(MAIN_LAYOUT.tabbar).y - top };
+    }
+
+    // The pages the bottom menu opens, between the news bar and the menu.
+    private pages(): { id: MenuId; panel: { readonly isOpen: boolean; close(): void } }[] {
+        return [
+            { id: 'lab', panel: this.lab },
+            { id: 'pantry', panel: this.pantry },
+            { id: 'world', panel: this.world },
+            { id: 'legacy', panel: this.heritage },
+        ];
+    }
+
+    private openPage(): MenuId {
+        return this.pages().find(p => p.panel.isOpen)?.id ?? 'stall';
+    }
+
+    // A bottom menu button: back to the stall, or a system's page (one at a
+    // time); a locked system says how it opens instead.
+    private selectMenu(id: MenuId): void {
+        this.fx.on('button');
+        const button = this.menu.find(b => b.id === id);
+        if (button) {
+            punch(button.node, ANIM.tabPunch);
+            punch(button.icon.node.parent!, ANIM.tabPunch);
+        }
+        const entry = this.entries.find(e => e.id === id);
+        if (entry && !entry.unlocked()) {
+            this.toast(entry.lockedHint(), 'now');
+            return;
+        }
+        for (const p of this.pages()) if (p.id !== id && p.panel.isOpen) p.panel.close();
+        if (id === 'stall' || this.openPage() === id) return;
+        Platform.track(EVENT.panelOpen, { panel: id });
+        if (id === 'legacy') {
+            // The page's art comes with the popups bundle.
+            void this.popupsLoad.then(() => {
+                if (!this.heritage.isOpen) this.heritage.open();
+            });
+            return;
+        }
+        entry?.open();
     }
 
     // The next buying step; the rows show its prices at once.
@@ -1241,11 +1325,17 @@ export class MainScreen {
 
     // The heritage panel covers the list tabs, so its tab shows selected
     // while it is open and the list tab comes back when it closes.
-    private refreshTabs(): void {
-        const shown = this.heritage.isOpen ? HERITAGE_TAB : this.tab;
-        if (shown === this.shownTab) return;
-        this.shownTab = shown;
-        this.tabButtons.forEach((b, k) => setSprite(b, k === shown ? 'ui/tab_button_selected' : 'ui/tab_button'));
+    // The picked look follows whichever page is open, and the list's page.
+    private refreshMenu(): void {
+        const shown = this.openPage();
+        if (shown !== this.shownMenu) {
+            this.shownMenu = shown;
+            for (const b of this.menu) setSprite(b.back, b.id === shown ? 'ui/tab_button_selected' : 'ui/tab_button');
+        }
+        if (this.shownTab !== this.tab) {
+            this.shownTab = this.tab;
+            this.segButtons.forEach((b, k) => setSprite(b, k === this.tab ? SEG_LAYOUT.on : SEG_LAYOUT.off));
+        }
     }
 
     private onRestarted(): void {
@@ -1576,7 +1666,7 @@ export class MainScreen {
         this.game.tick(now);
         for (const e of this.game.drainEvents()) this.onEvent(e);
         this.heritage.update();
-        this.refreshTabs();
+        this.refreshMenu();
         this.refreshGuide();
 
         if (this.toastTimer > 0) this.toastTimer -= dt;
@@ -1592,8 +1682,10 @@ export class MainScreen {
             else if (this.guideText) this.showPill(this.guideText, Infinity, false);
             else if (this.pillLeft === Infinity) this.hidePill();
             else if (this.pillLeft <= 0 && this.newsTimer >= NEWS_ROTATE_SEC && !this.newsCovered()) {
+                // The next news line stays until something else comes.
                 this.newsTimer = 0;
-                this.showPill(this.rotatingNews(), NEWS_SHOW_SEC, false);
+                this.newsLine = this.rotatingNews();
+                this.showPill(this.newsLine, 0, false);
             }
         }
         this.refresh(now);
@@ -2266,7 +2358,9 @@ export class MainScreen {
         const item = target === 'tap' || isSkillId(target) ? null : itemDef(target);
         const tab = item ? PANEL_TABS.indexOf(item.line === 'tool' ? 'tools' : 'staff') : 0;
         const text = item ? TUTORIAL_TEXT.hire(item.name) : TUTORIAL_TEXT.upgrade;
-        if (this.heritage.isOpen || tab !== this.tab) return { text, node: this.tabButtons[tab].node.parent };
+        // A page over the list: back to the stall first; then the list's page.
+        if (this.openPage() !== 'stall') return { text, node: this.menu[0].node };
+        if (tab !== this.tab) return { text, node: this.segButtons[tab].node.parent };
         const row = this.rows.find(r => r.target === step.target);
         return { text, node: row ? row.button.node.parent : null };
     }
@@ -2358,7 +2452,6 @@ export class MainScreen {
         const boostLeft = this.game.boostLeftSec(now);
         this.boostLabel.string = boostLeft > 0 ? BOOST_TEXT.timer(formatHms(boostLeft)) : BOOST_TEXT.badge;
         this.gemLabel.string = formatNumber(s.perm.gems);
-        this.dailyDot.active = this.game.loginAvailable(now);
         this.scene.update(this.frameDt, s, now, rates.cps);
         if (rates.rush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
         this.wasMorning = rates.rush;
@@ -2409,12 +2502,14 @@ export class MainScreen {
 
     // ---- Entry column (approved M2) ----
 
+    // The systems: World, Lab and Pantry open as pages from the bottom menu,
+    // the pass from a round button at the street's top left.
     private buildEntries(): void {
         const s = this.game.state;
         const now = () => Platform.now();
-        const defs: Omit<Entry, 'node' | 'dot' | 'icon' | 'text'>[] = [
+        this.entries = [
             {
-                id: 'world', label: WORLD_TEXT.entry, unlockNews: WORLD_TEXT.unlocked,
+                id: 'world', unlockNews: WORLD_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.rank(RANKS[WORLD.unlockRank].name),
                 unlocked: () => worldUnlocked(s),
                 // Something to build, or an order to hand to a branch.
@@ -2423,7 +2518,7 @@ export class MainScreen {
                 open: () => this.world.open(Promise.all([this.popupsLoad, this.loadCollection()]).then(([ok]) => ok)),
             },
             {
-                id: 'lab', label: LAB_TEXT.entry, unlockNews: LAB_TEXT.unlocked,
+                id: 'lab', unlockNews: LAB_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.item(itemDef(LAB.unlockTool).name),
                 unlocked: () => labUnlocked(s),
                 // Nothing under way and a study to start.
@@ -2431,7 +2526,7 @@ export class MainScreen {
                 open: () => this.lab.open(this.popupsLoad),
             },
             {
-                id: 'pantry', label: PANTRY_TEXT.entry, unlockNews: PANTRY_TEXT.unlocked,
+                id: 'pantry', unlockNews: PANTRY_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.restarts(PANTRY.unlockRestarts),
                 unlocked: () => pantryUnlocked(s),
                 alert: () => this.game.crateReady(now()) || INGREDIENTS.some(i => {
@@ -2441,7 +2536,7 @@ export class MainScreen {
                 open: () => this.pantry.open(this.popupsLoad),
             },
             {
-                id: 'pass', label: PASS_TEXT.entry, unlockNews: PASS_TEXT.unlocked,
+                id: 'pass', unlockNews: PASS_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.restarts(PASS.unlockRestarts),
                 unlocked: () => passUnlocked(s),
                 alert: () => {
@@ -2451,52 +2546,48 @@ export class MainScreen {
                 open: () => this.pass.open(this.popupsLoad),
             },
         ];
-        const E = ENTRY_LAYOUT;
-        const bar = makeNode('Entries', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
-        bar.setSiblingIndex(this.floatLayer.getSiblingIndex());
-        addSprite(makeNode('EntryBar', bar, this.at(E.bar)), 'ui/entry_bar');
-        const pill = (id: string, icon: string, label: string, onOpen: () => void) => {
-            const node = makeNode(`Entry_${id}`, bar, { x: 0, y: 0, w: 100, h: E.row.h });
-            addSprite(makeNode('Pill', node, { x: 0, y: 0, w: 100, h: E.row.h }), 'ui/entry_pill');
-            const iconSprite = addSprite(makeNode('Icon', node, fitRect(icon, E.icon)), icon);
-            const text = addLabel(makeNode('Label', node, E.label), label, E.labelStyle, 'left');
-            const dot = makeNode('Dot', node, { ...E.dot, x: 100 + E.dot.x });
+        this.buildRound();
+    }
+
+    // Round buttons at the street's top left: daily, the pass once open, the
+    // food festival while one is on. Under the floats, over the street.
+    private buildRound(): void {
+        const R = ROUND_LAYOUT;
+        const layer = makeNode('Round', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        layer.setSiblingIndex(this.floatLayer.getSiblingIndex());
+        const button = (id: RoundButton['id'], icon: string, onOpen: () => void): RoundButton => {
+            const node = makeNode(`Round_${id}`, layer, { x: 0, y: 0, w: R.size, h: R.size });
+            addSprite(node, R.sprite);
+            addSprite(makeNode('Icon', node, fitRect(icon, R.icon)), icon);
+            const dot = makeNode('Dot', node, R.dot);
             addSprite(dot, 'ui/dot_red');
             dot.active = false;
+            node.active = false;
             onTap(node, () => {
                 this.fx.on('button');
                 onOpen();
             });
-            return { node, icon: iconSprite, text, dot };
+            return { id, node, dot };
         };
-        this.entries = defs.map(d => {
-            const parts = pill(d.id, `ui/icon_${d.id}`, d.label, () => {
-                const e = this.entries.find(x => x.id === d.id)!;
-                if (!e.unlocked()) {
-                    this.toast(e.lockedHint(), 'now');
-                    return;
-                }
-                Platform.track(EVENT.panelOpen, { panel: d.id });
-                d.open();
-            });
-            return { ...d, ...parts };
-        });
-
-        // The food festival's pill, after the others while one is on.
-        const f = pill('festival', 'ui/entry_festival', '', () => {
-            Platform.track(EVENT.panelOpen, { panel: 'festival' });
-            this.festival.open(this.popupsLoad);
-        });
-        this.festivalEntry = f.node;
-        this.festivalTime = f.text;
-        this.festivalTime.fontSize = E.timeStyle.size;
-        this.festivalEntry.active = false;
+        const pass = this.entries.find(e => e.id === 'pass')!;
+        this.round = [
+            button('daily', 'ui/icon_daily', () => this.showDaily()),
+            button('pass', 'ui/icon_pass', () => {
+                Platform.track(EVENT.panelOpen, { panel: 'pass' });
+                pass.open();
+            }),
+            button('festival', 'ui/entry_festival', () => {
+                Platform.track(EVENT.panelOpen, { panel: 'festival' });
+                this.festival.open(this.popupsLoad);
+            }),
+        ];
+        const festival = this.round[2].node;
+        this.festivalTime = addLabel(makeNode('Time', festival, R.time), '', R.timeStyle);
     }
 
-    // Shows the unlocked entries one under the other from the goal block
-    // down, closing up on short screens; a new one is announced.
-    // Every system has its pill; locked ones are dimmed. A newly opened one
-    // says so and pops; the festival pill joins while one is on.
+    // Locked systems are dimmed in the menu; a newly opened one says so and
+    // pops. The round buttons stack from the top, the pass joining once open
+    // and the festival while one is on. Red dots: something to do inside.
     private refreshEntries(): void {
         const now = Platform.now();
         const festival = this.game.festivalState(now) !== null;
@@ -2505,36 +2596,35 @@ export class MainScreen {
         if (key !== this.entriesShown) {
             const before = this.entriesShown === null ? null : this.entriesShown.split('|')[0].split(',');
             this.entriesShown = key;
-            const E = ENTRY_LAYOUT;
-            const pills = [...this.entries.map(e => e.node), ...(festival ? [this.festivalEntry] : [])];
-            this.festivalEntry.active = festival;
-            const w = (E.row.w - (pills.length - 1) * E.row.gap) / pills.length;
-            pills.forEach((n, i) => {
-                const r = this.at({ x: E.row.x + i * (w + E.row.gap), y: E.row.y, w, h: E.row.h, anchor: 'top' });
-                placeNode(n, r);
-                resizeSprite(n.getChildByName('Pill')!, w, E.row.h);
-                placeNode(n.getChildByName('Pill')!, { x: 0, y: 0, w, h: E.row.h });
-                const icon = n.getChildByName('Icon')!;
-                const look = fitRect(n === this.festivalEntry ? 'ui/entry_festival' : `ui/icon_${n.name.slice('Entry_'.length)}`, E.icon);
-                placeNode(icon, look);
-                resizeSprite(icon, look.w, look.h);
-                placeNode(n.getChildByName('Label')!, { ...E.label, w: w - E.label.x - 6 });
-                placeNode(n.getChildByName('Dot')!, { ...E.dot, x: w + E.dot.x });
-            });
+            for (const b of this.menu) {
+                if (b.id === 'stall' || b.id === 'legacy') continue;
+                const on = open.includes(b.id);
+                const tint = hex(on ? '#FFFFFF' : MENU_STYLE.lockedTint);
+                b.icon.color = tint;
+                b.back.color = tint;
+                b.text.color = hex(on ? TEXT_STYLE.tab.color : MENU_STYLE.lockedText);
+            }
             for (const e of this.entries) {
-                const on = open.includes(e.id);
-                const tint = hex(on ? '#FFFFFF' : E.lockedTint);
-                e.icon.color = tint;
-                e.node.getChildByName('Pill')!.getComponentInChildren(Sprite)!.color = tint;
-                e.text.color = hex(on ? E.labelStyle.color : E.lockedText);
-                if (on && before !== null && !before.includes(e.id)) {
+                if (open.includes(e.id) && before !== null && !before.includes(e.id)) {
                     Platform.track(EVENT.systemUnlock, { system: e.id });
                     this.toast(e.unlockNews);
-                    appear(e.node);
+                    const b = this.menu.find(x => x.id === e.id)?.node ?? this.round.find(x => x.id === e.id)?.node;
+                    if (b) appear(b);
                 }
             }
+            const R = ROUND_LAYOUT;
+            const shown = this.round.filter(r => r.id === 'daily' || (r.id === 'pass' && open.includes('pass')) || (r.id === 'festival' && festival));
+            for (const r of this.round) r.node.active = shown.includes(r);
+            // Mock-up y like HT's: from the top of L3's frame.
+            shown.forEach((r, i) => placeNode(r.node, this.at({ x: R.x, y: MOCKUP.topBandBottom + R.y + i * (R.size + R.gap), w: R.size, h: R.size, anchor: 'top' })));
         }
-        for (const e of this.entries) e.dot.active = open.includes(e.id) && e.alert();
+        for (const b of this.menu) {
+            const e = this.entries.find(x => x.id === b.id);
+            if (e) b.dot.active = open.includes(e.id) && e.alert();
+        }
+        const pass = this.entries.find(e => e.id === 'pass')!;
+        this.round[0].dot.active = this.game.loginAvailable(now);
+        this.round[1].dot.active = open.includes('pass') && pass.alert();
         if (festival) this.festivalTime.string = formatCountdown(festivalEndsIn(this.game, now) / 1000);
     }
 
@@ -2728,22 +2818,13 @@ export class MainScreen {
         return { x: window.x + I.l, y: window.y + I.t, w: window.w - I.l - I.r, h: window.h - I.t - I.b };
     }
 
-    // The window with the header strip along its top edge: the word and the
-    // chevron say which way the list will go (the chevron texture points up).
+    // The window with the header strip along its top edge; the chevron says
+    // which way the list will go (its texture points up).
     private placeListFrame(frame: Rect): void {
         placeNode(this.listFrame, frame);
         resizeSprite(this.listFrame, frame.w, frame.h);
         placeNode(this.listHeader, { x: frame.x, y: frame.y, w: frame.w, h: MAIN_LAYOUT.listHeader.h });
-        const H = MAIN_LAYOUT.listHeader;
-        const full = this.listOpen === 2;
-        const word = full ? LIST_HEADER_TEXT.collapse : LIST_HEADER_TEXT.expand;
-        this.listHeaderText.string = word;
-        // The chevron and the word, centred as one group.
-        const wordW = word.split('').reduce((w, ch) => w + (ch.charCodeAt(0) < 128 ? H.latinEm : 1), 0) * TEXT_STYLE.listHeader.size;
-        const x = (frame.w - (H.chevron.w + H.chevron.gap + wordW)) / 2;
-        placeNode(this.listChevron, { ...H.chevron, x });
-        placeNode(this.listHeaderText.node, { ...H.text, x: x + H.chevron.w + H.chevron.gap });
-        this.listChevron.setScale(1, full ? -1 : 1, 1);
+        this.listChevron.setScale(1, this.listOpen === 2 ? -1 : 1, 1);
     }
 
     // Opens the upgrade list one step (from resting to `mid` rows over the
@@ -2753,7 +2834,7 @@ export class MainScreen {
     private toggleList(): void {
         this.fx.on('button');
         const base = this.listBase();
-        const bar = this.at(ENTRY_LAYOUT.bar);
+        const bar = this.at(NEWS_LAYOUT.bar);
         const full = Math.min(base.y, bar.y + bar.h + MAIN_LAYOUT.listExpandedGap);
         const mid = base.y + base.h - listWindowH(MAIN_LAYOUT.listRows.mid);
         // A screen with no room for the middle step goes straight to full.
@@ -2830,11 +2911,12 @@ export class MainScreen {
         // Toasts during start-up come before the dialogs (built last) exist.
         if (!this.dialogs || !this.notice) return false;
         if (this.dialogs.isOpen) return true;
-        return [this.heritage, this.dynasty, this.achievements, this.pantry, this.collection, this.world, this.lab, this.pass, this.festival, this.tech].some(p => p.isOpen);
+        // The menu's pages sit under the news bar; these popups cover it.
+        return [this.dynasty, this.achievements, this.collection, this.pass, this.festival, this.tech].some(p => p.isOpen);
     }
 
-    // The news pill under the entry bar (L3 has no news line): rises in, or
-    // slides its new text up when already showing.
+    // The news bar's line: new text slides up into it. While a dialog covers
+    // the screen, a toast lifts the bar over it.
     private showPill(text: string, sec: number, onTop: boolean): void {
         if (!this.notice) return;
         const n = this.notice;
@@ -2869,15 +2951,12 @@ export class MainScreen {
         tween(op).to(A.inSec, { opacity: 255 }).start();
     }
 
+    // A toast or the tutorial step is over: back to the news line.
     private hidePill(): void {
         this.pillLeft = 0;
-        const n = this.notice;
-        if (!n?.active) return;
-        const op = opacityOf(n);
-        Tween.stopAllByTarget(op);
-        tween(op).to(ANIM.notice.outSec, { opacity: 0 }).call(() => {
-            n.active = false;
-        }).start();
+        if (!this.notice) return;
+        this.newsTimer = 0;
+        this.showPill(this.newsLine, 0, false);
     }
 
     // ---- Popup animation (approved P3, F1) ----

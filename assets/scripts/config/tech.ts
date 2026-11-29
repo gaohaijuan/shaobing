@@ -87,5 +87,5 @@ export const BUY_MODE_TEXT = t(
 );
 // Approved release-ui-art S3A (授权 Claude 选定, 2026-11-29): a pill at the
 // strip's right end, inside the list window's inner edge.
-export const BUY_MODE_BUTTON = { sprite: 'ui/buy_mode_pill', w: 118, h: 36, right: 30, y: 3.4 };
+export const BUY_MODE_BUTTON = { sprite: 'ui/buy_mode_pill', w: 100, h: 38, right: 28, y: 7 };
 export const BUY_MODE_KEY = 'pizza.buyMode';

@@ -4,7 +4,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { QUEUE, SALE, SCENE_FRAMES, SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES, TAKEAWAY, TRAFFIC, VEHICLES } from '../../assets/scripts/config/scene';
 import { FRAMES } from '../../assets/scripts/config/slices';
-import { ENTRY_LAYOUT, MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
+import { NEWS_LAYOUT, MAIN_LAYOUT } from '../../assets/scripts/config/mainLayout';
 import { mainLifts, resolveRect } from '../../assets/scripts/core/layout';
 import { previewInsets } from '../../assets/scripts/core/safeArea';
 import { queuePlace, queueRopes, queueTarget, sceneBusy, sceneProps, sceneStage, sceneTool, serveInterval, stageFrames, stageProgress, truckLoadSec, trucksWanted } from '../../assets/scripts/core/scene';
@@ -51,7 +51,7 @@ describe('street scene', () => {
             // As the main screen lifts them (view/MainScreen constructor).
             const lifts = mainLifts(m);
             const scene = { ...m, lift: lifts.scene };
-            const bar = resolveRect(ENTRY_LAYOUT.bar, m);
+            const bar = resolveRect(NEWS_LAYOUT.bar, m);
             const pizza = resolveRect(MAIN_LAYOUT.shaobing, { ...m, lift: lifts.upper });
             places(STALL).forEach(q => {
                 const feet = resolveRect({ x: q.x, y: q.y, w: 0, h: 0, anchor: 'bottom' }, scene);
