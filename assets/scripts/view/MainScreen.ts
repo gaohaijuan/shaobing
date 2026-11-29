@@ -1125,6 +1125,7 @@ export class MainScreen {
         this.tab = i;
         this.listOffset = 0;
         this.rowsKey = '';
+        this.rowsAt = 0;
         this.fadeRows = true;
     }
 
@@ -1268,6 +1269,7 @@ export class MainScreen {
         this.applyStage();
         this.listOffset = 0;
         this.rowsKey = '';
+        this.rowsAt = 0;
     }
 
     private onGoldenTap(): void {
@@ -1828,6 +1830,7 @@ export class MainScreen {
         this.fx.on('tycoon');
         // The post-tycoon item joins the list.
         this.rowsKey = '';
+        this.rowsAt = 0;
     }
 
     private showTycoonDialog(): void {
@@ -2040,6 +2043,7 @@ export class MainScreen {
             const perm = this.game.state.perm;
             perm.avatar = (perm.avatar + 1) % BOSS_AVATARS.length;
             this.rowsKey = '';
+            this.rowsAt = 0;
             this.save();
             show();
             return false;
@@ -2743,6 +2747,7 @@ export class MainScreen {
                 this.listTween = null;
                 this.layoutList(to);
                 this.rowsKey = '';
+                this.rowsAt = 0;
                 this.refreshRows();
             })
             .start();
