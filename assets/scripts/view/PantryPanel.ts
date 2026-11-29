@@ -306,6 +306,7 @@ export class PantryPanel {
             const card = makeNode(`Offer${i}`, this.sheet, at({ x: P.offers[i], y: P.offerY, ...P.offer }));
             addSprite(card, `${PANTRY_BUNDLE}/market_card`).type = Sprite.Type.SLICED;
             addSprite(makeNode('Icon', card, P.offerIcon), `${PANTRY_BUNDLE}/ing_${o.id}`);
+            addLabel(makeNode('Qty', card, P.offerQty), `×${o.shards}`, S.qty, 'right');
             const price = addSprite(makeNode('Price', card, P.offerPrice), 'popups/button_gem');
             price.type = Sprite.Type.SLICED;
             addSprite(makeNode('Gem', card, P.offerGem), 'popups/icon_gem');

@@ -154,6 +154,9 @@ export const PANTRY_PAGE = {
     offerPrice: { x: 6, y: 105.3, w: 135.3, h: 45.3 },
     offerGem: { x: 38.6, y: 112, w: 35.3, h: 32 },
     offerCost: { x: 74, y: 110, w: 56, h: 34 },
+    // How many shards the offer gives, on the icon's lower right (audit P1:
+    // the cards showed neither what nor how many).
+    offerQty: { x: 78, y: 70, w: 64, h: 32 },
     // Bought today.
     soldTint: '#A9A39C',
 };
@@ -169,6 +172,7 @@ export const PANTRY_STYLE = {
     bonus: { size: 18, color: '#35150C', bold: true },
     shards: { size: 16, color: '#FFF7E5', bold: true, outline: '#2C5A16', outlineWidth: 1.5 },
     cost: { size: 24, color: '#FFFBE9', bold: true, outline: '#1D5A12', outlineWidth: 1.5 },
+    qty: { size: 24, color: '#FFFBE9', bold: true, outline: '#3B240E', outlineWidth: 2 },
 };
 
 export const PANTRY_TEXT = {
