@@ -2078,7 +2078,13 @@ export class MainScreen {
             title: T.title,
             bodyHeight: DIALOG_FRAME.bodyHeights.age,
             content: (sheet, at) => {
-                addLabel(makeNode('Intro', sheet, at(A.intro)), T.intro, HERITAGE_TEXT_STYLE.cancel).enableWrapText = true;
+                addLabel(makeNode('Intro', sheet, at(A.intro)), T.intro, A.introStyle).enableWrapText = true;
+                // The terms and the policy open in the browser; the dialog stays.
+                [[LEGAL_TEXT.terms, 'terms'], [LEGAL_TEXT.privacy, 'privacy']].forEach(([text, page], i) => {
+                    const link = makeNode(`Link_${page}`, sheet, at(A.links[i]));
+                    addLabel(link, text, A.linkStyle).isUnderline = true;
+                    onTap(link, () => Platform.openURL(legalUrl(page as 'terms' | 'privacy')));
+                });
                 AGE_BANDS.forEach((band, i) => {
                     const r = at({ ...A.row, y: A.row.y + i * A.rowStep });
                     const node = makeNode(`Age_${band}`, sheet, r);
@@ -2337,7 +2343,7 @@ export class MainScreen {
 
         this.refreshGoal();
         this.refreshLegacy();
-        if (!this.askingAge && shouldAskAge(this.fx.settings.age, s)) this.askAge();
+        if (!this.askingAge && shouldAskAge(this.fx.settings.age)) this.askAge();
         this.refreshRows();
         this.refreshEntries();
         this.world.update();

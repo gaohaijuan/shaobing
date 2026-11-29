@@ -4,8 +4,6 @@
 // and analytics for adults only; teens (13-17) play exactly like children,
 // without either, everywhere. Pure, so the rules are tested without an
 // engine; platform/Platform applies them.
-import { STAFF, TOOLS } from '../config/items';
-import { GameState } from './state';
 
 export type AgeBand = 'under13' | 'from13' | 'from16' | 'adult' | 'skip';
 // In the order the question lists them.
@@ -31,11 +29,10 @@ export function parseAge(v: unknown): AgeBand | null {
     return typeof v === 'string' && (AGE_BANDS as readonly string[]).indexOf(v) >= 0 ? v as AgeBand : null;
 }
 
-// The question comes once the first session's guidance is over (the player
-// owns their first hire or machine), before any ad can be offered; an old
-// save that never answered is asked at once.
-export function shouldAskAge(age: AgeBand | null, state: GameState): boolean {
-    if (age !== null) return false;
-    if (state.perm.prestigeCount > 0) return true;
-    return [...TOOLS, ...STAFF].some(d => state.run.levels[d.id] > 0);
+// The question comes at the first launch, together with the links to the
+// terms and the privacy policy that playing on accepts (game-studio-pipeline
+// 11: a first-launch terms page), and before anything could be tracked or
+// offered; a save that never answered is asked at once. Never again after.
+export function shouldAskAge(age: AgeBand | null): boolean {
+    return age === null;
 }

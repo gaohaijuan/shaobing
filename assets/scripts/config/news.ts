@@ -593,13 +593,13 @@ export const SPEND_CONFIRM_TEXT = t({
 // hinting that one pays better.
 export const AGE_TEXT = t({
     title: '你的年龄',
-    intro: '请选择你的年龄段，\n以便提供适合你的游戏体验。',
+    intro: '请选择你的年龄段，以便提供适合你的游戏体验。\n继续游戏即表示你同意用户协议和隐私政策。',
     options: ['12 岁及以下', '13–15 岁', '16–17 岁', '18 岁及以上', '暂不回答'],
     confirm: '确定',
     pick: '请先选择一项',
 }, {
     title: 'Your Age',
-    intro: 'Please choose your age group\nso we can suit the game to you.',
+    intro: 'Choose your age group so we can suit the game to you.\nBy playing on you agree to the Terms of Use and Privacy Policy.',
     options: ['12 or under', '13–15', '16–17', '18 or over', 'Prefer not to say'],
     confirm: 'OK',
     pick: 'Choose one first',
