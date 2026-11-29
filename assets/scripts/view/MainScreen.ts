@@ -2928,7 +2928,8 @@ export class MainScreen {
         placeNode(this.listFrame, frame);
         resizeSprite(this.listFrame, frame.w, frame.h);
         placeNode(this.listHeader, { x: frame.x, y: frame.y, w: frame.w, h: MAIN_LAYOUT.listHeader.h });
-        this.listChevron.setScale(1, this.listOpen === 2 ? -1 : 1, 1);
+        // Turned, not scaled: pressing the rail scales it.
+        this.listChevron.angle = this.listOpen === 2 ? 180 : 0;
     }
 
     // Opens the upgrade list one step (from resting to `mid` rows over the
