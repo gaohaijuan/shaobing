@@ -140,6 +140,9 @@ export interface OfflineReport {
     seconds: number;
     coins: number;
     capped: boolean;
+    // The share of steady production paid while away (audit P1: shown, so
+    // coming back to less than the HUD rate does not read as being cheated).
+    rate: number;
 }
 
 // Online ticks longer than this are not credited; the platform layer settles
@@ -1159,7 +1162,7 @@ export class Game {
         // Away again before answering the welcome back (audit P1): the
         // doubling covers both spans, not just the latest few seconds.
         if (seconds > 0) this.offlineBonusAvailable += coins;
-        return { seconds, coins, capped: gapSec > seconds };
+        return { seconds, coins, capped: gapSec > seconds, rate };
     }
 
     // The welcome back was answered without the extra: nothing left to double.

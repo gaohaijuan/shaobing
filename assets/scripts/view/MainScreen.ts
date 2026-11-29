@@ -1667,12 +1667,13 @@ export class MainScreen {
                 },
             },
         });
-        if (r.capped) this.toast(T.capped(Math.round(r.seconds / 3600)));
+        this.toast(r.capped ? `${T.rate(Math.round(r.rate * 100))} ${T.capped(Math.round(r.seconds / 3600))}` : T.rate(Math.round(r.rate * 100)));
     }
 
     private showOfflineFallback(r: OfflineReport): void {
         const T = OFFLINE_TEXT;
         let body = T.body(formatDuration(r.seconds), colored(formatNumber(r.coins), EFFECT_COLORS.next));
+        body += `\n${T.rate(Math.round(r.rate * 100))}`;
         if (r.capped) body += `\n${T.capped(Math.round(r.seconds / 3600))}`;
         const collect = { text: T.collect, primary: !this.adReady(), onTap: () => this.afterOffline() };
         const buttons = [collect];
