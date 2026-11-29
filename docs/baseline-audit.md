@@ -101,7 +101,7 @@
 | # | 结论 | 说明 |
 |---|---|---|
 | 48 应用图标 | 不达标（未做） | 公开上架前按 03 第 6 节重做：竞品墙 → 4–6 个概念 → Codex 出图 → 货架检查 → 只给制作人一张货架图选正选和备选 → docs/store/icon.md。开始前先把概念方向告诉制作人。 |
-| 49 游戏取名 | 进行中 | 品牌名 Pizza Billionaire（16 字符，超过建议的 12、最多 15）；先用 name_check 查撞名，结果和商店标题方案报制作人，记进 docs/store/naming.md。包名已定 com.tengdagames.pizza。 |
+| 49 游戏取名 | 部分达标 | 制作人定品牌名 Pizza Baron（11 字符），商店标题 Pizza Baron: Idle Tycoon Game（29）；App Store 五区无同名。待：Google Play 同名与商标库人工查、各语言标题、安卓应用显示名（settings/android.json 的 name，与换正式包名一起由 Codex 改）。记在 docs/store/naming.md。 |
 
 ## 2. 待办（合规 > 发布 > 测试 > 其余）
 **合规（上架前必须完成）**

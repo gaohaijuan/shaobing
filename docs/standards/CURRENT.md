@@ -58,7 +58,7 @@
 - 待做（不需要制作人）：安卓原生改动在 Windows 编译和真机验收（年龄 / 同意 / 拒绝 / 撤回 / VIP / 无填充矩阵）；商店文案草稿（中英）；隐私政策、用户协议草稿；数据安全申报依据表；应用图标和商店图（先出效果图）。
 - 需要制作人决定：
   - ~~包名~~ 已定（制作人 2026-11-29）：**com.tengdagames.pizza**（“反正就只有我们用，知道是哪个就好了”）。现在安卓工程和 Firebase 测试配置仍是占位 com.example.pizzabillionaire，建 Firebase 项目、拿到正式 google-services.json 时由 Codex 在 settings/android.json 一起换。
-  - 定包名、建后台、发布法律页按工作室流程在开发完成、制作人整体试玩通过后再做（P5），届时再问；正式应用名也在那时到两个商店查重后再定（工作名 Pizza Billionaire）。
+  - 定包名、建后台、发布法律页按工作室流程在开发完成、制作人整体试玩通过后再做（P5），届时再问；~~正式应用名~~ 已定（制作人 2026-11-29）：品牌名 **Pizza Baron**，商店标题 “Pizza Baron: Idle Tycoon Game”（docs/store/naming.md）；安卓应用显示名（settings/android.json 的 name，现为 Pizza Billionaire）与换正式包名一起由 Codex 改；商标库与 Google Play 同名上架前人工查。
   - 是否授权本会话为本游戏建 Play 应用、AdMob 应用和广告位、Firebase 项目，并把隐私政策和用户协议发布到工作室法律页面站（工作室流程第 7b 条：每个项目第一次动后台前问一次）。
   - 首版带不带内购（现在只有浏览器模拟；带的话要接 Play 结算，商品要在 Play 后台建好才能测）。
   - 玩法数值 P0（审查第 4、5、6 条，改数值需要制作人同意）：分店钻石加速只允许最后 10%；金手指召来的无人机距上一架至少 180 秒；点击加成改为乘整次点击并重调数值。

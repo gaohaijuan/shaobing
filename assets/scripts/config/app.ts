@@ -9,7 +9,10 @@ export const APP = {
     version: '1.0.0',
     supportEmail: 'tengdagames@gmail.com',
     legalSite: 'https://tengda-games-studio.pages.dev',
-    slug: 'pizza-billionaire',
+    // The brand name (producer 2026-11-29; docs/store/naming.md): the same in
+    // every language.
+    name: 'Pizza Baron',
+    slug: 'pizza-baron',
 };
 
 export function legalUrl(page: 'privacy' | 'terms'): string {
@@ -17,5 +20,5 @@ export function legalUrl(page: 'privacy' | 'terms'): string {
 }
 
 export function supportMail(): string {
-    return `mailto:${APP.supportEmail}?subject=${encodeURIComponent(`Pizza Billionaire ${APP.version}`)}`;
+    return `mailto:${APP.supportEmail}?subject=${encodeURIComponent(`${APP.name} ${APP.version}`)}`;
 }

@@ -1,4 +1,4 @@
-# 卖披萨成为世界首富（Pizza Billionaire）— 项目约束（所有会话必读）
+# 卖披萨成为世界首富（Pizza Baron）— 项目约束（所有会话必读）
 
 > AGENTS.md 与 CLAUDE.md 必须逐字相同。本文件和 docs/ 下的文档是本项目的有效规则。
 > 开始任何工作前按顺序读：本文件 → docs/standards/CURRENT.md → 与任务相关的标准文档。

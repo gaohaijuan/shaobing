@@ -1,6 +1,6 @@
-# 隐私政策草稿（Pizza Billionaire / 卖披萨成为世界首富）
+# 隐私政策草稿（Pizza Baron / 卖披萨成为世界首富）
 
-> 草稿，2026-11-29，Claude。发布到 https://tengda-games-studio.pages.dev/games/pizza-billionaire/privacy/{zh,en}/ 之前需要制作人授权（工作室流程 11 第 6 节）。内容按 1.0.0 包里实际启用的功能写：AdMob 激励视频 + UMP、Firebase Analytics（只对 18 岁及以上）、Google Play 内购（若首版带内购）。标 【待定】 的地方发布前要定。
+> 草稿，2026-11-29，Claude。发布到 https://tengda-games-studio.pages.dev/games/pizza-baron/privacy/{zh,en}/ 之前需要制作人授权（工作室流程 11 第 6 节）。内容按 1.0.0 包里实际启用的功能写：AdMob 激励视频 + UMP、Firebase Analytics（只对 18 岁及以上）、Google Play 内购（若首版带内购）。标 【待定】 的地方发布前要定。
 > 改动规则：SDK 或数据流有变化时，本文、Play 数据安全表、广告 ID 声明、合并后的清单、申报依据表（declaration-basis.md）在同一次提交里一起改。
 
 ---
@@ -9,7 +9,7 @@
 
 **生效日期**：【待定】（首次发布日）　**版本**：1.0
 
-本政策说明郑州腾达游戏科技有限公司（以下称“我们”，商店显示名 Tengda Games）开发的手机游戏《卖披萨成为世界首富》（Pizza Billionaire，以下称“本游戏”）如何处理你的信息。如有疑问，请发邮件到 tengdagames@gmail.com。
+本政策说明郑州腾达游戏科技有限公司（以下称“我们”，商店显示名 Tengda Games）开发的手机游戏《卖披萨成为世界首富》（Pizza Baron，以下称“本游戏”）如何处理你的信息。如有疑问，请发邮件到 tengdagames@gmail.com。
 
 ### 1. 我们自己不收集的信息
 本游戏没有账号系统，也没有我们自己的服务器。游戏进度、设置和你对年龄问题的回答只保存在你的设备上；卸载游戏或在“设置 → 隐私与帮助 → 删除存档”中删除后即清除。我们不收集你的姓名、电子邮件、电话号码、精确位置、通讯录或照片。
@@ -54,7 +54,7 @@
 
 **Effective date**: 【待定】 (first release)　**Version**: 1.0
 
-This policy explains how Pizza Billionaire ("the Game"), developed by Zhengzhou Tengda Game Technology Co., Ltd. ("we", shown in the store as Tengda Games), handles your information. Questions: tengdagames@gmail.com.
+This policy explains how Pizza Baron ("the Game"), developed by Zhengzhou Tengda Game Technology Co., Ltd. ("we", shown in the store as Tengda Games), handles your information. Questions: tengdagames@gmail.com.
 
 ### 1. What we do not collect ourselves
 The Game has no accounts and no servers of our own. Your progress, settings and your answer to the age question stay on your device; they are removed when you uninstall the Game or use Settings → Privacy & Help → Delete save. We do not collect your name, email, phone number, precise location, contacts or photos.

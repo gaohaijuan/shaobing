@@ -1,4 +1,4 @@
-# Google Play 商店资料草稿（Pizza Billionaire）
+# Google Play 商店资料草稿（Pizza Baron）
 
 > 草稿，2026-11-29，Claude。字数限制：应用名 30、简短说明 80、完整说明 4000 个字符。不写排名、不写“最好”“第一”之类无法证明的话，不提别的游戏名（Play 元数据政策）。
 
@@ -9,13 +9,13 @@
 | 标签 | 放置、点击、经营、模拟 |
 | 联系邮箱 | tengdagames@gmail.com |
 | 网站 | https://tengda-games-studio.pages.dev/ |
-| 隐私政策网址 | https://tengda-games-studio.pages.dev/games/pizza-billionaire/privacy/en/ |
+| 隐私政策网址 | https://tengda-games-studio.pages.dev/games/pizza-baron/privacy/en/ |
 | 含广告 | 是（仅自愿观看的激励视频） |
 | 应用内购买 | 待定：取决于首版是否带内购 |
 | 目标受众 | 13–15、16–17、18 岁及以上 |
 
 ## English (default)
-**App name (≤30)**: Pizza Billionaire: Idle Tycoon
+**App name (≤30)**: Pizza Baron: Idle Tycoon Game
 
 **Short description (≤80)**: Tap pizzas, hire chefs and grow a street stall into a pizza empire.
 

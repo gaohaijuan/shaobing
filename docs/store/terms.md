@@ -1,6 +1,6 @@
-# 用户协议草稿（Pizza Billionaire / 卖披萨成为世界首富）
+# 用户协议草稿（Pizza Baron / 卖披萨成为世界首富）
 
-> 草稿，2026-11-29，Claude。发布到 https://tengda-games-studio.pages.dev/games/pizza-billionaire/terms/{zh,en}/ 之前需要制作人授权。英文法定公司名待核（工作室 00 第 1 节），发布前替换。
+> 草稿，2026-11-29，Claude。发布到 https://tengda-games-studio.pages.dev/games/pizza-baron/terms/{zh,en}/ 之前需要制作人授权。英文法定公司名待核（工作室 00 第 1 节），发布前替换。
 
 ---
 
@@ -26,7 +26,7 @@
 
 **Effective date**: 【待定】 (first release)
 
-Welcome to Pizza Billionaire ("the Game"), provided by Zhengzhou Tengda Game Technology Co., Ltd. (Tengda Games, "we"). By playing you agree to these terms and to our Privacy Policy.
+Welcome to Pizza Baron ("the Game"), provided by Zhengzhou Tengda Game Technology Co., Ltd. (Tengda Games, "we"). By playing you agree to these terms and to our Privacy Policy.
 
 1. **Licence**: we grant you a limited, non-transferable licence to use the Game on your own devices for personal entertainment. Do not decompile or modify the Game, exploit bugs or use cheating tools.
 2. **Virtual items**: coins, gems, boosts and other virtual items can only be used in the Game, have no real-world value, cannot be exchanged for money and cannot be transferred or sold. We may adjust what virtual items do to keep the Game balanced.

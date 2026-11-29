@@ -1,6 +1,7 @@
 # 取名（工作室基线第 49 条，game-studio-pipeline 10b「C0 取名」）
 
-> 2026-11-29，Claude。状态：**待制作人从决赛名里定**。包名已定 com.tengdagames.pizza（不跟品牌名绑定）。
+> 2026-11-29，Claude。**已定（制作人 2026-11-29：“Pizza Baron: Idle Tycoon Game这个可以”）：品牌名 Pizza Baron，英文商店标题 Pizza Baron: Idle Tycoon Game（29 字符）。** 包名 com.tengdagames.pizza（不跟品牌名绑定）。
+> 待办：上架前人工查 Pizza Baron 的 Google Play 同名和 WIPO / USPTO / EUIPO 第 9、41 类商标；17 种语言的含义核对；各语言标题（品牌名保持英文，关键词换当地说法）；有苹果开发者账号时在 App Store Connect 建应用占名。
 
 ## 1. 现在的名字过不过 8 条
 品牌名 **Pizza Billionaire**（中文名：卖披萨成为世界首富）。
