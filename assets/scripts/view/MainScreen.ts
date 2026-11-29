@@ -2723,7 +2723,7 @@ export class MainScreen {
         this.goalProgressLabel.string = task.label;
         // The fill cannot be narrower than its rounded ends.
         const w = Math.round(track.w * task.progress);
-        this.goalFill.active = w >= track.h;
+        this.goalFill.active = w >= L.fillMin;
         if (this.goalFill.active) {
             resizeSprite(this.goalFill, w, track.h);
             placeNode(this.goalFill, { x: track.x, y: track.y, w, h: track.h });
@@ -2746,7 +2746,7 @@ export class MainScreen {
     private refreshRankBar(): void {
         const track = this.at(MAIN_LAYOUT.rankFill);
         const w = Math.round(track.w * rankProgress(this.game.state.perm));
-        this.rankFill.active = w >= track.h;
+        this.rankFill.active = w >= MAIN_LAYOUT.fillMin;
         if (this.rankFill.active) {
             resizeSprite(this.rankFill, w, track.h);
             placeNode(this.rankFill, { x: track.x, y: track.y, w, h: track.h });

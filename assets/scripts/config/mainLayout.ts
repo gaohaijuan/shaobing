@@ -78,7 +78,8 @@ export const stallTop = QT;
 // y 572 just above the pizza's board.
 export const SCENE_LIFT = -11;
 
-// Sprites drawn for the stall page (stall-page-slices), in the main bundle.
+// Sprites drawn for the stall page, in the main bundle (measured in
+// docs/work-log/stall-page-slices/layout.json, page stall16 and row88).
 const A = (name: string) => `ui/stall/${name}`;
 export const STALL_ART = {
     plate: A('plate'), boost: A('boost'), news: A('news'), task: A('task'), round: A('round'), rail: A('rail'), timer: A('timer'),
@@ -97,7 +98,7 @@ export const STALL_COLOR = { ink: '#16372B', cream: '#FFF1D6', accent: '#AA4123'
 // Steam and sparks were measured on M1 round its pizza; they map from M1's
 // pizza rect onto this one.
 const PIZZA_M1 = { x: 129.6, y: 591.6, w: 443.3333, h: 192 };
-const PIZZA = { x: 186.7, y: 579.7, w: 345.2, h: 149.3 };
+const PIZZA = { x: 179, y: 576, w: 362, h: 156.8 };
 const P = (x: number, y: number, w: number, h: number): LayoutRect => {
     const kx = PIZZA.w / PIZZA_M1.w;
     const ky = PIZZA.h / PIZZA_M1.h;
@@ -114,56 +115,58 @@ export const MAIN_LAYOUT = {
     // its progress (opens the collection); the gems (open the shop); the
     // settings.
     coinPill: QT(15, 81, 224, 67),
-    iconCoinHud: QT(24, 89, 51, 51),
-    coinText: QT(79, 84, 86, 36),
-    rateText: QT(79, 118, 86, 24),
-    boostPill: QT(167, 98, 63, 35),
-    boostIcon: QT(171, 103, 19, 25),
-    boostText: QT(189, 99, 39, 33),
+    iconCoinHud: QT(26.6, 89.7, 51.7, 50.6),
+    coinText: QT(82, 86, 84, 34),
+    rateText: QT(82, 116, 84, 24),
+    boostPill: QT(168, 98, 62, 35.7),
+    boostIcon: QT(176.8, 102.6, 18.5, 24.8),
+    boostText: QT(195, 100, 32, 30),
     badgeRank: QT(247, 81, 219, 67),
-    rankIcon: QT(258, 88, 52, 48),
-    rankText: QT(313, 85, 146, 30),
-    rankTrack: QT(313, 117, 136, 16),
-    rankFill: QT(315, 119, 132, 12),
+    rankIcon: QT(261.8, 87.8, 50.5, 46.5),
+    rankText: QT(315, 86, 144, 30),
+    rankTrack: QT(313, 118, 136, 16),
+    rankFill: QT(316, 121, 130, 11),
     gemPill: QT(476, 81, 144, 67),
-    gemIcon: QT(489, 93, 52, 43),
-    gemText: QT(543, 84, 72, 61),
+    gemIcon: QT(493.7, 94.7, 46.6, 39.6),
+    gemText: QT(542, 92, 72, 44),
     settingsFace: QT(631, 81, 78, 67),
-    settingsIcon: QT(645, 89, 50, 51),
+    settingsIcon: QT(644.7, 88.7, 49.5, 51.7),
+    // A progress fill is never drawn narrower than its rounded ends.
+    fillMin: 16,
     // The task block at the street's top right under the news bar: the
     // target and "Next", the task's name and level, its progress. It only
     // shows the task; a tap leads to its row in the list (producer
     // 2026-11-29: "右上角的任务框里的购买去掉，只显示任务，点击框体也可以切换
     // 到对应的页面位置"), so it is shorter than the mock-up's, which has Buy.
-    goalCard: QT(547, 238, 167, 136),
-    goalIcon: QT(556, 246, 40, 40),
-    goalTitle: QT(600, 247, 106, 38),
-    goalText: QT(553, 286, 155, 30),
-    goalLevel: QT(553, 314, 155, 24),
-    goalTrack: QT(558, 342, 144, 20),
-    goalFill: QT(560, 344, 140, 16),
-    goalLabel: QT(558, 341, 144, 22),
+    goalCard: QT(547, 238, 167, 130),
+    goalIcon: QT(557, 241, 45, 45),
+    goalTitle: QT(602, 243, 104, 38),
+    goalText: QT(555, 280, 151, 30),
+    goalLevel: QT(555, 306, 151, 24),
+    goalTrack: QT(559, 336, 143, 22),
+    goalFill: QT(562, 339, 137, 16),
+    goalLabel: QT(561, 336, 139, 22),
     // On the Legacy button when starting over is worth it: its top right
     // corner, like the other menu dots.
-    legacyDot: QB(0, 1142, 26, 26),
+    legacyDot: QB(0, 1143, 24, 24),
 
     // The street: the pizza on its board, 火力全开 left of it (glow while
     // ready, base, cooldown track and ring, flame, name plate) and the tech
     // button right of it, all close above the upgrade frame.
     shaobing: QB(PIZZA.x, PIZZA.y, PIZZA.w, PIZZA.h),
-    pizzaBoard: QB(171, 567.7, 376, 189.3),
+    pizzaBoard: QB(163, 563.4, 394, 198.5),
     // The frenzy ring round the pizza: its texture is the pizza's plus room
     // for the glow (725 x 314 against 665 x 288), on the same centre.
     frenzyRing: QB(PIZZA.x - PIZZA.w * (725 / 665 - 1) / 2, PIZZA.y - PIZZA.h * (314 / 288 - 1) / 2, PIZZA.w * 725 / 665, PIZZA.h * 314 / 288),
     steams: [P(236.6, 537.3, 59, 83.3), P(332.5, 574.2, 56.6, 40.1), P(452, 582.9, 42.4, 49.5)],
     sparkLeft: P(110, 615.1, 56.6, 59),
     sparkRight: P(560, 579, 25.2, 40.9),
-    blazeGlow: QB(29.5, 609.5, 123, 123),
-    blazeButton: QB(37, 617, 108, 108),
-    blazeRing: QB(43, 623, 96, 96),
-    blazeFlame: QB(60, 629, 62, 68),
+    blazeGlow: QB(29, 611, 125, 125),
+    blazeButton: QB(37, 619, 109, 109),
+    blazeRing: QB(43.2, 625.2, 96.6, 96.6),
+    blazeFlame: QB(58, 628, 65, 70),
     blazePlate: QB(21, 705, 138, 39),
-    blazeLabel: QB(28, 707, 124, 35),
+    blazeLabel: QB(31, 707, 118, 34),
 
     // The green behind the upgrade frame's lower half and the menu, down to
     // the screen's edge.
@@ -178,7 +181,7 @@ export const MAIN_LAYOUT = {
     list: QB(0, 759, 720, 370),
     // Fully open, the frame reaches this far below the news bar (Q2_full).
     listExpandedGap: 12,
-    listFrame: { inset: { t: 61, b: 22, l: 15, r: 15 } },
+    listFrame: { inset: { t: 61, b: 25, l: 15, r: 15 } },
     // The rail's tap strip.
     listHeader: { h: 61 },
     // Rows are 88 high, edge to edge, a rule between them (spec: the same
@@ -197,16 +200,15 @@ export const MAIN_LAYOUT = {
 
     // The bottom menu: one bar of five cells, the open page's cell on a
     // terracotta plate.
-    tabbar: QB(1, 1138, 718, 121),
-    tabs: [0, 1, 2, 3, 4].map(i => {
-        const c = 360 + (i - 2) * 140;
-        return {
-            button: QB(c - 70, 1138, 140, 121),
-            plate: QB(c - 66, 1147, 132, 100),
-            icon: QB(c - 33, 1150, 66, 52),
-            text: QB(c - 66, 1203, 132, 38),
-        };
-    }),
+    tabbar: QB(0, 1137.5, 720, 122),
+    // The bar's cells as drawn (x, width): the outer ones are wider. Each
+    // button's tap area is a fifth of the bar.
+    tabs: [[9, 153], [163, 127], [291, 138], [430, 134], [565, 143]].map(([x, w], i) => ({
+        button: QB(i * 144, 1138, 144, 121),
+        plate: QB(x + 11, 1150, w - 18, 96),
+        icon: QB(x + w / 2 - 36, 1150, 72, 56),
+        text: QB(x + 4, 1204, w - 8, 37),
+    })),
 };
 
 // Positions inside one upgrade row, relative to its top-left corner (rows
@@ -215,33 +217,34 @@ export const MAIN_LAYOUT = {
 // price button (a coin and the price only; "突破" on its corner when the
 // next level breaks through).
 export const ROW_LAYOUT = {
-    icon: { x: 18, y: 5, w: 97.5, h: 78 },
-    name: { x: 139, y: 4, w: 182, h: 32 },
-    level: { x: 325, y: 5, w: 160, h: 24 },
-    levelTrack: { x: 325, y: 30, w: 124, h: 11 },
-    levelFill: { x: 326.5, y: 31.5, w: 121, h: 8 },
-    effect: { x: 139, y: 36, w: 348, h: 27 },
-    note: { x: 139, y: 62, w: 348, h: 22 },
-    rule: { x: 8, y: -1.5, w: 674, h: 3 },
-    button: { x: 497, y: 14, w: 176, h: 60 },
-    // A maxed-out or locked button shows its word alone, centred.
+    icon: { x: 20, y: 5, w: 97.5, h: 78 },
+    name: { x: 140, y: 2, w: 178, h: 31 },
+    level: { x: 320, y: 1, w: 164, h: 26 },
+    levelTrack: { x: 320, y: 26, w: 124, h: 12 },
+    levelFill: { x: 322, y: 28, w: 120, h: 8 },
+    effect: { x: 140, y: 37, w: 344, h: 26 },
+    note: { x: 140, y: 62, w: 344, h: 23 },
+    rule: { x: 10, y: -1, w: 669, h: 2 },
+    // The price column, centred under the buying step (x 594 on the page).
+    button: { x: 491, y: 14, w: 176, h: 60 },
+    // A maxed-out button shows its word alone, centred.
     buttonTitleMaxed: { x: 8, y: 0, w: 160, h: 60 },
-    buttonCoin: { x: 30, y: 13, w: 34, h: 34 },
-    buttonCost: { x: 68, y: 9, w: 100, h: 42 },
+    buttonCoin: { x: 17, y: 12, w: 36, h: 36 },
+    buttonCost: { x: 58, y: 6, w: 108, h: 48 },
     buttonLock: { x: 22, y: 14, w: 28, h: 32 },
     buttonLocked: { x: 54, y: 0, w: 112, h: 60 },
-    badge: { x: 619, y: 0, w: 56, h: 30 },
-    lockedIcon: { x: 18, y: 5, w: 97.5, h: 78 },
-    lockedHint: { x: 139, y: 38, w: 348, h: 44 },
+    badge: { x: 613, y: 0, w: 56, h: 30 },
+    lockedIcon: { x: 20, y: 5, w: 97.5, h: 78 },
+    lockedHint: { x: 140, y: 38, w: 344, h: 44 },
 } satisfies Record<string, LocalRect>;
 
 // Under the HUD: the news bar. It always shows a line: a toast or the
 // tutorial step while they last, else the news. The street starts under it.
 export const NEWS_LAYOUT = {
     bar: QT(15, 161, 692, 54),
-    icon: QT(44, 158, 80, 58),
-    text: QT(136, 163, 556, 50),
-    style: { size: 24, color: STALL_COLOR.ink, bold: true },
+    icon: QT(46.6, 161.9, 77.7, 49.2),
+    text: QT(138, 163, 552, 50),
+    style: { size: 26, color: STALL_COLOR.ink, bold: true },
     // The menu's pages start this far under the bar.
     pageGap: 2,
 };
@@ -251,13 +254,13 @@ export const NEWS_LAYOUT = {
 // left on a small plate under it). Top-anchored, under the news bar. The
 // rail is as long as what it holds. Parts are relative to a button.
 export const ROUND_LAYOUT = {
-    rail: { x: 7, y: 218, w: 112, padTop: 23, padBottom: 28 },
-    x: 19, y: 241, size: 88, gap: 5,
-    icon: { x: 15, y: 15, w: 58, h: 58 },
-    dot: { x: 63, y: -3, w: 26, h: 26 },
-    timer: { x: -2, y: 93, w: 92, h: 33 },
-    time: { x: 2, y: 93, w: 84, h: 33 },
-    timeStyle: { size: 18, color: STALL_COLOR.ink, bold: true },
+    rail: { x: 7, y: 218, w: 112, padTop: 23, padBottom: 33 },
+    x: 18, y: 241, size: 88, gap: 5,
+    icon: { x: 14, y: 13, w: 60, h: 60 },
+    dot: { x: 63, y: -1, w: 23, h: 23 },
+    timer: { x: -1, y: 94, w: 91, h: 34 },
+    time: { x: 4, y: 96, w: 81, h: 28 },
+    timeStyle: { size: 20, color: STALL_COLOR.ink, bold: true },
 };
 
 // The bottom menu: the stall (the main screen), then the systems that open
@@ -281,43 +284,43 @@ export const MENU_STYLE = { lockedTint: '#6F8F80', lockedText: '#7FA08F' };
 export const SEG_LAYOUT = {
     first: { x: 14, y: 5, w: 146, h: 56 },
     gap: 0,
-    // The cream tab, relative to the chosen tab's tap area; its foot sits a
-    // pixel into the content face.
-    tab: { x: -5, y: 0, w: 156, h: 57 },
-    // A rule after each tab (hidden beside the chosen one), and after the
-    // chevron's place.
-    rule: { x: 0, y: 16, w: 3, h: 32 },
-    rulesAt: [541],
-    chevron: { x: 479, y: 19, w: 38, h: 25 },
-    on: { size: 28, color: STALL_COLOR.accent, bold: true },
-    off: { size: 26, color: STALL_COLOR.cream, bold: true },
+    // The cream tab, relative to the chosen tab's tap area: its flared
+    // shoulders reach past it, its foot sits in the content face.
+    tab: { x: -13, y: 3, w: 172, h: 55 },
+    // A rule after each tab (hidden beside the chosen one), and a short
+    // one at the rail's right end as the mock-up has.
+    rule: { x: 0, y: 12, w: 3, h: 35 },
+    rulesAt: [657],
+    chevron: { x: 479, y: 16, w: 38, h: 25 },
+    on: { size: 31, color: STALL_COLOR.accent, bold: true },
+    off: { size: 27, color: STALL_COLOR.cream, bold: true },
 };
 
 // Text styles (spec.txt: sizes 36/28/26/22/20/18 by rank; deep green ink
 // on cream, cream on green).
 export const TEXT_STYLE = {
-    coin: { size: 34, color: STALL_COLOR.ink, bold: true },
-    rate: { size: 20, color: STALL_COLOR.ink, bold: true },
+    coin: { size: 32, color: STALL_COLOR.ink, bold: true },
+    rate: { size: 21, color: STALL_COLOR.ink, bold: true },
     // The production line while a frenzy runs.
     rateFrenzy: '#D9480F',
     boost: { size: 20, color: '#FFFFFF', bold: true, outline: '#7A1F0A', outlineWidth: 1 },
     rank: { size: 24, color: STALL_COLOR.ink, bold: true },
     tileValue: { size: 34, color: STALL_COLOR.ink, bold: true },
-    blazeName: { size: 24, color: STALL_COLOR.ink, bold: true },
-    buyMode: { size: 24, color: STALL_COLOR.ink, bold: true },
-    goalTitle: { size: 20, color: STALL_COLOR.ink, bold: true },
-    goal: { size: 24, color: STALL_COLOR.accent, bold: true },
-    goalLevel: { size: 20, color: STALL_COLOR.ink, bold: true },
-    progress: { size: 16, color: '#FFFFFF', bold: true, outline: '#0B3324', outlineWidth: 1.5 },
-    rowName: { size: 26, color: STALL_COLOR.ink, bold: true },
-    rowLevel: { size: 20, color: STALL_COLOR.ink, bold: true },
+    blazeName: { size: 25, color: STALL_COLOR.ink, bold: true },
+    buyMode: { size: 26, color: STALL_COLOR.ink, bold: true },
+    goalTitle: { size: 22, color: STALL_COLOR.ink, bold: true },
+    goal: { size: 25, color: STALL_COLOR.accent, bold: true },
+    goalLevel: { size: 21, color: STALL_COLOR.ink, bold: true },
+    progress: { size: 17, color: '#FFFFFF', bold: true, outline: '#0B3324', outlineWidth: 1.5 },
+    rowName: { size: 28, color: STALL_COLOR.ink, bold: true },
+    rowLevel: { size: 22, color: STALL_COLOR.ink, bold: true },
     effect: { size: 22, color: STALL_COLOR.ink, bold: true },
-    note: { size: 18, color: STALL_COLOR.note, bold: true },
-    buttonTitle: { size: 26, color: '#FFF6DC', bold: true, outline: '#0B3324', outlineWidth: 1.5 },
-    buttonCost: { size: 26, color: '#FFF6DC', bold: true, outline: '#0B3324', outlineWidth: 1.5 },
+    note: { size: 19, color: STALL_COLOR.note, bold: true },
+    buttonTitle: { size: 28, color: '#FFF6DC', bold: true, outline: '#0B3324', outlineWidth: 1.5 },
+    buttonCost: { size: 28, color: '#FFF6DC', bold: true, outline: '#0B3324', outlineWidth: 1.5 },
     badge: { size: 17, color: '#FAF7F8', bold: true, outline: '#973D0F', outlineWidth: 1.5 },
     rowLocked: { size: 20, color: STALL_COLOR.note, bold: true },
-    tab: { size: 26, color: STALL_COLOR.cream, bold: true },
+    tab: { size: 28, color: STALL_COLOR.cream, bold: true },
     // Smaller than M1's lone "+10" so a run of taps stays readable (audit 3 D1).
     float: { size: 44, color: '#FEE427', bold: true, outline: '#673000', outlineWidth: 4 },
     floatDouble: { size: 50, color: '#FFFFFF', bold: true, outline: '#C2410C', outlineWidth: 4 },
