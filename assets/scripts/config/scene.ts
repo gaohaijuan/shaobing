@@ -167,7 +167,7 @@ export const TAKEAWAY = { sprite: 'stage-stall/pizza_box', w: 27, h: 10.4, holdX
 // Every sale shows (docs/design/scene-animation.md 3): a coin hops up from
 // whoever just got their order - the customer, the lorry or courier driving
 // off - and fades. In a rush several at once. Sizes at street scale.
-export const SALE = { sprite: 'ui/icon_coin', size: 30, rise: 54, sec: 0.75, fadeFrom: 0.55, spread: 16, coins: 1, coinsRush: 3, gapSec: 0.07, vehicleCoins: 3 };
+export const SALE = { sprite: 'ui/icon_coin', size: 30, rise: 54, sec: 0.75, fadeFrom: 0.55, spread: 20, coins: 1, coinsRush: 3, gapSec: 0.07, vehicleCoins: 3 };
 
 const run = (base: string): string[] => [1, 2, 3].map(i => `${base}_${i}`);
 export const TOOL_FRAME_SEC = 0.25;
