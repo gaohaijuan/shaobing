@@ -1,4 +1,4 @@
-import { assetManager, Color, Font, Label, LabelOutline, Node, Rect as TextureRect, resources, RichText, Size, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
+import { assetManager, Color, Font, Label, LabelOutline, LabelShadow, Node, Rect as TextureRect, resources, RichText, Size, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
 import { SLICED, TEXTURE_SCALE } from '../config/slices';
 
 // Small helpers for building UI from code. Rectangles are top-left based in
@@ -20,6 +20,10 @@ export interface TextStyle {
     display?: boolean;
     outline?: string;
     outlineWidth?: number;
+    // A drop shadow (white words on the green rail), offset in design px
+    // with y up.
+    shadow?: string;
+    shadowOffset?: { x: number; y: number };
 }
 
 export function hex(color: string): Color {
@@ -208,12 +212,28 @@ export function addLabel(n: Node, text: string, style: TextStyle, align: 'left' 
         o.color = hex(style.outline);
         o.width = style.outlineWidth ?? 2;
     }
+    setShadow(l, style);
     return l;
+}
+
+function setShadow(l: Label, style: TextStyle): void {
+    let sh = l.node.getComponent(LabelShadow);
+    if (!style.shadow) {
+        if (sh) sh.enabled = false;
+        return;
+    }
+    if (!sh) sh = l.node.addComponent(LabelShadow);
+    sh.enabled = true;
+    sh.color = hex(style.shadow);
+    const o = style.shadowOffset ?? { x: 0, y: -2 };
+    sh.offset = new Vec2(o.x, o.y);
+    sh.blur = 0;
 }
 
 // A label's size and colour changed in place (a tab chosen or not).
 export function styleLabel(l: Label, style: TextStyle): void {
     setFont(l, style);
+    setShadow(l, style);
     l.fontSize = style.size;
     l.lineHeight = Math.round(style.size * 1.2);
     l.color = hex(style.color);

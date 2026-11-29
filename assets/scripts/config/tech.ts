@@ -12,19 +12,19 @@ export const SKILL_BAR = {
     // in mock-up coordinates (config/mainLayout skillSlot; stall page redo
     // B). Producer 2026-11-29: a single button that opens every upgrade
     // card on offer.
-    slot: { x: 575, y: 619, w: 112, h: 112 },
+    slot: { x: 570, y: 612, w: 113, h: 113 },
     // Its name plate over its lower edge, like 火力全开's (relative to it).
-    plate: { x: -7, y: 86, w: 130, h: 39 },
-    plateText: { x: 5, y: 88, w: 106, h: 34 },
+    plate: { x: -10, y: 92, w: 136, h: 43 },
+    plateText: { x: 5, y: 96, w: 107, h: 33 },
     tile: 'ui/stall/round',
     plateSprite: 'ui/stall/nameplate',
     // Inside: the picture of the family to buy from next, the coin and its
     // cheapest price under it, and the red dot when coins cover one.
-    icon: { x: 31, y: 5, w: 52, h: 54 },
-    coin: { x: 19, y: 59, w: 27, h: 27 },
-    price: { x: 49, y: 57, w: 47, h: 29 },
-    dot: { x: 79, y: -3, w: 24, h: 24 },
-    priceStyle: { size: 24, color: '#16372B', bold: true },
+    icon: { x: 33, y: 7, w: 48, h: 53 },
+    coin: { x: 19, y: 61, w: 27, h: 27 },
+    price: { x: 48, y: 60, w: 52, h: 29 },
+    dot: { x: 81, y: 0, w: 25, h: 25 },
+    priceStyle: { size: 24, color: '#29180F', bold: true, display: true },
     // The price when the coins do not cover it yet.
     priceDim: '#8A7460',
 };
@@ -92,7 +92,7 @@ export const BUY_MODE_TEXT = t(
     { one: '×1', ten: '×10', next: '到突破', max: '最大' },
     { one: '×1', ten: '×10', next: 'Next', max: 'Max' },
 );
-// Stall page redo B: a cream pill on the frame's rail, centred on the
-// price column (x from the frame's left edge).
-export const BUY_MODE_BUTTON = { sprite: 'ui/stall/batch', w: 96, h: 40, x: 546, y: 12 };
+// A cream pill on the frame's rail, centred on the price column (x from the
+// frame's left edge; V3).
+export const BUY_MODE_BUTTON = { sprite: 'ui/stall/batch', w: 93, h: 38, x: 548.5, y: 16 };
 export const BUY_MODE_KEY = 'pizza.buyMode';

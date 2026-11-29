@@ -220,7 +220,6 @@ export class MainScreen {
     private segLabels: Label[] = [];
     private segTab!: Node;
     private segRules: Node[] = [];
-    private roundRail!: Node;
     private shownTab = -1;
     // The bottom menu and which of its buttons shows as picked.
     private menu: MenuButton[] = [];
@@ -543,7 +542,7 @@ export class MainScreen {
         });
     }
 
-    // The HUD (stall page redo B): no panel, each item on its own riveted
+    // The HUD (V3): no panel, each item on its own soft
     // plate over the street's sky — coins with production under them and
     // the business boost badge beside them; the crown, the title and its
     // progress (opens the collection); the gems (open the shop); the
@@ -586,7 +585,9 @@ export class MainScreen {
         const gems = sprite('GemPill', L.gemPill, A.plate);
         tap(gems, () => this.showShop());
         icon('GemIcon', L.gemIcon, A.gem);
-        this.gemLabel = addLabel(makeNode('Gems', this.root, this.at(L.gemText)), '0', TEXT_STYLE.tileValue);
+        this.gemLabel = addLabel(makeNode('Gems', this.root, this.at(L.gemText)), '0', TEXT_STYLE.tileValue, 'left');
+        const plus = sprite('GemPlus', L.gemPlus, A.plus);
+        tap(plus, () => this.showShop());
         const settings = sprite('SettingsFace', L.settingsFace, A.plate);
         tap(settings, () => this.openSettings());
         icon('SettingsIcon', L.settingsIcon, A.gear);
@@ -597,8 +598,9 @@ export class MainScreen {
         const card = under('GoalCard', L.goalCard);
         addSprite(card, A.task);
         this.goalCard = card;
+        addSprite(under('GoalHead', L.goalHead), A.taskHead);
         addSprite(makeNode('GoalIcon', this.streetLayer, fitRect(A.target, this.at(L.goalIcon))), A.target);
-        addLabel(under('GoalTitle', L.goalTitle), GOAL_TITLE, TEXT_STYLE.goalTitle, 'left');
+        addLabel(under('GoalTitle', L.goalTitle), GOAL_TITLE, TEXT_STYLE.goalTitle);
         this.goalText = addLabel(under('GoalText', L.goalText), '', TEXT_STYLE.goal);
         this.goalLevel = addLabel(under('GoalLevel', L.goalLevel), '', TEXT_STYLE.goalLevel);
         this.goalTrack = under('GoalTrack', L.goalTrack);
@@ -606,6 +608,7 @@ export class MainScreen {
         this.goalFill = under('GoalFill', L.goalFill);
         addSprite(this.goalFill, A.fill);
         this.goalProgressLabel = addLabel(under('GoalLabel', L.goalLabel), '', TEXT_STYLE.progress);
+        addSprite(under('GoalArrow', L.goalArrow), A.taskArrow);
         onTap(card, () => this.onGoalTap());
     }
 
@@ -717,10 +720,10 @@ export class MainScreen {
         MENU.forEach((m, i) => {
             const t = L.tabs[i];
             const node = makeNode(`Menu_${m.id}`, this.root, this.at(t.button));
-            const back = addSprite(node, i === 0 ? MENU_STYLE.on : MENU_STYLE.off);
+            const back = addSprite(node, MENU_STYLE.off);
             const icon = addSprite(makeNode(`MenuIcon_${m.id}`, this.root, fitRect(m.icon, this.at(t.icon))), m.icon);
             const b = this.at(t.button);
-            const dot = makeNode(`MenuDot_${m.id}`, this.root, { ...this.at(L.legacyDot), x: b.x + b.w - 22 });
+            const dot = makeNode(`MenuDot_${m.id}`, this.root, { ...this.at(L.legacyDot), x: b.x + b.w - 24 });
             addSprite(dot, STALL_ART.dot);
             dot.active = false;
             onTap(node, () => this.selectMenu(m.id));
@@ -1004,9 +1007,9 @@ export class MainScreen {
         };
         this.blazeGlow = part('BlazeGlow', L.blazeGlow, 'ui/blaze_glow').node;
         this.blazeGlow.addComponent(UIOpacity);
-        this.blazeButton = part('BlazeButton', L.blazeButton, 'ui/blaze_base').node;
-        part('BlazeTrack', L.blazeRing, 'ui/blaze_track');
-        const ring = part('BlazeRing', L.blazeRing, 'ui/blaze_ring').sprite;
+        this.blazeButton = part('BlazeButton', L.blazeButton, STALL_ART.blazeBase).node;
+        part('BlazeTrack', L.blazeRing, STALL_ART.blazeTrack);
+        const ring = part('BlazeRing', L.blazeRing, STALL_ART.blazeRing).sprite;
         ring.type = Sprite.Type.FILLED;
         ring.fillType = Sprite.FillType.RADIAL;
         ring.fillCenter = new Vec2(0.5, 0.5);
@@ -1383,7 +1386,17 @@ export class MainScreen {
         const shown = this.openPage();
         if (shown !== this.shownMenu) {
             this.shownMenu = shown;
-            for (const b of this.menu) setSprite(b.back, b.id === shown ? MENU_STYLE.on : MENU_STYLE.off);
+            // The open page's button is lit and larger, its icon higher.
+            this.menu.forEach((b, i) => {
+                const on = b.id === shown;
+                const t = MAIN_LAYOUT.tabs[i];
+                const r = this.at(on ? t.buttonOn : t.button);
+                setSprite(b.back, on ? MENU_STYLE.on : MENU_STYLE.off);
+                placeNode(b.node, r);
+                resizeSprite(b.node, r.w, r.h);
+                const slot = this.at(t.icon);
+                placeNode(b.icon.node, fitRect(MENU[i].icon, { ...slot, y: slot.y - (on ? MAIN_LAYOUT.menuLift : 0) }));
+            });
         }
         if (this.shownTab !== this.tab) {
             this.shownTab = this.tab;
@@ -2628,8 +2641,6 @@ export class MainScreen {
         const R = ROUND_LAYOUT;
         const A = STALL_ART;
         const layer = this.streetLayer;
-        this.roundRail = makeNode('Rail', layer, { x: R.rail.x, y: 0, w: R.rail.w, h: R.size });
-        addSprite(this.roundRail, A.rail);
         const button = (id: RoundButton['id'], icon: string, onOpen: () => void): RoundButton => {
             const node = makeNode(`Round_${id}`, layer, { x: 0, y: 0, w: R.size, h: R.size });
             addSprite(node, A.round);
@@ -2692,11 +2703,6 @@ export class MainScreen {
             const shown = this.round.filter(r => r.id === 'daily' || (r.id === 'pass' && open.includes('pass')) || (r.id === 'festival' && festival));
             for (const r of this.round) r.node.active = shown.includes(r);
             shown.forEach((r, i) => placeNode(r.node, this.at(stallTop(R.x, R.y + i * (R.size + R.gap), R.size, R.size))));
-            // The rail is as long as what stands on it.
-            const under = festival ? R.timer.y + R.timer.h - R.size : 0;
-            const rail = this.at(stallTop(R.rail.x, R.rail.y, R.rail.w, R.rail.padTop + shown.length * (R.size + R.gap) - R.gap + under + R.rail.padBottom));
-            placeNode(this.roundRail, rail);
-            resizeSprite(this.roundRail, rail.w, rail.h);
         }
         for (const b of this.menu) {
             const e = this.entries.find(x => x.id === b.id);
@@ -2856,8 +2862,10 @@ export class MainScreen {
         panel.rows.forEach((r, i) => {
             const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(i));
             if (i > 0) addSprite(makeNode('Rule', node, R.rule), A.rowRule);
+            addSprite(makeNode('Tile', node, R.iconTile), A.iconTile);
             const icon = this.rowIcon(r.target);
             addSprite(makeNode('Icon', node, fitRect(icon, R.icon)), icon);
+            for (const c of R.columnRules) addSprite(makeNode('ColumnRule', node, c), A.railRule);
             addLabel(makeNode('Name', node, R.name), r.name, TEXT_STYLE.rowName, 'left');
             const level = addLabel(makeNode('Level', node, R.level), '', TEXT_STYLE.rowLevel, 'left');
             addSprite(makeNode('LevelTrack', node, R.levelTrack), A.levelTrack);
@@ -2904,6 +2912,7 @@ export class MainScreen {
             // how it opens, and a grey button with a lock.
             const node = makeNode('Row_locked', this.listContent, rowRect(panel.rows.length));
             if (panel.rows.length > 0) addSprite(makeNode('Rule', node, R.rule), A.rowRule);
+            addSprite(makeNode('Tile', node, R.iconTile), A.iconTile);
             const lockedIcon = iconOf(panel.locked.target);
             addSprite(makeNode('Icon', node, fitRect(lockedIcon, R.lockedIcon)), lockedIcon).color = hex(LOCKED_TINT);
             addLabel(makeNode('Name', node, { ...R.name, w: R.effect.w }), panel.locked.name, TEXT_STYLE.rowName, 'left');

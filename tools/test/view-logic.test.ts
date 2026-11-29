@@ -17,8 +17,10 @@ describe('layout', () => {
     it('places the stall page mock-up on a 16:9 screen: the HUD close under the top, the menu close above the bottom', () => {
         const hud = resolveRect(MAIN_LAYOUT.coinPill, l3);
         expect(hud.x).toBe(MAIN_LAYOUT.coinPill.x);
-        // The mock-up's status band is not kept: 12 px of sky above the HUD.
-        expect(hud.y).toBeCloseTo(12);
+        // The mock-up's status band is not kept: the gem's tip (the HUD's
+        // highest point) 9.8 px under the top, the plates 20 px lower.
+        expect(hud.y).toBeCloseTo(32);
+        expect(resolveRect(MAIN_LAYOUT.gemIcon, l3).y).toBeCloseTo(9.8);
         // The mock-up's frame top (759) moves down as its 21 px bottom band is cut to 9.
         expect(resolveRect(MAIN_LAYOUT.list, l3).y).toBeCloseTo(771);
         const menu = resolveRect(MAIN_LAYOUT.tabbar, l3);
@@ -71,12 +73,17 @@ describe('layout', () => {
         expect(G.first.w).toBeGreaterThanOrEqual(88);
         expect(G.first.h).toBeGreaterThanOrEqual(56);
         expect(BUY_MODE_BUTTON.w).toBeGreaterThanOrEqual(88);
-        // In a row the text column, the level bar and the button do not overlap.
+        // A row's three columns, ruled apart: the text, the level with its
+        // bar, the button; none overlapping.
         const R = ROW_LAYOUT;
+        const [left, right] = R.columnRules;
         expect(R.icon.x + R.icon.w).toBeLessThanOrEqual(R.name.x);
-        expect(R.name.x + R.name.w).toBeLessThanOrEqual(R.level.x);
-        expect(R.levelTrack.y + R.levelTrack.h).toBeLessThanOrEqual(R.effect.y + 6);
-        expect(R.effect.x + R.effect.w).toBeLessThanOrEqual(R.button.x);
+        for (const r of [R.name, R.effect, R.note]) expect(r.x + r.w).toBeLessThanOrEqual(left.x);
+        for (const r of [R.level, R.levelTrack, R.levelFill]) {
+            expect(r.x).toBeGreaterThanOrEqual(left.x + left.w);
+            expect(r.x + r.w).toBeLessThanOrEqual(right.x);
+        }
+        expect(R.button.x).toBeGreaterThanOrEqual(right.x + right.w);
         expect(R.note.y + R.note.h).toBeLessThanOrEqual(MAIN_LAYOUT.rowHeight);
         // The window ends where the tab bar begins.
         const list = resolveRect(MAIN_LAYOUT.list, l3);
@@ -109,7 +116,7 @@ describe('layout', () => {
     it('lifts bottom-anchored items by the given lift', () => {
         const r = resolveRect(MAIN_LAYOUT.list, { ...l3, lift: 30 });
         expect(r.y).toBeCloseTo(741);
-        expect(resolveRect(MAIN_LAYOUT.coinPill, { ...l3, lift: 30 }).y).toBeCloseTo(12);
+        expect(resolveRect(MAIN_LAYOUT.coinPill, { ...l3, lift: 30 }).y).toBeCloseTo(32);
     });
 
     it('rests the list at three rows on every screen and gives tall screens\' extra to the street', () => {

@@ -1,3 +1,4 @@
+import type { Locale } from './locale';
 // Runtime sprite list and nine-slice borders. Textures are exported at
 // TEXTURE_SCALE x their design size; borders are in texture pixels, taken
 // from docs/work-log/main-screen-slices/slices.md.
@@ -10,8 +11,10 @@ import { MENU, STALL_ART } from './mainLayout';
 export const TEXTURE_SCALE = 1.5;
 
 // Headings, figures and buttons (Lilita One, SIL OFL 1.1:
-// docs/licenses/LilitaOne-OFL.txt), in the main package.
-export const DISPLAY_FONT = 'fonts/LilitaOne-Regular';
+// docs/licenses/LilitaOne-OFL.txt), in the main package. Only for languages
+// written in its letters: Chinese keeps the system's bold throughout rather
+// than heavy Latin figures beside thin fallback characters.
+export const DISPLAY_FONT = { path: 'fonts/LilitaOne-Regular', locales: ['en'] as readonly Locale[] };
 
 export interface SliceBorder {
     top: number;

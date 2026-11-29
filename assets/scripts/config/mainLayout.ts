@@ -66,8 +66,9 @@ const HT = (x: number, y: number, w: number, h: number): LayoutRect => T(x, y + 
 const HB = (x: number, y: number, w: number, h: number): LayoutRect => B(x, y + MOCKUP.bottomBandTop - L3_HEIGHT, w, h);
 // The mock-up keeps 81 px of sky for a status bar above the HUD and 21 px
 // under the menu; the game keeps `Q.hudGap` above the HUD under the safe
-// top, and `Q.menuGap` under the menu above the safe bottom.
-const Q = { statusBand: 81, bottomBand: 21, hudGap: 12, menuGap: 9 };
+// top (the gem's tip stands highest, at 70.8), and `Q.menuGap` under the
+// menu above the safe bottom.
+const Q = { statusBand: 81, bottomBand: 21, hudGap: 20, menuGap: 9 };
 const QT = (x: number, y: number, w: number, h: number): LayoutRect => HT(x, y - Q.statusBand + Q.hudGap, w, h);
 const QB = (x: number, y: number, w: number, h: number): LayoutRect => HB(x, y + Q.bottomBand - Q.menuGap, w, h);
 // A top-anchored rect given in the mock-up's coordinates (for parts placed
@@ -79,11 +80,14 @@ export const stallTop = QT;
 // clear of the pizza's far edge.
 export const SCENE_LIFT = 19;
 
-// Sprites drawn for the stall page, in the main bundle (measured in
-// docs/work-log/stall-page-slices/layout.json, page stall16 and row88).
+// Sprites drawn for the stall page, in the main bundle (V3 polish:
+// docs/work-log/stall-polish/layout.json, page stall16; its coordinates are
+// the mock-up's own, mapped with QT / QB like Q1B's).
 const A = (name: string) => `ui/stall/${name}`;
 export const STALL_ART = {
-    plate: A('plate'), boost: A('boost'), news: A('news'), task: A('task'), round: A('round'), rail: A('rail'), timer: A('timer'),
+    plate: A('plate'), boost: A('boost'), news: A('news'), task: A('task'), taskHead: A('task_head'), taskArrow: A('task_arrow'),
+    round: A('round'), timer: A('timer'), plus: A('plus'), iconTile: A('icon_tile'),
+    blazeBase: A('blaze_base'), blazeTrack: A('blaze_track'), blazeRing: A('blaze_ring'),
     nameplate: A('nameplate'), menuButton: A('menu_button'), menuButtonOn: A('menu_button_on'), dot: A('dot'), track: A('track'), fill: A('fill'),
     frame: A('frame'), tabOn: A('tab_on'), railRule: A('rail_rule'), chevron: A('chevron'), batch: A('batch'), rowRule: A('row_rule'),
     priceOn: A('price_on'), priceOff: A('price_off'), levelTrack: A('level_track'), levelFill: A('level_fill'),
@@ -91,9 +95,9 @@ export const STALL_ART = {
     megaphone: A('icon_megaphone'), target: A('icon_target'), daily: A('icon_daily'), pass: A('icon_pass'), festival: A('icon_festival'),
     lock: A('icon_lock'),
 };
-// The page's colours (spec: deep text, cream, terracotta, working green,
-// grey notes, the green behind the frame and the menu).
-export const STALL_COLOR = { ink: '#16372B', cream: '#FFF1D6', accent: '#AA4123', good: '#168044', note: '#706357', back: '#104B38' };
+// The page's colours (V3: dark brown text, cream, terracotta, working
+// green, warm grey notes, the green behind pages).
+export const STALL_COLOR = { ink: '#29180F', cream: '#FFF1D6', accent: '#BB391F', good: '#06821D', note: '#615A52', back: '#104B38' };
 
 // The big pizza on its round wooden board just above the upgrade frame.
 // Steam and sparks were measured on M1 round its pizza; they map from M1's
@@ -110,46 +114,48 @@ const P = (x: number, y: number, w: number, h: number): LayoutRect => {
 export const skillSlot = (r: LocalRect): LayoutRect => QB(r.x, r.y, r.w, r.h);
 
 export const MAIN_LAYOUT = {
-    // The HUD: no panel across the top; each item on its own riveted plate
+    // The HUD: no panel across the top; each item on its own soft plate
     // over the street's sky, in one row — coins with production under them
     // and the business boost badge at their right; the crown, the title and
-    // its progress (opens the collection); the gems (open the shop); the
-    // settings.
-    coinPill: QT(15, 81, 224, 67),
-    iconCoinHud: QT(26.6, 89.7, 51.7, 50.6),
-    coinText: QT(82, 86, 84, 34),
-    rateText: QT(82, 116, 84, 24),
-    boostPill: QT(168, 98, 62, 35.7),
-    boostIcon: QT(176.8, 102.6, 18.5, 24.8),
-    boostText: QT(195, 100, 32, 30),
-    badgeRank: QT(247, 81, 219, 67),
-    rankIcon: QT(261.8, 87.8, 50.5, 46.5),
-    rankText: QT(315, 86, 144, 30),
-    rankTrack: QT(313, 118, 136, 16),
-    rankFill: QT(316, 121, 130, 11),
-    gemPill: QT(476, 81, 144, 67),
-    gemIcon: QT(493.7, 94.7, 46.6, 39.6),
-    gemText: QT(542, 92, 72, 44),
-    settingsFace: QT(631, 81, 78, 67),
-    settingsIcon: QT(644.7, 88.7, 49.5, 51.7),
+    // its progress (opens the collection); the gems with a plus (open the
+    // shop); the settings. The coin and the gem stand out of their plates.
+    coinPill: QT(22, 93, 222, 54),
+    iconCoinHud: QT(5, 79, 77, 77),
+    coinText: QT(85, 89, 90, 36),
+    rateText: QT(91, 121, 82, 22),
+    boostPill: QT(177, 103, 59, 35),
+    boostIcon: QT(183, 108, 16, 22.5),
+    boostText: QT(199, 106, 34, 28),
+    badgeRank: QT(246, 82, 211, 70),
+    rankIcon: QT(256.75, 89.7, 50.5, 49.6),
+    rankText: QT(311, 89, 136, 32),
+    rankTrack: QT(310, 121, 132, 17),
+    rankFill: QT(312, 123, 128, 13),
+    gemPill: QT(469, 93, 161, 54),
+    gemIcon: QT(445.6, 70.8, 83.7, 96.4),
+    gemText: QT(522, 96, 62, 40),
+    gemPlus: QT(586, 101, 34, 34),
+    settingsFace: QT(633, 85, 77, 67),
+    settingsIcon: QT(646.7, 92.7, 49.5, 49.6),
     // A progress fill is never drawn narrower than its rounded ends.
     fillMin: 16,
-    // The task block at the street's top right under the news bar: the
-    // target and "Next", the task's name and level, its progress. It only
-    // shows the task; a tap leads to its row in the list (producer
-    // 2026-11-29: "右上角的任务框里的购买去掉，只显示任务，点击框体也可以切换
-    // 到对应的页面位置"), so it is shorter than the mock-up's, which has Buy.
-    goalCard: QT(547, 238, 167, 130),
-    goalIcon: QT(557, 241, 45, 45),
-    goalTitle: QT(602, 243, 104, 38),
-    goalText: QT(555, 280, 151, 30),
-    goalLevel: QT(555, 306, 151, 24),
-    goalTrack: QT(559, 336, 143, 22),
-    goalFill: QT(562, 339, 137, 16),
-    goalLabel: QT(561, 336, 139, 22),
-    // On the Legacy button when starting over is worth it: its top right
-    // corner, like the other menu dots.
-    legacyDot: QB(0, 1143, 24, 24),
+    // The task block at the street's top right under the news bar: an
+    // orange heading with the target and "Next", the task's name and level,
+    // its progress, an arrow in the corner. It only shows the task; a tap
+    // leads to its row in the list (producer 2026-11-29: "右上角的任务框里的
+    // 购买去掉，只显示任务，点击框体也可以切换到对应的页面位置").
+    goalCard: QT(537, 232, 174, 151),
+    goalHead: QT(539, 233, 170, 42),
+    goalIcon: QT(556.9, 227.9, 45.2, 47.3),
+    goalTitle: QT(601, 237, 80, 35),
+    goalText: QT(545, 276, 162, 30),
+    goalLevel: QT(555, 305, 139, 24),
+    goalTrack: QT(555, 331, 139, 24),
+    goalFill: QT(557, 333.5, 135, 19),
+    goalLabel: QT(557, 331, 135, 24),
+    goalArrow: QT(685, 357, 12, 18),
+    // On a menu button: its top right corner.
+    legacyDot: QB(0, 1153, 25, 25),
 
     // The street: the pizza on its board, 火力全开 left of it (glow while
     // ready, base, cooldown track and ring, flame, name plate) and the tech
@@ -162,27 +168,27 @@ export const MAIN_LAYOUT = {
     steams: [P(236.6, 537.3, 59, 83.3), P(332.5, 574.2, 56.6, 40.1), P(452, 582.9, 42.4, 49.5)],
     sparkLeft: P(110, 615.1, 56.6, 59),
     sparkRight: P(560, 579, 25.2, 40.9),
-    blazeGlow: QB(29, 611, 125, 125),
-    blazeButton: QB(37, 619, 109, 109),
-    blazeRing: QB(43.2, 625.2, 96.6, 96.6),
-    blazeFlame: QB(58, 628, 65, 70),
-    blazePlate: QB(21, 705, 138, 39),
-    blazeLabel: QB(31, 707, 118, 34),
+    blazeGlow: QB(24.5, 600.5, 134, 134),
+    blazeButton: QB(33, 609, 117, 117),
+    blazeRing: QB(35, 611, 113, 113),
+    blazeFlame: QB(60, 627, 65, 71),
+    blazePlate: QB(18, 704, 148, 43),
+    blazeLabel: QB(29, 708, 126, 33),
 
     // The upgrade frame is one piece: its green top rail holds the three
     // tabs (the chosen one grows out of the cream content face), the chevron
     // and the buying step above the price column; the rows scroll inside.
     // `list` is the whole frame as the mock-up draws it; `listFrame.inset`
     // is where the rows' viewport sits inside it.
-    list: QB(0, 759, 720, 370),
+    list: QB(5, 759, 711, 364),
     // Fully open, the frame reaches this far below the news bar (Q2_full).
     listExpandedGap: 12,
-    listFrame: { inset: { t: 61, b: 25, l: 15, r: 15 } },
+    listFrame: { inset: { t: 63, b: 22, l: 13, r: 15 } },
     // The rail's tap strip.
-    listHeader: { h: 61 },
-    // Rows are 88 high, edge to edge, a rule between them (spec: the same
-    // height resting and opened).
-    rowHeight: 88,
+    listHeader: { h: 63 },
+    // Rows are 93 high (V3), edge to edge, a rule between them; the same
+    // height resting and opened.
+    rowHeight: 93,
     rowGap: 0,
     // Producer 2026-11-29: the list rests showing `rest` rows on every
     // screen, everything above it moving to match; a tap on the rail opens
@@ -195,71 +201,80 @@ export const MAIN_LAYOUT = {
     streetGap: { share: 0.15, max: 40 },
 
     // The bottom menu: five buttons of their own, icons only, evenly
-    // spaced along the bottom (no bar behind them).
+    // spaced along the bottom (no bar behind them). The icons stand out of
+    // their buttons' tops; the open page's button is lit, a little larger
+    // and its icon rides `lift` higher.
     tabbar: QB(0, 1138, 720, 121),
+    menuLift: 6,
     tabs: [0, 1, 2, 3, 4].map(i => {
-        const x = 8 + i * 141.6;
+        const cx = 84.5 + i * 138.6;
         return {
-            button: QB(x, 1146, 137.6, 104),
-            icon: QB(x + 24, 1158, 89.6, 80),
+            button: QB(cx - 66.5, 1161, 133, 92),
+            buttonOn: QB(cx - 70.5, 1151, 141, 102),
+            icon: QB(cx - 52, 1137, 104, 96),
         };
     }),
 };
 
 // Positions inside one upgrade row, relative to its top-left corner (rows
-// are 690 wide): the picture | the name, the effect now -> next and a grey
-// note on one left edge, the level with a thin bar beside the name | the
-// price button (a coin and the price only; "突破" on its corner when the
-// next level breaks through).
+// are 683 wide, V3): the picture on its tile | the name, the effect now ->
+// next and a grey note | the level with a thin bar | the price button (a
+// coin and the price only; "突破" on its corner when the next level breaks
+// through).
 export const ROW_LAYOUT = {
-    icon: { x: 20, y: 5, w: 97.5, h: 78 },
-    name: { x: 140, y: 2, w: 178, h: 31 },
-    level: { x: 320, y: 1, w: 164, h: 26 },
-    levelTrack: { x: 320, y: 26, w: 124, h: 12 },
-    levelFill: { x: 322, y: 28, w: 120, h: 8 },
-    effect: { x: 140, y: 37, w: 344, h: 26 },
-    note: { x: 140, y: 62, w: 344, h: 23 },
-    rule: { x: 10, y: -1, w: 669, h: 2 },
-    // The price column, centred under the buying step (x 594 on the page).
-    button: { x: 491, y: 14, w: 176, h: 60 },
+    // The picture stands on a soft tile, a little out of its top.
+    iconTile: { x: 19, y: 9, w: 98, h: 79 },
+    icon: { x: 23, y: 6, w: 90, h: 82 },
+    name: { x: 137, y: 4, w: 182, h: 34 },
+    effect: { x: 137, y: 36, w: 182, h: 23 },
+    note: { x: 137, y: 58, w: 182, h: 25 },
+    // Thin rules either side of the level column.
+    columnRules: [{ x: 321, y: 14, w: 2, h: 65 }, { x: 477, y: 14, w: 2, h: 65 }],
+    level: { x: 337, y: 5, w: 140, h: 32 },
+    levelTrack: { x: 337, y: 38, w: 126, h: 14 },
+    levelFill: { x: 338, y: 40, w: 124, h: 10 },
+    rule: { x: 10, y: -1, w: 664, h: 2 },
+    // The price column, centred under the buying step (x 600 on the page).
+    button: { x: 491, y: 18, w: 182, h: 57 },
     // A maxed-out button shows its word alone, centred.
-    buttonTitleMaxed: { x: 8, y: 0, w: 160, h: 60 },
-    buttonCoin: { x: 17, y: 12, w: 36, h: 36 },
-    buttonCost: { x: 58, y: 6, w: 108, h: 48 },
-    buttonLock: { x: 22, y: 14, w: 28, h: 32 },
-    buttonLocked: { x: 54, y: 0, w: 112, h: 60 },
-    badge: { x: 613, y: 0, w: 56, h: 30 },
-    lockedIcon: { x: 20, y: 5, w: 97.5, h: 78 },
-    lockedHint: { x: 140, y: 38, w: 344, h: 44 },
-} satisfies Record<string, LocalRect>;
+    buttonTitleMaxed: { x: 8, y: 0, w: 166, h: 57 },
+    buttonCoin: { x: 22, y: 9.5, w: 38, h: 38 },
+    buttonCost: { x: 66, y: 4, w: 104, h: 49 },
+    buttonLock: { x: 24, y: 12.5, w: 28, h: 32 },
+    buttonLocked: { x: 58, y: 0, w: 116, h: 57 },
+    badge: { x: 619, y: 2, w: 56, h: 30 },
+    lockedIcon: { x: 23, y: 6, w: 90, h: 82 },
+    lockedHint: { x: 137, y: 38, w: 340, h: 46 },
+} satisfies Record<string, LocalRect | LocalRect[]>;
 
 // Under the HUD: the news bar. It always shows a line: a toast or the
 // tutorial step while they last, else the news. The street starts under it.
 export const NEWS_LAYOUT = {
-    bar: QT(15, 161, 692, 54),
-    icon: QT(46.6, 161.9, 77.7, 49.2),
-    text: QT(138, 163, 536, 50),
-    style: { size: 26, color: STALL_COLOR.ink, bold: true },
+    // A see-through bar (its alpha is in the picture).
+    bar: QT(31, 165, 677, 51),
+    icon: QT(16.5, 156.7, 88, 58.6),
+    text: QT(113, 168, 580, 43),
+    style: { size: 28, color: STALL_COLOR.ink, bold: true, display: true },
     // The menu's pages start this far under the bar and end this far above
     // the menu (their frames' clasps reach past their boxes).
     pageGap: 2,
     pageGapBottom: 14,
 };
 
-// Round buttons on a dark rail at the street's top left, top first: daily,
-// the pass once it is open, the food festival while one is on (its time
-// left on a small plate under it). Top-anchored, under the news bar. The
-// rail is as long as what it holds. Parts are relative to a button.
+// Round buttons at the street's top left, top first, each standing on its
+// own (no rail behind them): daily, the pass once it is open, the food
+// festival while one is on (its time left on a small plate pressed on its
+// lower edge). Top-anchored, under the news bar. Parts are relative to a
+// button.
 export const ROUND_LAYOUT = {
-    rail: { x: 7, y: 218, w: 112, padTop: 23, padBottom: 33 },
-    x: 18, y: 241, size: 88, gap: 5,
-    icon: { x: 14, y: 13, w: 60, h: 60 },
-    dot: { x: 63, y: -1, w: 23, h: 23 },
+    x: 16, y: 241, size: 96, gap: 9,
+    icon: { x: 10, y: 12, w: 76, h: 64 },
+    dot: { x: 65, y: -2, w: 25, h: 25 },
     // The festival's time left sits over its button's lower edge (producer
     // 2026-11-29: "美食节的倒计时要压在美食节的图标下沿").
-    timer: { x: -1, y: 66, w: 91, h: 34 },
-    time: { x: 4, y: 69, w: 81, h: 28 },
-    timeStyle: { size: 20, color: STALL_COLOR.ink, bold: true },
+    timer: { x: 1, y: 78, w: 96, h: 35 },
+    time: { x: 5, y: 79, w: 86, h: 32 },
+    timeStyle: { size: 20, color: STALL_COLOR.ink, bold: true, display: true },
 };
 
 // The bottom menu: the stall (the main screen), then the systems that open
@@ -283,51 +298,51 @@ export const MENU_STYLE = { off: A('menu_button'), on: A('menu_button_on'), lock
 // chevron's tap area (its texture points up), a rule, and the buying step
 // centred on the price column.
 export const SEG_LAYOUT = {
-    first: { x: 14, y: 5, w: 146, h: 56 },
+    first: { x: 26, y: 7, w: 144, h: 57 },
     gap: 0,
-    // The cream tab, relative to the chosen tab's tap area: its flared
-    // shoulders reach past it, its foot sits in the content face.
-    tab: { x: -13, y: 3, w: 172, h: 55 },
-    // A rule after each tab (hidden beside the chosen one), and a short
-    // one at the rail's right end as the mock-up has.
-    rule: { x: 0, y: 12, w: 3, h: 35 },
-    rulesAt: [657],
-    chevron: { x: 479, y: 16, w: 38, h: 25 },
-    on: { size: 31, color: STALL_COLOR.accent, bold: true },
-    off: { size: 27, color: '#4B3326', bold: true },
+    // The cream tab, relative to the chosen tab's tap area: its foot sits
+    // in the content face.
+    tab: { x: -4, y: 4, w: 152, h: 54 },
+    // A rule after each tab (hidden beside the chosen one).
+    rule: { x: 0, y: 20, w: 3, h: 31 },
+    rulesAt: [] as number[],
+    chevron: { x: 485, y: 20, w: 39, h: 29 },
+    on: { size: 35, color: STALL_COLOR.accent, bold: true, display: true },
+    off: { size: 31, color: '#FFFFFF', bold: true, display: true, shadow: '#396858', shadowOffset: { x: 0, y: -2 } },
 };
 
-// Text styles (spec.txt: sizes 36/28/26/22/20/18 by rank; deep green ink
-// on cream, cream on green).
+// Text styles (V3 measurements: dark brown on cream, white on green and
+// orange). `display` ones are set in the display font (config/slices
+// DISPLAY_FONT) where the language uses it.
 export const TEXT_STYLE = {
-    coin: { size: 32, color: STALL_COLOR.ink, bold: true },
-    rate: { size: 21, color: STALL_COLOR.ink, bold: true },
+    coin: { size: 32, color: STALL_COLOR.ink, bold: true, display: true },
+    rate: { size: 20, color: '#50453B', bold: true, display: true },
     // The production line while a frenzy runs.
     rateFrenzy: '#D9480F',
-    boost: { size: 20, color: '#FFFFFF', bold: true, outline: '#7A1F0A', outlineWidth: 1 },
-    rank: { size: 24, color: STALL_COLOR.ink, bold: true },
-    tileValue: { size: 34, color: STALL_COLOR.ink, bold: true },
-    blazeName: { size: 25, color: STALL_COLOR.ink, bold: true },
-    buyMode: { size: 26, color: STALL_COLOR.ink, bold: true },
-    goalTitle: { size: 22, color: STALL_COLOR.ink, bold: true },
-    goal: { size: 25, color: STALL_COLOR.accent, bold: true },
-    goalLevel: { size: 21, color: STALL_COLOR.ink, bold: true },
-    progress: { size: 17, color: '#FFFFFF', bold: true, outline: '#0B3324', outlineWidth: 1.5 },
-    rowName: { size: 28, color: STALL_COLOR.ink, bold: true },
-    rowLevel: { size: 22, color: STALL_COLOR.ink, bold: true },
-    effect: { size: 22, color: STALL_COLOR.ink, bold: true },
-    note: { size: 19, color: STALL_COLOR.note, bold: true },
-    buttonTitle: { size: 28, color: '#FFF6DC', bold: true, outline: '#0B3324', outlineWidth: 1.5 },
-    buttonCost: { size: 28, color: '#FFF6DC', bold: true, outline: '#0B3324', outlineWidth: 1.5 },
+    boost: { size: 20, color: '#FFFFFF', bold: true, display: true, outline: '#7A1F0A', outlineWidth: 1 },
+    rank: { size: 23, color: STALL_COLOR.ink, bold: true, display: true },
+    tileValue: { size: 32, color: STALL_COLOR.ink, bold: true, display: true },
+    blazeName: { size: 25, color: STALL_COLOR.ink, bold: true, display: true },
+    buyMode: { size: 27, color: STALL_COLOR.ink, bold: true, display: true },
+    goalTitle: { size: 28, color: '#FFFFFF', bold: true, display: true, outline: '#B4471B', outlineWidth: 1 },
+    goal: { size: 25, color: STALL_COLOR.ink, bold: true, display: true },
+    goalLevel: { size: 21, color: STALL_COLOR.ink, bold: true, display: true },
+    progress: { size: 19, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 },
+    rowName: { size: 29, color: STALL_COLOR.ink, bold: true, display: true },
+    rowLevel: { size: 26, color: STALL_COLOR.ink, bold: true, display: true },
+    effect: { size: 20, color: STALL_COLOR.ink, bold: true },
+    note: { size: 20, color: STALL_COLOR.note, bold: true },
+    buttonTitle: { size: 30, color: '#FFF6DC', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 },
+    buttonCost: { size: 33, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 },
     badge: { size: 17, color: '#FAF7F8', bold: true, outline: '#973D0F', outlineWidth: 1.5 },
     rowLocked: { size: 20, color: STALL_COLOR.note, bold: true },
     // Smaller than M1's lone "+10" so a run of taps stays readable (audit 3 D1).
-    float: { size: 44, color: '#FEE427', bold: true, outline: '#673000', outlineWidth: 4 },
-    floatDouble: { size: 50, color: '#FFFFFF', bold: true, outline: '#C2410C', outlineWidth: 4 },
+    float: { size: 44, color: '#FEE427', bold: true, display: true, outline: '#673000', outlineWidth: 4 },
+    floatDouble: { size: 50, color: '#FFFFFF', bold: true, display: true, outline: '#C2410C', outlineWidth: 4 },
     // A lucky tap: red-orange on white, with its multiplier on a line above.
-    floatCrit: { size: 84, color: '#FF3D12', bold: true, outline: '#FFFFFF', outlineWidth: 6 },
-    floatTag: { size: 28, color: '#FFFFFF', bold: true, outline: '#673000', outlineWidth: 3 },
-    floatCritTag: { size: 40, color: '#FFE23A', bold: true, outline: '#8A1500', outlineWidth: 4 },
+    floatCrit: { size: 84, color: '#FF3D12', bold: true, display: true, outline: '#FFFFFF', outlineWidth: 6 },
+    floatTag: { size: 28, color: '#FFFFFF', bold: true, display: true, outline: '#673000', outlineWidth: 3 },
+    floatCritTag: { size: 40, color: '#FFE23A', bold: true, display: true, outline: '#8A1500', outlineWidth: 4 },
 };
 
 // The coin and the price in a button are centred together: estimated glyph
