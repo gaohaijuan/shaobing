@@ -151,10 +151,7 @@ export const AGE_LAYOUT = {
     confirmOn: 'popups/age_confirm_on',
     // Without the popups' art: plain buttons, a picked one tinted.
     pickedTint: '#9BE07A',
-    // The terms and the policy, side by side under the answers.
-    links: [{ x: 140, y: 912, w: 210, h: 54 }, { x: 370, y: 912, w: 210, h: 54 }],
     introStyle: { size: 24, color: '#512003', bold: true },
-    linkStyle: { size: 26, color: '#1F5FAF', bold: true },
 };
 // The delete-save row's words.
 export const LEGAL_STYLE = { danger: '#B3261E' };

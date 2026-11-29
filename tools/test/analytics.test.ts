@@ -109,6 +109,19 @@ describe('nothing starts before the age answer (Android)', () => {
         expect(start.indexOf('canRequestAds()')).toBeLessThan(start.indexOf('MobileAds.initialize'));
         expect(start.indexOf('configOk()')).toBeLessThan(start.indexOf('MobileAds.initialize'));
     });
+
+    it('lets the consent form decide analytics in Europe, holds events in memory only, and withdraws completely (baseline item 33)', () => {
+        const ads = read('src/com/cocos/game/GameAds.java');
+        const start = ads.slice(ads.indexOf('private static void startSdk'), ads.indexOf('private static boolean configOk'));
+        expect(start).toMatch(/GameAnalytics\.start\(activity, analyticsWanted && tcfAllows\(\)\)/);
+        const consent = ads.slice(ads.indexOf('static void consent('), ads.indexOf('static void openPrivacyOptions'));
+        expect(consent).toMatch(/GameAnalytics\.start\(activity, analyticsWanted && tcfAllows\(\)\)/);
+        const fa = read('src/com/cocos/game/GameAnalytics.java');
+        expect(fa).not.toMatch(/SharedPreferences|getSharedPreferences|FileOutputStream/);
+        const withdraw = fa.slice(fa.indexOf('if (!allowed) {'), fa.indexOf('analytics = null;\n            return;'));
+        expect(withdraw).toContain('ConsentStatus.DENIED');
+        expect(withdraw).toContain('setAnalyticsCollectionEnabled(false)');
+    });
 });
 
 describe('vibration', () => {

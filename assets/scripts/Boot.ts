@@ -30,10 +30,10 @@ export class Boot extends Component {
         if (camera) camera.clearColor = hex(LETTERBOX_COLOR);
 
         Platform.init();
-        // Ads and analytics start only on an answer that allows them; a
-        // first launch asks later (MainScreen, core/consent).
-        const age = loadSettings().age;
-        if (age !== null) Platform.applyEligibility(eligibility(age));
+        // Ads and analytics start only on an answer that allows them; a new
+        // player is asked after the tutorial (MainScreen, core/consent).
+        const settings = loadSettings();
+        if (settings.age !== null) Platform.applyEligibility(eligibility(settings.age, settings.analytics));
         Platform.fitScreen();
         const now = Platform.now();
         const saved = recoverSave(Platform, now);

@@ -9,10 +9,13 @@ export interface Settings {
     vibration: boolean;
     // The age question's answer (core/consent); null until answered.
     age: AgeBand | null;
+    // Analytics for players it may count: on unless they turn it off in
+    // Privacy & Help (studio baseline item 33).
+    analytics: boolean;
 }
 
 const KEY = 'shaobing.settings';
-const DEFAULTS: Settings = { music: true, sfx: true, vibration: true, age: null };
+const DEFAULTS: Settings = { music: true, sfx: true, vibration: true, age: null, analytics: true };
 
 export function loadSettings(): Settings {
     try {
@@ -22,6 +25,7 @@ export function loadSettings(): Settings {
             sfx: typeof raw.sfx === 'boolean' ? raw.sfx : DEFAULTS.sfx,
             vibration: typeof raw.vibration === 'boolean' ? raw.vibration : DEFAULTS.vibration,
             age: parseAge(raw.age),
+            analytics: typeof raw.analytics === 'boolean' ? raw.analytics : DEFAULTS.analytics,
         };
     } catch {
         return { ...DEFAULTS };

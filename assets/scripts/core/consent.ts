@@ -21,18 +21,23 @@ export interface Eligibility {
 
 const NONE: Eligibility = { ads: false, analytics: false, maxAdRating: null };
 
-export function eligibility(age: AgeBand | null): Eligibility {
-    return age === 'adult' ? { ads: true, analytics: true, maxAdRating: 'T' } : NONE;
+// `analyticsOn`: the player's switch in Privacy & Help (on unless turned
+// off). Where the consent form applies (EEA / UK), the native side also
+// keeps analytics off unless its answer allows storage on the device.
+export function eligibility(age: AgeBand | null, analyticsOn = true): Eligibility {
+    return age === 'adult' ? { ads: true, analytics: analyticsOn, maxAdRating: 'T' } : NONE;
 }
 
 export function parseAge(v: unknown): AgeBand | null {
     return typeof v === 'string' && (AGE_BANDS as readonly string[]).indexOf(v) >= 0 ? v as AgeBand : null;
 }
 
-// The question comes at the first launch, together with the links to the
-// terms and the privacy policy that playing on accepts (game-studio-pipeline
-// 11: a first-launch terms page), and before anything could be tracked or
-// offered; a save that never answered is asked at once. Never again after.
-export function shouldAskAge(age: AgeBand | null): boolean {
-    return age === null;
+// The question comes once, before the first ad could be offered: when the
+// tutorial is behind the player (a save already past it is asked at once).
+// No terms page and no agreement at the first launch (studio baseline items
+// 25-26, game-studio-pipeline 11 section 4): the policy and the terms are
+// in the settings. Until it is answered no ad is offered and nothing is
+// sent. Never asked again.
+export function shouldAskAge(age: AgeBand | null, tutorialDone: boolean): boolean {
+    return age === null && tutorialDone;
 }

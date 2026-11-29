@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|
 | Google Mobile Ads | 23.6.0 【已核实】 | 年龄答 18+ 且 UMP 允许、TCF 第 1 项同意之后 【已核实】 | 设备 ID（广告 ID）、大致位置（IP）、应用互动（广告）、诊断 【依据文档】 | 广告、分析、防欺诈 | 与 Google |
 | UMP | 3.1.0 【已核实】 | 年龄答 18+ 之后 【已核实】 | 同意状态 | 合规 | — |
-| Firebase Analytics | BOM 33.7.0 【已核实】 | 年龄答 18+ 之后 【已核实】 | 应用互动、应用实例 ID、设备型号与系统、大致国家 【依据文档】；不收集广告 ID（google_analytics_adid_collection_enabled=false）【已核实】 | 分析 | 不共享（Google 作为处理者）|
+| Firebase Analytics | BOM 33.7.0 【已核实】 | 年龄答 18+（新手引导后才问）、欧洲还需同意表允许 TCF 第 1 项、设置“数据统计”未关 【代码已改，真机待核】 | 应用互动、应用实例 ID、设备型号与系统、大致国家 【依据文档】；不收集广告 ID（google_analytics_adid_collection_enabled=false）【已核实】 | 分析 | 不共享（Google 作为处理者）|
 | Play Billing | — | 未接入 【待定】 | — | — | — |
 - 游戏自身：无账号、无自建服务器，进度只存本机；不收集姓名、邮箱、位置、通讯录 【已核实】。
 

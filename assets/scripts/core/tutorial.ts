@@ -10,6 +10,13 @@ import { GameState } from './state';
 
 export type TutorialStep = { kind: 'tap' } | { kind: 'upgrade' | 'hire'; target: Target };
 
+// The tutorial is behind the player: no step left and something bought (not
+// just a pause between steps while coins are short), or a restart done.
+export function tutorialDone(state: GameState): boolean {
+    if (tutorialStep(state) !== null) return false;
+    return state.perm.prestigeCount > 0 || Object.values(state.run.levels).some(l => l > 0);
+}
+
 export function tutorialStep(state: GameState): TutorialStep | null {
     const { run, perm } = state;
     if (perm.prestigeCount > 0) return null;

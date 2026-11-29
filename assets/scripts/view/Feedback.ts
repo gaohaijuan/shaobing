@@ -64,7 +64,7 @@ export class Feedback {
         saveSettings(this.settings);
     }
 
-    toggle(key: 'music' | 'sfx' | 'vibration'): boolean {
+    toggle(key: 'music' | 'sfx' | 'vibration' | 'analytics'): boolean {
         this.settings[key] = !this.settings[key];
         saveSettings(this.settings);
         if (key === 'music') this.refreshMusic();

@@ -2,7 +2,7 @@ import { ANALYTICS, EVENT, TrackParams } from '../config/analytics';
 import { STAGES } from '../config/scene';
 import { GameEvent } from './game';
 import { GameState } from './state';
-import { TutorialStep } from './tutorial';
+import { tutorialDone, TutorialStep } from './tutorial';
 
 // What the rules' own events mean for analytics. The view reports player
 // actions (pages opened, purchases, ads) itself; this maps the things that
@@ -63,5 +63,5 @@ export function tutorialProgress(before: TutorialStep | null, after: TutorialSte
     if (b !== null) return b;
     // No step left: done only once the player owns staff or ovens, not in
     // the pauses between steps while coins are short.
-    return Object.values(state.run.levels).some(l => l > 0) ? 'done' : null;
+    return tutorialDone(state) ? 'done' : null;
 }

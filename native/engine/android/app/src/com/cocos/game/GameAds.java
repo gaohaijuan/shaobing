@@ -40,6 +40,9 @@ final class GameAds {
     private static Activity activity;
     // The age answer allows ads, and the highest content rating it allows.
     private static boolean allowed;
+    // The scripts allow analytics (age, the player's switch); whether it
+    // runs also depends on the consent form's answer where one applies.
+    private static boolean analyticsWanted;
     private static String maxRating = RequestConfiguration.MAX_AD_CONTENT_RATING_T;
     private static boolean sdkStarted;
     private static boolean verbose;
@@ -72,14 +75,17 @@ final class GameAds {
 
     /** game.consent: the age answer. Ads off: drop anything loaded and never
      *  touch the SDK or the consent form. Ads on: the consent form, then the SDK. */
-    static void consent(boolean adsAllowed, String rating) {
+    static void consent(boolean adsAllowed, String rating, boolean analytics) {
         allowed = adsAllowed;
+        analyticsWanted = analytics;
         if (!rating.isEmpty()) maxRating = rating;
         log("AGE eligibility ads=" + adsAllowed);
         // No unit: this build has no ads; the scripts hide the offers.
         if (!allowed || rewardedUnit.isEmpty()) {
             rewarded = null;
             send("game.ads", "{\"ready\":false,\"off\":true,\"privacy\":false}");
+            // No consent form is shown: an earlier answer (TCF) still counts.
+            GameAnalytics.start(activity, analyticsWanted && tcfAllows());
             return;
         }
         ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
@@ -109,6 +115,8 @@ final class GameAds {
     }
 
     private static void startSdk(ConsentInformation info) {
+        // The form is settled: analytics follows its answer, ads or not.
+        GameAnalytics.start(activity, analyticsWanted && tcfAllows());
         boolean privacy = privacyRequired(info);
         boolean ok = allowed && info.canRequestAds() && tcfAllows();
         log("UMP status=" + info.getConsentStatus() + " canRequestAds=" + info.canRequestAds() + " tcf=" + tcfAllows() + " privacy=" + privacy);

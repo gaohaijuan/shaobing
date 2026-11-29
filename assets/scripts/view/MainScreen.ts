@@ -34,7 +34,7 @@ import { backgroundTop, listWindowH, mainLifts, resolveRect, ScreenMetrics } fro
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
-import { tutorialStep, TutorialStep } from '../core/tutorial';
+import { tutorialDone, tutorialStep, TutorialStep } from '../core/tutorial';
 import { bold, Dialogs } from './Dialog';
 import { appear, fadeIn, opacityOf, press, punch, release, sheen } from './anim';
 import { Feedback } from './Feedback';
@@ -2282,12 +2282,6 @@ export class MainScreen {
             bodyHeight: DIALOG_FRAME.bodyHeights.age,
             content: (sheet, at) => {
                 addLabel(makeNode('Intro', sheet, at(A.intro)), T.intro, A.introStyle).enableWrapText = true;
-                // The terms and the policy open in the browser; the dialog stays.
-                [[LEGAL_TEXT.terms, 'terms'], [LEGAL_TEXT.privacy, 'privacy']].forEach(([text, page], i) => {
-                    const link = makeNode(`Link_${page}`, sheet, at(A.links[i]));
-                    addLabel(link, text, A.linkStyle).isUnderline = true;
-                    onTap(link, () => Platform.openURL(legalUrl(page as 'terms' | 'privacy')));
-                });
                 AGE_BANDS.forEach((band, i) => {
                     const r = at({ ...A.row, y: A.row.y + i * A.rowStep });
                     const node = makeNode(`Age_${band}`, sheet, r);
@@ -2317,7 +2311,7 @@ export class MainScreen {
                         return false;
                     }
                     this.fx.setAge(chosen);
-                    Platform.applyEligibility(eligibility(chosen));
+                    Platform.applyEligibility(eligibility(chosen, this.fx.settings.analytics));
                     this.askingAge = false;
                     return undefined;
                 },
@@ -2331,8 +2325,22 @@ export class MainScreen {
     private openLegal(): void {
         const T = LEGAL_TEXT;
         const L = LEGAL_LAYOUT;
-        const items: { text: string; icon: string; danger?: boolean; tap: () => void }[] = [];
+        const items: { text: string; icon: string; danger?: boolean; tap: (label: Label) => void }[] = [];
         if (Platform.privacyOptionsRequired()) items.push({ text: T.privacyOptions, icon: 'legal_options', tap: () => Platform.openPrivacyOptions() });
+        // Analytics, for the players it may count: a switch to withdraw (and
+        // give again) at any time (studio baseline item 33).
+        const age = this.fx.settings.age;
+        if (eligibility(age).analytics) {
+            items.push({
+                text: T.analytics(this.fx.settings.analytics), icon: 'legal_options',
+                tap: label => {
+                    const on = this.fx.toggle('analytics');
+                    Platform.applyEligibility(eligibility(age, on));
+                    label.string = T.analytics(on);
+                    this.toast(T.analyticsNote, 'now');
+                },
+            });
+        }
         items.push(
             { text: T.privacy, icon: 'legal_policy', tap: () => Platform.openURL(legalUrl('privacy')) },
             { text: T.terms, icon: 'legal_terms', tap: () => Platform.openURL(legalUrl('terms')) },
@@ -2363,7 +2371,7 @@ export class MainScreen {
                     addSprite(makeNode('Arrow', node, L.arrow), 'ui/arrow_right');
                     onTap(node, () => {
                         this.fx.on('button');
-                        item.tap();
+                        item.tap(label);
                     });
                 });
                 const y = L.row.y + items.length * L.rowStep + 6;
@@ -2566,7 +2574,7 @@ export class MainScreen {
         this.refreshGoal();
         this.refreshLegacy();
         // Asked once the popups' art has loaded (or failed to: plain buttons then).
-        if (!this.askingAge && this.popupsSettled && shouldAskAge(this.fx.settings.age)) this.askAge();
+        if (!this.askingAge && this.popupsSettled && shouldAskAge(this.fx.settings.age, tutorialDone(this.game.state))) this.askAge();
         // The rows' figures (each row previews its next levels against every
         // modifier) a few times a second, not every frame (audit P2,
         // performance); at once after a purchase.
