@@ -153,7 +153,10 @@ export class StageTraffic {
         const def = VEHICLES.truck;
         const places = [bay.loadX, ...bay.waitX];
         this.joinTimer -= dt;
-        if (this.trucks.length < Math.min(places.length, trucksWanted(busy)) && this.joinTimer <= 0) {
+        // A new lorry drives in once the others stand in their places, so it
+        // never runs into one still moving up.
+        const settled = this.trucks.every(t => t.arrived);
+        if (settled && this.trucks.length < Math.min(places.length, trucksWanted(busy)) && this.joinTimer <= 0) {
             this.joinTimer = T.joinGapSec;
             const t: Truck = { v: this.build(def, T.enterX, groundY), arrived: false, loaded: -1, crates: 0 };
             this.trucks.push(t);
