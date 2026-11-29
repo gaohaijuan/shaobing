@@ -84,7 +84,7 @@ export const SCENE_LIFT = 19;
 const A = (name: string) => `ui/stall/${name}`;
 export const STALL_ART = {
     plate: A('plate'), boost: A('boost'), news: A('news'), task: A('task'), round: A('round'), rail: A('rail'), timer: A('timer'),
-    nameplate: A('nameplate'), menu: A('menu'), menuOn: A('menu_on'), dot: A('dot'), track: A('track'), fill: A('fill'),
+    nameplate: A('nameplate'), menuButton: A('menu_button'), menuButtonOn: A('menu_button_on'), dot: A('dot'), track: A('track'), fill: A('fill'),
     frame: A('frame'), tabOn: A('tab_on'), railRule: A('rail_rule'), chevron: A('chevron'), batch: A('batch'), rowRule: A('row_rule'),
     priceOn: A('price_on'), priceOff: A('price_off'), levelTrack: A('level_track'), levelFill: A('level_fill'),
     coin: A('icon_coin'), crown: A('icon_crown'), gem: A('icon_gem'), gear: A('icon_gear'), bolt: A('icon_bolt'),
@@ -168,11 +168,6 @@ export const MAIN_LAYOUT = {
     blazeFlame: QB(58, 628, 65, 70),
     blazePlate: QB(21, 705, 138, 39),
     blazeLabel: QB(31, 707, 118, 34),
-
-    // The green behind the upgrade frame's lower half and the menu, down to
-    // the screen's edge.
-    lowerPanel: QB(0, 900, 720, 380),
-    lowerTint: STALL_COLOR.back,
 
     // The upgrade frame is one piece: its green top rail holds the three
     // tabs (the chosen one grows out of the cream content face), the chevron
@@ -278,9 +273,9 @@ export const MENU = [
     { id: 'legacy', label: t('传承', 'Legacy'), icon: A('icon_scroll') },
 ] as const;
 export type MenuId = (typeof MENU)[number]['id'];
-// The buttons are the first version's (M1) tab buttons: cream, and lit
-// green for the open page; a locked system's button and icon are dimmed.
-export const MENU_STYLE = { off: 'ui/tab_button', on: 'ui/tab_button_selected', lockedTint: '#A39C93' };
+// Cream buttons, the open page's lit green (stall-soft); a locked system's
+// button and icon are dimmed.
+export const MENU_STYLE = { off: A('menu_button'), on: A('menu_button_on'), lockedTint: '#A39C93' };
 
 // The upgrade frame's rail, relative to its top-left corner: the three tabs
 // (equal widths; the chosen one on the cream tab that joins the content
@@ -299,7 +294,7 @@ export const SEG_LAYOUT = {
     rulesAt: [657],
     chevron: { x: 479, y: 16, w: 38, h: 25 },
     on: { size: 31, color: STALL_COLOR.accent, bold: true },
-    off: { size: 27, color: STALL_COLOR.cream, bold: true },
+    off: { size: 27, color: '#4B3326', bold: true },
 };
 
 // Text styles (spec.txt: sizes 36/28/26/22/20/18 by rank; deep green ink

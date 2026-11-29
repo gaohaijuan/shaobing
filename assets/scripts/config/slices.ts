@@ -49,6 +49,8 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/stall/rail': b(72, 72, 30, 30),
     'ui/stall/timer': b(12, 12, 27, 27),
     'ui/stall/nameplate': b(18, 18, 33, 33),
+    'ui/stall/menu_button': b(45, 45, 48, 48),
+    'ui/stall/menu_button_on': b(45, 45, 48, 48),
     // Release-ui-art S1A / S2 (popups bundle, borders as in their .meta).
     'popups/row_settings': b(47, 47, 47, 47),
     'popups/age_row': b(40, 40, 40, 40),

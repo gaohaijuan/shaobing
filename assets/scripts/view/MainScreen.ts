@@ -599,13 +599,11 @@ export class MainScreen {
         onTap(card, () => this.onGoalTap());
     }
 
-    // Below the street: the green behind everything, the upgrade frame with
-    // its rail and rows, and the bottom menu.
+    // Below the street: the upgrade frame with its rail and rows, and the
+    // bottom menu; the street's ground shows round them.
     private buildLower(): void {
         const L = MAIN_LAYOUT;
         const A = STALL_ART;
-        const back = this.up(L.lowerPanel);
-        addSprite(makeNode('LowerPanel', this.root, { ...back, h: this.m.visibleHeight - back.y + 40 }), 'ui/card_row').color = hex(L.lowerTint);
 
         // Upgrade list
         const base = this.listBase();
