@@ -87,7 +87,7 @@ describe('layout', () => {
     it('keeps the staff clear of the entry bar on a 16:9 phone', () => {
         const scene = { ...l3, lift: SCENE_LIFT };
         const bar = resolveRect(ENTRY_LAYOUT.bar, l3);
-        for (const s of SCENE_LAYOUT.staff) expect(resolveRect(s.rect, scene).y).toBeGreaterThanOrEqual(bar.y + bar.h);
+        for (const s of SCENE_LAYOUT.staff) expect(resolveRect(s.rect, scene).y + (s.headroom ?? 0)).toBeGreaterThanOrEqual(bar.y + bar.h);
     });
 });
 

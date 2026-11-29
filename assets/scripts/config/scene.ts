@@ -18,18 +18,36 @@ export interface SceneProp {
     // Frames played in turn; equipment has one.
     sprites: string[];
     rect: LayoutRect;
+    // Seconds each frame shows (staff loops).
+    frameSec?: number;
+    // Room at the top of the frames for something thrown up (the dough): it
+    // may pass behind the awning and the entry bar, the head may not.
+    headroom?: number;
 }
 
 export interface CustomerKind {
     stand: string;
-    walk: string;
+    // Walking frames played in turn. A drawn cycle (four frames: left foot
+    // down, passing, right foot down, passing) moves by itself; two frames
+    // (a step and the stand) get a little bob and lean from the code.
+    steps: readonly string[];
+    cycle: boolean;
     // Full sprite size, transparent margin included.
     w: number;
     h: number;
+    // The walking frames' size: wider for the stride, the same margin under
+    // the feet, the body on the same centre line as the stand frame.
+    stepW: number;
+    stepH: number;
 }
 
-const customer = (kind: string, w: number, h: number): CustomerKind =>
-    ({ stand: `stage-stall/customer_${kind}_stand`, walk: `stage-stall/customer_${kind}_walk`, w, h });
+// Street customers (approved K1, docs/work-log/anim2-slices): stand frame and
+// a four-frame walk cycle, sizes in design pixels (texture / 1.5).
+const customer = (kind: string, w: number, h: number, stepW: number, stepH: number): CustomerKind => ({
+    stand: `stage-stall/customer_${kind}_stand`,
+    steps: [1, 2, 3, 4].map(i => `stage-stall/customer_${kind}_walk${i}`),
+    cycle: true, w, h, stepW, stepH,
+});
 
 export const SCENE_LAYOUT = {
     // Centred (W2 has it 2.7 px left of centre; the staff move with it).
@@ -41,8 +59,11 @@ export const SCENE_LAYOUT = {
     cartFront: [[0, 103], [212, 342]],
     cartTextureH: 342,
     staff: [
-        { id: 'apprentice', sprites: ['stage-stall/staff_apprentice_1', 'stage-stall/staff_apprentice_2'], rect: B(358.0291, 460.1467, 78, 90) },
-        { id: 'master', sprites: ['stage-stall/staff_master_1', 'stage-stall/staff_master_2'], rect: B(264.6816, 454.0255, 107.3333, 94) },
+        // Four work frames each (approved K2): boxing a pizza; tossing the
+        // dough, whose frames are 21.33 taller than the old ones for the
+        // dough in the air (the bottom edge stays where it was).
+        { id: 'apprentice', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_apprentice_${i}`), rect: B(358.0291, 460.1467, 78, 90), frameSec: 0.42 },
+        { id: 'master', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_${i}`), rect: B(264.6816, 432.6922, 107.3333, 115.3333), frameSec: 0.2, headroom: 21.3333 },
     ] as SceneProp[],
     // In front of the whole queue, and in front of the equipment at the stall.
     rope: B(459.8076, 540.6271, 247.9937, 60.3398),
@@ -65,12 +86,12 @@ export const SCENE_LAYOUT = {
     // getting smaller.
     leave: [{ x: 456.03, y: 573.86, scale: 0.76 }, { x: 384.1, y: 563.91, scale: 0.58 }],
     customers: [
-        customer('office', 64.6667, 97.3333),
-        customer('student', 56.6667, 93.3333),
-        customer('auntie', 60.6667, 108.6667),
-        customer('rider', 68, 108.6667),
-        customer('granny', 50.6667, 94.6667),
-        customer('kid', 41.3333, 74),
+        customer('office', 64.6667, 97.3333, 78, 99.3333),
+        customer('student', 56.6667, 93.3333, 64.6667, 94),
+        customer('auntie', 60.6667, 108.6667, 72.6667, 108.6667),
+        customer('rider', 68, 108.6667, 89.3333, 108.6667),
+        customer('granny', 50.6667, 94.6667, 64, 94.6667),
+        customer('kid', 41.3333, 74, 52, 74.6667),
     ],
     // Transparent margin under a customer's feet.
     feetMargin: 2.6667,
@@ -94,12 +115,14 @@ export const QUEUE = {
     paySec: 0.5,
     // A new customer joins at most this often.
     joinGapSec: 0.9,
-    // Walking: each step bobs up stepHeight and leans swayDeg (alternating
-    // sides) while the stand / step frames swap.
+    // Walking with two frames: each step bobs up stepHeight and leans
+    // swayDeg (alternating sides) while the step / stand frames swap.
     stepSec: 0.16,
     stepHeight: 3,
     swayDeg: 3,
-    // Staff swap their two work frames this often.
+    // Walking with a drawn cycle: seconds per frame (four frames a stride).
+    cycleFrameSec: 0.12,
+    // Staff swap their work frames this often unless they say otherwise.
     staffFrameSec: 0.45,
 };
 
@@ -146,8 +169,11 @@ export interface SceneStage {
 
 // On the moon everyone from Earth wears a space suit, and the neighbours
 // drop by (producer feedback 2026-11-23; approved C2, docs/work-log/space-crew).
-const moonCustomer = (kind: string, w: number, h: number): CustomerKind =>
-    ({ stand: `stage-global/customer_${kind}_stand`, walk: `stage-global/customer_${kind}_walk`, w, h });
+const moonCustomer = (kind: string, w: number, h: number): CustomerKind => ({
+    stand: `stage-global/customer_${kind}_stand`,
+    steps: [`stage-global/customer_${kind}_walk`, `stage-global/customer_${kind}_stand`],
+    cycle: false, w, h, stepW: w, stepH: h,
+});
 
 export const MOON_CUSTOMERS: readonly CustomerKind[] = [
     moonCustomer('astro_office', 65.3333, 101.3333),
@@ -165,7 +191,7 @@ export const STAGES: readonly SceneStage[] = [
         id: 'shop', fromTool: 'mixer', tools: ['mixer', 'stoneOven', 'tunnel', 'line'], bundle: 'stage-shop', background: 'bg_shop', cart: false,
         door: { x: 460, y: 540, scale: 0.68 },
         // Staff in SCENE_LAYOUT.staff order: apprentice, master.
-        window: { staff: [B(401, 452, 63, 72.7), B(319, 445, 83, 73)], sill: 'shop_counter', sillRect: B(246, 500, 224, 44) },
+        window: { staff: [B(401, 452, 63, 72.7), B(319, 428.4326, 83, 89.5674)], sill: 'shop_counter', sillRect: B(246, 500, 224, 44) },
     },
     { id: 'flagship', fromTool: 'fleet', tools: [], bundle: 'stage-factory', background: 'bg_flagship', cart: false, door: { x: 506, y: 518, scale: 0.64 }, window: null },
     { id: 'factory', fromTool: 'factory', tools: [], bundle: 'stage-factory', background: 'bg_factory', cart: false, door: { x: 500.67, y: 527.6, scale: 0.78 }, window: null },
@@ -178,5 +204,5 @@ export const SCENE_FRAMES: readonly string[] = [
     'stage-stall/scene_rope',
     'stage-stall/tool_double_oven', 'stage-stall/pizza_board',
     ...SCENE_LAYOUT.staff.flatMap(p => p.sprites),
-    ...SCENE_LAYOUT.customers.flatMap(c => [c.stand, c.walk]),
+    ...SCENE_LAYOUT.customers.flatMap(c => [c.stand, ...c.steps]),
 ];

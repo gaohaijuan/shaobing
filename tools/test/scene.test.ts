@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ToolId } from '../../assets/scripts/config/items';
-import { QUEUE, SCENE_LAYOUT, SCENE_TOOLS, STAGES } from '../../assets/scripts/config/scene';
+import { QUEUE, SCENE_FRAMES, SCENE_LAYOUT, SCENE_TOOLS, STAGES } from '../../assets/scripts/config/scene';
 import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
 import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
 import { previewInsets } from '../../assets/scripts/core/safeArea';
@@ -107,6 +107,19 @@ describe('street scene', () => {
         expect(sceneStage(g.state).id).toBe('stall');
     });
 
+    it('gives street customers a four-frame walk cycle and staff four work frames', () => {
+        for (const k of SCENE_LAYOUT.customers) {
+            expect(k.cycle, k.stand).toBe(true);
+            expect(k.steps.length, k.stand).toBe(4);
+            // Wider for the stride, never smaller than the stand frame.
+            expect(k.stepW, k.stand).toBeGreaterThanOrEqual(k.w);
+            expect(k.stepH, k.stand).toBeGreaterThanOrEqual(k.h);
+            expect(k.stepH - k.h, k.stand).toBeLessThan(3);
+        }
+        for (const p of SCENE_LAYOUT.staff) expect(p.sprites.length, p.id).toBe(4);
+        expect(new Set(SCENE_FRAMES).size).toBe(SCENE_FRAMES.length);
+    });
+
     it('queues astronauts and aliens on the moon, from the stage\'s own subpackage', () => {
         const moon = STAGES.find(st => st.id === 'space')!;
         const kinds = moon.customers!;
@@ -114,7 +127,7 @@ describe('street scene', () => {
         expect(kinds.some(k => k.stand.includes('alien_'))).toBe(true);
         for (const st of STAGES) for (const k of st.customers ?? []) {
             expect(k.stand.startsWith(`${st.bundle}/`), k.stand).toBe(true);
-            expect(k.walk.startsWith(`${st.bundle}/`), k.walk).toBe(true);
+            for (const f of k.steps) expect(f.startsWith(`${st.bundle}/`), f).toBe(true);
             expect(k.w, k.stand).toBeGreaterThan(0);
             // Heads stay under the goal block like the street's customers.
             expect(k.h - SCENE_LAYOUT.feetMargin, k.stand).toBeLessThanOrEqual(SCENE_LAYOUT.personMaxH + 12);

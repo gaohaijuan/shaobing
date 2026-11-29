@@ -1,4 +1,5 @@
-import { Node, Sprite, Tween, tween, UIOpacity, Vec3 } from 'cc';
+import { Node, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { TEXTURE_SCALE } from '../config/slices';
 import { ItemId } from '../config/items';
 import { ToolId } from '../config/items';
 import { CustomerKind, QUEUE, SCENE_LAYOUT, SCENE_TOOLS, SceneProp, SceneStage, STAGES } from '../config/scene';
@@ -16,6 +17,8 @@ interface Point {
 interface Customer {
     node: Node;
     img: Node;
+    // Where the picture rests inside the node for the frame showing.
+    rest: Vec3;
     sprite: Sprite;
     kind: CustomerKind;
     // Standing in its queue slot, ready to move up or be served.
@@ -170,12 +173,12 @@ export class StallScene {
         this.cart.push(s.node.parent!);
     }
 
-    // Staff loop their two work frames.
+    // Staff loop their work frames.
     private work(n: Node, p: SceneProp): void {
         const sprite = n.getComponentInChildren(Sprite)!;
         let i = 0;
         Tween.stopAllByTarget(n);
-        tween(n).delay(QUEUE.staffFrameSec).call(() => {
+        tween(n).delay(p.frameSec ?? QUEUE.staffFrameSec).call(() => {
             i = (i + 1) % p.sprites.length;
             setSprite(sprite, p.sprites[i]);
         }).union().repeatForever().start();
@@ -187,7 +190,7 @@ export class StallScene {
         const kind = kinds[this.kindIndex++ % kinds.length];
         const node = makeNode('Customer', this.queueLayer, { x: 0, y: 0, w: kind.w, h: kind.h });
         const sprite = addSprite(node, kind.stand);
-        const c: Customer = { node, img: sprite.node, sprite, kind, arrived: false };
+        const c: Customer = { node, img: sprite.node, rest: new Vec3(), sprite, kind, arrived: false };
         this.place(c, L.enter, 1);
         this.queue.push(c);
         this.walkToSlot(c, this.queue.length - 1);
@@ -228,29 +231,53 @@ export class StallScene {
         this.walk(c, SCENE_LAYOUT.queue[i], 1, () => (c.arrived = true));
     }
 
-    // Walks with a little bob and lean, swapping the stand and step frames; returns
-    // the walk's duration in seconds.
+    // Shows one of the customer's frames. Walking frames can be larger than
+    // the stand frame: they keep the feet where they are and the body on the
+    // same centre line.
+    private setFrame(c: Customer, path: string, walking: boolean): void {
+        const k = c.kind;
+        const w = walking ? k.stepW : k.w;
+        const h = walking ? k.stepH : k.h;
+        c.img.getComponent(UITransform)!.setContentSize(w * TEXTURE_SCALE, h * TEXTURE_SCALE);
+        c.rest.set(0, (h - k.h) / 2, 0);
+        setSprite(c.sprite, path);
+    }
+
+    // Walks to `to`, playing the walk frames; returns the walk's duration in
+    // seconds. A drawn cycle plays as it is; two frames get a little bob and
+    // lean so they read as a gait rather than a hop.
     private walk(c: Customer, to: Point, scale: number, done: () => void): number {
         const target = this.position(c, to, scale);
         const from = c.node.position;
         const sec = Math.max(0.1, Vec3.distance(from, target) / QUEUE.walkSpeed);
+        const k = c.kind;
         Tween.stopAllByTarget(c.node);
         Tween.stopAllByTarget(c.img);
-        c.img.setPosition(0, 0);
         c.img.angle = 0;
-        // Each step rises and leans a little, easing in and out, so the two
-        // frames read as a gait rather than a hop.
-        const up = new Vec3(0, QUEUE.stepHeight, 0);
-        const smooth = { easing: 'sineInOut' as const };
-        tween(c.img)
-            .call(() => setSprite(c.sprite, c.kind.walk)).to(QUEUE.stepSec, { position: up, angle: QUEUE.swayDeg }, smooth)
-            .call(() => setSprite(c.sprite, c.kind.stand)).to(QUEUE.stepSec, { position: Vec3.ZERO.clone(), angle: -QUEUE.swayDeg }, smooth)
-            .union().repeatForever().start();
+        if (k.cycle) {
+            let i = 0;
+            const next = () => {
+                this.setFrame(c, k.steps[i % k.steps.length], true);
+                c.img.setPosition(c.rest);
+                i++;
+            };
+            next();
+            tween(c.img).delay(QUEUE.cycleFrameSec).call(next).union().repeatForever().start();
+        } else {
+            const smooth = { easing: 'sineInOut' as const };
+            this.setFrame(c, k.steps[0], true);
+            c.img.setPosition(c.rest);
+            const up = new Vec3(c.rest.x, c.rest.y + QUEUE.stepHeight, 0);
+            tween(c.img)
+                .call(() => setSprite(c.sprite, k.steps[0])).to(QUEUE.stepSec, { position: up, angle: QUEUE.swayDeg }, smooth)
+                .call(() => setSprite(c.sprite, k.steps[1] ?? k.stand)).to(QUEUE.stepSec, { position: c.rest.clone(), angle: -QUEUE.swayDeg }, smooth)
+                .union().repeatForever().start();
+        }
         tween(c.node).to(sec, { position: target, scale: new Vec3(scale, scale, 1) }).call(() => {
             Tween.stopAllByTarget(c.img);
-            c.img.setPosition(0, 0);
             c.img.angle = 0;
-            setSprite(c.sprite, c.kind.stand);
+            this.setFrame(c, k.stand, false);
+            c.img.setPosition(c.rest);
             done();
         }).start();
         return sec;

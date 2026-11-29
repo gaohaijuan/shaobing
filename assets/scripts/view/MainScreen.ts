@@ -1607,7 +1607,7 @@ export class MainScreen {
         // stage's own customers.
         const inside = [
             ...stage.tools.map(t => SCENE_TOOLS[t]?.sprite),
-            ...(stage.customers ?? []).flatMap(c => [c.stand, c.walk]),
+            ...(stage.customers ?? []).flatMap(c => [c.stand, ...c.steps]),
         ].filter((s): s is string => !!s && s.startsWith(`${stage.bundle}/`));
         const paths = [stage.background, ...(stage.window ? [stage.window.sill] : []), ...inside.map(s => s.slice(stage.bundle!.length + 1))];
         void loadBundleFrames(stage.bundle, paths).then(missing => {
@@ -2247,7 +2247,7 @@ export class MainScreen {
         const word = this.listExpanded ? LIST_HEADER_TEXT.collapse : LIST_HEADER_TEXT.expand;
         this.listHeaderText.string = word;
         // The chevron and the word, centred as one group.
-        const wordW = [...word].reduce((w, ch) => w + (ch.charCodeAt(0) < 128 ? H.latinEm : 1), 0) * TEXT_STYLE.listHeader.size;
+        const wordW = word.split('').reduce((w, ch) => w + (ch.charCodeAt(0) < 128 ? H.latinEm : 1), 0) * TEXT_STYLE.listHeader.size;
         const x = (frame.w - (H.chevron.w + H.chevron.gap + wordW)) / 2;
         placeNode(this.listChevron, { ...H.chevron, x });
         placeNode(this.listHeaderText.node, { ...H.text, x: x + H.chevron.w + H.chevron.gap });

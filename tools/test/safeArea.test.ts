@@ -40,6 +40,7 @@ describe('safe area', () => {
         const m = { visibleHeight: s.visibleHeight, safeTop: s.top, safeBottom: s.bottom };
         const tall = tallListLift(m, L3_HEIGHT, MAIN_LAYOUT.tallListRows * (MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap));
         const bar = resolveRect(ENTRY_LAYOUT.bar, m);
-        for (const p of SCENE_LAYOUT.staff) expect(resolveRect(p.rect, { ...m, lift: tall + SCENE_LIFT }).y).toBeGreaterThanOrEqual(bar.y + bar.h);
+        // Heads stay clear; the room above for the tossed dough may not.
+        for (const p of SCENE_LAYOUT.staff) expect(resolveRect(p.rect, { ...m, lift: tall + SCENE_LIFT }).y + (p.headroom ?? 0)).toBeGreaterThanOrEqual(bar.y + bar.h);
     });
 });
