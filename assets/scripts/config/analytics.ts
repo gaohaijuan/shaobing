@@ -44,6 +44,9 @@ export const ANALYTICS = {
     // Outside native builds nothing is sent; the latest events stay in
     // memory so the browser play package and tests can read them.
     keepInMemory: 200,
+    // Events from before the age answer are held (and sent only if it allows
+    // analytics), at most this many.
+    holdBeforeAnswer: 100,
     // Ranks at or above this index are reported (the first ones come within
     // seconds and say nothing).
     minRank: 1,

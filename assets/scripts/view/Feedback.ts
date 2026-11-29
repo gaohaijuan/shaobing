@@ -1,4 +1,5 @@
 import { assetManager, AudioClip, AudioSource, Node } from 'cc';
+import { AgeBand } from '../core/consent';
 import { AUDIO, FEEDBACK, FeedbackId } from '../config/audio';
 import { Platform } from '../platform/Platform';
 import { loadSettings, saveSettings, Settings } from '../platform/Settings';
@@ -52,7 +53,13 @@ export class Feedback {
         if (clip) this.sfx.playOneShot(clip, f.volume ?? 1);
     }
 
-    toggle(key: keyof Settings): boolean {
+    // The age question's answer, kept with the other settings.
+    setAge(age: AgeBand): void {
+        this.settings.age = age;
+        saveSettings(this.settings);
+    }
+
+    toggle(key: 'music' | 'sfx' | 'vibration'): boolean {
         this.settings[key] = !this.settings[key];
         saveSettings(this.settings);
         if (key === 'music') this.refreshMusic();

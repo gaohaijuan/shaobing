@@ -17,12 +17,18 @@ public final class GameBridge {
 
     private GameBridge() {}
 
-    /** Called once from AppActivity.onCreate. */
+    /** Called once from AppActivity.onCreate. Nothing starts here: ads and
+     *  analytics wait for game.consent, sent once the age question allows
+     *  them (assets/scripts/core/consent.ts). */
     public static void setup(Activity act) {
         activity = act;
-        GameAnalytics.start(act);
         JsbBridgeWrapper bridge = JsbBridgeWrapper.getInstance();
-        bridge.addScriptEventListener("game.init", arg -> ui(() -> GameAds.start(activity, parse(arg).optJSONObject("ads"))));
+        bridge.addScriptEventListener("game.init", arg -> ui(() -> GameAds.init(activity, parse(arg).optJSONObject("ads"))));
+        bridge.addScriptEventListener("game.consent", arg -> ui(() -> {
+            JSONObject o = parse(arg);
+            GameAnalytics.start(activity, o.optBoolean("analytics", false));
+            GameAds.consent(o.optBoolean("ads", false), o.optString("maxAdRating", ""));
+        }));
         bridge.addScriptEventListener("game.rewarded", arg -> ui(() -> GameAds.showRewarded(parse(arg).optString("placement", ""))));
         bridge.addScriptEventListener("game.privacy", arg -> ui(GameAds::openPrivacyOptions));
         bridge.addScriptEventListener("game.log", arg -> {

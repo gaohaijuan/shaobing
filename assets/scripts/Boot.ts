@@ -2,8 +2,10 @@ import { _decorator, Camera, Component, EventKeyboard, Input, input, KeyCode } f
 import { SCREEN_FIT } from './config/mainLayout';
 import { FRAMES, LETTERBOX_COLOR } from './config/slices';
 import { Game } from './core/game';
+import { eligibility } from './core/consent';
 import { recoverSave, SAVE_KEYS, serialize } from './core/save';
 import { Platform } from './platform/Platform';
+import { loadSettings } from './platform/Settings';
 import { MainScreen } from './view/MainScreen';
 import { hex, loadFrames } from './view/ui';
 
@@ -27,6 +29,10 @@ export class Boot extends Component {
         if (camera) camera.clearColor = hex(LETTERBOX_COLOR);
 
         Platform.init();
+        // Ads and analytics start only on an answer that allows them; a
+        // first launch asks later (MainScreen, core/consent).
+        const age = loadSettings().age;
+        if (age !== null) Platform.applyEligibility(eligibility(age));
         Platform.fitScreen();
         const now = Platform.now();
         const saved = recoverSave(Platform, now);

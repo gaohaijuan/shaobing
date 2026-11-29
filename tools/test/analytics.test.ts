@@ -58,3 +58,29 @@ describe('analytics', () => {
         for (const unit of [ADMOB.android.rewarded, ADMOB.ios.rewarded]) expect(unit.startsWith('ca-app-pub-3940256099942544/')).toBe(true);
     });
 });
+
+describe('nothing starts before the age answer (Android)', () => {
+    const read = (p: string) => require('fs').readFileSync(require('path').join(__dirname, '../../native/engine/android/app', p), 'utf8') as string;
+    it('removes the ads SDK start-up provider and keeps Firebase collection off by default', () => {
+        const manifest = read('AndroidManifest.xml');
+        expect(manifest).toMatch(/com\.google\.android\.gms\.ads\.MobileAdsInitProvider"[^>]*tools:node="remove"/);
+        expect(manifest).toMatch(/firebase_analytics_collection_enabled" android:value="false"/);
+        expect(manifest).toMatch(/google_analytics_adid_collection_enabled" android:value="false"/);
+    });
+
+    it('starts analytics and ads only from game.consent', () => {
+        const bridge = read('src/com/cocos/game/GameBridge.java');
+        const setup = bridge.slice(bridge.indexOf('public static void setup'), bridge.indexOf('private static void ui'));
+        // Outside the consent listener nothing calls start, initialize or the consent form.
+        const outside = setup.replace(/addScriptEventListener\("game\.consent"[\s\S]*?\}\)\);/, '');
+        expect(outside).not.toMatch(/GameAnalytics\.start|GameAds\.consent|MobileAds\.initialize/);
+        expect(setup).toMatch(/"game\.consent"[\s\S]*GameAnalytics\.start[\s\S]*GameAds\.consent/);
+        const ads = read('src/com/cocos/game/GameAds.java');
+        const init = ads.slice(ads.indexOf('static void init('), ads.indexOf('static void consent('));
+        expect(init).not.toMatch(/UserMessagingPlatform|MobileAds\./);
+        // The SDK starts only behind the consent checks, after the configuration is read back.
+        const start = ads.slice(ads.indexOf('private static void startSdk'), ads.indexOf('private static boolean configOk'));
+        expect(start.indexOf('canRequestAds()')).toBeLessThan(start.indexOf('MobileAds.initialize'));
+        expect(start.indexOf('configOk()')).toBeLessThan(start.indexOf('MobileAds.initialize'));
+    });
+});

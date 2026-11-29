@@ -493,11 +493,11 @@ export const SETTINGS_TEXT = t({
     off: '关',
     languageTitle: '语言',
     avatar: '老板头像',
-    reset: '重置进度',
-    resetTitle: '重置进度',
+    reset: '删除存档',
+    resetTitle: '删除存档',
     resetBody: '清空全部进度：金币、设备、员工、\n秘方、成就、钻石、分店、配料……\n回到第一次打开游戏的样子。\n\n语言和声音设置保留。这一步不能撤销。',
     resetNo: '取消',
-    resetYes: '重置',
+    resetYes: '删除',
 }, {
     title: 'Settings',
     names: { music: 'Music', sfx: 'Sound', vibration: 'Vibration' },
@@ -508,11 +508,11 @@ export const SETTINGS_TEXT = t({
     off: 'OFF',
     languageTitle: 'Language',
     avatar: 'Boss Avatar',
-    reset: 'Reset progress',
-    resetTitle: 'Reset Progress',
+    reset: 'Delete save',
+    resetTitle: 'Delete Save',
     resetBody: 'Clears all progress: coins, ovens, staff,\nrecipes, achievements, gems and more.\nThe game starts as on the first launch.\n\nLanguage and sound settings stay.\nThis cannot be undone.',
     resetNo: 'Cancel',
-    resetYes: 'Reset',
+    resetYes: 'Delete',
 });
 
 // Becoming world-richest (gameplay.md 10.2).
@@ -583,4 +583,50 @@ export const SPEND_CONFIRM_TEXT = t({
         market: (name: string) => `buy ${name}`,
         dynasty: (name: string) => `unlock ${name}`,
     },
+});
+
+// The neutral age question (core/consent): five answers alike, nothing
+// hinting that one pays better.
+export const AGE_TEXT = t({
+    title: '你的年龄',
+    intro: '请选择你的年龄段，\n以便提供适合你的游戏体验。',
+    options: ['12 岁及以下', '13–15 岁', '16–17 岁', '18 岁及以上', '暂不回答'],
+    confirm: '确定',
+    pick: '请先选择一项',
+}, {
+    title: 'Your Age',
+    intro: 'Please choose your age group\nso we can suit the game to you.',
+    options: ['12 or under', '13–15', '16–17', '18 or over', 'Prefer not to say'],
+    confirm: 'OK',
+    pick: 'Choose one first',
+});
+
+// Privacy and help, from the settings (store requirements: privacy choices,
+// policy, terms, contact, restoring purchases, deleting the save, version).
+export const LEGAL_TEXT = t({
+    entry: '隐私与帮助',
+    title: '隐私与帮助',
+    privacyOptions: '隐私选项',
+    privacy: '隐私政策',
+    terms: '用户协议',
+    contact: '联系我们',
+    restore: '恢复购买',
+    restored: (n: number) => (n > 0 ? `已恢复 ${n} 项购买` : '没有需要恢复的购买'),
+    restoreFailed: '暂时无法连接商店，请稍后再试',
+    delete: '删除存档',
+    version: (v: string) => `版本 ${v}`,
+    back: '返回',
+}, {
+    entry: 'Privacy & Help',
+    title: 'Privacy & Help',
+    privacyOptions: 'Privacy choices',
+    privacy: 'Privacy Policy',
+    terms: 'Terms of Use',
+    contact: 'Contact us',
+    restore: 'Restore purchases',
+    restored: (n: number) => (n > 0 ? `Restored ${n} purchase${n > 1 ? 's' : ''}` : 'Nothing to restore'),
+    restoreFailed: 'The store cannot be reached. Try again later',
+    delete: 'Delete save',
+    version: (v: string) => `Version ${v}`,
+    back: 'Back',
 });

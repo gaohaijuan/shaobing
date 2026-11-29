@@ -125,7 +125,7 @@ export const DIALOG_FRAME = {
     // R2's centre is this far below the mock-up's centre.
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy.
-    bodyHeights: { offline: 170, influencer: 190, poach: 270, tycoon: 420, settings: 440, perk: 360, help: 360, blaze: 200 },
+    bodyHeights: { offline: 170, influencer: 190, poach: 270, tycoon: 420, settings: 440, perk: 360, help: 360, blaze: 200, age: 560, legal: 700 },
 };
 
 // Settings dialog: one toggle button per row in the body area.
@@ -136,6 +136,22 @@ export const LEGACY_STYLE = { cost: '#4A2108', owned: '#2E7D32', link: '#E2A83A'
 export const SETTINGS_LAYOUT = {
     row: { x: 199.6, y: 455, w: 320, h: 93.5 },
     rowStep: 108,
+};
+
+// The age question and the privacy and help list (placeholders built from
+// the settings row until release-ui-art is chosen): rows in the body area.
+export const AGE_LAYOUT = {
+    intro: { x: 130, y: 440, w: 460, h: 72 },
+    row: { x: 179.6, y: 520, w: 360, h: 84 },
+    rowStep: 94,
+};
+// The settings' privacy and help entry (on the old red reset button), a
+// picked age, and the delete-save row.
+export const LEGAL_STYLE = { entry: '#35150C', picked: '#9BE07A', danger: '#B3261E' };
+export const LEGAL_LAYOUT = {
+    row: { x: 179.6, y: 452, w: 360, h: 80 },
+    rowStep: 90,
+    version: { x: 160, y: 0, w: 400, h: 40 },
 };
 
 // The confirm button reuses H3's button_primary scaled up as a whole, so its

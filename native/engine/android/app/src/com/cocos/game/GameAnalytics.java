@@ -14,7 +14,9 @@ import com.google.firebase.analytics.FirebaseAnalytics;
 
 import org.json.JSONObject;
 
+import java.util.EnumMap;
 import java.util.Iterator;
+import java.util.Map;
 
 final class GameAnalytics {
     private static final String TAG = "GameAnalytics";
@@ -24,8 +26,17 @@ final class GameAnalytics {
 
     private GameAnalytics() {}
 
-    static void start(Activity act) {
+    /** game.consent: collection is off in the manifest until an answer
+     *  allows it; the data is never used for ads (consent mode: analytics
+     *  storage only). Turning it off again stops collection at once. */
+    static void start(Activity act, boolean allowed) {
         verbose = (act.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (verbose) Log.d(TAG, "AGE analytics allowed=" + allowed);
+        if (!allowed) {
+            if (analytics != null) analytics.setAnalyticsCollectionEnabled(false);
+            analytics = null;
+            return;
+        }
         try {
             // Null when google-services.json was not in the build.
             if (FirebaseApp.initializeApp(act) == null && FirebaseApp.getApps(act).isEmpty()) {
@@ -33,6 +44,13 @@ final class GameAnalytics {
                 return;
             }
             analytics = FirebaseAnalytics.getInstance(act);
+            Map<FirebaseAnalytics.ConsentType, FirebaseAnalytics.ConsentStatus> consent = new EnumMap<>(FirebaseAnalytics.ConsentType.class);
+            consent.put(FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE, FirebaseAnalytics.ConsentStatus.GRANTED);
+            consent.put(FirebaseAnalytics.ConsentType.AD_STORAGE, FirebaseAnalytics.ConsentStatus.DENIED);
+            consent.put(FirebaseAnalytics.ConsentType.AD_USER_DATA, FirebaseAnalytics.ConsentStatus.DENIED);
+            consent.put(FirebaseAnalytics.ConsentType.AD_PERSONALIZATION, FirebaseAnalytics.ConsentStatus.DENIED);
+            analytics.setConsent(consent);
+            analytics.setAnalyticsCollectionEnabled(true);
         } catch (Throwable t) {
             Log.w(TAG, "Firebase did not start: analytics off", t);
             analytics = null;

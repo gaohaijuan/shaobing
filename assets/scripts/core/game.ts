@@ -1065,6 +1065,25 @@ export class Game {
         return true;
     }
 
+    // A one-time product the store says is owned (restoring purchases, e.g.
+    // after a reinstall): what lasts comes back, its gems do not. false when
+    // it is not one-time or is already in place.
+    restorePurchase(productId: string): boolean {
+        const perm = this.state.perm;
+        if (productId === PRODUCTS.vip.id) {
+            if (perm.vip) return false;
+            perm.vip = true;
+            return true;
+        }
+        if (productId === PRODUCTS.starter.id) {
+            if (perm.starter) return false;
+            perm.starter = true;
+            perm.licences = Math.min(GEM_SHOP.licences.length, perm.licences + PRODUCTS.starter.licences);
+            return true;
+        }
+        return false;
+    }
+
     // Grants a completed store purchase.
     applyPurchase(productId: string): boolean {
         const perm = this.state.perm;

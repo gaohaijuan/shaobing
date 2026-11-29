@@ -8,7 +8,7 @@ import { CHOICE_BODY, POPUP_FX, POPUP_STYLE } from '../config/popups';
 import { CHOICE, OFFLINE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../config/balance';
 import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_TEXT, SHAOBING_KINDS } from '../config/collection';
 import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
-import { DIALOG_FRAME, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
+import { AGE_LAYOUT, DIALOG_FRAME, HERITAGE_TEXT_STYLE, LEGAL_LAYOUT, LEGAL_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
 import { BACKGROUND, DISABLED_TINT, ENTRY_LAYOUT, EFFECT_COLORS, L3_HEIGHT, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCENE_LIFT, skillSlot, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
@@ -16,8 +16,10 @@ import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, LIST_HEADER_TEXT, SKILL_B
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, NEXT_LINE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, NEWS_SHOW_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
-    SPEND_CONFIRM, SPEND_CONFIRM_TEXT,
+    SPEND_CONFIRM, SPEND_CONFIRM_TEXT, AGE_TEXT, LEGAL_TEXT,
 } from '../config/news';
+import { APP, legalUrl, supportMail } from '../config/app';
+import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
 import { BOSS_AVATARS, BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
@@ -282,6 +284,8 @@ export class MainScreen {
     private toastTimer = 0;
     // A welcome back is waiting for an answer.
     private welcomeOpen = false;
+    // The age question is on screen.
+    private askingAge = false;
     // Starting over is worth it: a dot on the Legacy tab, and news once.
     private legacyDot!: Node;
     private legacyToldAt = -1;
@@ -1502,7 +1506,10 @@ export class MainScreen {
             texts[`gemPack${i + 1}Price`] = PRODUCTS.displayPrice[p.id];
             taps[`gemPack${i + 1}Buy`] = buy(p.id);
         });
-        taps.button_restore = () => this.toast(T.restored, 'now');
+        taps.button_restore = () => {
+            this.restorePurchases();
+            return false;
+        };
         // Only the X closes the page (audit P1: a stray tap on the frame shut it).
         taps.close = () => undefined;
         this.dialogs.show({ elements: V3_PAGES.shop, texts, tint, taps });
@@ -2036,7 +2043,7 @@ export class MainScreen {
             texts: {
                 title: T.title, musicTitle: T.names.music, soundTitle: T.names.sfx, vibrationTitle: T.names.vibration,
                 languageTitle: T.languageTitle, locale: LOCALE_NAMES[LOCALE], avatarTitle: T.avatar, confirmText: T.done,
-                resetText: T.reset,
+                resetText: LEGAL_TEXT.entry,
             },
             taps: {
                 musicRow: toggle('music'), musicSwitch: toggle('music'),
@@ -2045,12 +2052,114 @@ export class MainScreen {
                 languageRow: language, localeArrow: language,
                 avatarRow: avatar, portrait: avatar, portraitArrow: avatar,
                 confirm: () => undefined,
-                reset: () => this.askReset(),
+                reset: () => {
+                    this.openLegal();
+                },
             },
+            tint: { resetText: LEGAL_STYLE.entry },
             decorate: n => {
                 nodes = n;
                 show();
             },
+        });
+    }
+
+    // The neutral age question (core/consent): five alike answers, OK once one
+    // is picked; it cannot be dismissed. The answer starts ads and analytics,
+    // or leaves them off.
+    private askAge(): void {
+        this.askingAge = true;
+        const T = AGE_TEXT;
+        const A = AGE_LAYOUT;
+        let chosen: AgeBand | null = null;
+        const rows: { band: AgeBand; sprite: Sprite }[] = [];
+        this.dialogs.show({
+            title: T.title,
+            bodyHeight: DIALOG_FRAME.bodyHeights.age,
+            content: (sheet, at) => {
+                addLabel(makeNode('Intro', sheet, at(A.intro)), T.intro, HERITAGE_TEXT_STYLE.cancel).enableWrapText = true;
+                AGE_BANDS.forEach((band, i) => {
+                    const r = at({ ...A.row, y: A.row.y + i * A.rowStep });
+                    const node = makeNode(`Age_${band}`, sheet, r);
+                    rows.push({ band, sprite: addSprite(node, 'ui/button_secondary') });
+                    addLabel(makeNode('Text', node, { x: 24, y: 6, w: r.w - 48, h: r.h - 18 }), T.options[i], HERITAGE_TEXT_STYLE.cancel);
+                    onTap(node, () => {
+                        this.fx.on('button');
+                        chosen = band;
+                        for (const x of rows) x.sprite.color = hex(x.band === band ? LEGAL_STYLE.picked : '#FFFFFF');
+                    });
+                });
+            },
+            buttons: [{
+                text: T.confirm,
+                primary: true,
+                onTap: () => {
+                    if (chosen === null) {
+                        this.toast(T.pick, 'now');
+                        return false;
+                    }
+                    this.fx.setAge(chosen);
+                    Platform.applyEligibility(eligibility(chosen));
+                    this.askingAge = false;
+                    return undefined;
+                },
+            }],
+        });
+    }
+
+    // Privacy and help (store requirements), from the settings: the consent
+    // choices where the form asked for them, the policy, terms, contact,
+    // restoring purchases, deleting the save, and the version.
+    private openLegal(): void {
+        const T = LEGAL_TEXT;
+        const L = LEGAL_LAYOUT;
+        const items: { text: string; danger?: boolean; tap: () => void }[] = [];
+        if (Platform.privacyOptionsRequired()) items.push({ text: T.privacyOptions, tap: () => Platform.openPrivacyOptions() });
+        items.push(
+            { text: T.privacy, tap: () => Platform.openURL(legalUrl('privacy')) },
+            { text: T.terms, tap: () => Platform.openURL(legalUrl('terms')) },
+            { text: T.contact, tap: () => Platform.openURL(supportMail()) },
+            { text: T.restore, tap: () => this.restorePurchases() },
+            {
+                text: T.delete, danger: true,
+                tap: () => {
+                    this.dialogs.close();
+                    this.askReset();
+                },
+            },
+        );
+        this.dialogs.show({
+            title: T.title,
+            bodyHeight: DIALOG_FRAME.bodyHeights.legal,
+            content: (sheet, at) => {
+                items.forEach((item, i) => {
+                    const r = at({ ...L.row, y: L.row.y + i * L.rowStep });
+                    const node = makeNode(`Legal${i}`, sheet, r);
+                    addSprite(node, 'ui/button_secondary');
+                    const label = addLabel(makeNode('Text', node, { x: 24, y: 6, w: r.w - 48, h: r.h - 18 }), item.text, HERITAGE_TEXT_STYLE.cancel);
+                    if (item.danger) label.color = hex(LEGAL_STYLE.danger);
+                    onTap(node, () => {
+                        this.fx.on('button');
+                        item.tap();
+                    });
+                });
+                const y = L.row.y + items.length * L.rowStep + 6;
+                addLabel(makeNode('Version', sheet, at({ ...L.version, y })), T.version(APP.version), HERITAGE_TEXT_STYLE.cancel);
+            },
+            buttons: [{ text: T.back, primary: true }],
+        });
+    }
+
+    // Grants again the one-time products the store says are owned.
+    private restorePurchases(): void {
+        void Platform.restorePurchases().then(ids => {
+            if (ids === null) {
+                this.toast(LEGAL_TEXT.restoreFailed, 'now');
+                return;
+            }
+            const granted = ids.filter(id => this.game.restorePurchase(id)).length;
+            if (granted > 0) this.save();
+            this.toast(LEGAL_TEXT.restored(granted), 'now');
         });
     }
 
@@ -2227,6 +2336,7 @@ export class MainScreen {
 
         this.refreshGoal();
         this.refreshLegacy();
+        if (!this.askingAge && shouldAskAge(this.fx.settings.age, s)) this.askAge();
         this.refreshRows();
         this.refreshEntries();
         this.world.update();

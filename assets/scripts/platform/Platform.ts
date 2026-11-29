@@ -5,6 +5,7 @@ import { IAP } from '../config/shop';
 import { Vibration, VIBRATION_MS } from '../config/audio';
 import { MOCKUP, NATIVE_INSETS, SCREEN_FIT } from '../config/mainLayout';
 import { fitDesignHeight } from '../core/layout';
+import { Eligibility } from '../core/consent';
 import { computeSafeInsets, previewDeviceFor, previewInsets, SafeInsets } from '../core/safeArea';
 
 // Thin adapter over the platforms: Android / iOS native builds, the browser
@@ -15,10 +16,14 @@ import { computeSafeInsets, previewDeviceFor, previewInsets, SafeInsets } from '
 // Native builds talk to the app through cc's jsbBridgeWrapper, JSON strings
 // both ways (Android: native/engine/android/app/src/com/cocos/game/GameBridge.java):
 //   script -> native                      native -> script
-//   game.init     {ads: {rewarded}}       game.ads      {ready, off}
+//   game.init     {ads: {rewarded}}       game.ads      {ready, off, privacy}
+//   game.consent  {ads, analytics, maxAdRating}
 //   game.rewarded {placement}             game.rewarded {result: done | skipped | unavailable}
 //   game.log      {name, params}          (Firebase Analytics event)
 //   game.privacy  {}                      (the ad consent options form)
+// Nothing starts before game.consent: the ads SDK, the consent form and
+// analytics wait for the age answer (core/consent), and stay off unless it
+// allows them.
 
 declare const wx: any;
 
@@ -30,13 +35,19 @@ function isNative(): boolean {
     return sys.isNative && (sys.os === sys.OS.ANDROID || sys.os === sys.OS.IOS);
 }
 
-const EV = { init: 'game.init', ads: 'game.ads', rewarded: 'game.rewarded', log: 'game.log', privacy: 'game.privacy' } as const;
+const EV = { init: 'game.init', consent: 'game.consent', ads: 'game.ads', rewarded: 'game.rewarded', log: 'game.log', privacy: 'game.privacy' } as const;
 
 let rewardedAd: any = null;
 // Native: a rewarded video is loaded and can play; the build has no ads at all.
 let nativeAdReady = false;
 let nativeAdsOff = false;
 let rewardedWaiting: ((arg: string) => void) | null = null;
+// The consent form asks for a way to change the answer later (settings).
+let nativePrivacyRequired = false;
+// What the age answer allows; null until it is given.
+let allowed: Eligibility | null = null;
+// Events from before the answer: sent if it allows analytics, else dropped.
+const waiting: { name: string; params: TrackParams }[] = [];
 // Outside native builds: the latest analytics events, newest last.
 const tracked: { name: string; params: TrackParams }[] = [];
 
@@ -81,17 +92,37 @@ export const Platform = {
         bridge.addNativeEventListener(EV.ads, (arg: string) => {
             const r = parse(arg);
             nativeAdReady = r.ready === true;
-            if (r.off === true) nativeAdsOff = true;
+            nativeAdsOff = r.off === true;
+            if (typeof r.privacy === 'boolean') nativePrivacyRequired = r.privacy;
         });
         bridge.addNativeEventListener(EV.rewarded, (arg: string) => rewardedWaiting?.(arg));
         const unit = sys.os === sys.OS.IOS ? ADMOB.ios.rewarded : ADMOB.android.rewarded;
         bridge.dispatchEventToNative(EV.init, JSON.stringify({ ads: { rewarded: unit } }));
     },
 
+    // The age answer is in (core/consent): ads and analytics start, or stay
+    // off for good this session. Called again when the answer changes.
+    applyEligibility(e: Eligibility): void {
+        allowed = e;
+        if (isNative()) native.jsbBridgeWrapper.dispatchEventToNative(EV.consent, JSON.stringify(e));
+        const held = waiting.splice(0, waiting.length);
+        if (e.analytics) for (const ev of held) Platform.track(ev.name, ev.params);
+    },
+
+    eligibility(): Eligibility | null {
+        return allowed;
+    },
+
     // One analytics event (config/analytics EVENT). Sent to Firebase on
-    // native builds, kept in memory elsewhere.
+    // native builds once the age answer allows it, held until then; kept in
+    // memory elsewhere.
     track(name: string, params: TrackParams = {}): void {
         if (isNative()) {
+            if (allowed === null) {
+                if (waiting.length < ANALYTICS.holdBeforeAnswer) waiting.push({ name, params });
+                return;
+            }
+            if (!allowed.analytics) return;
             native.jsbBridgeWrapper.dispatchEventToNative(EV.log, JSON.stringify({ name, params }));
             return;
         }
@@ -109,7 +140,18 @@ export const Platform = {
         if (isNative()) native.jsbBridgeWrapper.dispatchEventToNative(EV.privacy, '{}');
     },
 
+    // Whether the settings must offer those options (the consent form said so).
+    privacyOptionsRequired(): boolean {
+        return isNative() && nativePrivacyRequired;
+    },
+
+    // A web page or a mail link, in the system browser or mail app.
+    openURL(url: string): void {
+        sys.openURL(url);
+    },
+
     rewardedAdAvailable(): boolean {
+        if (!allowed?.ads) return false;
         if (isNative()) return nativeAdReady && !nativeAdsOff;
         if (!isWeChat()) return ADS.simulateInBrowser;
         return ADS.rewardedUnitId !== '' && typeof wx.createRewardedVideoAd === 'function';
@@ -136,6 +178,13 @@ export const Platform = {
                 resolve(false);
             }
         });
+    },
+
+    // The store's owned one-time products, to grant again (settings, shop);
+    // null when the store cannot be reached. Native billing comes with the
+    // store release: until then nothing is owned.
+    restorePurchases(): Promise<string[] | null> {
+        return new Promise(resolve => setTimeout(() => resolve([]), IAP.simulatedMs));
     },
 
     // Resolves true once the store confirms the purchase. Only the browser
