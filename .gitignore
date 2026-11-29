@@ -19,3 +19,5 @@ Thumbs.db
 .vscode/
 .idea/
 tools/cc-types/
+__pycache__/
+.playwright-mcp/

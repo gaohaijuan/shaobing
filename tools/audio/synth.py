@@ -1,9 +1,14 @@
-"""Synthesizes the game's music and sound effects as WAV files.
+"""Synthesizes the game's sound effects as WAV files.
 
 Everything is generated from oscillators, noise and plucked-string models
-(no samples), in a light Chinese street-food style: pentatonic tunes on a
-guzheng-like pluck, woodblock and small gong. Encode to mp3 afterwards
-(tools/audio/encode.ps1 on the Windows machine, which has ffmpeg).
+(no samples). Encode to mp3 afterwards (tools/audio/encode.ps1 on the
+Windows machine, which has ffmpeg).
+
+The background music is no longer made here: the pentatonic guzheng tune
+below (`music`, kept for reference) dated from the game's street-food days
+and did not suit the pizza theme (producer 2026-11-29: "现在游戏的背景音乐太
+难听了"). The music is tools/audio/bgm/compose.py, played on sampled
+instruments.
 
 Usage: python3 tools/audio/synth.py <out_dir>
 """
@@ -338,7 +343,6 @@ SOUNDS = {
     'breakthrough': sfx_breakthrough, 'golden_spawn': sfx_golden_spawn, 'golden_click': sfx_golden_click,
     'rank_up': lambda: sfx_jingle([5, 7, 10], 0.11), 'achievement': lambda: sfx_jingle([7, 9, 12], 0.09),
     'prestige': sfx_prestige, 'tycoon': sfx_tycoon, 'pop': sfx_pop, 'click': sfx_click,
-    'bgm_street': music,
 }
 
 if __name__ == '__main__':
