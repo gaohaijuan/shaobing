@@ -115,17 +115,18 @@ export const MAIN_LAYOUT = {
     boostPill: HT(212, 167, 140, 30),
     boostIcon: HT(220, 169, 19, 25),
     boostText: HT(240, 168, 106, 28),
-    // The goal block at the street's top right under the news bar (v1.3's,
+    // The task block at the street's top right under the news bar (v1.3's,
     // back: "任务栏本来做成了方块放在了右上角…恢复到右上角"): the target and
-    // "Next", the goal, its progress, Buy. PROVISIONAL like the HUD.
-    goalCard: HT(538, 168, 174, 196),
+    // "Next", the task and its progress. It only shows the task; a tap leads
+    // to its row in the list ("右上角的任务框里的购买去掉，只显示任务，点击
+    // 框体也可以切换到对应的页面位置"). PROVISIONAL like the HUD.
+    goalCard: HT(538, 168, 174, 140),
     goalIcon: HT(546, 173, 42, 40),
     goalTitle: HT(590, 175, 114, 36),
     goalText: HT(545, 213, 160, 56),
     goalTrack: HT(551, 272, 148, 26),
     goalFill: HT(552.5, 274, 145, 22),
     goalLabel: HT(551, 270, 148, 30),
-    goalBuy: HT(551, 304, 148, 52),
     // On the Legacy button when starting over is worth it: its top right
     // corner, like the other menu dots.
     legacyDot: HB(682, 1140, 26, 27.5),
@@ -274,7 +275,6 @@ export const TEXT_STYLE = {
     tileValue: { size: 30, color: '#35150A', bold: true },
     next: { size: 29, color: '#35150A', bold: true },
     nextProgress: { size: 38, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2.3 },
-    goalBuy: { size: 30, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2 },
     blazeName: { size: 25, color: '#35150A', bold: true },
     listHeader: { size: 29, color: '#FFFFFF', bold: true, outline: '#0F3A10', outlineWidth: 2 },
     buyMode: { size: 24, color: '#35150A', bold: true },

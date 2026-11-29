@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fitDesignHeight, listWindowH, mainLifts, resolveRect } from '../../assets/scripts/core/layout';
-import { currentGoal } from '../../assets/scripts/core/goal';
+import { currentGoal, currentTask } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
 import { BACKGROUND, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, skillSlot } from '../../assets/scripts/config/mainLayout';
 import { SKILL_BAR } from '../../assets/scripts/config/tech';
@@ -231,5 +231,31 @@ describe('upgrade panels', () => {
         g.state.run.levels.apprentice = 9;
         row = trainee();
         expect(row.extra).toBe('Taps×1.5→×2');
+    });
+});
+
+describe('task block', () => {
+    const T0 = 1_700_000_000_000;
+
+    it('shows the guide\'s step while it has something to buy, then the cheapest breakthrough', () => {
+        const g = new Game({ now: T0, hourOf: () => 10 });
+        // Nothing sold yet: the guide says to tap, and the block shows the first goal.
+        expect(currentTask(g.state)?.target).toBe(currentGoal(g.state)?.target);
+        g.state.perm.lifetimeClicks = 5;
+        g.state.run.coins = 1e6;
+        // The first craft level is affordable: that is the task.
+        expect(currentTask(g.state)).toMatchObject({ target: 'tap', atLevel: 2, label: 'Lv.1/2' });
+        g.state.run.tapLevel = 2;
+        // Enough to hire and nobody hired: the first staff member, a row on another page of the list.
+        const task = currentTask(g.state)!;
+        expect(task.target).toBe('apprentice');
+        expect(task.atLevel).toBe(1);
+        g.state.run.levels.apprentice = 1;
+        expect(currentTask(g.state)?.target).toBe(currentGoal(g.state)?.target);
+    });
+
+    it('has no Buy of its own: the layout holds the task only', () => {
+        expect('goalBuy' in MAIN_LAYOUT).toBe(false);
+        expect('goalCard' in MAIN_LAYOUT).toBe(true);
     });
 });

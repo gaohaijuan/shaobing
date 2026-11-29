@@ -300,12 +300,12 @@ export const TUTORIAL_TEXT = t({
     intro: '你有一辆披萨车，和一个不太现实的目标。',
     tap: '点一下大披萨，先卖出第一张披萨。',
     upgrade: '金币够了！点「升级」，让老板的手艺更熟练。',
-    hire: (name: string) => `钱够请人了！去「员工」请个${name}，松手也能卖披萨。`,
+    hire: (name: string) => `钱够请人了！点右上角的任务，带你去请个${name}，松手也能卖披萨。`,
 }, {
     intro: 'You have one pizza cart and a slightly unrealistic goal.',
     tap: 'Tap the big pizza to make your first sale.',
     upgrade: 'Enough coins! Tap Upgrade to sharpen your craft.',
-    hire: (name: string) => `You can afford help! Hire a ${name} under Staff to sell while you rest.`,
+    hire: (name: string) => `You can afford help! Tap the task at the top right: it takes you to hire a ${name}.`,
 });
 
 export const ACHIEVEMENT_TEXT = t({

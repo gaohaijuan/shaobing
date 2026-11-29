@@ -28,7 +28,7 @@ import { collectionCards, kindById, kindPrice } from '../core/collection';
 import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber, unitMeaning } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { trackedEvent, tutorialProgress } from '../core/analytics';
-import { currentGoal } from '../core/goal';
+import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
 import { listWindowH, mainLifts, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
@@ -246,7 +246,9 @@ export class MainScreen {
     private hudFirst!: Node;
     private gemLabel!: Label;
     private rankFill!: Node;
-    private nextBuy!: Sprite;
+    private goalCard!: Node;
+    // The row the task block was tapped for, until it is shown.
+    private focusTarget: Target | null = null;
     private sparks: Node[] = [];
     private floatLayer!: Node;
     private floats: Node[] = [];
@@ -563,8 +565,10 @@ export class MainScreen {
         sprite('BoostIcon', L.boostIcon, 'ui/icon_boost');
         this.boostLabel = addLabel(makeNode('BoostText', this.root, this.at(L.boostText)), BOOST_TEXT.badge, TEXT_STYLE.boost);
 
-        // The goal block: the next breakthrough, how far along, and Buy.
+        // The task block: what to do next and how far along. A tap leads to
+        // its row in the list; buying happens there.
         const card = sprite('GoalCard', L.goalCard, 'ui/card_goal');
+        this.goalCard = card;
         sprite('GoalIcon', L.goalIcon, 'ui/icon_target');
         addLabel(makeNode('GoalTitle', this.root, this.at(L.goalTitle)), GOAL_TITLE, TEXT_STYLE.goalTitle, 'left');
         this.goalText = addLabel(makeNode('GoalText', this.root, this.at(L.goalText)), '', TEXT_STYLE.goal);
@@ -574,17 +578,6 @@ export class MainScreen {
         this.goalFill = sprite('GoalFill', L.goalFill, 'ui/progress_fill');
         this.goalFill.getComponentInChildren(Sprite)!.color = hex(L.nextFillTint);
         this.goalProgressLabel = addLabel(makeNode('GoalLabel', this.root, this.at(L.goalLabel)), '', TEXT_STYLE.progress);
-        const buyRect = this.at(L.goalBuy);
-        const buy = makeNode('GoalBuy', this.root, buyRect);
-        this.nextBuy = addSprite(buy, 'ui/button_buy');
-        addLabel(makeNode('Text', buy, { x: 0, y: 0, w: buyRect.w, h: buyRect.h - 4 }), ROW_TEXT.buy, TEXT_STYLE.goalBuy);
-        buy.on(Node.EventType.TOUCH_START, () => press(buy));
-        buy.on(Node.EventType.TOUCH_CANCEL, () => release(buy));
-        buy.on(Node.EventType.TOUCH_END, () => {
-            release(buy);
-            this.onGoalTap();
-        });
-        // The whole block buys too.
         onTap(card, () => this.onGoalTap());
     }
 
@@ -1315,9 +1308,39 @@ export class MainScreen {
         tween(op).delay(P.riseSec * P.fadeFrom).to(P.riseSec * (1 - P.fadeFrom), { opacity: 0 }).call(() => node.destroy()).start();
     }
 
+    // The list's page a target's row is on.
+    private tabOf(target: Target): number {
+        const item = target === 'tap' || isSkillId(target) ? null : itemDef(target);
+        return item ? PANEL_TABS.indexOf(item.line === 'tool' ? 'tools' : 'staff') : 0;
+    }
+
+    // The task block leads to the task's row: back to the stall, the list on
+    // its page, the row scrolled into sight and nudged.
     private onGoalTap(): void {
-        const goal = currentGoal(this.game.state);
-        if (goal) this.upgrade(goal.target, goal.atLevel - goal.level);
+        const task = currentTask(this.game.state);
+        if (!task) return;
+        this.fx.on('button');
+        punch(this.goalCard, ANIM.tabPunch);
+        for (const p of this.pages()) if (p.panel.isOpen) p.panel.close();
+        const tab = this.tabOf(task.target);
+        this.focusTarget = task.target;
+        if (tab !== this.tab) {
+            this.tab = tab;
+            this.listOffset = 0;
+            this.rowsKey = '';
+            this.rowsAt = 0;
+            this.fadeRows = true;
+        } else this.showFocus();
+    }
+
+    // Brings the row the task block asked for into the list's window.
+    private showFocus(): void {
+        const i = this.rows.findIndex(r => r.target === this.focusTarget);
+        if (this.focusTarget === null || i < 0) return;
+        this.focusTarget = null;
+        const pitch = MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap;
+        this.scrollListTo(i * pitch - (this.listHeight - pitch) / 2);
+        punch(this.rows[i].node, ANIM.punchSoft);
     }
 
     // The heritage panel covers the list tabs, so its tab shows selected
@@ -2353,11 +2376,10 @@ export class MainScreen {
         if (step.kind === 'tap') return { text: TUTORIAL_TEXT.tap, node: this.shaobing };
         const target = step.target;
         const item = target === 'tap' || isSkillId(target) ? null : itemDef(target);
-        const tab = item ? PANEL_TABS.indexOf(item.line === 'tool' ? 'tools' : 'staff') : 0;
         const text = item ? TUTORIAL_TEXT.hire(item.name) : TUTORIAL_TEXT.upgrade;
-        // A page over the list: back to the stall first; then the list's page.
-        if (this.openPage() !== 'stall') return { text, node: this.menu[0].node };
-        if (tab !== this.tab) return { text, node: this.segButtons[tab].node.parent };
+        // The row is not in sight (another page of the list, or a page over
+        // it): the task block leads there, so the guide teaches tapping it.
+        if (this.openPage() !== 'stall' || this.tabOf(target) !== this.tab) return { text, node: this.goalCard };
         const row = this.rows.find(r => r.target === step.target);
         return { text, node: row ? row.button.node.parent : null };
     }
@@ -2628,27 +2650,18 @@ export class MainScreen {
     // The "next" bar: the goal, its progress, and Buy (greyed until a level
     // of it is affordable).
     private refreshGoal(): void {
-        const goal = currentGoal(this.game.state);
+        const task = currentTask(this.game.state);
         const track = this.at(MAIN_LAYOUT.goalFill);
-        if (!goal) {
+        if (!task) {
             this.goalText.string = GOAL_DONE;
             this.goalFill.active = false;
             this.goalProgressLabel.string = '';
-            this.nextBuy.node.parent!.active = false;
             return;
         }
-        this.nextBuy.node.parent!.active = true;
-        this.goalText.string = NEXT_LINE(goal.name, goal.atLevel);
-        this.goalProgressLabel.string = goal.label;
-        const can = affordableLevels(this.game.state, goal.target, 1) > 0;
-        const look = can ? 'ui/button_buy' : 'ui/button_buy_disabled';
-        if (this.nextBuy.spriteFrame !== frame(look)) {
-            const became = can && this.nextBuy.spriteFrame === frame('ui/button_buy_disabled');
-            setSprite(this.nextBuy, look);
-            if (became) sheen(this.nextBuy.node.parent!);
-        }
+        this.goalText.string = NEXT_LINE(task.name, task.atLevel);
+        this.goalProgressLabel.string = task.label;
         // The fill cannot be narrower than its rounded ends.
-        const w = Math.round(track.w * goal.progress);
+        const w = Math.round(track.w * task.progress);
         this.goalFill.active = w >= track.h;
         if (this.goalFill.active) {
             resizeSprite(this.goalFill, w, track.h);
@@ -2695,6 +2708,7 @@ export class MainScreen {
         const panel = this.panel();
         const key = `${this.tab}|${panel.rows.map(r => r.target).join(',')}|${panel.locked?.hint ?? ''}`;
         if (key !== this.rowsKey) this.rebuildRows(panel, key);
+        this.showFocus();
 
         panel.rows.forEach((r, i) => {
             const row = this.rows[i];
