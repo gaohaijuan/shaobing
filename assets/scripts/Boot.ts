@@ -2,14 +2,13 @@ import { _decorator, Camera, Component, EventKeyboard, Input, input, KeyCode } f
 import { SCREEN_FIT } from './config/mainLayout';
 import { FRAMES, LETTERBOX_COLOR } from './config/slices';
 import { Game } from './core/game';
-import { deserialize, serialize } from './core/save';
+import { recoverSave, SAVE_KEYS, serialize } from './core/save';
 import { Platform } from './platform/Platform';
 import { MainScreen } from './view/MainScreen';
 import { hex, loadFrames } from './view/ui';
 
 const { ccclass } = _decorator;
 
-const SAVE_KEY = 'shaobing.save';
 const AUTOSAVE_SEC = 5;
 
 // The only component placed in the scene. Everything else is built from code,
@@ -30,7 +29,7 @@ export class Boot extends Component {
         Platform.init();
         Platform.fitScreen();
         const now = Platform.now();
-        const saved = deserialize(Platform.load(SAVE_KEY), now);
+        const saved = recoverSave(Platform, now);
         const game = new Game({ state: saved ?? undefined, now });
         const offline = saved ? game.settleOffline(now) : null;
         this.game = game;
@@ -95,6 +94,6 @@ export class Boot extends Component {
 
     private save(): void {
         this.sinceSave = 0;
-        if (this.game) Platform.save(SAVE_KEY, serialize(this.game.state));
+        if (this.game) Platform.save(SAVE_KEYS.save, serialize(this.game.state));
     }
 }

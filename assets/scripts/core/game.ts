@@ -172,11 +172,17 @@ export class Game {
             const d = new Date(t);
             return d.getHours() + d.getMinutes() / 60;
         });
-        // Local calendar day, for the login reward and daily tasks.
-        this.dayOf = opts.dayOf ?? (t => {
+        // Local calendar day, for the login reward, daily tasks, crates,
+        // orders and calendars; never earlier than the latest day seen.
+        const localDay = opts.dayOf ?? (t => {
             const d = new Date(t);
             return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
         });
+        this.dayOf = t => {
+            const perm = this.state.perm;
+            perm.maxDay = Math.max(perm.maxDay, localDay(t));
+            return perm.maxDay;
+        };
         this.state = opts.state ?? newGame(opts.now, opts.now + GOLDEN.firstSpawnSec * 1000);
         this.rollDay(opts.now);
     }
@@ -273,7 +279,7 @@ export class Game {
         for (const b of this.state.buffs) (b.endsAt > now ? kept : ended).push(b);
         this.state.buffs = kept;
         for (const b of ended) {
-            if (b.then) this.addBuff({ kind: 'frenzy', mult: b.then.mult, endsAt: now + b.then.seconds * 1000 });
+            if (b.then) this.addBuff({ kind: 'frenzy', mult: b.then.mult, endsAt: now + b.then.seconds * 1000 }, now);
             this.events.push({ type: 'buffEnded', buff: b });
         }
         this.tickChoice(dt);
@@ -366,7 +372,7 @@ export class Game {
                 const c = CHOICE.influencer;
                 if (!accept) return { kind: 'declined' };
                 const rush = this.rng.next() < c.successChance ? { mult: c.rushMult, seconds: c.rushSec } : undefined;
-                this.addBuff({ kind: 'shoot', mult: 1, endsAt: until(c.shootSec), then: rush });
+                this.addBuff({ kind: 'shoot', mult: 1, endsAt: until(c.shootSec), then: rush }, now);
                 return { kind: 'shoot', fee: cost, seconds: c.shootSec };
             }
             case 'poach': {
@@ -375,25 +381,25 @@ export class Game {
                 // The rival's compensation is not a sale: coins only.
                 const refund = this.rates(now).baseCps * c.refundCpsSec;
                 this.state.run.coins += refund;
-                this.addBuff({ kind: 'staffCut', mult: c.cutMult, endsAt: until(c.cutSec) });
+                this.addBuff({ kind: 'staffCut', mult: c.cutMult, endsAt: until(c.cutSec) }, now);
                 return { kind: 'letGo', refund, seconds: c.cutSec };
             }
             case 'critic': {
                 const c = CHOICE.critic;
                 if (!accept) return { kind: 'declined' };
                 this.state.perm.bonusStars += c.stars;
-                this.addBuff({ kind: 'frenzy', mult: c.mult, endsAt: until(c.sec) });
+                this.addBuff({ kind: 'frenzy', mult: c.mult, endsAt: until(c.sec) }, now);
                 return { kind: 'reviewed', cost, stars: c.stars, mult: c.mult, seconds: c.sec };
             }
             case 'rain': {
                 const c = CHOICE.rain;
                 const mult = accept ? c.acceptMult : c.declineMult;
-                this.addBuff({ kind: 'itemBoost', item: 'rider', mult, endsAt: until(c.sec) });
+                this.addBuff({ kind: 'itemBoost', item: 'rider', mult, endsAt: until(c.sec) }, now);
                 return { kind: 'riders', cost, mult, seconds: c.sec };
             }
             case 'gamenight': {
                 const r = accept ? CHOICE.gamenight.accept : CHOICE.gamenight.decline;
-                this.addBuff({ kind: 'frenzy', mult: r.mult, endsAt: until(r.sec) });
+                this.addBuff({ kind: 'frenzy', mult: r.mult, endsAt: until(r.sec) }, now);
                 return { kind: 'rush', cost, mult: r.mult, seconds: r.sec };
             }
             case 'streetfest': {
@@ -486,7 +492,7 @@ export class Game {
     castBlaze(now: number): boolean {
         const st = this.blazeStatus(now);
         if (st.level < 1 || st.runningSec > 0 || st.cooldownSec > 0) return false;
-        this.addBuff({ kind: 'blaze', mult: blazeRate(st.level), endsAt: now + blazeSeconds(st.level) * 1000 });
+        this.addBuff({ kind: 'blaze', mult: blazeRate(st.level), endsAt: now + blazeSeconds(st.level) * 1000 }, now);
         this.state.blaze.readyAt = now + BLAZE.cooldownSec * 1000;
         return true;
     }
@@ -495,7 +501,7 @@ export class Game {
     startBlazeTrial(now: number): boolean {
         const st = this.blazeStatus(now);
         if (!st.visible || st.runningSec > 0 || st.trialCooldownSec > 0) return false;
-        this.addBuff({ kind: 'blaze', mult: blazeRate(skillDef('blaze').maxLevel), endsAt: now + BLAZE.trialSec * 1000 });
+        this.addBuff({ kind: 'blaze', mult: blazeRate(skillDef('blaze').maxLevel), endsAt: now + BLAZE.trialSec * 1000 }, now);
         this.state.blaze.trialReadyAt = now + BLAZE.trialCooldownSec * 1000;
         return true;
     }
@@ -570,12 +576,12 @@ export class Game {
         const durMult = goldenDurationMult(this.state);
         if ((roll -= fx.frenzy.weight) < 0) {
             const seconds = fx.frenzy.durationSec * durMult;
-            this.addBuff({ kind: 'frenzy', mult: fx.frenzy.mult, endsAt: now + seconds * 1000 });
+            this.addBuff({ kind: 'frenzy', mult: fx.frenzy.mult, endsAt: now + seconds * 1000 }, now);
             return { kind: 'frenzy', mult: fx.frenzy.mult, seconds };
         }
         if ((roll -= fx.livestream.weight) < 0) {
             const seconds = fx.livestream.durationSec * durMult;
-            this.addBuff({ kind: 'livestream', mult: fx.livestream.clickMult, endsAt: now + seconds * 1000 });
+            this.addBuff({ kind: 'livestream', mult: fx.livestream.clickMult, endsAt: now + seconds * 1000 }, now);
             return { kind: 'livestream', mult: fx.livestream.clickMult, seconds };
         }
         const cps = this.rates(now).cps;
@@ -615,7 +621,7 @@ export class Game {
                 return { kind: 'coins', coins };
             }
             case 'rush':
-                this.addBuff({ kind: 'adRush', mult: r.mult, endsAt: now + r.durationSec * 1000 });
+                this.addBuff({ kind: 'adRush', mult: r.mult, endsAt: now + r.durationSec * 1000 }, now);
                 return { kind: 'rush', mult: r.mult, seconds: r.durationSec };
             case 'blazeReady':
                 this.state.blaze.readyAt = Math.min(this.state.blaze.readyAt, now);
@@ -1088,10 +1094,26 @@ export class Game {
     }
 
     // Same kind refreshes instead of stacking with itself; different kinds combine.
-    private addBuff(buff: Buff): void {
-        const existing = this.state.buffs.find(b => b.kind === buff.kind);
-        if (existing) existing.endsAt = Math.max(existing.endsAt, buff.endsAt);
-        else this.state.buffs.push(buff);
+    // One buff of a kind (per item) at a time (audit P1 8: a second one only
+    // stretched the first and kept its multiplier, so a ×2 review swallowed a
+    // ×7 frenzy, or stretched it to five minutes). The same multiplier runs
+    // on to the later end, and the ad box's ×2 adds its time; a different
+    // one keeps whichever is worth more, gain times time left.
+    private addBuff(buff: Buff, now: number): void {
+        const i = this.state.buffs.findIndex(b => b.kind === buff.kind && b.item === buff.item && b.endsAt > now);
+        if (i < 0) {
+            this.state.buffs = this.state.buffs.filter(b => !(b.kind === buff.kind && b.item === buff.item));
+            this.state.buffs.push(buff);
+            return;
+        }
+        const old = this.state.buffs[i];
+        if (old.mult === buff.mult) {
+            old.endsAt = buff.kind === 'adRush' ? old.endsAt + (buff.endsAt - now) : Math.max(old.endsAt, buff.endsAt);
+            if (buff.then) old.then = buff.then;
+            return;
+        }
+        const worth = (b: Buff) => Math.abs(b.mult - 1) * (b.endsAt - now);
+        if (worth(buff) > worth(old)) this.state.buffs[i] = buff;
     }
 
     // ---- Offline ----
@@ -1115,10 +1137,15 @@ export class Game {
         const boosted = Math.max(0, Math.min(this.state.boostUntil, from + seconds * 1000) - from) / 1000;
         const coins = this.rates(now).baseCps * (seconds + boosted * (BOOST.mult - 1)) * rate;
         this.earn(coins);
-        // A repeated settlement with no gap (e.g. two onShow callbacks) must not
-        // wipe the bonus the player has not claimed yet.
-        if (seconds > 0) this.offlineBonusAvailable = coins;
+        // Away again before answering the welcome back (audit P1): the
+        // doubling covers both spans, not just the latest few seconds.
+        if (seconds > 0) this.offlineBonusAvailable += coins;
         return { seconds, coins, capped: gapSec > seconds };
+    }
+
+    // The welcome back was answered without the extra: nothing left to double.
+    dropOfflineBonus(): void {
+        this.offlineBonusAvailable = 0;
     }
 
     // Optional extra (e.g. after a rewarded ad): pays `extraMult` x the last

@@ -95,6 +95,7 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     s.perm.tycoonAt = typeof perm.tycoonAt === 'number' ? perm.tycoonAt : null;
     s.perm.lastRunEarned = num(perm.lastRunEarned, 0);
     s.perm.dronesCaught = Math.floor(num(perm.dronesCaught, 0));
+    s.perm.maxDay = Math.floor(num(perm.maxDay, 0));
     s.perm.bonusStars = Math.floor(num(perm.bonusStars, 0));
     const pantry = perm.pantry ?? {};
     const isIngredient = (id: string) => INGREDIENTS.some(i => i.id === id);
@@ -186,4 +187,23 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     // later, but it also must not grant time: clamp to now.
     s.lastActiveAt = Math.min(num(data.lastActiveAt, now), now);
     return s;
+}
+
+// Where the save lives on the device, and its safety copies (audit P2 34: a
+// save that failed to read started a new game, autosaved over it 5 seconds
+// later and was gone).
+export const SAVE_KEYS = { save: 'shaobing.save', backup: 'shaobing.save.backup', unreadable: 'shaobing.save.unreadable' };
+
+// Reads the save. A good one is copied to the backup first; one that cannot
+// be read is kept aside untouched and the backup is tried. null: start a new
+// game (nothing readable was found).
+export function recoverSave(store: { load(key: string): string | null; save(key: string, value: string): void }, now: number): GameState | null {
+    const raw = store.load(SAVE_KEYS.save);
+    const state = deserialize(raw, now);
+    if (state) {
+        store.save(SAVE_KEYS.backup, raw!);
+        return state;
+    }
+    if (raw) store.save(SAVE_KEYS.unreadable, raw);
+    return deserialize(store.load(SAVE_KEYS.backup), now);
 }

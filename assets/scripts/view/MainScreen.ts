@@ -5,7 +5,7 @@ import { AdPlacement, EVENT } from '../config/analytics';
 import { DRONE_FX } from '../config/drone';
 import { ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
 import { CHOICE_BODY, POPUP_FX, POPUP_STYLE } from '../config/popups';
-import { CHOICE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../config/balance';
+import { CHOICE, OFFLINE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../config/balance';
 import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_TEXT, SHAOBING_KINDS } from '../config/collection';
 import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { DIALOG_FRAME, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
@@ -66,7 +66,6 @@ import { festivalDef } from '../core/festival';
 const HOLD_AFTER_MS = 400;
 const TOAST_SEC = 4;
 const MAX_QUEUED_TOASTS = 4;
-const OFFLINE_REPORT_MIN_SEC = 60;
 const FLOAT_W = 260;
 const FLOAT_CRIT_W = 440;
 type FloatKind = 'plain' | 'double' | 'crit';
@@ -279,6 +278,8 @@ export class MainScreen {
     private newsIndex = 0;
     private newsTimer = 0;
     private toastTimer = 0;
+    // A welcome back is waiting for an answer.
+    private welcomeOpen = false;
     // Starting over is worth it: a dot on the Legacy tab, and news once.
     private legacyDot!: Node;
     private legacyToldAt = -1;
@@ -1574,8 +1575,13 @@ export class MainScreen {
     }
 
     showOfflineReport(r: OfflineReport): void {
-        // A reload or a quick app switch is not "being away".
-        if (r.seconds < OFFLINE_REPORT_MIN_SEC || r.coins <= 0) return;
+        // A reload or a quick app switch is not "being away"; nor is coming
+        // back to a welcome still open (its extra now covers both spans).
+        if (r.seconds < OFFLINE.reportMinSec || r.coins <= 0 || this.welcomeOpen) {
+            if (!this.welcomeOpen) this.game.dropOfflineBonus();
+            return;
+        }
+        this.welcomeOpen = true;
         // Wait for the popup art, which loads at start.
         void this.popupsLoad.then(ready => (ready ? this.showWelcome(r) : this.showOfflineFallback(r)));
     }
@@ -1604,7 +1610,10 @@ export class MainScreen {
             shift: ad ? {} : { button_welcome_collect: centre, collect: centre },
             taps: {
                 button_welcome_collect: () => this.afterOffline(),
-                button_welcome_ad: () => this.watchOfflineAd(),
+                button_welcome_ad: () => {
+                    this.welcomeOpen = false;
+                    this.watchOfflineAd();
+                },
             },
         });
         if (r.capped) this.toast(T.capped(Math.round(r.seconds / 3600)));
@@ -1617,13 +1626,21 @@ export class MainScreen {
         const collect = { text: T.collect, primary: !this.adReady(), onTap: () => this.afterOffline() };
         const buttons = [collect];
         if (this.adReady()) {
-            buttons.push({ text: T.watchAd, primary: true, onTap: () => this.watchOfflineAd() });
+            buttons.push({
+                text: T.watchAd, primary: true,
+                onTap: () => {
+                    this.welcomeOpen = false;
+                    this.watchOfflineAd();
+                },
+            });
         }
         this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
     }
 
     // Back from offline: point at something worth buying now (gameplay.md 11.1).
     private afterOffline(): void {
+        this.welcomeOpen = false;
+        this.game.dropOfflineBonus();
         this.flyCoins(null);
         const goal = currentGoal(this.game.state);
         if (goal && levelCost(this.game.state, goal.target) <= this.game.state.run.coins) this.toast(OFFLINE_TEXT.canAfford(goal.text), 'now');

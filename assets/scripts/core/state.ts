@@ -48,6 +48,10 @@ export interface PermanentState {
     lastRunEarned: number;
     // Gift drones caught, ever, for the drone cards and achievements.
     dronesCaught: number;
+    // The latest local calendar day seen. Days never go back past it, so
+    // moving the time zone back and forth over midnight cannot hand out the
+    // daily rewards twice (audit P1 19).
+    maxDay: number;
     // Review stars from food critics, on top of one per achievement.
     bonusStars: number;
     // Secret ingredients (config/pantry), kept across restarts.
@@ -244,6 +248,7 @@ export function newPermanent(): PermanentState {
         tycoonAt: null,
         lastRunEarned: 0,
         dronesCaught: 0,
+        maxDay: 0,
         bonusStars: 0,
         pantry: newPantry(),
         world: newWorld(),

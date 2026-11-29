@@ -41,6 +41,9 @@ export const OFFLINE = {
     // and evening is not cut off (content-v4 §10: the light player's World's
     // Richest moved from day 81 to day 60; the normal player stays at 37).
     baseCapHours: 12,
+    // The welcome back shows after this long away (audit P1: at a minute it
+    // popped up after every app switch).
+    reportMinSec: 300,
 };
 
 export const PRESTIGE = {

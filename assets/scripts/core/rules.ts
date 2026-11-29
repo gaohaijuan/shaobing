@@ -171,7 +171,7 @@ function modifiers(state: GameState): Mods {
             for (const t of TOOLS) {
                 if (!b.targets || b.targets.includes(t.id as never)) mods.tool[t.id] *= m;
             }
-        } else if (b.kind === 'offline') mods.offlineAdd += b.per * steps;
+        } else if (b.kind === 'offline') mods.offlineAdd += b.per * (training[s.id] ?? 1) * steps;
         else if (b.kind === 'golden') mods.golden *= m;
     }
     for (const e of perkEffects(state)) {

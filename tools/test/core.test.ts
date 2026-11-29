@@ -388,3 +388,65 @@ describe('save', () => {
     });
 });
 
+
+describe('audit fixes 2026-11-29', () => {
+    it('keeps one buff of a kind: the same multiplier runs on, a different one keeps the better', () => {
+        const g = new Game({ now: 0, hourOf: () => 10 });
+        const add = (b: any, now: number) => (g as any).addBuff(b, now);
+        add({ kind: 'frenzy', mult: 7, endsAt: 60_000 }, 0);
+        // A ×2 review for five minutes is worth less than ×7 for a minute: the ×7 stays, unstretched.
+        add({ kind: 'frenzy', mult: 2, endsAt: 300_000 }, 0);
+        expect(g.state.buffs).toEqual([{ kind: 'frenzy', mult: 7, endsAt: 60_000 }]);
+        // Halfway through, ×2 for five minutes is worth more than 30 s of ×7.
+        add({ kind: 'frenzy', mult: 2, endsAt: 330_000 }, 30_000);
+        expect(g.state.buffs).toEqual([{ kind: 'frenzy', mult: 2, endsAt: 330_000 }]);
+        // The ad box's ×2 adds its time; boosts of different items stay apart.
+        add({ kind: 'adRush', mult: 2, endsAt: 600_000 }, 0);
+        add({ kind: 'adRush', mult: 2, endsAt: 600_000 }, 0);
+        expect(g.state.buffs.find(b => b.kind === 'adRush')!.endsAt).toBe(1_200_000);
+        add({ kind: 'itemBoost', item: 'rider', mult: 3, endsAt: 100_000 }, 0);
+        add({ kind: 'itemBoost', item: 'oven', mult: 3, endsAt: 100_000 }, 0);
+        expect(g.state.buffs.filter(b => b.kind === 'itemBoost')).toHaveLength(2);
+    });
+
+    it('never hands out a day twice when the time zone moves back over midnight', () => {
+        let day = 100;
+        const g = new Game({ now: 0, hourOf: () => 10, dayOf: () => day });
+        expect(g.loginAvailable(0)).toBe(true);
+        g.claimLogin(0);
+        day = 101;
+        expect(g.loginAvailable(0)).toBe(true);
+        g.claimLogin(0);
+        // Back a day, then forward again: nothing new until a later day comes.
+        day = 100;
+        expect(g.loginAvailable(0)).toBe(false);
+        day = 101;
+        expect(g.loginAvailable(0)).toBe(false);
+        day = 102;
+        expect(g.loginAvailable(0)).toBe(true);
+    });
+
+    it('doubles both spans away when the welcome back was not answered in between', () => {
+        const g = new Game({ now: 0, hourOf: () => 10 });
+        g.state.run.levels.oven = 20;
+        const a = g.settleOffline(3_600_000).coins;
+        const b = g.settleOffline(7_200_000).coins;
+        expect(g.claimOfflineBonus(1)).toBeCloseTo(a + b);
+        // Answered without the extra: nothing is left to double later.
+        g.settleOffline(10_800_000);
+        g.dropOfflineBonus();
+        expect(g.claimOfflineBonus(1)).toBe(0);
+    });
+
+    it('lets the delivery rider\'s training cards raise offline earnings', async () => {
+        const { offlineTerms } = await import('../../assets/scripts/core/rules');
+        const { CARDS } = await import('../../assets/scripts/config/upgrades');
+        const g = new Game({ now: 0, hourOf: () => 10 });
+        g.state.run.levels.rider = 100;
+        const before = offlineTerms(g.state).rate;
+        const cards = CARDS.filter(c => c.effect.kind === 'training' && (c.effect as any).id === 'rider');
+        expect(cards.length).toBeGreaterThan(0);
+        g.state.run.cards.push(cards[0].id);
+        expect(offlineTerms(g.state).rate).toBeGreaterThan(before);
+    });
+});
