@@ -181,6 +181,11 @@ export class MainScreen {
     private background!: Sprite;
     // The sky above the background picture on screens it does not reach the top of.
     private sky: Sprite | null = null;
+    // Below it, where the picture ends above the screen's bottom (the street
+    // lifted on a tall screen): its lowest rows again, mirrored, so the
+    // paving runs on under the menu. `groundH`: that strip's height.
+    private ground: Sprite | null = null;
+    private groundH = 0;
     private stageWanted: SceneStage | null = null;
     // Popup art (a subpackage); until it is in, popups use the R2 frame.
     private popupsLoad!: Promise<boolean>;
@@ -375,15 +380,20 @@ export class MainScreen {
 
     private build(): void {
         const L = MAIN_LAYOUT;
-        const bg = makeNode('Background', this.root, resolveRect({ x: 0, y: -BACKGROUND.mockupOffsetY, w: BACKGROUND.w, h: BACKGROUND.h, anchor: 'bottom' }, this.mScene));
-        this.background = addSprite(bg, STAGES[0].background);
+        const bgRect = resolveRect({ x: 0, y: -BACKGROUND.mockupOffsetY, w: BACKGROUND.w, h: BACKGROUND.h, anchor: 'bottom' }, this.mScene);
+        const below = Math.min(BACKGROUND.h / 4, this.m.visibleHeight - (bgRect.y + bgRect.h));
+        if (below > 0) {
+            this.groundH = below + BACKGROUND.skyOverlap;
+            const n = makeNode('Ground', this.root, { x: 0, y: bgRect.y + bgRect.h - BACKGROUND.skyOverlap, w: 720, h: this.groundH });
+            this.ground = addSprite(n, STAGES[0].background);
+            this.ground.node.setScale(this.ground.node.scale.x, -this.ground.node.scale.y, 1);
+        }
+        this.background = addSprite(makeNode('Background', this.root, bgRect), STAGES[0].background);
         // Where the picture ends short of the screen's top, its top rows of
         // sky run on up to the edge.
         const skyTop = backgroundTop(this.m, this.mScene.lift ?? 0);
-        if (skyTop > 0) {
-            this.sky = addSprite(makeNode('Sky', this.root, { x: 0, y: 0, w: 720, h: skyTop + BACKGROUND.skyOverlap }), STAGES[0].background);
-            this.showSky(STAGES[0].background);
-        }
+        if (skyTop > 0) this.sky = addSprite(makeNode('Sky', this.root, { x: 0, y: 0, w: 720, h: skyTop + BACKGROUND.skyOverlap }), STAGES[0].background);
+        this.showSky(STAGES[0].background);
 
         this.popupsLoad = loadBundleFrames(POPUP_BUNDLE, [...POPUP_FRAMES, ...PERK_TILE_FRAMES, ...EXTRA_POPUP_FRAMES]).then(missing => {
             if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
@@ -2091,6 +2101,8 @@ export class MainScreen {
 
     private showSky(picture: string): void {
         if (this.sky) this.sky.spriteFrame = cropFrame(picture, BACKGROUND.sky, BACKGROUND.w);
+        const h = this.groundH;
+        if (this.ground) this.ground.spriteFrame = cropFrame(picture, { x: 0, y: BACKGROUND.h - h, w: BACKGROUND.w, h }, BACKGROUND.w);
     }
 
     // ---- Collection ----
