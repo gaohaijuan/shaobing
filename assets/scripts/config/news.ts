@@ -41,8 +41,8 @@ export const NEWS_EVENTS = t({
     goldenCalled: '金手指！你把礼物无人机叫来了！',
     combo: (n: number) => `连击${n}`,
     burst: (amount: string) => `一气呵成！+${amount}`,
-    frenzy: '大家突然决定，今天午饭只吃披萨。全部产量×5！',
-    livestream: '直播间一致要求：再来一张！点击产量×20！',
+    frenzy: (mult: number) => `大家突然决定，今天午饭只吃披萨。全部产量×${mult}！`,
+    livestream: (mult: number) => `直播间一致要求：再来一张！点击产量×${mult}！`,
     bulkOrder: (amount: string) => `神秘团购大单：先来一车！进账${amount}。`,
 }, {
     firstOven: 'Your hands are finally free to work out how to make more money.',
@@ -55,8 +55,8 @@ export const NEWS_EVENTS = t({
     goldenCalled: 'Golden Touch! You called a gift drone!',
     combo: (n: number) => `Combo ${n}`,
     burst: (amount: string) => `In one breath! +${amount}`,
-    frenzy: 'Everyone suddenly decides it is pizza for lunch today. All production ×5!',
-    livestream: 'The livestream chat demands: one more! Tap output ×20!',
+    frenzy: (mult: number) => `Everyone suddenly decides it is pizza for lunch today. All production ×${mult}!`,
+    livestream: (mult: number) => `The livestream chat demands: one more! Tap output ×${mult}!`,
     bulkOrder: (amount: string) => `Mystery bulk order: a whole truckload! +${amount}.`,
 });
 

@@ -880,8 +880,8 @@ export class MainScreen {
     }
 
     private goldenText(out: Exclude<GoldenOutcome, { kind: 'adBox' }>): string {
-        if (out.kind === 'frenzy') return NEWS_EVENTS.frenzy;
-        if (out.kind === 'livestream') return NEWS_EVENTS.livestream;
+        if (out.kind === 'frenzy') return NEWS_EVENTS.frenzy(out.mult);
+        if (out.kind === 'livestream') return NEWS_EVENTS.livestream(out.mult);
         return NEWS_EVENTS.bulkOrder(formatNumber(out.coins));
     }
 
