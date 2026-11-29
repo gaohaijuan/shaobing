@@ -176,7 +176,7 @@ export const STAGES: readonly SceneStage[] = [
 // The scene's sprites besides the M1 ones, for preloading (config/slices).
 export const SCENE_FRAMES: readonly string[] = [
     'stage-stall/scene_rope',
-    'stage-stall/tool_double_oven', 'stage-stall/pizza_box',
+    'stage-stall/tool_double_oven', 'stage-stall/pizza_board',
     ...SCENE_LAYOUT.staff.flatMap(p => p.sprites),
     ...SCENE_LAYOUT.customers.flatMap(c => [c.stand, c.walk]),
 ];

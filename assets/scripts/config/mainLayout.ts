@@ -58,26 +58,20 @@ const HB = (x: number, y: number, w: number, h: number): LayoutRect => B(x, y + 
 // customer's feet at L3's y 409.35).
 export const SCENE_LIFT = 164;
 
-// The pizza, its box, steam and sparks were measured on M1 round the box; L3
-// draws the box flatter and smaller beside 火力全开, so they map from M1's box
-// onto L3's (layout.json pizzaBox / pizza spriteRect: 179.3, 410.7, 488 x
-// 135.3). 2026-11-29: drawn at SKILL_BOX_SCALE of that and moved to the right
-// edge, its bottom where it was, to leave a column for the skill bar's tiles
-// (config/tech SKILL_BAR) between 火力全开 and the box.
-const BOX_M1 = { x: 75.9, y: 585, w: 550.6667, h: 211.3333 };
-const SKILL_BOX_SCALE = 0.92;
-const BOX_L3 = { x: 717 - 488 * SKILL_BOX_SCALE, y: 410.7 + 135.3 * (1 - SKILL_BOX_SCALE), w: 488 * SKILL_BOX_SCALE, h: 135.3 * SKILL_BOX_SCALE };
+// The big pizza sits on a round wooden board in the middle of the street's
+// lower half (home stage, 2026-11-29: docs/work-log/home-stage-final-slices
+// layout.json, page homeStage). Steam and sparks were measured on M1 round
+// its pizza; they map from M1's pizza rect onto this one.
+const PIZZA_M1 = { x: 129.6, y: 591.6, w: 443.3333, h: 192 };
+const PIZZA = { x: 162.2, y: 406.3, w: 396.3, h: 171.4 };
 const P = (x: number, y: number, w: number, h: number): LayoutRect => {
-    const kx = BOX_L3.w / BOX_M1.w;
-    const ky = BOX_L3.h / BOX_M1.h;
-    return HB(BOX_L3.x + (x - BOX_M1.x) * kx, BOX_L3.y + (y - BOX_M1.y) * ky, w * kx, h * ky);
+    const kx = PIZZA.w / PIZZA_M1.w;
+    const ky = PIZZA.h / PIZZA_M1.h;
+    return HB(PIZZA.x + (x - PIZZA_M1.x) * kx, PIZZA.y + (y - PIZZA_M1.y) * ky, w * kx, h * ky);
 };
-// 火力全开 sits this much lower than in L3, off the neighbour's window sill
-// (main-redo-slices integration note).
-const BLAZE_DROP = 14;
-const BZ = (x: number, y: number, w: number, h: number): LayoutRect => HB(x, y + BLAZE_DROP, w, h);
-// A skill-bar tile (config/tech SKILL_BAR.slots) placed like 火力全开.
-export const skillSlot = (r: LocalRect): LayoutRect => BZ(r.x, r.y, r.w, r.h);
+// A skill tile (config/tech SKILL_BAR.slots), in mock-up coordinates like
+// everything beside the pizza.
+export const skillSlot = (r: LocalRect): LayoutRect => HB(r.x, r.y, r.w, r.h);
 
 export const MAIN_LAYOUT = {
     // HUD band: coins, production and the business boost on the left, the
@@ -113,78 +107,78 @@ export const MAIN_LAYOUT = {
     rankFillTint: '#22FA05',
     nextFillTint: '#17FF08',
 
-    // The street: lifted M1 scene, the pizza in its box, 火力全开 on the left
-    // (base, cooldown track and ring, flame, glow while ready, name plate).
-    shaobing: P(129.6, 591.6, 443.3333, 192),
-    pizzaBox: P(75.9, 585, 550.6667, 211.3333),
+    // The street: lifted M1 scene, the pizza on its board, 火力全开 left of it
+    // (base, cooldown track and ring, flame, glow while ready, name plate)
+    // and the skill tiles right of it.
+    shaobing: HB(PIZZA.x, PIZZA.y, PIZZA.w, PIZZA.h),
+    pizzaBoard: HB(144.2, 392.5, 431.5, 217.3),
     steams: [P(236.6, 537.3, 59, 83.3), P(332.5, 574.2, 56.6, 40.1), P(452, 582.9, 42.4, 49.5)],
     sparkLeft: P(110, 615.1, 56.6, 59),
     sparkRight: P(560, 579, 25.2, 40.9),
-    blazeGlow: BZ(6.1, 342, 179, 179),
-    blazeButton: BZ(19.1, 355.8, 153, 153),
-    blazeRing: BZ(27.5, 363.4, 136.2, 136.2),
-    blazeFlame: BZ(58.9, 384.9, 78.8, 84.9),
-    blazePlate: BZ(19.9, 482.8, 152.3, 43.6),
-    blazeLabel: BZ(32.1, 485.9, 133.1, 35.2),
+    blazeGlow: HB(6.9, 419.3, 159.2, 159.2),
+    blazeButton: HB(16.8, 430.8, 140, 140),
+    blazeRing: HB(24.5, 438.4, 124, 124),
+    blazeFlame: HB(52, 454.5, 74.2, 81.1),
+    blazePlate: HB(14.5, 547.1, 146.9, 45.9),
+    blazeLabel: HB(28.3, 550.9, 120.1, 34.4),
 
     // The cream backing from the "next" bar to the tabs, and the bar itself
-    // (the goal, its progress, one-tap Buy at 88 px rather than L3's 72.7).
-    lowerPanel: HB(0, 540.2, 720, 576.9),
+    // (the goal, its progress, one-tap Buy as tall as the bar allows).
+    lowerPanel: HB(0, 650.4, 720, 490.5),
     lowerTint: '#FFEDC6',
-    nextBar: HB(2.3, 541.7, 716.2, 85.7),
-    nextText: HB(19.9, 559.3, 296.9, 44.4),
-    nextTrack: HB(322.9, 563.1, 208.9, 43.6),
-    nextFill: HB(324.4, 565.4, 205.9, 39),
-    nextLabel: HB(339.7, 562.4, 169.1, 42.1),
-    nextBuy: HB(539.4, 541, 173.7, 88),
+    nextBar: HB(0.8, 651.1, 718.5, 79.6),
+    nextText: HB(20.7, 665.7, 295.3, 39),
+    nextTrack: HB(322.9, 669.5, 209.6, 43.6),
+    nextFill: HB(324.4, 671.8, 206.6, 39),
+    nextLabel: HB(346.6, 669.5, 157.6, 39.8),
+    nextBuy: HB(539.4, 652.6, 172.9, 76.6),
 
-    // Upgrade list viewport, from the card row down to the tab bar; the card
-    // row and the rows scroll inside it.
-    list: HB(5.4, 630.5, 710.1, 479),
-    // The handle grows the list (producer feedback 2026-11-23) up to this far
-    // below the entry bar, over the street and the "next" bar: L3's list
-    // already starts at half the screen.
-    listExpandedGap: 8,
-    // The list's header is its top edge: a full-width strip that opens the
-    // list or folds it (2026-11-29: the old handle was a tab stuck on the
-    // frame). The rows start under it. Two chevrons flank the word.
-    listFrame: { outset: { l: 0, t: 0, r: 0, b: 0 }, inset: { t: 44, b: 0 } },
-    listHeader: { h: 42, text: { w: 104, h: 34 }, chevron: { w: 26, h: 15, gap: 8 } },
-    // L3's rows sit 91.3 apart, edge to edge.
-    rowHeight: 91,
+    // The upgrade list is one window: a plain green-and-gold frame whose top
+    // edge is the header strip (tap it to open the list or fold it), the rows
+    // scrolling inside. `list` is the whole window; `listFrame.inset` is
+    // where the rows' viewport sits inside it.
+    list: HB(0, 740.7, 720, 387.9),
+    // Open, the window reaches this far below the entry bar, over the street
+    // and the "next" bar.
+    listExpandedGap: 2.3,
+    listFrame: { inset: { t: 52.8, b: 19.9, l: 23, r: 20.6 } },
+    // The header's tap strip, its chevron (the texture points up) and word.
+    listHeader: { h: 42.8, chevron: { x: 270.9, y: 5.3, w: 36, h: 26 }, text: { x: 322, y: 3.8, w: 150, h: 35.2 } },
+    // Rows sit 78.8 apart, edge to edge: four show on a 16:9 screen.
+    rowHeight: 78.5,
     rowGap: 0.3,
     // Tall screens: up to this many extra rows of height go to the list
     // (lifting everything above it); the rest goes to the street.
     tallListRows: 2,
 
-    tabbar: HB(0, 1109.5, 720, 169.9),
+    tabbar: HB(0, 1137, 720, 142.4),
     tabs: [
-        { button: HB(9.9, 1120.2, 175.2, 143.1), icon: HB(46.7, 1127.8, 110.9, 68.9), text: HB(27.5, 1197.5, 143.1, 50.5) },
-        { button: HB(190.5, 1120.2, 166, 143.1), icon: HB(225.7, 1129.4, 95.6, 66.6), text: HB(199.7, 1195.9, 145.4, 52) },
-        { button: HB(361.9, 1120.2, 166, 143.1), icon: HB(407.1, 1125.5, 75.7, 76.5), text: HB(383.3, 1196.7, 122.4, 52) },
-        { button: HB(532.5, 1120.2, 178.3, 143.1), icon: HB(571.6, 1127.8, 98.7, 65.8), text: HB(542.5, 1195.2, 159.2, 53.6) },
+        { button: HB(9.9, 1146.2, 175.2, 119.4), icon: HB(46.7, 1152.3, 110.9, 58.2), text: HB(27.5, 1210.5, 143.1, 42.8) },
+        { button: HB(190.5, 1146.2, 166, 119.4), icon: HB(225.7, 1153.8, 95.6, 55.9), text: HB(199.7, 1209.7, 145.4, 43.6) },
+        { button: HB(361.9, 1146.2, 166, 119.4), icon: HB(407.1, 1150.8, 75.7, 63.5), text: HB(383.3, 1210.5, 122.4, 42.8) },
+        { button: HB(532.5, 1146.2, 178.3, 119.4), icon: HB(571.6, 1152.3, 98.7, 55.1), text: HB(542.5, 1208.9, 159.2, 44.4) },
     ],
 };
 
-// Positions inside one upgrade row (L3 rows, measured from row 1), relative
-// to the row's top-left corner: icon | name over level | efficiency now ->
-// next with one line of detail | button with the price inside, and a "突破"
-// badge when the next level breaks through.
+// Positions inside one upgrade row (home stage rows, measured from row 1),
+// relative to the row's top-left corner: icon | name over level | efficiency
+// now -> next with one line of detail | button with the price inside, and a
+// "突破" badge when the next level breaks through.
 export const ROW_LAYOUT = {
-    icon: { x: 13.7, y: 0, w: 101, h: 91 },
-    name: { x: 119.3, y: 7.7, w: 146.1, h: 38.3 },
-    level: { x: 123.1, y: 39.8, w: 139.3, h: 42.1 },
-    divider1: { x: 270.1, y: 18.4, w: 3.1, h: 54 },
-    effect: { x: 281.5, y: 4, w: 240, h: 83 },
-    button: { x: 524.8, y: 1, w: 184.4, h: 89 },
-    buttonTitle: { x: 13.1, y: 1.5, w: 159.2, h: 42.8 },
+    icon: { x: 12.2, y: 0, w: 88, h: 78.5 },
+    name: { x: 110.9, y: 5.3, w: 140.8, h: 32.1 },
+    level: { x: 111.7, y: 36, w: 133.9, h: 34 },
+    divider1: { x: 254, y: 12, w: 3.1, h: 55.1 },
+    effect: { x: 264, y: 4, w: 240, h: 70.5 },
+    button: { x: 508.8, y: 0.7, w: 165.3, h: 77.1 },
+    buttonTitle: { x: 10, y: 0.8, w: 145.4, h: 36.7 },
     // A maxed-out button shows its title alone, centred.
-    buttonTitleMaxed: { x: 0, y: 2, w: 184.4, h: 85 },
-    buttonCoin: { x: 20.7, y: 43.6, w: 40.6, h: 40.6 },
-    buttonCost: { x: 65.1, y: 41.3, w: 107.1, h: 45.9 },
-    badge: { x: 650, y: 0, w: 58, h: 34 },
-    lockedIcon: { x: 13.7, y: 0, w: 101, h: 91 },
-    lockedHint: { x: 281.5, y: 14, w: 420, h: 60 },
+    buttonTitleMaxed: { x: 0, y: 2, w: 165.3, h: 73 },
+    buttonCoin: { x: 19.9, y: 37.5, w: 35.2, h: 35.2 },
+    buttonCost: { x: 58, y: 34.5, w: 97, h: 40.6 },
+    badge: { x: 618, y: 0, w: 56, h: 32 },
+    lockedIcon: { x: 12.2, y: 0, w: 88, h: 78.5 },
+    lockedHint: { x: 264, y: 9, w: 402, h: 60 },
 } satisfies Record<string, LocalRect>;
 
 // The entry bar under the HUD (L3): one pill per system, World / Lab /
@@ -215,25 +209,25 @@ export const TEXT_STYLE = {
     tileValue: { size: 30, color: '#35150A', bold: true },
     next: { size: 29, color: '#35150A', bold: true },
     nextProgress: { size: 38, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2.3 },
-    nextBuy: { size: 53, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2.5 },
-    blazeName: { size: 27, color: '#35150A', bold: true },
-    listHeader: { size: 25, color: '#4A2410', bold: true },
+    nextBuy: { size: 46, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2.5 },
+    blazeName: { size: 25, color: '#35150A', bold: true },
+    listHeader: { size: 29, color: '#FFFFFF', bold: true, outline: '#0F3A10', outlineWidth: 2 },
     hud: { size: 29, color: '#522306', bold: true },
     rank: { size: 25, color: '#FCF9F9', bold: true, outline: '#8E2515', outlineWidth: 2 },
     news: { size: 27, color: '#532306', bold: true },
     goalTitle: { size: 24, color: '#552306', bold: true },
     goal: { size: 19, color: '#552306', bold: true },
     progress: { size: 17, color: '#F7F5F5', bold: true, outline: '#5B2009', outlineWidth: 2 },
-    rowName: { size: 28, color: '#35150A', bold: true },
+    rowName: { size: 26, color: '#35150A', bold: true },
     rowValue: { size: 30, color: '#4F2005', bold: true },
-    rowLevel: { size: 30, color: '#35150A', bold: true },
-    effect: { size: 22, color: '#35150A', bold: true },
-    buttonTitle: { size: 35, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2 },
-    buttonCost: { size: 35, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2 },
+    rowLevel: { size: 28, color: '#35150A', bold: true },
+    effect: { size: 21, color: '#35150A', bold: true },
+    buttonTitle: { size: 31, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2 },
+    buttonCost: { size: 31, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2 },
     badge: { size: 17, color: '#FAF7F8', bold: true, outline: '#973D0F', outlineWidth: 1.5 },
     rowLocked: { size: 27, color: '#724B38', bold: true },
     button: { size: 32, color: '#532104', bold: true },
-    tab: { size: 40, color: '#35150A', bold: true },
+    tab: { size: 34, color: '#35150A', bold: true },
     // Smaller than M1's lone "+10" so a run of taps stays readable (audit 3 D1).
     float: { size: 44, color: '#FEE427', bold: true, outline: '#673000', outlineWidth: 4 },
     floatDouble: { size: 50, color: '#FFFFFF', bold: true, outline: '#C2410C', outlineWidth: 4 },

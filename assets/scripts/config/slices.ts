@@ -27,8 +27,9 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/entry_pill': b(42, 42, 45, 45),
     'ui/next_bar': b(36, 36, 43, 43),
     'ui/card_slot': b(38, 38, 41, 41),
-    // The upgrade list's header strip: the green pill stretched across.
-    'ui/list_handle': b(30, 30, 34, 34),
+    // Home stage: the list window (its top border holds the header strip) and a skill tile.
+    'ui/list_window': b(67, 36, 53, 53),
+    'ui/skill_tile': b(34, 34, 35, 35),
     'ui/shop_buy_pill': b(24, 24, 31, 31),
     // From slices.md (design px, left/top/right/bottom) x TEXTURE_SCALE.
     'ui/pill_coin': b(21, 21, 59, 53),
@@ -97,6 +98,7 @@ export const FRAMES: readonly string[] = [
     'ui/hud_panel', 'ui/tile_button', 'ui/tile_settings', 'ui/icon_gear', 'ui/icon_gem', 'ui/icon_daily', 'ui/icon_crown',
     'ui/pill_boost', 'ui/icon_boost', 'ui/entry_bar', 'ui/entry_pill', 'ui/icon_world', 'ui/icon_lab', 'ui/icon_pantry', 'ui/icon_pass',
     'ui/next_bar', 'ui/card_slot', 'ui/shop_buy_pill', 'ui/icon_delivery_bike',
+    'ui/list_window', 'ui/list_chevron_gold', 'ui/skill_tile',
     'ui/blaze_base', 'ui/blaze_track', 'ui/blaze_ring', 'ui/blaze_flame', 'ui/blaze_glow',
     // Heritage panel, start-over dialog and golden shaobing (approved H3 / R2 / J2).
     'ui/panel_heritage', 'ui/ribbon_title', 'ui/icon_scroll', 'ui/button_close', 'ui/pill_points', 'ui/pill_bonus',
@@ -221,4 +223,5 @@ export const EXTRA_POPUP_FRAMES: readonly string[] = [
     'panel_green_gold', 'panel_clasp', 'plate_heading', 'row_settings', 'setting_divider', 'button_confirm', 'button_deep_green',
     'card_collection', 'collection_locked', 'card_reopen', 'card_reopen_active', 'route_classic', 'route_delivery', 'route_global', 'route_rule',
     'setting_music', 'setting_sound', 'setting_vibration', 'setting_language', 'setting_avatar', 'setting_portrait',
+    'tech_panel', 'tech_close', 'tech_owned', 'tech_row', 'tech_icon_tile',
 ];

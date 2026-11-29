@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
 import { currentGoal } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
-import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, SCENE_LIFT, skillSlot } from '../../assets/scripts/config/mainLayout';
+import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCENE_LIFT, skillSlot } from '../../assets/scripts/config/mainLayout';
 import { SKILL_BAR } from '../../assets/scripts/config/tech';
 import { RANKS } from '../../assets/scripts/config/balance';
 import { rankProgress } from '../../assets/scripts/core/rules';
@@ -18,36 +18,51 @@ describe('layout', () => {
         const hud = resolveRect(MAIN_LAYOUT.hudPanel, l3);
         expect(hud.x).toBe(MAIN_LAYOUT.hudPanel.x);
         expect(hud.y).toBeCloseTo(0);
-        expect(resolveRect(MAIN_LAYOUT.nextBar, l3).y).toBeCloseTo(541.7);
+        expect(resolveRect(MAIN_LAYOUT.nextBar, l3).y).toBeCloseTo(651.1);
         expect(resolveRect(MAIN_LAYOUT.tabbar, mock).y).toBeCloseTo(MAIN_LAYOUT.tabbar.y);
     });
 
-    it('fits the skill bar tiles between Full Blast and the pizza box, above the list', () => {
+    it('puts Full Blast left of the pizza and the skill tiles right of it, clear of the board and the bar', () => {
         const blaze = resolveRect(MAIN_LAYOUT.blazeButton, l3);
-        const box = resolveRect(MAIN_LAYOUT.pizzaBox, l3);
-        const panel = resolveRect(MAIN_LAYOUT.lowerPanel, l3);
+        const board = resolveRect(MAIN_LAYOUT.pizzaBoard, l3);
+        const pizza = resolveRect(MAIN_LAYOUT.shaobing, l3);
+        const bar = resolveRect(MAIN_LAYOUT.nextBar, l3);
         const slots = SKILL_BAR.slots.map(r => resolveRect(skillSlot(r), l3));
         for (const s of slots) {
-            expect(s.x).toBeGreaterThanOrEqual(blaze.x + blaze.w);
-            expect(s.x + s.w).toBeLessThanOrEqual(box.x);
-            expect(s.y + s.h).toBeLessThanOrEqual(panel.y);
+            expect(s.x).toBeGreaterThanOrEqual(board.x + board.w);
+            expect(s.x + s.w).toBeLessThanOrEqual(720);
+            expect(s.y + s.h).toBeLessThanOrEqual(bar.y);
         }
         expect(slots[1].y).toBeGreaterThanOrEqual(slots[0].y + slots[0].h);
-        // The box still ends at the screen's right edge, on the list's top.
-        expect(box.x + box.w).toBeLessThanOrEqual(720);
-        expect(box.y + box.h).toBeGreaterThanOrEqual(panel.y);
+        expect(blaze.x + blaze.w).toBeLessThanOrEqual(pizza.x);
+        // The pizza lies inside its board, and the board ends above the bar.
+        expect(pizza.x).toBeGreaterThan(board.x);
+        expect(pizza.x + pizza.w).toBeLessThan(board.x + board.w);
+        expect(pizza.y).toBeGreaterThan(board.y);
+        expect(pizza.y + pizza.h).toBeLessThan(board.y + board.h);
+        expect(board.y + board.h).toBeLessThanOrEqual(bar.y);
+        // The pizza keeps the 2.3:1 shape of the pizza pictures.
+        expect(pizza.w / pizza.h).toBeCloseTo(665 / 288, 1);
     });
 
-    it('starts the rows under the list header', () => {
-        expect(MAIN_LAYOUT.listFrame.inset.t).toBeGreaterThanOrEqual(MAIN_LAYOUT.listHeader.h);
-        const rowsH = MAIN_LAYOUT.list.h - MAIN_LAYOUT.listFrame.inset.t;
-        // Folded, a 16:9 screen shows four whole rows.
+    it('shows four whole rows in the folded list window on a 16:9 screen', () => {
+        const I = MAIN_LAYOUT.listFrame.inset;
+        expect(I.t).toBeGreaterThanOrEqual(MAIN_LAYOUT.listHeader.h);
+        const rowsH = MAIN_LAYOUT.list.h - I.t - I.b;
         expect(rowsH / (MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap)).toBeGreaterThanOrEqual(4);
+        // The window ends where the tab bar begins.
+        const list = resolveRect(MAIN_LAYOUT.list, l3);
+        expect(list.y + list.h).toBeLessThanOrEqual(resolveRect(MAIN_LAYOUT.tabbar, l3).y);
+        // Row parts stay inside a row.
+        const rowW = list.w - I.l - I.r;
+        expect(ROW_LAYOUT.button.x + ROW_LAYOUT.button.w).toBeLessThanOrEqual(rowW);
+        expect(ROW_LAYOUT.button.y + ROW_LAYOUT.button.h).toBeLessThanOrEqual(MAIN_LAYOUT.rowHeight);
+        expect(ROW_LAYOUT.icon.h).toBeLessThanOrEqual(MAIN_LAYOUT.rowHeight);
     });
 
     it('lifts bottom-anchored items by the given lift', () => {
         const r = resolveRect(MAIN_LAYOUT.nextBar, { ...l3, lift: 30 });
-        expect(r.y).toBeCloseTo(511.7);
+        expect(r.y).toBeCloseTo(621.1);
         expect(resolveRect(MAIN_LAYOUT.hudPanel, { ...l3, lift: 30 }).y).toBeCloseTo(0);
     });
 

@@ -1,8 +1,8 @@
-import { EventTouch, Mask, Node, RichText, Sprite, UITransform } from 'cc';
+import { EventTouch, Label, Mask, Node, RichText, Sprite, UITransform } from 'cc';
 import { ANIM } from '../config/anim';
 import { EVENT } from '../config/analytics';
 import { FeedbackId } from '../config/audio';
-import { EFFECT_COLORS, ROW_LAYOUT, TEXT_STYLE } from '../config/mainLayout';
+import { EFFECT_COLORS } from '../config/mainLayout';
 import { ROW_TEXT } from '../config/news';
 import { TECH_STYLE, TECH_TEXT, TECH_WINDOW } from '../config/tech';
 import { CardFamily } from '../config/upgrades';
@@ -13,8 +13,8 @@ import { PanelCard, TechFamily } from '../core/panel';
 import { Platform } from '../platform/Platform';
 import { isClosing, overlayIn, overlayOut, press, punch, release } from './anim';
 import { addDim, addSheet } from './Dialog';
-import { placeCost } from './rowCost';
-import { addLabel, addRichText, addSprite, colored, makeNode, onTap, placeNode, Rect, setSprite } from './ui';
+import { CostBox, placeCost } from './rowCost';
+import { addLabel, addRichText, addSprite, colored, makeNode, placeNode, Rect, setSprite } from './ui';
 
 export interface TechHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
@@ -25,6 +25,8 @@ export interface TechHost {
     // Draws a card's picture inside `slot`, keeping its proportions.
     addIcon(parent: Node, slot: Rect, icon: string): void;
 }
+
+const BUY_BOX: CostBox = { w: TECH_WINDOW.buy.w, coin: TECH_WINDOW.buyCoin, cost: TECH_WINDOW.buyCost, size: TECH_STYLE.buyCost.size };
 
 interface CardRow {
     id: string;
@@ -42,6 +44,7 @@ export class TechPanel {
     private readonly root: Node;
     private only: CardFamily | null = null;
     private content: Node | null = null;
+    private owned: Label | null = null;
     private viewportH = 0;
     private rows: CardRow[] = [];
     private key = '';
@@ -95,7 +98,7 @@ export class TechPanel {
         return sections + families.reduce((n, f) => n + f.cards.length, 0) * W.row.pitch;
     }
 
-    // The frame is sized for the cards on offer when it opens.
+    // The frame (approved S3A) is sized for the cards on offer when it opens.
     private build(families: readonly TechFamily[]): void {
         const W = TECH_WINDOW;
         const S = TECH_STYLE;
@@ -106,13 +109,25 @@ export class TechPanel {
         const box = { x: 0, y: 0, w: W.w, h: W.list.y + this.viewportH + W.bottom };
         this.scale = Math.min(1, usable / box.h);
         const sheet = addSheet(this.root, 'Sheet', box, 360, this.m.safeTop + usable / 2, this.scale);
-        addSprite(makeNode('Panel', sheet, { x: 0, y: W.panelTop, w: W.w, h: box.h - W.panelTop }), 'popups/panel_green_gold').type = Sprite.Type.SLICED;
-        addSprite(makeNode('Plate', sheet, W.plate), 'popups/plate_heading').type = Sprite.Type.SLICED;
+        const sliced = (name: string, r: Rect, path: string) => {
+            const n = makeNode(name, sheet, r);
+            addSprite(n, path).type = Sprite.Type.SLICED;
+            return n;
+        };
+        sliced('Panel', { x: 0, y: W.panelTop, w: W.w, h: box.h - W.panelTop }, 'popups/tech_panel');
+        sliced('Plate', W.plate, 'popups/plate_heading');
         const one = families.length === 1 && this.only !== null;
         addLabel(makeNode('Title', sheet, W.title), one ? families[0].name : TECH_TEXT.title, S.title);
+        if (one) {
+            const owned = sliced('Owned', W.owned, 'popups/tech_owned');
+            this.owned = addLabel(makeNode('Text', owned, { x: 0, y: 0, w: W.owned.w, h: W.owned.h }), '', S.owned);
+        } else this.owned = null;
         const close = makeNode('Close', sheet, W.close);
-        addSprite(close, 'ui/button_close');
-        onTap(close, () => {
+        addSprite(close, 'popups/tech_close');
+        close.on(Node.EventType.TOUCH_START, () => press(close));
+        close.on(Node.EventType.TOUCH_CANCEL, () => release(close));
+        close.on(Node.EventType.TOUCH_END, () => {
+            release(close);
             this.host.feedback('button');
             this.close();
         });
@@ -146,6 +161,10 @@ export class TechPanel {
             this.key = key;
             this.rebuildList(families);
         }
+        if (this.owned) {
+            const text = TECH_TEXT.owned(families[0].owned, families[0].total);
+            if (this.owned.string !== text) this.owned.string = text;
+        }
         const cards = families.flatMap(f => f.cards);
         this.rows.forEach((row, i) => {
             const c = cards[i];
@@ -161,11 +180,12 @@ export class TechPanel {
         });
     }
 
-    // What the card does, then what it adds now and how soon it pays back.
+    // What the card does, then (in green) what it adds now, and how soon
+    // it pays back.
     private cardText(c: PanelCard): string {
-        const payback = c.payback ? colored(` · ${c.payback}`, EFFECT_COLORS.extra) : '';
-        const gain = c.gain ? `\n${colored(c.gain, EFFECT_COLORS.next)}${payback}` : '';
-        return `${c.desc}${gain}`;
+        const gain = c.gain ? `\n${colored(c.gain, EFFECT_COLORS.next)}` : '';
+        const payback = c.payback ? `\n${c.payback}` : '';
+        return `${c.desc}${gain}${payback}`;
     }
 
     private rebuildList(families: readonly TechFamily[]): void {
@@ -187,19 +207,19 @@ export class TechPanel {
             }
             for (const c of f.cards) {
                 const row = makeNode(`Card_${c.id}`, content, { x: 0, y, w, h: W.row.h });
-                addSprite(row, 'ui/card_row');
+                addSprite(row, 'popups/tech_row').type = Sprite.Type.SLICED;
+                addSprite(makeNode('Tile', row, W.tile), 'popups/tech_icon_tile').type = Sprite.Type.SLICED;
                 this.host.addIcon(row, W.icon, c.icon);
                 addSprite(makeNode('Rule', row, W.rule), 'ui/divider');
                 addLabel(makeNode('Name', row, W.name), c.name, S.name, 'left');
                 const text = addRichText(makeNode('Text', row, W.text), S.text);
-                const B = ROW_LAYOUT.button;
-                const buy = makeNode('Buy', row, { x: w - B.w - W.buttonRight, y: (W.row.h - B.h) / 2, w: B.w, h: B.h });
+                const buy = makeNode('Buy', row, W.buy);
                 const button = addSprite(buy, 'ui/button_buy');
-                addLabel(makeNode('Title', buy, ROW_LAYOUT.buttonTitle), ROW_TEXT.buy, TEXT_STYLE.buttonTitle);
-                const coin = makeNode('Coin', buy, ROW_LAYOUT.buttonCoin);
+                addLabel(makeNode('Title', buy, W.buyTitle), ROW_TEXT.buy, S.buyTitle);
+                const coin = makeNode('Coin', buy, W.buyCoin);
                 addSprite(coin, 'ui/icon_coin');
-                const cost = addLabel(makeNode('Cost', buy, ROW_LAYOUT.buttonCost), '', TEXT_STYLE.buttonCost, 'left');
-                placeCost(coin, cost, formatNumber(c.cost));
+                const cost = addLabel(makeNode('Cost', buy, W.buyCost), '', S.buyCost, 'left');
+                placeCost(coin, cost, formatNumber(c.cost), BUY_BOX);
                 buy.on(Node.EventType.TOUCH_START, () => press(buy));
                 buy.on(Node.EventType.TOUCH_CANCEL, () => release(buy));
                 buy.on(Node.EventType.TOUCH_END, () => {

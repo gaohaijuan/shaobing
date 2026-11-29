@@ -158,7 +158,7 @@ function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
     const cost = levelCost(state, 'tap', 1);
     const rows: PanelRow[] = [{
         target: 'tap', name: TAP.name, level,
-        now: t(`每次点击 ${formatNumber(click)}`, `${formatNumber(click)}/tap`), next: n.text, breakthrough: n.breakthrough,
+        now: t(`点击 ${formatNumber(click)}`, `${formatNumber(click)}/tap`), next: n.text, breakthrough: n.breakthrough,
         extra, cost, affordable: cost <= state.run.coins, maxed: false,
     }];
     let locked: LockedRow | null = null;

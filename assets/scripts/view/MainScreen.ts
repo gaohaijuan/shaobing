@@ -126,11 +126,14 @@ interface Entry {
     text: Label;
 }
 
-// A tile of the skill bar: a family of upgrade cards, or the rest of them.
+// A skill tile: a family of upgrade cards, or the rest of them.
 interface SkillSlot {
     node: Node;
     icon: Node;
+    coin: Node;
     price: Label;
+    // "+N" when the tile stands for the rest of the families.
+    more: Label;
     dot: Node;
     // What the tile shows now: a family, 'more', or nothing (hidden).
     shown: string;
@@ -177,7 +180,7 @@ export class MainScreen {
     private listFrame!: Node;
     private listHeader!: Node;
     private listHeaderText!: Label;
-    private listChevrons: Node[] = [];
+    private listChevron!: Node;
     private listExpanded = false;
     private rows: Row[] = [];
     private skillSlots: SkillSlot[] = [];
@@ -318,7 +321,7 @@ export class MainScreen {
 
         // Steam rises from behind the shaobing, so it is added first.
         L.steams.forEach((r, i) => this.addSteam(this.up(r), i));
-        addSprite(makeNode('PizzaBox', this.root, this.up(L.pizzaBox)), 'stage-stall/pizza_box');
+        addSprite(makeNode('PizzaBoard', this.root, this.up(L.pizzaBoard)), 'stage-stall/pizza_board');
         this.shaobing = makeNode('Shaobing', this.root, this.up(L.shaobing));
         this.shaobingRest = this.shaobing.position.clone();
         this.shaobingSprite = addSprite(this.shaobing, 'stage-stall/shaobing_main');
@@ -504,9 +507,9 @@ export class MainScreen {
         const listRect = this.listRows(base);
         this.listHeight = listRect.h;
         this.listTop = base.y;
-        // The list's own backing, so an expanded list covers the street.
+        // The list's window: opaque, so an open list covers the street.
         this.listFrame = makeNode('ListFrame', this.root, base);
-        addSprite(this.listFrame, 'ui/card_row').color = hex(L.lowerTint);
+        addSprite(this.listFrame, 'ui/list_window');
         const viewport = makeNode('List', this.root, listRect);
         this.listViewport = viewport;
         viewport.addComponent(Mask);
@@ -526,14 +529,9 @@ export class MainScreen {
         // the list or folds it.
         const H = L.listHeader;
         this.listHeader = makeNode('ListHeader', this.root, { x: 0, y: 0, w: base.w, h: H.h });
-        addSprite(this.listHeader, 'ui/list_handle');
-        const textX = (base.w - H.text.w) / 2;
-        this.listHeaderText = addLabel(makeNode('Text', this.listHeader, { x: textX, y: (H.h - H.text.h) / 2, w: H.text.w, h: H.text.h }), '', TEXT_STYLE.listHeader);
-        this.listChevrons = [textX - H.chevron.gap - H.chevron.w, textX + H.text.w + H.chevron.gap].map((x, i) => {
-            const n = makeNode(`Chevron${i}`, this.listHeader, { x, y: (H.h - H.chevron.h) / 2, w: H.chevron.w, h: H.chevron.h });
-            addSprite(n, 'ui/list_chevron');
-            return n;
-        });
+        this.listHeaderText = addLabel(makeNode('Text', this.listHeader, H.text), '', TEXT_STYLE.listHeader, 'left');
+        this.listChevron = makeNode('Chevron', this.listHeader, H.chevron);
+        addSprite(this.listChevron, 'ui/list_chevron_gold');
         this.listHeader.on(Node.EventType.TOUCH_START, () => press(this.listHeader));
         this.listHeader.on(Node.EventType.TOUCH_CANCEL, () => release(this.listHeader));
         this.listHeader.on(Node.EventType.TOUCH_END, () => {
@@ -750,7 +748,7 @@ export class MainScreen {
         this.buildSkillBar();
     }
 
-    // The skill bar's tiles beside 火力全开 (config/tech): one per family of
+    // The skill tiles right of the pizza (config/tech): one per family of
     // upgrade cards with something on offer; hidden until there is one. They
     // are not part of the 火力全开 group, which hides until that is learned.
     private buildSkillBar(): void {
@@ -759,10 +757,13 @@ export class MainScreen {
             const node = makeNode(`Skill${i}`, this.root, this.up(skillSlot(r)));
             addSprite(node, B.tile);
             const icon = makeNode('Icon', node, B.icon);
-            const price = addLabel(makeNode('Price', node, B.price), '', B.priceStyle);
+            const coin = makeNode('Coin', node, B.coin);
+            addSprite(coin, 'ui/icon_coin');
+            const price = addLabel(makeNode('Price', node, B.price), '', B.priceStyle, 'left');
+            const more = addLabel(makeNode('More', node, B.more), '', B.moreStyle);
             const dot = makeNode('Dot', node, B.dot);
             addSprite(dot, 'ui/dot_red');
-            const slot: SkillSlot = { node, icon, price, dot, shown: '', family: null };
+            const slot: SkillSlot = { node, icon, coin, price, more, dot, shown: '', family: null };
             node.active = false;
             node.on(Node.EventType.TOUCH_START, () => press(node));
             node.on(Node.EventType.TOUCH_CANCEL, () => release(node));
@@ -812,16 +813,23 @@ export class MainScreen {
                 slot.family = family;
                 slot.node.active = shown !== '';
                 slot.icon.destroyAllChildren();
-                if (shown !== '') {
+                slot.coin.active = !more;
+                slot.price.node.active = !more;
+                slot.more.node.active = more;
+                slot.more.string = more ? TECH_TEXT.more(rest.length) : '';
+                if (family) {
                     const t = slot.icon.getComponent(UITransform)!;
-                    this.addCardIcon(slot.icon, { x: 0, y: 0, w: t.width, h: t.height }, more ? B.moreIcon : family!.icon);
-                    if (was === '') appear(slot.node);
+                    this.addCardIcon(slot.icon, { x: 0, y: 0, w: t.width, h: t.height }, family.icon);
                 }
+                if (shown !== '' && was === '') appear(slot.node);
             }
-            if (shown === '') return;
-            const text = more ? TECH_TEXT.more(rest.length) : formatNumber(family!.cost);
+            if (!family) {
+                if (shown !== '' && slot.dot.active !== affordable) slot.dot.active = affordable;
+                return;
+            }
+            const text = formatNumber(family.cost);
             if (slot.price.string !== text) slot.price.string = text;
-            slot.price.color = hex(more ? B.priceStyle.color : affordable ? B.priceReady : B.priceDim);
+            slot.price.color = hex(affordable ? B.priceStyle.color : B.priceDim);
             if (slot.dot.active !== affordable) {
                 slot.dot.active = affordable;
                 if (affordable) punch(slot.node, ANIM.punchSoft);
@@ -1842,8 +1850,8 @@ export class MainScreen {
         const w = D.airframe.w * D.scale;
         const h = (D.boxTop.y + D.box.ad.h) * D.scale;
         const top = resolveRect({ x: 0, y: D.topY, w: 1, h: 1, anchor: 'top' }, this.m).y;
-        // Down to just above the pizza box (L3: the street is a short band).
-        const bottom = this.up(MAIN_LAYOUT.pizzaBox).y - h;
+        // Down to just above the pizza's board.
+        const bottom = this.up(MAIN_LAYOUT.pizzaBoard).y - h;
         const y = top + Math.random() * Math.max(0, bottom - top);
         const fromLeft = Math.random() < 0.5;
         const start = fromLeft ? -w : 720;
@@ -2223,23 +2231,20 @@ export class MainScreen {
         this.fadeRows = false;
     }
 
-    // Rows sit under the frame's header strip.
-    private listRows(viewport: Rect): Rect {
+    // Rows sit inside the window: under its header strip, within its border.
+    private listRows(window: Rect): Rect {
         const I = MAIN_LAYOUT.listFrame.inset;
-        return { ...viewport, y: viewport.y + I.t, h: viewport.h - I.t - I.b };
+        return { x: window.x + I.l, y: window.y + I.t, w: window.w - I.l - I.r, h: window.h - I.t - I.b };
     }
 
-    // The frame round the list viewport with the header strip along its top
-    // edge: the word and the chevrons say which way the list will go (the
-    // chevron texture points down).
-    private placeListFrame(viewport: Rect): void {
-        const O = MAIN_LAYOUT.listFrame.outset;
-        const frame = { x: viewport.x - O.l, y: viewport.y - O.t, w: viewport.w + O.l + O.r, h: viewport.h + O.t + O.b };
+    // The window with the header strip along its top edge: the word and the
+    // chevron say which way the list will go (the chevron texture points up).
+    private placeListFrame(frame: Rect): void {
         placeNode(this.listFrame, frame);
         resizeSprite(this.listFrame, frame.w, frame.h);
         placeNode(this.listHeader, { x: frame.x, y: frame.y, w: frame.w, h: MAIN_LAYOUT.listHeader.h });
         this.listHeaderText.string = this.listExpanded ? LIST_HEADER_TEXT.collapse : LIST_HEADER_TEXT.expand;
-        for (const c of this.listChevrons) c.setScale(1, this.listExpanded ? 1 : -1, 1);
+        this.listChevron.setScale(1, this.listExpanded ? -1 : 1, 1);
     }
 
     // Grows the upgrade list to half the screen, or back, sliding its top

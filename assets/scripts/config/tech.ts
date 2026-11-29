@@ -1,58 +1,70 @@
 import { t } from './locale';
 
-// The skill bar beside 火力全开 and the window it opens (producer feedback
-// 2026-11-29: the card strip pinned on top of the upgrade list took a row's
-// worth of space and showed one family three times). One tile per family of
-// upgrade cards with something on offer; a tile opens the family's window,
-// where its cards are bought one by one. Design pixels.
+// The skill tiles right of the pizza and the window they open (producer
+// feedback 2026-11-29: the card strip pinned on top of the upgrade list took
+// a row's worth of space and showed one family three times). One tile per
+// family of upgrade cards with something on offer; a tile opens the family's
+// window, where its cards are bought one by one. Design pixels, measured on
+// the approved home stage and S3A (docs/work-log/home-stage-final-slices).
 
 export const SKILL_BAR = {
-    // Tiles in a column between 火力全开 and the pizza box, top first, as
-    // L3 mock-up coordinates (config/mainLayout maps them like 火力全开).
-    slots: [{ x: 176, y: 354, w: 84, h: 84 }, { x: 176, y: 440, w: 84, h: 84 }],
-    tile: 'ui/tile_button',
-    // Inside a tile: the family's picture, the cheapest price under it and
-    // the red dot when the coins cover it.
-    icon: { x: 10, y: 5, w: 64, h: 48 },
-    price: { x: 5, y: 52, w: 74, h: 26 },
-    dot: { x: 64, y: -6, w: 26, h: 27.5 },
-    priceStyle: { size: 23, color: '#35150A', bold: true },
+    // Tiles right of the pizza, top first, in mock-up coordinates
+    // (config/mainLayout skillSlot); 火力全开 is on the pizza's left.
+    slots: [{ x: 586.1, y: 428, w: 107.1, h: 100 }, { x: 586.1, y: 532, w: 107.1, h: 100 }],
+    tile: 'ui/skill_tile',
+    // Inside a tile: the family's picture, the coin and the cheapest price
+    // under it, and the red dot when the coins cover it.
+    icon: { x: 20, y: 9, w: 67, h: 52 },
+    coin: { x: 14, y: 65, w: 25, h: 25 },
+    price: { x: 41, y: 63, w: 54, h: 29 },
+    dot: { x: 77.3, y: -6, w: 24.5, h: 26 },
+    priceStyle: { size: 25, color: '#35150A', bold: true },
     // The price when the coins do not cover it yet.
     priceDim: '#8A7460',
-    priceReady: '#1F7A12',
-    // With more families than tiles, the last tile opens them all.
-    moreIcon: 'research',
+    // With more families than tiles, the last tile shows how many more
+    // there are and opens them all.
+    more: { x: 8, y: 14, w: 91, h: 70 },
+    moreStyle: { size: 50, color: '#2E9A1A', bold: true, outline: '#0F3A10', outlineWidth: 2.5 },
 };
 
 export const TECH_WINDOW = {
-    w: 664,
-    // The heading plate sits half over the panel's top edge.
-    plate: { x: 122, y: 0, w: 420, h: 86 },
-    title: { x: 152, y: 13, w: 360, h: 56 },
-    panelTop: 44,
-    close: { x: 596, y: 34, w: 64, h: 60 },
+    w: 630.5,
+    // The heading plate and the close button stand this far above the panel.
+    panelTop: 40,
+    plate: { x: 88, y: 10.9, w: 447.6, h: 78 },
+    title: { x: 169.8, y: 24.7, w: 286.9, h: 48.2 },
+    close: { x: 519.5, y: 1.7, w: 102.5, h: 101 },
+    // One family: how many of it the player owns, under the plate.
+    owned: { x: 185.9, y: 96.6, w: 251, h: 40.6 },
     // The scrolling list inside the panel, and the room under it.
-    list: { x: 26, y: 112, w: 612 },
-    bottom: 34,
+    list: { x: 32.9, y: 148.6, w: 567 },
+    bottom: 36,
     // At most this many rows show without scrolling.
-    maxRows: 5.5,
+    maxRows: 4.4,
     // A family's heading line, shown when the window lists several.
-    section: { h: 46, name: { x: 10, y: 4, w: 400, h: 38 }, owned: { x: 412, y: 4, w: 190, h: 38 } },
-    row: { h: 96, pitch: 100 },
-    icon: { x: 6, y: 8, w: 100, h: 80 },
-    rule: { x: 112, y: 12, w: 3, h: 72 },
-    name: { x: 124, y: 5, w: 296, h: 38 },
-    text: { x: 124, y: 43, w: 296, h: 50 },
-    // The Buy button with the price under its title (the list rows' button).
-    buttonRight: 4,
+    section: { h: 48, name: { x: 12, y: 6, w: 360, h: 38 }, owned: { x: 372, y: 6, w: 183, h: 38 } },
+    row: { h: 127.8, pitch: 137 },
+    tile: { x: 15.3, y: 11.5, w: 136.2, h: 107.1 },
+    icon: { x: 28.3, y: 17.6, w: 110, h: 95 },
+    rule: { x: 163, y: 16.9, w: 3.8, h: 91.8 },
+    name: { x: 180.6, y: 9.2, w: 222, h: 35.2 },
+    text: { x: 180.6, y: 43, w: 222, h: 78 },
+    // The Buy button with the price under its title.
+    buy: { x: 407, y: 13, w: 148.4, h: 102.5 },
+    buyTitle: { x: 8, y: 5.4, w: 132.4, h: 42.8 },
+    buyCoin: { x: 17.6, y: 51.3, w: 41.3, h: 38.3 },
+    buyCost: { x: 62, y: 47.5, w: 78, h: 43.6 },
 };
 
 export const TECH_STYLE = {
     title: { size: 38, color: '#FFFFFF', bold: true, outline: '#184A10', outlineWidth: 3 },
     section: { size: 28, color: '#4A2410', bold: true },
-    owned: { size: 24, color: '#7A5A3C', bold: true },
+    owned: { size: 26, color: '#4A2410', bold: true },
     name: { size: 28, color: '#35150A', bold: true },
-    text: { size: 21, color: '#41200F', bold: true },
+    // Three short lines: what it does, what it adds now, how soon it pays back.
+    text: { size: 20, color: '#7A3E1C', bold: true },
+    buyTitle: { size: 34, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2 },
+    buyCost: { size: 32, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2 },
 };
 
 export const TECH_TEXT = t({
