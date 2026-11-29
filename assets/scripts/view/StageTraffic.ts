@@ -165,7 +165,7 @@ export class StageTraffic {
         if (front.loaded < 0) {
             // At the door: the side opens on an empty bay.
             front.loaded = 0;
-            cargo.node.active = true;
+            cargo.node.parent!.active = true;
             setSprite(cargo, def.cargo!.states[0]);
         }
         const loadSec = truckLoadSec(busy);
@@ -178,11 +178,16 @@ export class StageTraffic {
         }
         if (share < 1) return;
         // Full: the side closes and it drives off; the others move up.
-        cargo.node.active = false;
+        cargo.node.parent!.active = false;
         this.trucks.shift();
         front.arrived = false;
         this.drive(front.v, -def.w - T.leaveMargin, groundY, T.speed, 'quadIn', () => front.v.node.destroy());
-        this.trucks.forEach((t, i) => this.moveUp(t, places[i], groundY));
+        // The others follow once it has pulled away.
+        this.trucks.forEach((t, i) => {
+            t.arrived = false;
+            Tween.stopAllByTarget(t.v.node);
+            tween(t.v.node).delay(T.followGapSec).call(() => this.moveUp(t, places[i], groundY)).start();
+        });
     }
 
     private moveUp(t: Truck, x: number, groundY: number): void {

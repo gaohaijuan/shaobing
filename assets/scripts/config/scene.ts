@@ -185,6 +185,9 @@ export interface SceneStage {
     // The line the feet and wheels stand on in front of the building, where
     // the stage's background has its own (the street's when left out).
     groundY?: number;
+    // People are drawn this much smaller there (the redrawn buildings are
+    // further away), the queue and its rope closing up to match.
+    customerScale?: number;
     // Lorries loading at the door instead of a queue of customers (producer
     // 2026-11-29: no customers at a factory).
     trucks?: TruckBay;
@@ -248,6 +251,8 @@ export const TRAFFIC = {
     loadSec: 3.6, loadSecBusy: 1.8, crates: 6, crateSec: 0.42,
     // Driving: in from beyond the right edge, off beyond the left one.
     speed: 190, enterX: 740, leaveMargin: 30, joinGapSec: 1.1,
+    // The lorries behind wait this long before moving up to the door.
+    followGapSec: 0.7,
     // Cargo shown by share loaded: empty, half from here, full from here.
     halfFrom: 0.34, fullFrom: 0.78,
     // The body dips a little as it stops and when a stack lands in it.
@@ -296,7 +301,7 @@ export const STAGES: readonly SceneStage[] = [
     // The flagship keeps its queue and sends out delivery scooters.
     {
         id: 'flagship', fromTool: 'fleet', tools: [], bundle: 'stage-factory', background: 'bg_flagship', cart: false,
-        door: { x: 468.7, y: G(738.7), scale: 0.64 }, window: null, groundY: FORECOURT,
+        door: { x: 468.7, y: G(738.7), scale: 0.48 }, window: null, groundY: FORECOURT, customerScale: 0.72,
         courier: { vehicle: 'scooter', startX: 372 },
     },
     // The factory and the solar bakery load lorries; nobody queues there.
@@ -314,7 +319,7 @@ export const STAGES: readonly SceneStage[] = [
     // The moon keeps its astronauts and aliens, and a rover hauls boxes off.
     {
         id: 'space', fromTool: 'orbital', tools: [], bundle: 'stage-global', background: 'bg_space', cart: false,
-        door: { x: 470.7, y: G(739.3), scale: 0.66 }, window: null, customers: MOON_CUSTOMERS, groundY: FORECOURT,
+        door: { x: 470.7, y: G(739.3), scale: 0.5 }, window: null, customers: MOON_CUSTOMERS, groundY: FORECOURT, customerScale: 0.72,
         courier: { vehicle: 'rover', startX: 300 },
     },
 ];

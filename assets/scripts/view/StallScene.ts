@@ -132,7 +132,7 @@ export class StallScene {
     setStage(stage: SceneStage, s: GameState): void {
         // A new crowd for a stage with its own customers: the old one goes
         // and the queue fills again from the right.
-        if (this.customers(stage) !== this.customers(this.stage) || !!stage.trucks !== !!this.stage.trucks || stage.groundY !== this.stage.groundY) {
+        if (this.customers(stage) !== this.customers(this.stage) || !!stage.trucks !== !!this.stage.trucks || stage.groundY !== this.stage.groundY || stage.customerScale !== this.stage.customerScale) {
             for (const n of [...this.queueLayer.children, ...this.back.children]) {
                 for (const t of [n, ...n.children, n.getComponent(UIOpacity)]) if (t) Tween.stopAllByTarget(t);
                 n.destroy();
@@ -145,7 +145,9 @@ export class StallScene {
         // and not at all where lorries load.
         this.rope.active = !stage.trucks;
         const rope = resolveRect(SCENE_LAYOUT.rope, this.m);
-        placeNode(this.rope, { ...rope, y: rope.y + this.groundShift() });
+        const k = this.people();
+        placeNode(this.rope, { x: rope.x, y: rope.y + rope.h + this.groundShift() - rope.h * k, w: rope.w * k, h: rope.h * k });
+        resizeSprite(this.rope, rope.w * k, rope.h * k);
         this.showTool(sceneTool(s, stage), false);
         for (const n of this.cart) n.active = stage.cart;
         this.ropeLeft.active = stage.cart;
@@ -224,7 +226,7 @@ export class StallScene {
         const node = makeNode('Customer', this.queueLayer, { x: 0, y: 0, w: kind.w, h: kind.h });
         const sprite = addSprite(node, kind.stand);
         const c: Customer = { node, img: sprite.node, rest: new Vec3(), sprite, kind, arrived: false };
-        this.place(c, this.onGround(L.enter), 1);
+        this.place(c, this.onGround(L.enter), this.people());
         this.queue.push(c);
         this.walkToSlot(c, this.queue.length - 1);
     }
@@ -232,7 +234,7 @@ export class StallScene {
     private serve(): void {
         const c = this.queue.shift()!;
         c.arrived = false;
-        this.walk(c, this.onGround(SCENE_LAYOUT.counter), 1, () => {
+        this.walk(c, this.inQueue(SCENE_LAYOUT.counter), this.people(), () => {
             tween(c.node).delay(QUEUE.paySec).call(() => this.leave(c)).start();
         });
         this.queue.forEach((q, i) => this.walkToSlot(q, i));
@@ -265,13 +267,25 @@ export class StallScene {
         return { x: p.x, y: p.y + this.groundShift() };
     }
 
+    // How big people are drawn at this stage.
+    private people(): number {
+        return this.stage.customerScale ?? 1;
+    }
+
+    // A place in the queue: on the forecourt line, closed up toward the
+    // rope's left end where people are drawn smaller.
+    private inQueue(p: Point): Point {
+        const left = SCENE_LAYOUT.rope.x;
+        return { x: left + (p.x - left) * this.people(), y: p.y + this.groundShift() };
+    }
+
     private customers(stage: SceneStage): readonly CustomerKind[] {
         return stage.customers ?? SCENE_LAYOUT.customers;
     }
 
     private walkToSlot(c: Customer, i: number): void {
         c.arrived = false;
-        this.walk(c, this.onGround(SCENE_LAYOUT.queue[i]), 1, () => (c.arrived = true));
+        this.walk(c, this.inQueue(SCENE_LAYOUT.queue[i]), this.people(), () => (c.arrived = true));
     }
 
     // Shows one of the customer's frames. Walking frames can be larger than
