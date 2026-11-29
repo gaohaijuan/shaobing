@@ -635,7 +635,8 @@ export class MainScreen {
         const tags = [
             r.crit ? NEWS_EVENTS.critTag(r.double ? 20 : 10) : r.double ? NEWS_EVENTS.doubleTag : '',
             r.burst > 0 ? NEWS_EVENTS.burst : '',
-            r.combo >= COMBO_SHOWN_FROM ? NEWS_EVENTS.combo(r.combo) : '',
+            // A lucky tap's line is long enough without the combo count.
+            !lucky && r.combo >= COMBO_SHOWN_FROM ? NEWS_EVENTS.combo(r.combo) : '',
         ].filter(x => x);
         const kind: FloatKind = big ? 'crit' : lucky || r.double ? 'double' : 'plain';
         this.spawnFloat(at, `+${formatNumber(r.gain)}`, kind, tags.join('  '));
