@@ -2,11 +2,12 @@ import { Node, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { TEXTURE_SCALE } from '../config/slices';
 import { ItemId } from '../config/items';
 import { ToolId } from '../config/items';
-import { CustomerKind, QUEUE, SCENE_LAYOUT, SCENE_TOOLS, SceneProp, SceneStage, STAGES } from '../config/scene';
+import { CustomerKind, QUEUE, SCENE_LAYOUT, SCENE_TOOLS, SceneProp, SceneStage, STAGES, TOOL_FRAME_SEC } from '../config/scene';
 import { LayoutRect } from '../config/mainLayout';
 import { resolveRect, ScreenMetrics } from '../core/layout';
 import { queueTarget, sceneBusy, sceneProps, sceneTool, serveInterval, stageSprite } from '../core/scene';
 import { GameState } from '../core/state';
+import { StageTraffic } from './StageTraffic';
 import { addSprite, bandFrame, makeNode, ONE, placeNode, resizeSprite, setSprite } from './ui';
 
 interface Point {
@@ -41,6 +42,9 @@ export class StallScene {
     private readonly cart: Node[] = [];
     // The rope in front of the equipment, at the stall only.
     private readonly ropeLeft: Node;
+    private readonly rope: Node;
+    // Lorries, couriers and flyers of the later stages.
+    private readonly traffic: StageTraffic;
     private readonly staffLayer: Node;
     private readonly sill: Node;
     private stage: SceneStage = STAGES[0];
@@ -73,8 +77,10 @@ export class StallScene {
         this.sill.active = false;
         this.ropeLeft = makeNode('SceneRopeLeft', parent, resolveRect(L.ropeLeft, m));
         addSprite(this.ropeLeft, 'stage-stall/scene_rope');
+        this.traffic = new StageTraffic(parent, m);
         this.queueLayer = makeNode('SceneQueue', parent, full);
-        addSprite(makeNode('SceneRope', parent, resolveRect(L.rope, m)), 'stage-stall/scene_rope');
+        this.rope = makeNode('SceneRope', parent, resolveRect(L.rope, m));
+        addSprite(this.rope, 'stage-stall/scene_rope');
     }
 
     // Shows the equipment and staff the player owns; new ones pop in when
@@ -104,9 +110,19 @@ export class StallScene {
         if (!look) return;
         placeNode(this.tool, resolveRect(look.rect, this.m));
         resizeSprite(this.tool, look.rect.w, look.rect.h);
-        setSprite(this.tool.getComponentInChildren(Sprite)!, look.sprite);
-        if (!animate) return;
+        // It runs: its frames loop.
+        const sprite = this.tool.getComponentInChildren(Sprite)!;
+        const img = sprite.node;
+        let i = 0;
+        setSprite(sprite, look.frames[0]);
+        Tween.stopAllByTarget(img);
+        tween(img).delay(TOOL_FRAME_SEC).call(() => {
+            i = (i + 1) % look.frames.length;
+            setSprite(sprite, look.frames[i]);
+        }).union().repeatForever().start();
         Tween.stopAllByTarget(this.tool);
+        this.tool.setScale(ONE);
+        if (!animate) return;
         this.tool.setScale(0.2, 0.2, 1);
         tween(this.tool).to(0.25, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: ONE }).start();
     }
@@ -116,7 +132,7 @@ export class StallScene {
     setStage(stage: SceneStage, s: GameState): void {
         // A new crowd for a stage with its own customers: the old one goes
         // and the queue fills again from the right.
-        if (this.customers(stage) !== this.customers(this.stage)) {
+        if (this.customers(stage) !== this.customers(this.stage) || !!stage.trucks !== !!this.stage.trucks || stage.groundY !== this.stage.groundY) {
             for (const n of [...this.queueLayer.children, ...this.back.children]) {
                 for (const t of [n, ...n.children, n.getComponent(UIOpacity)]) if (t) Tween.stopAllByTarget(t);
                 n.destroy();
@@ -124,6 +140,12 @@ export class StallScene {
             this.queue = [];
         }
         this.stage = stage;
+        this.traffic.setStage(stage);
+        // The rope stands with the queue: on the stage's own forecourt line,
+        // and not at all where lorries load.
+        this.rope.active = !stage.trucks;
+        const rope = resolveRect(SCENE_LAYOUT.rope, this.m);
+        placeNode(this.rope, { ...rope, y: rope.y + this.groundShift() });
         this.showTool(sceneTool(s, stage), false);
         for (const n of this.cart) n.active = stage.cart;
         this.ropeLeft.active = stage.cart;
@@ -147,6 +169,9 @@ export class StallScene {
 
     update(dt: number, s: GameState, now: number, cps: number): void {
         const busy = sceneBusy(s, now);
+        this.traffic.update(dt, busy);
+        // Lorries load here; nobody queues.
+        if (this.stage.trucks) return;
         this.joinTimer -= dt;
         if (this.queue.length < queueTarget(cps, busy) && this.joinTimer <= 0) {
             this.join();
@@ -199,7 +224,7 @@ export class StallScene {
         const node = makeNode('Customer', this.queueLayer, { x: 0, y: 0, w: kind.w, h: kind.h });
         const sprite = addSprite(node, kind.stand);
         const c: Customer = { node, img: sprite.node, rest: new Vec3(), sprite, kind, arrived: false };
-        this.place(c, L.enter, 1);
+        this.place(c, this.onGround(L.enter), 1);
         this.queue.push(c);
         this.walkToSlot(c, this.queue.length - 1);
     }
@@ -207,7 +232,7 @@ export class StallScene {
     private serve(): void {
         const c = this.queue.shift()!;
         c.arrived = false;
-        this.walk(c, SCENE_LAYOUT.counter, 1, () => {
+        this.walk(c, this.onGround(SCENE_LAYOUT.counter), 1, () => {
             tween(c.node).delay(QUEUE.paySec).call(() => this.leave(c)).start();
         });
         this.queue.forEach((q, i) => this.walkToSlot(q, i));
@@ -227,7 +252,17 @@ export class StallScene {
         };
         const door = this.stage.door;
         if (door) fadeOut(door);
-        else this.walk(c, behind, behind.scale, () => fadeOut(away));
+        else this.walk(c, this.onGround(behind), behind.scale, () => fadeOut({ ...away, ...this.onGround(away) }));
+    }
+
+    // How far the stage's forecourt line is from the street's (design px).
+    private groundShift(): number {
+        return this.stage.groundY === undefined ? 0 : this.stage.groundY - SCENE_LAYOUT.queue[0].y;
+    }
+
+    // A street point moved onto the stage's forecourt line.
+    private onGround(p: Point): Point {
+        return { x: p.x, y: p.y + this.groundShift() };
     }
 
     private customers(stage: SceneStage): readonly CustomerKind[] {
@@ -236,7 +271,7 @@ export class StallScene {
 
     private walkToSlot(c: Customer, i: number): void {
         c.arrived = false;
-        this.walk(c, SCENE_LAYOUT.queue[i], 1, () => (c.arrived = true));
+        this.walk(c, this.onGround(SCENE_LAYOUT.queue[i]), 1, () => (c.arrived = true));
     }
 
     // Shows one of the customer's frames. Walking frames can be larger than

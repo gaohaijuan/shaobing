@@ -19,14 +19,14 @@ import {
 } from '../config/news';
 import { BOSS_AVATARS, BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
-import { SCENE_TOOLS, SceneStage, STAGES } from '../config/scene';
+import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ICON_FIT, ICON_SLOT, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { collectionCards, kindById } from '../core/collection';
 import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber, unitMeaning } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { trackedEvent, tutorialProgress } from '../core/analytics';
 import { currentGoal } from '../core/goal';
-import { sceneStage, stageSprite } from '../core/scene';
+import { sceneStage, stageFrames, stageSprite } from '../core/scene';
 import { resolveRect, ScreenMetrics, tallListLift } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
@@ -1817,14 +1817,10 @@ export class MainScreen {
             show();
             return;
         }
-        // The background, the counter, the machines shown inside and the
-        // stage's own customers.
-        const inside = [
-            ...stage.tools.map(t => SCENE_TOOLS[t]?.sprite),
-            ...(stage.customers ?? []).flatMap(c => [c.stand, ...c.steps]),
-        ].filter((s): s is string => !!s && s.startsWith(`${stage.bundle}/`));
-        const paths = [stage.background, ...(stage.window ? [stage.window.sill] : []), ...inside.map(s => s.slice(stage.bundle!.length + 1))];
-        void loadBundleFrames(stage.bundle, paths).then(missing => {
+        // Everything the stage shows, from each subpackage it draws on.
+        const frames = stageFrames(stage);
+        void Promise.all(Object.keys(frames).map(b => loadBundleFrames(b, frames[b]))).then(lists => {
+            const missing = lists.reduce((all, l) => all.concat(l), [] as string[]);
             if (missing.length === 0) {
                 show();
                 return;

@@ -2,7 +2,7 @@
 // served, which stage the business is at and which equipment and staff show. The view only
 // animates what these return.
 import { ToolId } from '../config/items';
-import { QUEUE, SCENE_LAYOUT, SceneProp, SceneStage, STAGES } from '../config/scene';
+import { QUEUE, SCENE_LAYOUT, SCENE_TOOLS, SceneProp, SceneStage, STAGES, TRAFFIC, VEHICLES } from '../config/scene';
 import { GameState } from './state';
 
 function decades(cps: number): number {
@@ -49,4 +49,42 @@ export function sceneTool(s: GameState, stage: SceneStage): ToolId | null {
 // A stage's sprite path as loaded: bundle sprites are keyed `<bundle>/<path>`.
 export function stageSprite(stage: SceneStage, path: string): string {
     return stage.bundle ? `${stage.bundle}/${path}` : path;
+}
+
+// Lorries about at once, and how long one takes to load.
+export function trucksWanted(busy: boolean): number {
+    return busy ? TRAFFIC.trucksBusy : TRAFFIC.trucks;
+}
+
+export function truckLoadSec(busy: boolean): number {
+    return busy ? TRAFFIC.loadSecBusy : TRAFFIC.loadSec;
+}
+
+// Every sprite a stage shows, by the subpackage it is loaded from (keyed
+// `<bundle>/<path>`; a stage may borrow from another stage's subpackage, as
+// the solar bakery does the factory's lorries): the background, the counter,
+// the machines, its own customers, its vehicles.
+export function stageFrames(stage: SceneStage): Record<string, string[]> {
+    const keyed: string[] = [];
+    if (stage.bundle) {
+        keyed.push(`${stage.bundle}/${stage.background}`);
+        if (stage.window) keyed.push(`${stage.bundle}/${stage.window.sill}`);
+    }
+    for (const t of stage.tools) keyed.push(...(SCENE_TOOLS[t]?.frames ?? []));
+    for (const c of stage.customers ?? []) keyed.push(c.stand, ...c.steps);
+    const vehicles = [...(stage.trucks ? [VEHICLES.truck] : []), ...(stage.courier ? [VEHICLES[stage.courier.vehicle]] : [])];
+    for (const v of vehicles) keyed.push(v.body, v.wheel, ...(v.cargo?.states ?? []));
+    if (stage.trucks) keyed.push(TRAFFIC.chuteSprite, TRAFFIC.crateSprite);
+    if (stage.flyer) keyed.push(stage.flyer.sprite);
+    const out: Record<string, string[]> = {};
+    for (const k of keyed) {
+        const cut = k.indexOf('/');
+        const bundle = k.slice(0, cut);
+        // The street's own sprites are in the main package, loaded at boot.
+        if (bundle === 'stage-stall') continue;
+        const list = out[bundle] ?? (out[bundle] = []);
+        const path = k.slice(cut + 1);
+        if (list.indexOf(path) < 0) list.push(path);
+    }
+    return out;
 }

@@ -134,21 +134,27 @@ export const QUEUE = {
 // owned among the stage's `tools`, so a new machine replaces the old one. At
 // the stall it stands on the pavement; in the shop it stands inside, behind
 // the counter (docs/work-log/v3c-slices/layout.json `shop`).
-export const SCENE_TOOLS: Partial<Record<ToolId, { sprite: string; rect: LayoutRect }>> = {
+// `frames` loop while the machine runs (approved E1, docs/work-log/
+// stage-motion-slices): fire flickering, the hook turning, the belt moving.
+const run = (base: string): string[] => [1, 2, 3].map(i => `${base}_${i}`);
+export const TOOL_FRAME_SEC = 0.25;
+export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: LayoutRect }>> = {
     // At the stall the oven stands against the cart's left side, behind the
     // left rope (producer 2026-11-29: W2's spot, half a metre away in front
     // of the cafe next door, read as not ours).
-    oven: { sprite: 'stage-stall/oven_small', rect: B(150, 503.76, 94, 95.3333) },
-    doubleOven: { sprite: 'stage-stall/tool_double_oven', rect: B(144.6, 489.2221, 99.3333, 108) },
+    oven: { frames: run('stage-stall/oven_small'), rect: B(150, 503.76, 94, 95.3333) },
+    doubleOven: { frames: run('stage-stall/tool_double_oven'), rect: B(144.6, 489.2221, 99.3333, 108) },
     // In the shop the machine stands at the left end of the window, clear
     // of the staff (the window holds machine | master | apprentice side by
     // side), its lower third behind the window sill like something standing
     // on the floor inside (producer 2026-11-29: at 85 wide and level with
     // their heads it overlapped the master and looked stuck on the glass).
-    mixer: { sprite: 'stage-shop/shop_mixer', rect: B(248, 462, 70.6667, 56) },
-    stoneOven: { sprite: 'stage-shop/shop_stoneOven', rect: B(248, 462, 70, 55.8) },
-    tunnel: { sprite: 'stage-shop/shop_tunnel', rect: B(248, 462, 70, 55.8) },
-    line: { sprite: 'stage-shop/shop_line', rect: B(248, 462, 70, 55.8) },
+    mixer: { frames: run('stage-shop/shop_mixer'), rect: B(248, 462, 70.6667, 56) },
+    stoneOven: { frames: run('stage-shop/shop_stoneOven'), rect: B(248, 462, 70, 55.8) },
+    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(248, 462, 70, 55.8) },
+    // The line's frames are 16 design pixels taller (room for the arm), the
+    // machine itself where it was.
+    line: { frames: run('stage-shop/shop_line'), rect: B(248, 448.875, 70, 68.925) },
 };
 
 // The business moves with its equipment (producer feedback 2026-11-22 and
@@ -176,7 +182,87 @@ export interface SceneStage {
     // Who queues here, from the stage's subpackage; the street's customers
     // when left out.
     customers?: readonly CustomerKind[];
+    // The line the feet and wheels stand on in front of the building, where
+    // the stage's background has its own (the street's when left out).
+    groundY?: number;
+    // Lorries loading at the door instead of a queue of customers (producer
+    // 2026-11-29: no customers at a factory).
+    trucks?: TruckBay;
+    // A delivery vehicle setting off from the door now and then.
+    courier?: { vehicle: VehicleId; startX: number };
+    // Something flying past above the building.
+    flyer?: { sprite: string; w: number; h: number; y: number };
 }
+
+// A vehicle seen from the side, heading left: the body, its wheels (turned
+// by the code as it moves; centres inside the body, design pixels) and, for
+// the lorry, the open cargo bay shown while it loads.
+export type VehicleId = 'truck' | 'scooter' | 'rover';
+export interface VehicleDef {
+    body: string;
+    wheel: string;
+    w: number;
+    h: number;
+    wheels: { x: number; y: number }[];
+    wheelSize: number;
+    // Wheels drawn over the body (the rover) rather than under it.
+    wheelsInFront?: boolean;
+    cargo?: { x: number; y: number; w: number; h: number; states: string[] };
+}
+// Approved V1B / V3 / M1, measured in docs/work-log/stage-motion-slices/slices.md
+// (texture pixels there, design pixels here).
+export const VEHICLES: Record<VehicleId, VehicleDef> = {
+    truck: {
+        body: 'stage-factory/truck_body', wheel: 'stage-factory/truck_wheel', w: 150, h: 71.3333,
+        wheels: [{ x: 32, y: 70.6667 }, { x: 122, y: 70.6667 }], wheelSize: 23.3333,
+        cargo: { x: 46, y: 2.6667, w: 99.3333, h: 53.3333, states: ['stage-factory/truck_cargo_empty', 'stage-factory/truck_cargo_half', 'stage-factory/truck_cargo_full'] },
+    },
+    scooter: {
+        body: 'stage-factory/scooter_body', wheel: 'stage-factory/scooter_wheel', w: 84, h: 68,
+        wheels: [{ x: 11, y: 66.6667 }, { x: 65, y: 66.6667 }], wheelSize: 18.6667,
+    },
+    rover: {
+        body: 'stage-global/rover_body', wheel: 'stage-global/rover_wheel', w: 148, h: 47.3333,
+        wheels: [{ x: 18, y: 44.6667 }, { x: 63.3333, y: 44.6667 }, { x: 106, y: 44.6667 }, { x: 132.6667, y: 44.6667 }], wheelSize: 15.3333,
+        wheelsInFront: true,
+    },
+};
+
+// Where the lorries stand (left edge of the body): the one loading at the
+// door, those waiting behind it; the chute from the door and the path a
+// stack of boxes slides along it into the cargo bay.
+export interface TruckBay {
+    loadX: number;
+    waitX: number[];
+    chute: LayoutRect;
+    crate: { w: number; h: number; from: { x: number; y: number }; to: { x: number; y: number } };
+}
+
+// Lorries, couriers and flyers (design pixels and seconds).
+export const TRAFFIC = {
+    chuteSprite: 'stage-factory/chute',
+    crateSprite: 'stage-factory/crate_stack',
+    // Lorries about at once, normally and during a frenzy or 火力全开; how
+    // long one takes to load, and how many stacks of boxes slide in meanwhile.
+    trucks: 2, trucksBusy: 3,
+    loadSec: 3.6, loadSecBusy: 1.8, crates: 6, crateSec: 0.42,
+    // Driving: in from beyond the right edge, off beyond the left one.
+    speed: 190, enterX: 740, leaveMargin: 30, joinGapSec: 1.1,
+    // Cargo shown by share loaded: empty, half from here, full from here.
+    halfFrom: 0.34, fullFrom: 0.78,
+    // The body dips a little as it stops and when a stack lands in it.
+    dip: 2.5, dipSec: 0.12,
+    // A courier sets off this often (during a frenzy: this often).
+    courierSec: 7, courierSecBusy: 3.5, courierFadeSec: 0.3, courierWaitSec: 0.35, courierSpeed: 240,
+    // A flyer crosses this slowly, this often, bobbing a little.
+    flyerSec: 16, flyerEverySec: 24, flyerBob: 4, flyerBobSec: 1.6,
+};
+
+// Background-picture coordinates (720 x 1560, the stages' layout.json) to the
+// scene's bottom-anchored ones.
+const G = (y: number): number => y - 210.4;
+// The forecourt line of the 2026-11-29 backgrounds.
+const FORECOURT = G(769.3);
 
 // On the moon everyone from Earth wears a space suit, and the neighbours
 // drop by (producer feedback 2026-11-23; approved C2, docs/work-log/space-crew).
@@ -204,16 +290,40 @@ export const STAGES: readonly SceneStage[] = [
         // Staff in SCENE_LAYOUT.staff order: apprentice, master.
         window: { staff: [B(401, 452, 63, 72.7), B(319, 428.4326, 83, 89.5674)], sill: 'shop_counter', sillRect: B(246, 500, 224, 44) },
     },
-    { id: 'flagship', fromTool: 'fleet', tools: [], bundle: 'stage-factory', background: 'bg_flagship', cart: false, door: { x: 506, y: 518, scale: 0.64 }, window: null },
-    { id: 'factory', fromTool: 'factory', tools: [], bundle: 'stage-factory', background: 'bg_factory', cart: false, door: { x: 500.67, y: 527.6, scale: 0.78 }, window: null },
-    { id: 'global', fromTool: 'airship', tools: [], bundle: 'stage-global', background: 'bg_solar', cart: false, door: { x: 488.67, y: 538.27, scale: 0.64 }, window: null },
-    { id: 'space', fromTool: 'orbital', tools: [], bundle: 'stage-global', background: 'bg_space', cart: false, door: { x: 520, y: 524.93, scale: 0.66 }, window: null, customers: MOON_CUSTOMERS },
+    // From here on the backgrounds were redrawn for the short street band
+    // (docs/work-log/stage-motion-slices): the whole building shows between
+    // the entry bar and the pizza, with its own forecourt line.
+    // The flagship keeps its queue and sends out delivery scooters.
+    {
+        id: 'flagship', fromTool: 'fleet', tools: [], bundle: 'stage-factory', background: 'bg_flagship', cart: false,
+        door: { x: 468.7, y: G(738.7), scale: 0.64 }, window: null, groundY: FORECOURT,
+        courier: { vehicle: 'scooter', startX: 372 },
+    },
+    // The factory and the solar bakery load lorries; nobody queues there.
+    {
+        id: 'factory', fromTool: 'factory', tools: [], bundle: 'stage-factory', background: 'bg_factory', cart: false,
+        door: null, window: null, groundY: FORECOURT,
+        trucks: { loadX: 275.3, waitX: [496, 658], chute: B(414, G(714.7), 59.3333, 34.6667), crate: { w: 18, h: 17.3333, from: { x: 452, y: G(712) }, to: { x: 404, y: G(727) } } },
+    },
+    {
+        id: 'global', fromTool: 'airship', tools: [], bundle: 'stage-global', background: 'bg_solar', cart: false,
+        door: null, window: null, groundY: FORECOURT,
+        trucks: { loadX: 256, waitX: [476.7, 638.7], chute: B(394.7, G(714.7), 59.3333, 34.6667), crate: { w: 18, h: 17.3333, from: { x: 432.7, y: G(712) }, to: { x: 384.7, y: G(727) } } },
+        flyer: { sprite: 'stage-global/airship', w: 104, h: 76.6667, y: G(606) },
+    },
+    // The moon keeps its astronauts and aliens, and a rover hauls boxes off.
+    {
+        id: 'space', fromTool: 'orbital', tools: [], bundle: 'stage-global', background: 'bg_space', cart: false,
+        door: { x: 470.7, y: G(739.3), scale: 0.66 }, window: null, customers: MOON_CUSTOMERS, groundY: FORECOURT,
+        courier: { vehicle: 'rover', startX: 300 },
+    },
 ];
 
 // The scene's sprites besides the M1 ones, for preloading (config/slices).
 export const SCENE_FRAMES: readonly string[] = [
     'stage-stall/scene_rope',
-    'stage-stall/tool_double_oven', 'stage-stall/pizza_board',
+    'stage-stall/pizza_board',
+    ...run('stage-stall/oven_small'), ...run('stage-stall/tool_double_oven'),
     ...SCENE_LAYOUT.staff.flatMap(p => p.sprites),
     ...SCENE_LAYOUT.customers.flatMap(c => [c.stand, ...c.steps]),
 ];

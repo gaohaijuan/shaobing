@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ToolId } from '../../assets/scripts/config/items';
-import { QUEUE, SCENE_FRAMES, SCENE_LAYOUT, SCENE_TOOLS, STAGES } from '../../assets/scripts/config/scene';
+import { QUEUE, SCENE_FRAMES, SCENE_LAYOUT, SCENE_TOOLS, STAGES, TRAFFIC, VEHICLES } from '../../assets/scripts/config/scene';
 import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
 import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
 import { previewInsets } from '../../assets/scripts/core/safeArea';
-import { queueTarget, sceneBusy, sceneProps, sceneStage, sceneTool, serveInterval } from '../../assets/scripts/core/scene';
+import { queueTarget, sceneBusy, sceneProps, sceneStage, sceneTool, serveInterval, stageFrames, truckLoadSec, trucksWanted } from '../../assets/scripts/core/scene';
 import { Game } from '../../assets/scripts/core/game';
 
 describe('street scene', () => {
@@ -122,6 +122,65 @@ describe('street scene', () => {
         // The stall's ovens stand against the cart.
         const c = SCENE_LAYOUT.stallCart;
         for (const id of STAGES[0].tools) expect(c.x - (SCENE_TOOLS[id]!.rect.x + SCENE_TOOLS[id]!.rect.w), id).toBeLessThan(12);
+    });
+
+    it('loads lorries at the factory and the solar bakery instead of queueing customers', () => {
+        const loading = STAGES.filter(st => st.trucks).map(st => st.id);
+        expect(loading).toEqual(['factory', 'global']);
+        const truck = VEHICLES.truck;
+        for (const st of STAGES.filter(x => x.trucks)) {
+            const bay = st.trucks!;
+            expect(st.door, st.id).toBeNull();
+            expect(st.groundY, st.id).toBeDefined();
+            // Lorries stand one behind the other without touching, the last
+            // one partly beyond the right edge.
+            const xs = [bay.loadX, ...bay.waitX];
+            for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1], st.id).toBeGreaterThan(truck.w);
+            expect(xs.length).toBeGreaterThanOrEqual(TRAFFIC.trucksBusy);
+            // The chute ends over the loading lorry's cargo bay, and the boxes slide down and left into it.
+            const bayRight = bay.loadX + truck.cargo!.x + truck.cargo!.w;
+            expect(bay.chute.x, st.id).toBeLessThanOrEqual(bayRight + 20);
+            expect(bay.crate.to.x, st.id).toBeLessThan(bay.crate.from.x);
+            expect(bay.crate.to.y, st.id).toBeGreaterThan(bay.crate.from.y);
+            expect(bay.crate.to.x, st.id).toBeLessThan(bayRight);
+        }
+        expect(trucksWanted(true)).toBeGreaterThan(trucksWanted(false));
+        expect(truckLoadSec(true)).toBeLessThan(truckLoadSec(false));
+        // Wheels reach below the body, and the cargo bay lies inside it.
+        for (const v of Object.values(VEHICLES)) {
+            for (const w of v.wheels) expect(w.y + v.wheelSize / 2).toBeGreaterThanOrEqual(v.h - 6);
+            if (v.cargo) expect(v.cargo.x + v.cargo.w).toBeLessThanOrEqual(v.w);
+        }
+    });
+
+    it('knows every sprite a stage needs and which subpackage holds it', () => {
+        const by = (id: string) => stageFrames(STAGES.find(st => st.id === id)!);
+        expect(by('stall')).toEqual({});
+        expect(by('shop')['stage-shop']).toEqual(expect.arrayContaining(['bg_shop', 'shop_counter', 'shop_mixer_1', 'shop_line_3']));
+        expect(by('factory')['stage-factory']).toEqual(expect.arrayContaining(['bg_factory', 'truck_body', 'truck_wheel', 'truck_cargo_full', 'chute', 'crate_stack']));
+        // The solar bakery borrows the factory's lorries.
+        const solar = by('global');
+        expect(solar['stage-global']).toEqual(expect.arrayContaining(['bg_solar', 'airship']));
+        expect(solar['stage-factory']).toEqual(expect.arrayContaining(['truck_body', 'chute']));
+        expect(solar['stage-factory']).not.toContain('bg_factory');
+        expect(by('flagship')['stage-factory']).toEqual(expect.arrayContaining(['bg_flagship', 'scooter_body', 'scooter_wheel']));
+        const moon = by('space');
+        expect(moon['stage-global']).toEqual(expect.arrayContaining(['bg_space', 'rover_body', 'customer_alien_green_stand']));
+        for (const st of STAGES) for (const list of Object.values(stageFrames(st))) expect(new Set(list).size).toBe(list.length);
+        // Every machine runs on three frames.
+        for (const st of STAGES) for (const id of st.tools) expect(SCENE_TOOLS[id]!.frames.length, id).toBe(3);
+    });
+
+    it('keeps a queue and a courier at the flagship and on the moon', () => {
+        for (const id of ['flagship', 'space']) {
+            const st = STAGES.find(x => x.id === id)!;
+            expect(st.trucks, id).toBeUndefined();
+            expect(st.door, id).not.toBeNull();
+            expect(st.courier, id).toBeDefined();
+            // The door is behind the forecourt line, the courier starts left of it.
+            expect(st.door!.y, id).toBeLessThan(st.groundY!);
+            expect(st.courier!.startX + VEHICLES[st.courier!.vehicle].w, id).toBeLessThanOrEqual(st.door!.x + 60);
+        }
     });
 
     it('gives street customers a four-frame walk cycle and staff four work frames', () => {
