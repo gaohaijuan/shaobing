@@ -1,13 +1,13 @@
 # 隐私政策草稿（Pizza Billionaire / 卖披萨成为世界首富）
 
-> 草稿，2026-11-29，Claude。发布到 https://tengda-games-studio.pages.dev/games/pizza-billionaire/privacy/{zh,en}/ 之前需要制作人授权（工作室流程 11 第 6 节）。内容按 1.0.0 包里实际启用的功能写：AdMob 激励视频 + UMP、Firebase Analytics（只对 18 岁及以上）、Google Play 内购（若首版带内购）。标 ❓ 的地方发布前要定。
+> 草稿，2026-11-29，Claude。发布到 https://tengda-games-studio.pages.dev/games/pizza-billionaire/privacy/{zh,en}/ 之前需要制作人授权（工作室流程 11 第 6 节）。内容按 1.0.0 包里实际启用的功能写：AdMob 激励视频 + UMP、Firebase Analytics（只对 18 岁及以上）、Google Play 内购（若首版带内购）。标 【待定】 的地方发布前要定。
 > 改动规则：SDK 或数据流有变化时，本文、Play 数据安全表、广告 ID 声明、合并后的清单、申报依据表（declaration-basis.md）在同一次提交里一起改。
 
 ---
 
 ## 中文版
 
-**生效日期**：❓（首次发布日）　**版本**：1.0
+**生效日期**：【待定】（首次发布日）　**版本**：1.0
 
 本政策说明郑州腾达游戏科技有限公司（以下称“我们”，商店显示名 Tengda Games）开发的手机游戏《卖披萨成为世界首富》（Pizza Billionaire，以下称“本游戏”）如何处理你的信息。如有疑问，请发邮件到 tengdagames@gmail.com。
 
@@ -25,9 +25,9 @@ AdMob 可能收集：设备的广告标识符、大致位置（由 IP 地址推�
 在广告年龄条件和同意条件满足之前，广告 SDK 不会启动。
 
 ### 4. 统计（Google Firebase Analytics）
-只有选择“18 岁及以上”的玩家才会启用统计。我们用它了解玩家如何玩（例如新手引导完成到哪一步、称号进度、打开了哪些页面、广告是否看完），以改进游戏。Firebase 会收集应用内的互动事件、设备型号和系统版本、应用版本、语言和大致所在国家（由 IP 地址推断）以及一个应用实例标识符。统计数据**不用于广告**：我们关闭了 Google 信号，不收集广告标识符，不与广告数据关联。统计数据保存 ❓2 个月（在 Firebase 项目中设置）后自动删除。详见：https://firebase.google.com/support/privacy
+只有选择“18 岁及以上”的玩家才会启用统计。我们用它了解玩家如何玩（例如新手引导完成到哪一步、称号进度、打开了哪些页面、广告是否看完），以改进游戏。Firebase 会收集应用内的互动事件、设备型号和系统版本、应用版本、语言和大致所在国家（由 IP 地址推断）以及一个应用实例标识符。统计数据**不用于广告**：我们关闭了 Google 信号，不收集广告标识符，不与广告数据关联。统计数据保存 【待定】2 个月（在 Firebase 项目中设置）后自动删除。详见：https://firebase.google.com/support/privacy
 
-### 5. 内购（Google Play）❓（首版带内购时保留本节）
+### 5. 内购（Google Play）【待定】（首版带内购时保留本节）
 本游戏可能提供可选的付费商品（如钻石、免广告、新手礼包、季票）。付款由 Google Play 处理，我们收不到你的银行卡或支付信息，只会收到 Google Play 告诉我们的购买结果，用于发放商品。
 
 ### 6. 儿童
@@ -49,7 +49,7 @@ AdMob 可能收集：设备的广告标识符、大致位置（由 IP 地址推�
 
 ## English version
 
-**Effective date**: ❓ (first release)　**Version**: 1.0
+**Effective date**: 【待定】 (first release)　**Version**: 1.0
 
 This policy explains how Pizza Billionaire ("the Game"), developed by Zhengzhou Tengda Game Technology Co., Ltd. ("we", shown in the store as Tengda Games), handles your information. Questions: tengdagames@gmail.com.
 
@@ -67,9 +67,9 @@ AdMob may collect your device's advertising ID, approximate location (inferred f
 The ads SDK does not start before the age and consent conditions are met.
 
 ### 4. Analytics (Google Firebase Analytics)
-Analytics is only turned on for players who chose "18 or over". We use it to understand how the Game is played (for example how far the tutorial gets, rank progress, which pages are opened, whether ads are watched to the end) so we can improve it. Firebase collects in-app interaction events, device model and OS version, app version, language, approximate country (inferred from your IP address) and an app instance identifier. Analytics data is **not used for advertising**: Google signals are off, the advertising ID is not collected and analytics is not linked with ad data. Analytics data is kept for ❓2 months (set in the Firebase project) and then deleted automatically. See https://firebase.google.com/support/privacy
+Analytics is only turned on for players who chose "18 or over". We use it to understand how the Game is played (for example how far the tutorial gets, rank progress, which pages are opened, whether ads are watched to the end) so we can improve it. Firebase collects in-app interaction events, device model and OS version, app version, language, approximate country (inferred from your IP address) and an app instance identifier. Analytics data is **not used for advertising**: Google signals are off, the advertising ID is not collected and analytics is not linked with ad data. Analytics data is kept for 【待定】2 months (set in the Firebase project) and then deleted automatically. See https://firebase.google.com/support/privacy
 
-### 5. Purchases (Google Play) ❓ (keep if the first release sells items)
+### 5. Purchases (Google Play) 【待定】 (keep if the first release sells items)
 The Game may offer optional paid items (such as gems, ad removal, a starter pack or a season pass). Payments are handled by Google Play; we never receive your card or payment details, only the purchase result Google Play reports to the Game so it can deliver the item.
 
 ### 6. Children

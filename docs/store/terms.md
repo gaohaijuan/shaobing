@@ -6,7 +6,7 @@
 
 ## 中文版
 
-**生效日期**：❓（首次发布日）
+**生效日期**：【待定】（首次发布日）
 
 欢迎游玩《卖披萨成为世界首富》（以下称“本游戏”），本游戏由郑州腾达游戏科技有限公司（Tengda Games，以下称“我们”）提供。继续游玩即表示你同意本协议和我们的隐私政策。
 
@@ -17,14 +17,14 @@
 5. **广告**：符合条件的玩家可以自愿观看激励视频广告换取奖励。广告由第三方提供，我们不对广告内容负责。
 6. **免责声明**：本游戏按“现状”提供。在法律允许的范围内，我们不保证游戏不中断或没有错误，也不对因使用本游戏造成的间接损失负责。
 7. **协议变更**：我们可能更新本协议，更新后会修改生效日期；重大变化会在游戏内提示。
-8. **适用法律**：❓（发布前确认）
+8. **适用法律**：【待定】（发布前确认）
 9. **联系我们**：tengdagames@gmail.com
 
 ---
 
 ## English version
 
-**Effective date**: ❓ (first release)
+**Effective date**: 【待定】 (first release)
 
 Welcome to Pizza Billionaire ("the Game"), provided by Zhengzhou Tengda Game Technology Co., Ltd. (Tengda Games, "we"). By playing you agree to these terms and to our Privacy Policy.
 
@@ -35,5 +35,5 @@ Welcome to Pizza Billionaire ("the Game"), provided by Zhengzhou Tengda Game Tec
 5. **Ads**: eligible players can choose to watch rewarded video ads for rewards. Ads are provided by third parties; we are not responsible for their content.
 6. **Disclaimer**: the Game is provided "as is". To the extent the law allows, we do not guarantee it will be uninterrupted or error-free and are not liable for indirect losses from using it.
 7. **Changes**: we may update these terms and will change the effective date when we do; important changes will be announced in the Game.
-8. **Governing law**: ❓ (to confirm before release)
+8. **Governing law**: 【待定】 (to confirm before release)
 9. **Contact**: tengdagames@gmail.com
