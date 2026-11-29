@@ -1,7 +1,8 @@
 import { Node, Sprite, Tween, tween, UIOpacity, Vec3 } from 'cc';
-import { SceneStage, TRAFFIC, TruckBay, VehicleDef, VEHICLES } from '../config/scene';
+import { SALE, SceneStage, TRAFFIC, TruckBay, VehicleDef, VEHICLES } from '../config/scene';
 import { resolveRect, ScreenMetrics } from '../core/layout';
 import { truckLoadSec, trucksWanted } from '../core/scene';
+import { popCoins } from './saleCoin';
 import { addSprite, makeNode, placeNode, resizeSprite, setSprite } from './ui';
 
 // A vehicle on the forecourt: the node moves, the wheels turn with it.
@@ -34,6 +35,7 @@ export class StageTraffic {
     private joinTimer = 0;
     private courierTimer = 0;
     private flyerTimer = 0;
+    private rush = false;
 
     constructor(parent: Node, private readonly m: ScreenMetrics) {
         const full = { x: 0, y: 0, w: 720, h: m.visibleHeight };
@@ -65,10 +67,11 @@ export class StageTraffic {
         }
     }
 
-    update(dt: number, busy: boolean): void {
+    update(dt: number, busy: boolean, cps: number): void {
         const stage = this.stage;
         if (!stage) return;
-        if (stage.trucks) this.runTrucks(dt, busy, stage.trucks, stage.groundY!);
+        this.rush = busy;
+        if (stage.trucks) this.runTrucks(dt, busy, cps, stage, stage.trucks, stage.groundY!);
         if (stage.courier) {
             this.courierTimer -= dt;
             if (this.courierTimer <= 0) {
@@ -88,15 +91,23 @@ export class StageTraffic {
     // ---- Vehicles ----
 
     // Screen position (node centre) of a vehicle whose body's left edge is at
-    // `x` and whose wheels stand on `groundY`.
+    // `x` and whose wheels stand on `groundY`, at the size it is drawn.
     private at(def: VehicleDef, x: number, groundY: number): Vec3 {
+        const k = def.scale ?? 1;
         const reach = Math.max(def.h, ...def.wheels.map(w => w.y + def.wheelSize / 2));
-        const r = resolveRect({ x, y: groundY - reach, w: def.w, h: def.h, anchor: 'bottom' }, this.m);
+        const r = resolveRect({ x, y: groundY - reach * k, w: def.w * k, h: def.h * k, anchor: 'bottom' }, this.m);
         return new Vec3(r.x + r.w / 2 - 360, this.m.visibleHeight / 2 - (r.y + r.h / 2), 0);
+    }
+
+    // A sale leaves: coins hop up over the vehicle's cab.
+    private paid(v: Vehicle, count: number): void {
+        const k = v.def.scale ?? 1;
+        popCoins(this.layer, new Vec3(v.node.position.x - v.def.w * 0.25 * k, v.node.position.y + v.def.h * 0.5 * k, 0), count, 1);
     }
 
     private build(def: VehicleDef, x: number, groundY: number): Vehicle {
         const node = makeNode('Vehicle', this.layer, { x: 0, y: 0, w: def.w, h: def.h });
+        node.setScale(def.scale ?? 1, def.scale ?? 1, 1);
         node.setPosition(this.at(def, x, groundY));
         const wheels: Node[] = [];
         const addWheels = () => {
@@ -125,7 +136,7 @@ export class StageTraffic {
         const to = this.at(v.def, x, groundY);
         const from = v.node.position.clone();
         const sec = Math.max(0.15, Math.abs(to.x - from.x) / speed);
-        const turn = 360 / (Math.PI * v.def.wheelSize);
+        const turn = 360 / (Math.PI * v.def.wheelSize * (v.def.scale ?? 1));
         Tween.stopAllByTarget(v.node);
         tween(v.node).to(sec, { position: to }, {
             easing,
@@ -148,7 +159,7 @@ export class StageTraffic {
 
     // ---- Lorries ----
 
-    private runTrucks(dt: number, busy: boolean, bay: TruckBay, groundY: number): void {
+    private runTrucks(dt: number, busy: boolean, cps: number, stage: SceneStage, bay: TruckBay, groundY: number): void {
         const T = TRAFFIC;
         const def = VEHICLES.truck;
         const places = [bay.loadX, ...bay.waitX];
@@ -156,7 +167,7 @@ export class StageTraffic {
         // A new lorry drives in once the others stand in their places, so it
         // never runs into one still moving up.
         const settled = this.trucks.every(t => t.arrived);
-        if (settled && this.trucks.length < Math.min(places.length, trucksWanted(busy)) && this.joinTimer <= 0) {
+        if (settled && this.trucks.length < Math.min(places.length, trucksWanted(stage, cps, busy)) && this.joinTimer <= 0) {
             this.joinTimer = T.joinGapSec;
             const t: Truck = { v: this.build(def, T.enterX, groundY), arrived: false, loaded: -1, crates: 0 };
             this.trucks.push(t);
@@ -184,6 +195,7 @@ export class StageTraffic {
         cargo.node.parent!.active = false;
         this.trucks.shift();
         front.arrived = false;
+        this.paid(front.v, SALE.vehicleCoins);
         this.drive(front.v, -def.w - T.leaveMargin, groundY, T.speed, 'quadIn', () => front.v.node.destroy());
         // The others follow once it has pulled away.
         this.trucks.forEach((t, i) => {
@@ -232,6 +244,7 @@ export class StageTraffic {
         this.drive(v, startX, groundY, T.courierSpeed, 'quadOut', () => {
             this.dip(v);
             tween(v.node).delay(T.courierWaitSec).call(() => {
+                this.paid(v, this.rush ? SALE.coinsRush : SALE.coins);
                 this.drive(v, -def.w - T.leaveMargin, groundY, T.courierSpeed, 'quadIn', () => v.node.destroy());
             }).start();
         });

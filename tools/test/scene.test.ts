@@ -2,12 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { ToolId } from '../../assets/scripts/config/items';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { QUEUE, SCENE_FRAMES, SCENE_LAYOUT, SCENE_TOOLS, STAGES, TAKEAWAY, TRAFFIC, VEHICLES } from '../../assets/scripts/config/scene';
+import { QUEUE, SALE, SCENE_FRAMES, SCENE_LAYOUT, SCENE_TOOLS, SceneStage, STAGES, TAKEAWAY, TRAFFIC, VEHICLES } from '../../assets/scripts/config/scene';
+import { FRAMES } from '../../assets/scripts/config/slices';
 import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
 import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
 import { previewInsets } from '../../assets/scripts/core/safeArea';
-import { queueTarget, sceneBusy, sceneProps, sceneStage, sceneTool, serveInterval, stageFrames, truckLoadSec, trucksWanted } from '../../assets/scripts/core/scene';
+import { queuePlace, queueRopes, queueTarget, sceneBusy, sceneProps, sceneStage, sceneTool, serveInterval, stageFrames, stageProgress, truckLoadSec, trucksWanted } from '../../assets/scripts/core/scene';
 import { Game } from '../../assets/scripts/core/game';
+
+const stageOf = (id: string): SceneStage => STAGES.find(st => st.id === id)!;
+const STALL = STAGES[0];
+// Every place a stage's queue can hold, front first.
+const places = (st: SceneStage) => Array.from({ length: st.crowd!.rush }, (_, i) => queuePlace(st, i));
 
 describe('street scene', () => {
     it('keeps the stall in the middle of the screen', () => {
@@ -20,13 +26,20 @@ describe('street scene', () => {
         // At the stall the machines stand on the pavement left of the cart; in
         // the shop they stand inside it.
         for (const id of STAGES[0].tools) expect(SCENE_TOOLS[id]!.rect.x + SCENE_TOOLS[id]!.rect.w / 2).toBeLessThan(c.x);
-        for (const q of SCENE_LAYOUT.queue) expect(q.x).toBeGreaterThan(c.x + c.w);
-        // The rope runs in front of the whole queue.
-        const r = SCENE_LAYOUT.rope;
-        for (const q of SCENE_LAYOUT.queue) {
-            expect(q.x).toBeGreaterThan(r.x);
-            expect(q.x).toBeLessThan(r.x + r.w);
+        for (const q of places(STALL)) expect(q.x).toBeGreaterThan(c.x + c.w);
+        // The rope runs in front of the whole queue, at every stage with one.
+        for (const st of STAGES.filter(x => x.crowd)) {
+            const ropes = queueRopes(st);
+            const left = ropes[0].x;
+            const right = ropes[ropes.length - 1].x + ropes[ropes.length - 1].w;
+            for (const q of places(st)) {
+                expect(q.x, st.id).toBeGreaterThan(left);
+                // The last place may be beyond the screen's edge.
+                if (q.x <= 720) expect(q.x, st.id).toBeLessThan(right);
+            }
         }
+        expect(queueRopes(STALL)).toEqual([{ x: SCENE_LAYOUT.rope.x, y: SCENE_LAYOUT.rope.y, w: SCENE_LAYOUT.rope.w, h: SCENE_LAYOUT.rope.h }]);
+        expect(queueRopes(stageOf('factory'))).toEqual([]);
     });
 
     it('keeps the queue between the entry bar and the big pizza on real phone shapes', () => {
@@ -40,7 +53,7 @@ describe('street scene', () => {
             const scene = { ...m, lift: tall + SCENE_LIFT };
             const bar = resolveRect(ENTRY_LAYOUT.bar, m);
             const pizza = resolveRect(MAIN_LAYOUT.shaobing, { ...m, lift: tall });
-            SCENE_LAYOUT.queue.forEach(q => {
+            places(STALL).forEach(q => {
                 const feet = resolveRect({ x: q.x, y: q.y, w: 0, h: 0, anchor: 'bottom' }, scene);
                 expect(feet.y - (SCENE_LAYOUT.personMaxH + QUEUE.stepHeight)).toBeGreaterThanOrEqual(bar.y + bar.h);
                 expect(feet.y).toBeLessThan(pizza.y + pizza.h / 2);
@@ -50,31 +63,92 @@ describe('street scene', () => {
 
     it('moves everyone only a short step towards the counter when the queue advances', () => {
         const L = SCENE_LAYOUT;
-        const Q = L.queue;
-        // One file: newcomers come from the right and every step, paying
-        // included, goes left.
-        for (const q of Q) expect(q.y).toBe(Q[0].y);
-        expect(L.counter.x).toBeLessThan(Q[0].x);
-        expect(L.enter.x).toBeGreaterThan(Q[Q.length - 1].x);
-        for (let i = 1; i < Q.length; i++) {
-            const step = Q[i].x - Q[i - 1].x;
-            expect(step, `slot ${i} to ${i - 1}`).toBeGreaterThan(0);
-            expect(step, `slot ${i} to ${i - 1}`).toBeLessThanOrEqual(100);
+        for (const st of STAGES.filter(x => x.crowd)) {
+            const Q = places(st);
+            // One file: newcomers come from the right and every step, paying
+            // included, goes left.
+            for (const q of Q) expect(q.y).toBe(Q[0].y);
+            expect(st.door ? st.door.x : L.counter.x, st.id).toBeLessThan(Q[0].x);
+            expect(L.enter.x, st.id).toBeGreaterThan(Q[Q.length - 2].x);
+            for (let i = 1; i < Q.length; i++) {
+                const step = Q[i].x - Q[i - 1].x;
+                expect(step, `slot ${i} to ${i - 1}`).toBeGreaterThan(0);
+                expect(step, `slot ${i} to ${i - 1}`).toBeLessThanOrEqual(100);
+            }
         }
     });
 
-    it('grows the queue with production', () => {
-        expect(queueTarget(0, false)).toBe(QUEUE.minPeople);
-        expect(queueTarget(50, false)).toBe(QUEUE.minPeople + 1);
-        expect(queueTarget(5e3, false)).toBe(QUEUE.minPeople + 3);
-        expect(queueTarget(1e15, false)).toBe(SCENE_LAYOUT.queue.length);
-        expect(queueTarget(0, true)).toBe(SCENE_LAYOUT.queue.length);
+    it('starts every stage with a short queue that fills as production grows', () => {
+        for (const st of STAGES.filter(x => x.crowd)) {
+            const c = st.crowd!;
+            expect(queueTarget(st, 0, false), st.id).toBe(c.min);
+            expect(queueTarget(st, 1e30, false), st.id).toBe(c.max);
+            expect(c.max, st.id).toBeGreaterThan(c.min);
+            // Never fewer for more production.
+            let last = 0;
+            for (let e = -2; e < 20; e += 0.25) {
+                const n = queueTarget(st, Math.pow(10, e), false);
+                expect(n, `${st.id} 1e${e}`).toBeGreaterThanOrEqual(last);
+                last = n;
+            }
+        }
+        // The stall's first sales already bring a second customer.
+        expect(queueTarget(STALL, 1, false)).toBe(2);
+        expect(stageProgress(STALL, 0, 2)).toBe(0);
+        expect(stageProgress(stageOf('shop'), 1e30, 2)).toBe(1);
+        // Lorry stages have no queue at all.
+        expect(queueTarget(stageOf('factory'), 1e30, true)).toBe(0);
+    });
+
+    it('shows a rush: every place taken up to the screen edge, served and walking faster', () => {
+        for (const st of STAGES.filter(x => x.crowd)) {
+            const c = st.crowd!;
+            expect(queueTarget(st, 0, true), st.id).toBe(c.rush);
+            // Visibly more than the busiest ordinary day.
+            expect(c.rush, st.id).toBeGreaterThan(c.max);
+            const Q = places(st);
+            // The line reaches the screen's right edge; at most the last one is beyond it.
+            expect(Q[Q.length - 1].x, st.id).toBeGreaterThan(690);
+            expect(Q[Q.length - 2].x, st.id).toBeLessThan(720);
+            // The busiest ordinary queue is all on screen.
+            expect(Q[c.max - 1].x, st.id).toBeLessThan(700);
+            expect(serveInterval(st, 1e30, true), st.id).toBeLessThan(serveInterval(st, 1e30, false));
+        }
+        expect(QUEUE.serveSecRush).toBeLessThan(QUEUE.serveSecMin);
+        expect(QUEUE.rushWalk).toBeGreaterThan(1);
+        expect(QUEUE.rushWork).toBeLessThan(1);
+        expect(QUEUE.joinGapRush).toBeLessThan(QUEUE.serveSecRush);
+        expect(TRAFFIC.courierSecBusy).toBeLessThan(TRAFFIC.courierSec);
+        // Every sale throws up a coin, more in a rush.
+        expect(FRAMES).toContain(SALE.sprite);
+        expect(SALE.coinsRush).toBeGreaterThan(SALE.coins);
     });
 
     it('serves faster as production grows, within limits', () => {
-        expect(serveInterval(0, false)).toBe(QUEUE.serveSecMax);
-        expect(serveInterval(1e3, false)).toBeLessThan(serveInterval(10, false));
-        expect(serveInterval(1e15, false)).toBe(QUEUE.serveSecMin);
+        expect(serveInterval(STALL, 0, false)).toBe(QUEUE.serveSecMax);
+        expect(serveInterval(STALL, 10, false)).toBeLessThan(serveInterval(STALL, 1, false));
+        expect(serveInterval(STALL, 1e15, false)).toBeCloseTo(QUEUE.serveSecMin);
+    });
+
+    it('draws people and vehicles to the size of the building behind them', () => {
+        const pages = JSON.parse(readFileSync(join(__dirname, '../../docs/work-log/stage-motion-slices/layout.json'), 'utf8')).pages as Record<string, { elements: { id: string; rect: { width: number; height: number } }[] }>;
+        const sizeOf = (page: string, id: string) => pages[page].elements.find(e => e.id === id)!.rect;
+        const tallest = (st: SceneStage) => Math.max(...(st.customers ?? SCENE_LAYOUT.customers).map(c => c.h - SCENE_LAYOUT.feetMargin));
+        for (const id of ['flagship', 'space']) {
+            const st = stageOf(id);
+            const door = sizeOf(id, 'door');
+            // In the doorway the tallest fits under the lintel; in the queue,
+            // a few steps nearer, nobody is more than a quarter taller than it.
+            expect(tallest(st) * st.door!.scale, id).toBeLessThanOrEqual(door.height);
+            expect(tallest(st) * st.customerScale!, id).toBeLessThanOrEqual(door.height * 1.25);
+            // The queue starts right of the doorway, clear of it.
+            expect(st.queueX!, id).toBeGreaterThan(st.door!.x + door.width / 2);
+        }
+        // A lorry is no more than half as high as the factory, its courier no taller than twice a door.
+        const truck = VEHICLES.truck;
+        for (const page of ['factory', 'solar']) expect(truck.h * truck.scale!, page).toBeLessThanOrEqual(sizeOf(page, 'building').height * 0.5);
+        const scooter = VEHICLES.scooter;
+        expect(scooter.h * scooter.scale!).toBeLessThanOrEqual(sizeOf('flagship', 'door').height * 1.1);
     });
 
     it('shows owned equipment and staff, and crowds during a frenzy', () => {
@@ -136,17 +210,32 @@ describe('street scene', () => {
             expect(st.groundY, st.id).toBeDefined();
             // Lorries stand one behind the other without touching, the last
             // one partly beyond the right edge.
+            const k = truck.scale!;
             const xs = [bay.loadX, ...bay.waitX];
-            for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1], st.id).toBeGreaterThan(truck.w);
+            for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1], st.id).toBeGreaterThan(truck.w * k);
             expect(xs.length).toBeGreaterThanOrEqual(TRAFFIC.trucksBusy);
+            // All of them stand on the screen.
+            expect(xs[xs.length - 1] + truck.w * k, st.id).toBeLessThanOrEqual(720);
             // The chute ends over the loading lorry's cargo bay, and the boxes slide down and left into it.
-            const bayRight = bay.loadX + truck.cargo!.x + truck.cargo!.w;
+            const bayLeft = bay.loadX + truck.cargo!.x * k;
+            const bayRight = bay.loadX + (truck.cargo!.x + truck.cargo!.w) * k;
             expect(bay.chute.x, st.id).toBeLessThanOrEqual(bayRight + 20);
             expect(bay.crate.to.x, st.id).toBeLessThan(bay.crate.from.x);
             expect(bay.crate.to.y, st.id).toBeGreaterThan(bay.crate.from.y);
             expect(bay.crate.to.x, st.id).toBeLessThan(bayRight);
+            expect(bay.crate.to.x, st.id).toBeGreaterThan(bayLeft);
+            // ...at the height of the bay: above its floor, under its roof.
+            const wheelsDown = Math.max(...truck.wheels.map(w => w.y + truck.wheelSize / 2));
+            const bayTop = st.groundY! - (wheelsDown - truck.cargo!.y) * k;
+            const bayFloor = st.groundY! - (wheelsDown - truck.cargo!.y - truck.cargo!.h) * k;
+            expect(bay.crate.to.y, st.id).toBeGreaterThan(bayTop);
+            expect(bay.crate.to.y + bay.crate.h, st.id).toBeLessThanOrEqual(bayFloor + 2);
         }
-        expect(trucksWanted(true)).toBeGreaterThan(trucksWanted(false));
+        const factory = stageOf('factory');
+        expect(trucksWanted(factory, 0, false)).toBe(TRAFFIC.trucks);
+        expect(trucksWanted(factory, 1e30, false)).toBe(TRAFFIC.trucksMax);
+        expect(trucksWanted(factory, 0, true)).toBe(TRAFFIC.trucksBusy);
+        expect(TRAFFIC.trucksBusy).toBeGreaterThan(TRAFFIC.trucks);
         expect(truckLoadSec(true)).toBeLessThan(truckLoadSec(false));
         // Wheels reach below the body, and the cargo bay lies inside it.
         for (const v of Object.values(VEHICLES)) {
@@ -225,7 +314,9 @@ describe('street scene', () => {
             expect(st.courier, id).toBeDefined();
             // The door is behind the forecourt line, the courier starts left of it.
             expect(st.door!.y, id).toBeLessThan(st.groundY!);
-            expect(st.courier!.startX + VEHICLES[st.courier!.vehicle].w, id).toBeLessThanOrEqual(st.door!.x + 60);
+            // ...and pulls up clear of the queue.
+            const v = VEHICLES[st.courier!.vehicle];
+            expect(st.courier!.startX + v.w * (v.scale ?? 1), id).toBeLessThanOrEqual(st.door!.x);
         }
     });
 

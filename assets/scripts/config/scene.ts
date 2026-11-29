@@ -78,6 +78,8 @@ export const SCENE_LAYOUT = {
     ] as SceneProp[],
     // In front of the whole queue, and in front of the equipment at the stall.
     rope: B(459.8076, 540.6271, 247.9937, 60.3398),
+    // Width of the rope's end post: two lengths end to end share one.
+    ropePost: 14,
     ropeLeft: B(16.823, 545.2664, 239.5102, 59.4778),
     // Where a customer's feet are, front of the queue first: one file behind
     // the rope from the counter outwards, the last one at the rope's end
@@ -85,10 +87,9 @@ export const SCENE_LAYOUT = {
     // 2026-11-23: a second row read as a second queue walking backwards).
     // Low enough that heads stay under the goal block on a 16:9 phone
     // (tools/test/scene).
-    queue: [
-        { x: 494.67, y: 581.51 }, { x: 535.87, y: 581.51 }, { x: 577.07, y: 581.51 },
-        { x: 618.27, y: 581.51 }, { x: 659.47, y: 581.51 }, { x: 700.67, y: 581.51 },
-    ],
+    // The first place and the distance to the next (core/scene queuePlace);
+    // how many there are is the stage's `crowd`.
+    queue: { x: 494.67, y: 581.51, pitch: 41.2 },
     // Customers walk in from beyond the right edge.
     enter: { x: 759.79, y: 581.51 },
     // The pick-up point: beside the cart's (the shop window's) right end,
@@ -109,19 +110,26 @@ export const SCENE_LAYOUT = {
 };
 
 export const QUEUE = {
-    // Queue length: minPeople, plus one per tenfold production per second.
-    minPeople: 1,
-    cpsBase: 10,
-    // Seconds between two customers being served: slower at the start,
-    // faster as production grows, by this much per tenfold production.
+    // How long the queue is comes from the stage's `crowd` (core/scene
+    // queueTarget). Seconds between two customers being served: slow when
+    // the stage is new, fast once it is running at full stretch.
     serveSecMax: 4,
     serveSecMin: 1.4,
-    serveSecPerDecade: 0.4,
-    // A golden frenzy or a livestream fills the queue and serves at full speed
-    // (core/scene sceneBusy).
-    // Walking speed in design pixels per second, and the pause at the
-    // pick-up point when nobody is there to hand the box over.
+    // A rush (golden frenzy, livestream, 火力全开; core/scene sceneBusy)
+    // fills every place to the screen's edge, serves this fast, and people
+    // walk and work quicker by these factors.
+    serveSecRush: 0.75,
+    rushWalk: 1.35,
+    rushWork: 0.6,
+    // Someone waiting hops with impatience this often during a rush.
+    rushHopSec: 0.32, hopHeight: 8, hopSec: 0.13,
+    // Walking speed in design pixels per second at street size (smaller
+    // people cover less ground: speed x (walkFloor + (1 - walkFloor) x
+    // their scale)), leaving with the box a little brisker, and the pause
+    // at the pick-up point when nobody is there to hand the box over.
     walkSpeed: 110,
+    leaveSpeed: 150,
+    walkFloor: 0.4,
     paySec: 0.5,
     // A box crosses from the staff's hands to the customer's in this long.
     handSec: 0.28,
@@ -131,8 +139,9 @@ export const QUEUE = {
     exitLane: 22, exitStep: 26, exitX: 790,
     // At a stage with a real door the customer is inside this long.
     insideSec: 0.8,
-    // A new customer joins at most this often.
+    // A new customer joins at most this often (in a rush: this often).
     joinGapSec: 0.9,
+    joinGapRush: 0.35,
     // Walking with two frames: each step bobs up stepHeight and leans
     // swayDeg (alternating sides) while the step / stand frames swap.
     stepSec: 0.16,
@@ -154,6 +163,11 @@ export const QUEUE = {
 // of the sprite's width and height). Placeholder: the open pizza box drawn
 // small, until a closed take-away box is drawn.
 export const TAKEAWAY = { sprite: 'stage-stall/pizza_box', w: 27, h: 10.4, holdX: 0.26, holdY: 0.4 };
+
+// Every sale shows (docs/design/scene-animation.md 3): a coin hops up from
+// whoever just got their order - the customer, the lorry or courier driving
+// off - and fades. In a rush several at once. Sizes at street scale.
+export const SALE = { sprite: 'ui/icon_coin', size: 30, rise: 54, sec: 0.75, fadeFrom: 0.55, spread: 16, coins: 1, coinsRush: 3, gapSec: 0.07, vehicleCoins: 3 };
 
 const run = (base: string): string[] => [1, 2, 3].map(i => `${base}_${i}`);
 export const TOOL_FRAME_SEC = 0.25;
@@ -209,9 +223,15 @@ export interface SceneStage {
     // The line the feet and wheels stand on in front of the building, where
     // the stage's background has its own (the street's when left out).
     groundY?: number;
-    // People are drawn this much smaller there (the redrawn buildings are
-    // further away), the queue and its rope closing up to match.
+    // People are drawn this much smaller there (the redrawn buildings stand
+    // further back: someone in the queue is about as tall as the door, as
+    // in the approved mock-ups), the queue and its rope closing up to match.
     customerScale?: number;
+    // The queue's first place, where it is not the street's (right of the
+    // stage's door).
+    queueX?: number;
+    // Who waits here, where customers come at all.
+    crowd?: Crowd;
     // Lorries loading at the door instead of a queue of customers (producer
     // 2026-11-29: no customers at a factory).
     trucks?: TruckBay;
@@ -219,6 +239,17 @@ export interface SceneStage {
     courier?: { vehicle: VehicleId; startX: number };
     // Something flying past above the building.
     flyer?: { sprite: string; w: number; h: number; y: number };
+}
+
+// How many wait in the queue: `min` when the stage is new, up to `max` as
+// production grows `decades` tenfolds beyond the first output of the machine
+// that opened the stage, and `rush` in a rush - enough to run off the
+// screen's right edge, so the line reads as longer than the screen.
+export interface Crowd {
+    min: number;
+    max: number;
+    rush: number;
+    decades: number;
 }
 
 // A vehicle seen from the side, heading left: the body, its wheels (turned
@@ -232,6 +263,10 @@ export interface VehicleDef {
     h: number;
     wheels: { x: number; y: number }[];
     wheelSize: number;
+    // Drawn this much smaller than the sprite (1 when left out), so it fits
+    // the building behind it: in the approved mock-ups a lorry is two fifths
+    // of the factory's height, a scooter's rider as tall as the queue.
+    scale?: number;
     // Wheels drawn over the body (the rover) rather than under it.
     wheelsInFront?: boolean;
     cargo?: { x: number; y: number; w: number; h: number; states: string[] };
@@ -243,10 +278,12 @@ export const VEHICLES: Record<VehicleId, VehicleDef> = {
         body: 'stage-factory/truck_body', wheel: 'stage-factory/truck_wheel', w: 150, h: 71.3333,
         wheels: [{ x: 32, y: 70.6667 }, { x: 122, y: 70.6667 }], wheelSize: 23.3333,
         cargo: { x: 46, y: 2.6667, w: 99.3333, h: 53.3333, states: ['stage-factory/truck_cargo_empty', 'stage-factory/truck_cargo_half', 'stage-factory/truck_cargo_full'] },
+        scale: 0.7,
     },
     scooter: {
         body: 'stage-factory/scooter_body', wheel: 'stage-factory/scooter_wheel', w: 84, h: 68,
         wheels: [{ x: 11, y: 66.6667 }, { x: 65, y: 66.6667 }], wheelSize: 18.6667,
+        scale: 0.62,
     },
     rover: {
         body: 'stage-global/rover_body', wheel: 'stage-global/rover_wheel', w: 148, h: 47.3333,
@@ -255,8 +292,8 @@ export const VEHICLES: Record<VehicleId, VehicleDef> = {
     },
 };
 
-// Where the lorries stand (left edge of the body): the one loading at the
-// door, those waiting behind it; the chute from the door and the path a
+// Where the lorries stand (left edge of the body as drawn, scale included):
+// the one loading at the door, those waiting behind it; the chute from the door and the path a
 // stack of boxes slides along it into the cargo bay.
 export interface TruckBay {
     loadX: number;
@@ -269,9 +306,10 @@ export interface TruckBay {
 export const TRAFFIC = {
     chuteSprite: 'stage-factory/chute',
     crateSprite: 'stage-factory/crate_stack',
-    // Lorries about at once, normally and during a frenzy or 火力全开; how
-    // long one takes to load, and how many stacks of boxes slide in meanwhile.
-    trucks: 2, trucksBusy: 3,
+    // Lorries about at once: when the stage is new, once production has
+    // grown `truckDecades` tenfolds, and in a rush; how long one takes to
+    // load, and how many stacks of boxes slide in meanwhile.
+    trucks: 2, trucksMax: 3, trucksBusy: 3, truckDecades: 1,
     loadSec: 3.6, loadSecBusy: 1.8, crates: 6, crateSec: 0.42,
     // Driving: in from beyond the right edge, off beyond the left one.
     speed: 190, enterX: 740, leaveMargin: 30, joinGapSec: 1.1,
@@ -282,7 +320,7 @@ export const TRAFFIC = {
     // The body dips a little as it stops and when a stack lands in it.
     dip: 2.5, dipSec: 0.12,
     // A courier sets off this often (during a frenzy: this often).
-    courierSec: 7, courierSecBusy: 3.5, courierWaitSec: 0.6, courierSpeed: 240,
+    courierSec: 7, courierSecBusy: 2.6, courierWaitSec: 0.6, courierSpeed: 240,
     // A flyer crosses this slowly, this often, bobbing a little.
     flyerSec: 16, flyerEverySec: 24, flyerBob: 4, flyerBobSec: 1.6,
 };
@@ -312,40 +350,49 @@ export const MOON_CUSTOMERS: readonly CustomerKind[] = [
 ];
 
 export const STAGES: readonly SceneStage[] = [
-    { id: 'stall', fromTool: null, tools: ['oven', 'doubleOven'], bundle: null, background: 'stage-stall/bg_street', cart: true, door: null, window: null },
+    {
+        id: 'stall', fromTool: null, tools: ['oven', 'doubleOven'], bundle: null, background: 'stage-stall/bg_street', cart: true, door: null, window: null,
+        crowd: { min: 1, max: 4, rush: 6, decades: 2.4 },
+    },
     {
         id: 'shop', fromTool: 'mixer', tools: ['mixer', 'stoneOven', 'tunnel', 'line'], bundle: 'stage-shop', background: 'bg_shop', cart: false,
         // Served through the window; this background has no registered door.
         door: null,
         // Staff in SCENE_LAYOUT.staff order: apprentice, master.
         window: { staff: [B(401, 452, 63, 72.7), B(319, 428.4326, 83, 89.5674)], sill: 'shop_counter', sillRect: B(246, 500, 224, 44) },
+        crowd: { min: 3, max: 5, rush: 6, decades: 3 },
     },
     // From here on the backgrounds were redrawn for the short street band
     // (docs/work-log/stage-motion-slices): the whole building shows between
     // the entry bar and the pizza, with its own forecourt line.
-    // The flagship keeps its queue and sends out delivery scooters.
+    // The flagship keeps its queue and sends out delivery scooters. Its
+    // door is 43 high: people are 49 in the queue and 37 in the doorway, and
+    // because they are small there are many of them.
     {
         id: 'flagship', fromTool: 'fleet', tools: [], bundle: 'stage-factory', background: 'bg_flagship', cart: false,
-        door: { x: 468.7, y: G(738.7), scale: 0.44 }, window: null, groundY: FORECOURT, customerScale: 0.72,
-        courier: { vehicle: 'scooter', startX: 372 },
+        door: { x: 468.7, y: G(738.7), scale: 0.38 }, window: null, groundY: FORECOURT, customerScale: 0.5, queueX: 514,
+        crowd: { min: 5, max: 8, rush: 11, decades: 2.5 },
+        courier: { vehicle: 'scooter', startX: 374 },
     },
     // The factory and the solar bakery load lorries; nobody queues there.
     {
         id: 'factory', fromTool: 'factory', tools: [], bundle: 'stage-factory', background: 'bg_factory', cart: false,
         door: null, window: null, groundY: FORECOURT,
-        trucks: { loadX: 275.3, waitX: [496, 658], chute: B(414, G(714.7), 59.3333, 34.6667), crate: { w: 18, h: 17.3333, from: { x: 452, y: G(712) }, to: { x: 404, y: G(727) } } },
+        trucks: { loadX: 320.3, waitX: [482, 597], chute: B(414, G(714.7), 59.3333, 34.6667), crate: { w: 18, h: 17.3333, from: { x: 452, y: G(712) }, to: { x: 404, y: G(727) } } },
     },
     {
         id: 'global', fromTool: 'airship', tools: [], bundle: 'stage-global', background: 'bg_solar', cart: false,
         door: null, window: null, groundY: FORECOURT,
-        trucks: { loadX: 256, waitX: [476.7, 638.7], chute: B(394.7, G(714.7), 59.3333, 34.6667), crate: { w: 18, h: 17.3333, from: { x: 432.7, y: G(712) }, to: { x: 384.7, y: G(727) } } },
+        trucks: { loadX: 301, waitX: [462.7, 577.7], chute: B(394.7, G(714.7), 59.3333, 34.6667), crate: { w: 18, h: 17.3333, from: { x: 432.7, y: G(712) }, to: { x: 384.7, y: G(727) } } },
         flyer: { sprite: 'stage-global/airship', w: 104, h: 76.6667, y: G(606) },
     },
-    // The moon keeps its astronauts and aliens, and a rover hauls boxes off.
+    // The moon keeps its astronauts and aliens, and a rover hauls boxes
+    // off. The airlock is 70 high: people are 60 in the queue, 48 inside it.
     {
         id: 'space', fromTool: 'orbital', tools: [], bundle: 'stage-global', background: 'bg_space', cart: false,
-        door: { x: 470.7, y: G(739.3), scale: 0.56 }, window: null, customers: MOON_CUSTOMERS, groundY: FORECOURT, customerScale: 0.72,
-        courier: { vehicle: 'rover', startX: 300 },
+        door: { x: 470.7, y: G(739.3), scale: 0.5 }, window: null, customers: MOON_CUSTOMERS, groundY: FORECOURT, customerScale: 0.62, queueX: 522,
+        crowd: { min: 4, max: 7, rush: 9, decades: 3 },
+        courier: { vehicle: 'rover', startX: 270 },
     },
 ];
 
