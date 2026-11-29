@@ -1,0 +1,5023 @@
+{
+  "designWidth": 720,
+  "designHeight": 1280,
+  "coordinates": "左上原点；rect 为可见轮廓或文字槽，右、下边界不含。spriteRect 为包含透明边的矩形。被相邻控件遮挡的底框边界为按对称性估算。",
+  "units": "设计像素；纹理与 .meta 边距为纹理像素，1.5 倍。",
+  "pages": {
+    "stall16": {
+      "reference": "docs/work-log/stall-polish/V3_16x9.png",
+      "sourcePixels": [
+        720,
+        1280
+      ],
+      "scale": 1,
+      "elements": [
+        {
+          "id": "street0",
+          "bundle": "resources",
+          "asset": "stage-stall/bg_street",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 720,
+            "height": 232
+          },
+          "spriteRect": {
+            "x": 0,
+            "y": 0,
+            "width": 720,
+            "height": 232
+          },
+          "textureCropLTRB": [
+            0,
+            0,
+            1080,
+            402
+          ]
+        },
+        {
+          "id": "street1",
+          "bundle": "resources",
+          "asset": "stage-stall/bg_street",
+          "rect": {
+            "x": 0,
+            "y": 232,
+            "width": 720,
+            "height": 61
+          },
+          "spriteRect": {
+            "x": 0,
+            "y": 232,
+            "width": 720,
+            "height": 61
+          },
+          "textureCropLTRB": [
+            0,
+            402,
+            1080,
+            530
+          ]
+        },
+        {
+          "id": "street2",
+          "bundle": "resources",
+          "asset": "stage-stall/bg_street",
+          "rect": {
+            "x": 0,
+            "y": 293,
+            "width": 720,
+            "height": 248
+          },
+          "spriteRect": {
+            "x": 0,
+            "y": 293,
+            "width": 720,
+            "height": 248
+          },
+          "textureCropLTRB": [
+            0,
+            710,
+            1080,
+            1143
+          ]
+        },
+        {
+          "id": "street3",
+          "bundle": "resources",
+          "asset": "stage-stall/bg_street",
+          "rect": {
+            "x": 0,
+            "y": 541,
+            "width": 720,
+            "height": 223
+          },
+          "spriteRect": {
+            "x": 0,
+            "y": 541,
+            "width": 720,
+            "height": 223
+          },
+          "textureCropLTRB": [
+            0,
+            1143,
+            1080,
+            1534
+          ]
+        },
+        {
+          "id": "interior",
+          "bundle": "resources",
+          "asset": "ui/icon_stall",
+          "rect": {
+            "x": 224,
+            "y": 374,
+            "width": 239,
+            "height": 160
+          },
+          "spriteRect": {
+            "x": 224,
+            "y": 374,
+            "width": 239,
+            "height": 160
+          },
+          "textureCropLTRB": [
+            3,
+            38,
+            108,
+            87
+          ]
+        },
+        {
+          "id": "awning",
+          "bundle": "resources",
+          "asset": "stage-stall/stall_cart",
+          "rect": {
+            "x": 212,
+            "y": 326,
+            "width": 260,
+            "height": 87
+          },
+          "spriteRect": {
+            "x": 212,
+            "y": 326,
+            "width": 260,
+            "height": 87
+          },
+          "textureCropLTRB": [
+            3,
+            30,
+            361,
+            104
+          ]
+        },
+        {
+          "id": "sign",
+          "bundle": "resources",
+          "asset": "ui/icon_stall",
+          "rect": {
+            "x": 240,
+            "y": 293,
+            "width": 202,
+            "height": 47
+          },
+          "spriteRect": {
+            "x": 240,
+            "y": 293,
+            "width": 202,
+            "height": 47
+          },
+          "textureCropLTRB": [
+            12,
+            0,
+            99,
+            20
+          ]
+        },
+        {
+          "id": "master",
+          "bundle": "resources",
+          "asset": "stage-stall/staff_master_1",
+          "rect": {
+            "x": 290,
+            "y": 443,
+            "width": 72,
+            "height": 65
+          },
+          "spriteRect": {
+            "x": 289.385,
+            "y": 425.537,
+            "width": 99.077,
+            "height": 83.918
+          }
+        },
+        {
+          "id": "apprentice",
+          "bundle": "resources",
+          "asset": "stage-stall/staff_apprentice_1",
+          "rect": {
+            "x": 366,
+            "y": 443,
+            "width": 65,
+            "height": 64
+          },
+          "spriteRect": {
+            "x": 356.619,
+            "y": 437.53,
+            "width": 78.402,
+            "height": 73.846
+          }
+        },
+        {
+          "id": "counter",
+          "bundle": "resources",
+          "asset": "ui/icon_stall",
+          "rect": {
+            "x": 222,
+            "y": 503,
+            "width": 237,
+            "height": 40
+          },
+          "spriteRect": {
+            "x": 222,
+            "y": 503,
+            "width": 237,
+            "height": 40
+          },
+          "textureCropLTRB": [
+            3,
+            67,
+            108,
+            87
+          ]
+        },
+        {
+          "id": "customer1",
+          "bundle": "resources",
+          "asset": "stage-stall/customer_office_stand",
+          "rect": {
+            "x": 467,
+            "y": 486,
+            "width": 41,
+            "height": 86
+          },
+          "spriteRect": {
+            "x": 452.614,
+            "y": 483.507,
+            "width": 69.772,
+            "height": 90.986
+          }
+        },
+        {
+          "id": "customer2",
+          "bundle": "resources",
+          "asset": "stage-stall/customer_student_stand",
+          "rect": {
+            "x": 514,
+            "y": 487,
+            "width": 39,
+            "height": 85
+          },
+          "spriteRect": {
+            "x": 506.328,
+            "y": 484.424,
+            "width": 54.344,
+            "height": 90.152
+          }
+        },
+        {
+          "id": "customer3",
+          "bundle": "resources",
+          "asset": "stage-stall/customer_rider_stand",
+          "rect": {
+            "x": 555,
+            "y": 478,
+            "width": 54,
+            "height": 96
+          },
+          "spriteRect": {
+            "x": 547.481,
+            "y": 475.523,
+            "width": 69.722,
+            "height": 100.955
+          }
+        },
+        {
+          "id": "queueRope",
+          "bundle": "resources",
+          "asset": "stage-stall/scene_rope",
+          "rect": {
+            "x": 450,
+            "y": 518,
+            "width": 194,
+            "height": 60
+          },
+          "spriteRect": {
+            "x": 447.298,
+            "y": 514.203,
+            "width": 199.404,
+            "height": 67.595
+          }
+        },
+        {
+          "id": "ground",
+          "bundle": "resources",
+          "asset": "stage-stall/bg_street",
+          "rect": {
+            "x": 0,
+            "y": 764,
+            "width": 720,
+            "height": 516
+          },
+          "spriteRect": {
+            "x": 0,
+            "y": 764,
+            "width": 720,
+            "height": 516
+          },
+          "textureCropLTRB": [
+            0,
+            1534,
+            1080,
+            2340
+          ]
+        },
+        {
+          "id": "coinPlate",
+          "bundle": "resources",
+          "asset": "ui/stall/plate",
+          "rect": {
+            "x": 24,
+            "y": 94,
+            "width": 219,
+            "height": 52
+          },
+          "spriteRect": {
+            "x": 22,
+            "y": 93,
+            "width": 222,
+            "height": 54
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            33,
+            30,
+            33,
+            30
+          ],
+          "displayBorderLTRB": [
+            22,
+            20,
+            22,
+            20
+          ]
+        },
+        {
+          "id": "rankPlate",
+          "bundle": "resources",
+          "asset": "ui/stall/plate",
+          "rect": {
+            "x": 248,
+            "y": 83,
+            "width": 208,
+            "height": 68
+          },
+          "spriteRect": {
+            "x": 246,
+            "y": 82,
+            "width": 211,
+            "height": 70
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            33,
+            30,
+            33,
+            30
+          ],
+          "displayBorderLTRB": [
+            22,
+            20,
+            22,
+            20
+          ]
+        },
+        {
+          "id": "gemPlate",
+          "bundle": "resources",
+          "asset": "ui/stall/plate",
+          "rect": {
+            "x": 471,
+            "y": 94,
+            "width": 158,
+            "height": 52
+          },
+          "spriteRect": {
+            "x": 469,
+            "y": 93,
+            "width": 161,
+            "height": 54
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            33,
+            30,
+            33,
+            30
+          ],
+          "displayBorderLTRB": [
+            22,
+            20,
+            22,
+            20
+          ]
+        },
+        {
+          "id": "gearPlate",
+          "bundle": "resources",
+          "asset": "ui/stall/plate",
+          "rect": {
+            "x": 635,
+            "y": 86,
+            "width": 74,
+            "height": 65
+          },
+          "spriteRect": {
+            "x": 633,
+            "y": 85,
+            "width": 77,
+            "height": 67
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            33,
+            30,
+            33,
+            30
+          ],
+          "displayBorderLTRB": [
+            22,
+            20,
+            22,
+            20
+          ]
+        },
+        {
+          "id": "coin",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_coin",
+          "rect": {
+            "x": 7,
+            "y": 81,
+            "width": 73,
+            "height": 73
+          },
+          "spriteRect": {
+            "x": 4.972,
+            "y": 79.027,
+            "width": 77.056,
+            "height": 76.946
+          }
+        },
+        {
+          "id": "amount",
+          "text": "45.0K",
+          "rect": {
+            "x": 85,
+            "y": 91,
+            "width": 89,
+            "height": 34
+          },
+          "style": {
+            "fontSizeEstimate": 32,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "rate",
+          "text": "217/s",
+          "rect": {
+            "x": 91,
+            "y": 122,
+            "width": 69,
+            "height": 21
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#50453B",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "boostBadge",
+          "bundle": "resources",
+          "asset": "ui/stall/boost",
+          "rect": {
+            "x": 177,
+            "y": 103,
+            "width": 59,
+            "height": 35
+          },
+          "spriteRect": {
+            "x": 177,
+            "y": 103,
+            "width": 59,
+            "height": 35
+          }
+        },
+        {
+          "id": "boostBolt",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_bolt",
+          "rect": {
+            "x": 184,
+            "y": 109,
+            "width": 14,
+            "height": 20
+          },
+          "spriteRect": {
+            "x": 182.923,
+            "y": 107.75,
+            "width": 16.154,
+            "height": 22.5
+          }
+        },
+        {
+          "id": "boostMultiplier",
+          "text": "×2",
+          "rect": {
+            "x": 201,
+            "y": 109,
+            "width": 27,
+            "height": 21
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "crown",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_crown",
+          "rect": {
+            "x": 258,
+            "y": 91,
+            "width": 48,
+            "height": 47
+          },
+          "spriteRect": {
+            "x": 256.753,
+            "y": 89.676,
+            "width": 50.494,
+            "height": 49.648
+          }
+        },
+        {
+          "id": "rankTitle",
+          "text": "Chain Mogul",
+          "rect": {
+            "x": 311,
+            "y": 90,
+            "width": 132,
+            "height": 30
+          },
+          "style": {
+            "fontSizeEstimate": 23,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "rankTrack",
+          "bundle": "resources",
+          "asset": "ui/stall/track",
+          "rect": {
+            "x": 310,
+            "y": 121,
+            "width": 132,
+            "height": 17
+          },
+          "spriteRect": {
+            "x": 310,
+            "y": 121,
+            "width": 132,
+            "height": 17
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            15,
+            9,
+            15,
+            9
+          ],
+          "displayBorderLTRB": [
+            10,
+            6,
+            10,
+            6
+          ]
+        },
+        {
+          "id": "rankFill",
+          "bundle": "resources",
+          "asset": "ui/stall/fill",
+          "rect": {
+            "x": 312,
+            "y": 124,
+            "width": 95,
+            "height": 13
+          },
+          "spriteRect": {
+            "x": 312,
+            "y": 124,
+            "width": 95,
+            "height": 13
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            12,
+            6,
+            12,
+            6
+          ],
+          "displayBorderLTRB": [
+            8,
+            4,
+            8,
+            4
+          ]
+        },
+        {
+          "id": "gem",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_gem",
+          "rect": {
+            "x": 448,
+            "y": 74,
+            "width": 79,
+            "height": 90
+          },
+          "spriteRect": {
+            "x": 445.642,
+            "y": 70.786,
+            "width": 83.716,
+            "height": 96.429
+          }
+        },
+        {
+          "id": "gemAmount",
+          "text": "420",
+          "rect": {
+            "x": 522,
+            "y": 98,
+            "width": 60,
+            "height": 36
+          },
+          "style": {
+            "fontSizeEstimate": 32,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "gemPlus",
+          "bundle": "resources",
+          "asset": "ui/stall/plus",
+          "rect": {
+            "x": 586,
+            "y": 101,
+            "width": 34,
+            "height": 34
+          },
+          "spriteRect": {
+            "x": 586,
+            "y": 101,
+            "width": 34,
+            "height": 34
+          }
+        },
+        {
+          "id": "gear",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_gear",
+          "rect": {
+            "x": 648,
+            "y": 94,
+            "width": 47,
+            "height": 47
+          },
+          "spriteRect": {
+            "x": 646.73,
+            "y": 92.712,
+            "width": 49.541,
+            "height": 49.575
+          }
+        },
+        {
+          "id": "newsBar",
+          "bundle": "resources",
+          "asset": "ui/stall/news",
+          "rect": {
+            "x": 35,
+            "y": 165,
+            "width": 669,
+            "height": 47
+          },
+          "spriteRect": {
+            "x": 31,
+            "y": 165,
+            "width": 677,
+            "height": 51
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            42,
+            18,
+            42,
+            18
+          ],
+          "displayBorderLTRB": [
+            28,
+            12,
+            28,
+            12
+          ]
+        },
+        {
+          "id": "newsIcon",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_megaphone",
+          "rect": {
+            "x": 18,
+            "y": 158,
+            "width": 85,
+            "height": 56
+          },
+          "spriteRect": {
+            "x": 16.468,
+            "y": 156.698,
+            "width": 88.063,
+            "height": 58.605
+          }
+        },
+        {
+          "id": "newsText",
+          "text": "The neighbors are studying your chimney.",
+          "rect": {
+            "x": 113,
+            "y": 170,
+            "width": 563,
+            "height": 35
+          },
+          "style": {
+            "fontSizeEstimate": 28,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "dailyRound",
+          "bundle": "resources",
+          "asset": "ui/stall/round",
+          "rect": {
+            "x": 16,
+            "y": 241,
+            "width": 96,
+            "height": 94
+          },
+          "spriteRect": {
+            "x": 15,
+            "y": 241,
+            "width": 99,
+            "height": 94
+          }
+        },
+        {
+          "id": "dailyIcon",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_daily",
+          "rect": {
+            "x": 37,
+            "y": 255,
+            "width": 50,
+            "height": 57
+          },
+          "spriteRect": {
+            "x": 36.0,
+            "y": 253.935,
+            "width": 52.0,
+            "height": 59.131
+          }
+        },
+        {
+          "id": "dailyDot",
+          "bundle": "resources",
+          "asset": "ui/stall/dot",
+          "rect": {
+            "x": 81,
+            "y": 241,
+            "width": 25,
+            "height": 25
+          },
+          "spriteRect": {
+            "x": 81,
+            "y": 241,
+            "width": 25,
+            "height": 25
+          }
+        },
+        {
+          "id": "passRound",
+          "bundle": "resources",
+          "asset": "ui/stall/round",
+          "rect": {
+            "x": 16,
+            "y": 346,
+            "width": 96,
+            "height": 94
+          },
+          "spriteRect": {
+            "x": 15,
+            "y": 346,
+            "width": 99,
+            "height": 94
+          }
+        },
+        {
+          "id": "passIcon",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_pass",
+          "rect": {
+            "x": 28,
+            "y": 361,
+            "width": 70,
+            "height": 62
+          },
+          "spriteRect": {
+            "x": 26.761,
+            "y": 359.637,
+            "width": 72.478,
+            "height": 64.725
+          }
+        },
+        {
+          "id": "passDot",
+          "bundle": "resources",
+          "asset": "ui/stall/dot",
+          "rect": {
+            "x": 81,
+            "y": 344,
+            "width": 25,
+            "height": 25
+          },
+          "spriteRect": {
+            "x": 81,
+            "y": 344,
+            "width": 25,
+            "height": 25
+          }
+        },
+        {
+          "id": "festivalRound",
+          "bundle": "resources",
+          "asset": "ui/stall/round",
+          "rect": {
+            "x": 16,
+            "y": 451,
+            "width": 96,
+            "height": 94
+          },
+          "spriteRect": {
+            "x": 15,
+            "y": 451,
+            "width": 99,
+            "height": 94
+          }
+        },
+        {
+          "id": "festivalIcon",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_festival",
+          "rect": {
+            "x": 27,
+            "y": 467,
+            "width": 73,
+            "height": 59
+          },
+          "spriteRect": {
+            "x": 25.708,
+            "y": 465.076,
+            "width": 75.584,
+            "height": 62.207
+          }
+        },
+        {
+          "id": "festivalDot",
+          "bundle": "resources",
+          "asset": "ui/stall/dot",
+          "rect": {
+            "x": 81,
+            "y": 449,
+            "width": 25,
+            "height": 25
+          },
+          "spriteRect": {
+            "x": 81,
+            "y": 449,
+            "width": 25,
+            "height": 25
+          }
+        },
+        {
+          "id": "timer",
+          "bundle": "resources",
+          "asset": "ui/stall/timer",
+          "rect": {
+            "x": 17,
+            "y": 529,
+            "width": 96,
+            "height": 35
+          },
+          "spriteRect": {
+            "x": 17,
+            "y": 529,
+            "width": 96,
+            "height": 35
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            27,
+            12,
+            27,
+            12
+          ],
+          "displayBorderLTRB": [
+            18,
+            8,
+            18,
+            8
+          ]
+        },
+        {
+          "id": "timerText",
+          "text": "7h 45m",
+          "rect": {
+            "x": 23,
+            "y": 530,
+            "width": 83,
+            "height": 30
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#29180F",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "taskPanel",
+          "bundle": "resources",
+          "asset": "ui/stall/task",
+          "rect": {
+            "x": 537,
+            "y": 232,
+            "width": 174,
+            "height": 151
+          },
+          "spriteRect": {
+            "x": 537,
+            "y": 232,
+            "width": 174,
+            "height": 151
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            27,
+            27,
+            27,
+            27
+          ],
+          "displayBorderLTRB": [
+            18,
+            18,
+            18,
+            18
+          ]
+        },
+        {
+          "id": "taskHead",
+          "bundle": "resources",
+          "asset": "ui/stall/task_head",
+          "rect": {
+            "x": 539,
+            "y": 233,
+            "width": 170,
+            "height": 42
+          },
+          "spriteRect": {
+            "x": 539,
+            "y": 233,
+            "width": 170,
+            "height": 42
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            26,
+            0,
+            26,
+            0
+          ],
+          "displayBorderLTRB": [
+            17,
+            0,
+            17,
+            0
+          ]
+        },
+        {
+          "id": "target",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_target",
+          "rect": {
+            "x": 558,
+            "y": 229,
+            "width": 43,
+            "height": 45
+          },
+          "spriteRect": {
+            "x": 556.925,
+            "y": 227.875,
+            "width": 45.15,
+            "height": 47.25
+          }
+        },
+        {
+          "id": "taskTitle",
+          "text": "Next",
+          "rect": {
+            "x": 603,
+            "y": 238,
+            "width": 72,
+            "height": 33
+          },
+          "style": {
+            "fontSizeEstimate": 28,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "taskName1",
+          "text": "Dough Mixer",
+          "rect": {
+            "x": 545,
+            "y": 276,
+            "width": 162,
+            "height": 30
+          },
+          "style": {
+            "fontSizeEstimate": 25,
+            "fillHex": "#29180F",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "taskName2",
+          "text": "Lv.50",
+          "rect": {
+            "x": 555,
+            "y": 305,
+            "width": 139,
+            "height": 23
+          },
+          "style": {
+            "fontSizeEstimate": 21,
+            "fillHex": "#29180F",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "taskTrack",
+          "bundle": "resources",
+          "asset": "ui/stall/track",
+          "rect": {
+            "x": 555,
+            "y": 331,
+            "width": 139,
+            "height": 24
+          },
+          "spriteRect": {
+            "x": 555,
+            "y": 331,
+            "width": 139,
+            "height": 24
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            15,
+            9,
+            15,
+            9
+          ],
+          "displayBorderLTRB": [
+            10,
+            6,
+            10,
+            6
+          ]
+        },
+        {
+          "id": "taskFill",
+          "bundle": "resources",
+          "asset": "ui/stall/fill",
+          "rect": {
+            "x": 557,
+            "y": 334,
+            "width": 131,
+            "height": 19
+          },
+          "spriteRect": {
+            "x": 557,
+            "y": 334,
+            "width": 131,
+            "height": 19
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            12,
+            6,
+            12,
+            6
+          ],
+          "displayBorderLTRB": [
+            8,
+            4,
+            8,
+            4
+          ]
+        },
+        {
+          "id": "taskProgress",
+          "text": "49/50",
+          "rect": {
+            "x": 562,
+            "y": 331,
+            "width": 126,
+            "height": 24
+          },
+          "style": {
+            "fontSizeEstimate": 19,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "taskArrow",
+          "bundle": "resources",
+          "asset": "ui/stall/task_arrow",
+          "rect": {
+            "x": 685,
+            "y": 357,
+            "width": 12,
+            "height": 18
+          },
+          "spriteRect": {
+            "x": 685,
+            "y": 357,
+            "width": 12,
+            "height": 18
+          }
+        },
+        {
+          "id": "board",
+          "bundle": "resources",
+          "asset": "stage-stall/pizza_board",
+          "rect": {
+            "x": 168,
+            "y": 625,
+            "width": 379,
+            "height": 135
+          },
+          "spriteRect": {
+            "x": 165.628,
+            "y": 624.579,
+            "width": 383.745,
+            "height": 137.103
+          }
+        },
+        {
+          "id": "pizza",
+          "bundle": "resources",
+          "asset": "stage-stall/shaobing_main",
+          "rect": {
+            "x": 176,
+            "y": 589,
+            "width": 362,
+            "height": 146
+          },
+          "spriteRect": {
+            "x": 174.352,
+            "y": 587.447,
+            "width": 365.296,
+            "height": 149.106
+          }
+        },
+        {
+          "id": "blazeBase",
+          "bundle": "resources",
+          "asset": "ui/stall/blaze_base",
+          "rect": {
+            "x": 33,
+            "y": 609,
+            "width": 117,
+            "height": 117
+          },
+          "spriteRect": {
+            "x": 33,
+            "y": 609,
+            "width": 117,
+            "height": 117
+          }
+        },
+        {
+          "id": "blazeTrack",
+          "bundle": "resources",
+          "asset": "ui/stall/blaze_track",
+          "rect": {
+            "x": 35,
+            "y": 611,
+            "width": 113,
+            "height": 113
+          },
+          "spriteRect": {
+            "x": 35,
+            "y": 611,
+            "width": 113,
+            "height": 113
+          }
+        },
+        {
+          "id": "blazeRing",
+          "bundle": "resources",
+          "asset": "ui/stall/blaze_ring",
+          "rect": {
+            "x": 35,
+            "y": 611,
+            "width": 113,
+            "height": 113
+          },
+          "spriteRect": {
+            "x": 35,
+            "y": 611,
+            "width": 113,
+            "height": 113
+          },
+          "fillType": "RADIAL",
+          "fillCenter": [
+            0.5,
+            0.5
+          ],
+          "fillStart": 0.25,
+          "fillRange": -0.75
+        },
+        {
+          "id": "blazeFlame",
+          "bundle": "resources",
+          "asset": "ui/blaze_flame",
+          "rect": {
+            "x": 60,
+            "y": 627,
+            "width": 65,
+            "height": 71
+          },
+          "spriteRect": {
+            "x": 60.0,
+            "y": 627.0,
+            "width": 65.0,
+            "height": 71.0
+          }
+        },
+        {
+          "id": "blazePlate",
+          "bundle": "resources",
+          "asset": "ui/stall/nameplate",
+          "rect": {
+            "x": 20,
+            "y": 704,
+            "width": 145,
+            "height": 42
+          },
+          "spriteRect": {
+            "x": 18,
+            "y": 704,
+            "width": 148,
+            "height": 43
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            33,
+            18,
+            33,
+            18
+          ],
+          "displayBorderLTRB": [
+            22,
+            12,
+            22,
+            12
+          ]
+        },
+        {
+          "id": "blazeText",
+          "text": "Full Blast",
+          "rect": {
+            "x": 29,
+            "y": 708,
+            "width": 126,
+            "height": 33
+          },
+          "style": {
+            "fontSizeEstimate": 25,
+            "fillHex": "#29180F",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "techBase",
+          "bundle": "resources",
+          "asset": "ui/stall/round",
+          "rect": {
+            "x": 570,
+            "y": 612,
+            "width": 113,
+            "height": 113
+          },
+          "spriteRect": {
+            "x": 568,
+            "y": 612,
+            "width": 117,
+            "height": 113
+          }
+        },
+        {
+          "id": "techIcon",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_flask",
+          "rect": {
+            "x": 604,
+            "y": 620,
+            "width": 46,
+            "height": 51
+          },
+          "spriteRect": {
+            "x": 602.93,
+            "y": 618.97,
+            "width": 48.14,
+            "height": 53.061
+          }
+        },
+        {
+          "id": "techCoin",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_coin",
+          "rect": {
+            "x": 590,
+            "y": 674,
+            "width": 26,
+            "height": 26
+          },
+          "spriteRect": {
+            "x": 589.278,
+            "y": 673.297,
+            "width": 27.444,
+            "height": 27.405
+          }
+        },
+        {
+          "id": "techPrice",
+          "text": "100",
+          "rect": {
+            "x": 618,
+            "y": 672,
+            "width": 48,
+            "height": 29
+          },
+          "style": {
+            "fontSizeEstimate": 24,
+            "fillHex": "#29180F",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "techDot",
+          "bundle": "resources",
+          "asset": "ui/stall/dot",
+          "rect": {
+            "x": 651,
+            "y": 612,
+            "width": 25,
+            "height": 26
+          },
+          "spriteRect": {
+            "x": 651,
+            "y": 612,
+            "width": 25,
+            "height": 26
+          }
+        },
+        {
+          "id": "techPlate",
+          "bundle": "resources",
+          "asset": "ui/stall/nameplate",
+          "rect": {
+            "x": 562,
+            "y": 704,
+            "width": 133,
+            "height": 42
+          },
+          "spriteRect": {
+            "x": 560,
+            "y": 704,
+            "width": 136,
+            "height": 43
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            33,
+            18,
+            33,
+            18
+          ],
+          "displayBorderLTRB": [
+            22,
+            12,
+            22,
+            12
+          ]
+        },
+        {
+          "id": "techText",
+          "text": "Tech",
+          "rect": {
+            "x": 575,
+            "y": 708,
+            "width": 107,
+            "height": 33
+          },
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#29180F",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "frame",
+          "bundle": "resources",
+          "asset": "ui/stall/frame",
+          "rect": {
+            "x": 8,
+            "y": 764,
+            "width": 704,
+            "height": 359
+          },
+          "spriteRect": {
+            "x": 5,
+            "y": 759,
+            "width": 711,
+            "height": 364
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            51,
+            96,
+            51,
+            66
+          ],
+          "displayBorderLTRB": [
+            34,
+            64,
+            34,
+            44
+          ]
+        },
+        {
+          "id": "tabSelected",
+          "bundle": "resources",
+          "asset": "ui/stall/tab_on",
+          "rect": {
+            "x": 27,
+            "y": 770,
+            "width": 151,
+            "height": 54
+          },
+          "spriteRect": {
+            "x": 27,
+            "y": 770,
+            "width": 151,
+            "height": 54
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            42,
+            18,
+            42,
+            15
+          ],
+          "displayBorderLTRB": [
+            28,
+            12,
+            28,
+            10
+          ]
+        },
+        {
+          "id": "tabText1",
+          "text": "Craft",
+          "rect": {
+            "x": 40,
+            "y": 775,
+            "width": 126,
+            "height": 44
+          },
+          "style": {
+            "fontSizeEstimate": 35,
+            "fillHex": "#BB391F",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "tabText2",
+          "text": "Ovens",
+          "rect": {
+            "x": 191,
+            "y": 775,
+            "width": 120,
+            "height": 37
+          },
+          "style": {
+            "fontSizeEstimate": 31,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体",
+            "shadowHex": "#396858",
+            "shadowOffset": [
+              0,
+              2
+            ]
+          }
+        },
+        {
+          "id": "tabText3",
+          "text": "Staff",
+          "rect": {
+            "x": 340,
+            "y": 774,
+            "width": 103,
+            "height": 38
+          },
+          "style": {
+            "fontSizeEstimate": 30,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体",
+            "shadowHex": "#396858",
+            "shadowOffset": [
+              0,
+              2
+            ]
+          }
+        },
+        {
+          "id": "tabRule1",
+          "bundle": "resources",
+          "asset": "ui/stall/rail_rule",
+          "rect": {
+            "x": 322,
+            "y": 779,
+            "width": 2,
+            "height": 31
+          },
+          "spriteRect": {
+            "x": 322,
+            "y": 779,
+            "width": 2,
+            "height": 31
+          }
+        },
+        {
+          "id": "tabRule2",
+          "bundle": "resources",
+          "asset": "ui/stall/rail_rule",
+          "rect": {
+            "x": 457,
+            "y": 779,
+            "width": 2,
+            "height": 31
+          },
+          "spriteRect": {
+            "x": 457,
+            "y": 779,
+            "width": 2,
+            "height": 31
+          }
+        },
+        {
+          "id": "chevron",
+          "bundle": "resources",
+          "asset": "ui/stall/chevron",
+          "rect": {
+            "x": 490,
+            "y": 779,
+            "width": 39,
+            "height": 29
+          },
+          "spriteRect": {
+            "x": 490,
+            "y": 779,
+            "width": 39,
+            "height": 29
+          }
+        },
+        {
+          "id": "batch",
+          "bundle": "resources",
+          "asset": "ui/stall/batch",
+          "rect": {
+            "x": 554,
+            "y": 775,
+            "width": 93,
+            "height": 38
+          },
+          "spriteRect": {
+            "x": 554,
+            "y": 775,
+            "width": 93,
+            "height": 38
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            30,
+            15,
+            30,
+            15
+          ],
+          "displayBorderLTRB": [
+            20,
+            10,
+            20,
+            10
+          ]
+        },
+        {
+          "id": "batchText",
+          "text": "×1",
+          "rect": {
+            "x": 563,
+            "y": 777,
+            "width": 75,
+            "height": 32
+          },
+          "style": {
+            "fontSizeEstimate": 27,
+            "fillHex": "#29180F",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "row1Tile",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_tile",
+          "rect": {
+            "x": 37,
+            "y": 831,
+            "width": 98,
+            "height": 79
+          },
+          "spriteRect": {
+            "x": 37,
+            "y": 831,
+            "width": 98,
+            "height": 79
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            28,
+            25,
+            28,
+            25
+          ],
+          "displayBorderLTRB": [
+            19,
+            17,
+            19,
+            17
+          ]
+        },
+        {
+          "id": "row1Icon",
+          "bundle": "resources",
+          "asset": "icons/boss_1",
+          "rect": {
+            "x": 46,
+            "y": 829,
+            "width": 81,
+            "height": 78
+          },
+          "spriteRect": {
+            "x": 43.107,
+            "y": 825.455,
+            "width": 86.786,
+            "height": 85.091
+          }
+        },
+        {
+          "id": "row1Name",
+          "text": "Your Craft",
+          "rect": {
+            "x": 155,
+            "y": 826,
+            "width": 182,
+            "height": 34
+          },
+          "style": {
+            "fontSizeEstimate": 29,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "row1Current",
+          "text": "Tap 103K",
+          "rect": {
+            "x": 155,
+            "y": 858,
+            "width": 86,
+            "height": 23
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Arial Bold",
+            "fontRole": "普通粗体"
+          }
+        },
+        {
+          "id": "row1Next",
+          "text": "→ 104K",
+          "rect": {
+            "x": 245,
+            "y": 858,
+            "width": 90,
+            "height": 23
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#06821D",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Arial Bold",
+            "fontRole": "普通粗体"
+          }
+        },
+        {
+          "id": "row1Note",
+          "text": "Lv.125: Hold 2.2/s",
+          "rect": {
+            "x": 155,
+            "y": 880,
+            "width": 181,
+            "height": 25
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#615A52",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Arial Bold",
+            "fontRole": "普通粗体"
+          }
+        },
+        {
+          "id": "row1Level",
+          "text": "Lv.100",
+          "rect": {
+            "x": 355,
+            "y": 827,
+            "width": 132,
+            "height": 32
+          },
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "row1LevelTrack",
+          "bundle": "resources",
+          "asset": "ui/stall/level_track",
+          "rect": {
+            "x": 355,
+            "y": 860,
+            "width": 126,
+            "height": 14
+          },
+          "spriteRect": {
+            "x": 355,
+            "y": 860,
+            "width": 126,
+            "height": 14
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            12,
+            6,
+            12,
+            6
+          ],
+          "displayBorderLTRB": [
+            8,
+            4,
+            8,
+            4
+          ]
+        },
+        {
+          "id": "row1LevelFill",
+          "bundle": "resources",
+          "asset": "ui/stall/level_fill",
+          "rect": {
+            "x": 356,
+            "y": 862,
+            "width": 95,
+            "height": 10
+          },
+          "spriteRect": {
+            "x": 356,
+            "y": 862,
+            "width": 95,
+            "height": 10
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            6,
+            3,
+            6,
+            3
+          ],
+          "displayBorderLTRB": [
+            4,
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "id": "row1ColumnRule1",
+          "bundle": "resources",
+          "asset": "ui/stall/rail_rule",
+          "rect": {
+            "x": 339,
+            "y": 838,
+            "width": 1,
+            "height": 65
+          },
+          "spriteRect": {
+            "x": 339,
+            "y": 837,
+            "width": 1,
+            "height": 68
+          }
+        },
+        {
+          "id": "row1ColumnRule2",
+          "bundle": "resources",
+          "asset": "ui/stall/rail_rule",
+          "rect": {
+            "x": 495,
+            "y": 838,
+            "width": 1,
+            "height": 65
+          },
+          "spriteRect": {
+            "x": 495,
+            "y": 837,
+            "width": 1,
+            "height": 68
+          }
+        },
+        {
+          "id": "row1Price",
+          "bundle": "resources",
+          "asset": "ui/stall/price_on",
+          "rect": {
+            "x": 509,
+            "y": 844,
+            "width": 182,
+            "height": 57
+          },
+          "spriteRect": {
+            "x": 508,
+            "y": 844,
+            "width": 184,
+            "height": 59
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            48,
+            21,
+            48,
+            21
+          ],
+          "displayBorderLTRB": [
+            32,
+            14,
+            32,
+            14
+          ]
+        },
+        {
+          "id": "row1Coin",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_coin",
+          "rect": {
+            "x": 531,
+            "y": 852,
+            "width": 38,
+            "height": 38
+          },
+          "spriteRect": {
+            "x": 529.944,
+            "y": 850.973,
+            "width": 40.111,
+            "height": 40.054
+          }
+        },
+        {
+          "id": "row1PriceText",
+          "text": "38.1K",
+          "rect": {
+            "x": 575,
+            "y": 847,
+            "width": 101,
+            "height": 49
+          },
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "row1Rule",
+          "bundle": "resources",
+          "asset": "ui/stall/row_rule",
+          "rect": {
+            "x": 28,
+            "y": 916,
+            "width": 664,
+            "height": 2
+          },
+          "spriteRect": {
+            "x": 20,
+            "y": 916,
+            "width": 676,
+            "height": 2
+          }
+        },
+        {
+          "id": "row2Tile",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_tile",
+          "rect": {
+            "x": 37,
+            "y": 924,
+            "width": 98,
+            "height": 79
+          },
+          "spriteRect": {
+            "x": 37,
+            "y": 924,
+            "width": 98,
+            "height": 79
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            28,
+            25,
+            28,
+            25
+          ],
+          "displayBorderLTRB": [
+            19,
+            17,
+            19,
+            17
+          ]
+        },
+        {
+          "id": "row2Icon",
+          "bundle": "resources",
+          "asset": "craft/skill_double",
+          "rect": {
+            "x": 43,
+            "y": 928,
+            "width": 86,
+            "height": 68
+          },
+          "spriteRect": {
+            "x": 40.226,
+            "y": 925.213,
+            "width": 91.548,
+            "height": 73.574
+          }
+        },
+        {
+          "id": "row2Name",
+          "text": "Double Peel",
+          "rect": {
+            "x": 155,
+            "y": 919,
+            "width": 182,
+            "height": 34
+          },
+          "style": {
+            "fontSizeEstimate": 29,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "row2Current",
+          "text": "Odds 47.5%",
+          "rect": {
+            "x": 155,
+            "y": 951,
+            "width": 106,
+            "height": 23
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Arial Bold",
+            "fontRole": "普通粗体"
+          }
+        },
+        {
+          "id": "row2Next",
+          "text": "→ 50%",
+          "rect": {
+            "x": 265,
+            "y": 951,
+            "width": 70,
+            "height": 23
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#06821D",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Arial Bold",
+            "fontRole": "普通粗体"
+          }
+        },
+        {
+          "id": "row2Note",
+          "text": "Two pies per toss",
+          "rect": {
+            "x": 155,
+            "y": 973,
+            "width": 181,
+            "height": 25
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#615A52",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Arial Bold",
+            "fontRole": "普通粗体"
+          }
+        },
+        {
+          "id": "row2Level",
+          "text": "Lv.19/20",
+          "rect": {
+            "x": 355,
+            "y": 920,
+            "width": 132,
+            "height": 32
+          },
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "row2LevelTrack",
+          "bundle": "resources",
+          "asset": "ui/stall/level_track",
+          "rect": {
+            "x": 355,
+            "y": 953,
+            "width": 126,
+            "height": 14
+          },
+          "spriteRect": {
+            "x": 355,
+            "y": 953,
+            "width": 126,
+            "height": 14
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            12,
+            6,
+            12,
+            6
+          ],
+          "displayBorderLTRB": [
+            8,
+            4,
+            8,
+            4
+          ]
+        },
+        {
+          "id": "row2LevelFill",
+          "bundle": "resources",
+          "asset": "ui/stall/level_fill",
+          "rect": {
+            "x": 356,
+            "y": 955,
+            "width": 101,
+            "height": 10
+          },
+          "spriteRect": {
+            "x": 356,
+            "y": 955,
+            "width": 101,
+            "height": 10
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            6,
+            3,
+            6,
+            3
+          ],
+          "displayBorderLTRB": [
+            4,
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "id": "row2ColumnRule1",
+          "bundle": "resources",
+          "asset": "ui/stall/rail_rule",
+          "rect": {
+            "x": 339,
+            "y": 931,
+            "width": 1,
+            "height": 65
+          },
+          "spriteRect": {
+            "x": 339,
+            "y": 930,
+            "width": 1,
+            "height": 68
+          }
+        },
+        {
+          "id": "row2ColumnRule2",
+          "bundle": "resources",
+          "asset": "ui/stall/rail_rule",
+          "rect": {
+            "x": 495,
+            "y": 931,
+            "width": 1,
+            "height": 65
+          },
+          "spriteRect": {
+            "x": 495,
+            "y": 930,
+            "width": 1,
+            "height": 68
+          }
+        },
+        {
+          "id": "row2Price",
+          "bundle": "resources",
+          "asset": "ui/stall/price_on",
+          "rect": {
+            "x": 509,
+            "y": 937,
+            "width": 182,
+            "height": 57
+          },
+          "spriteRect": {
+            "x": 508,
+            "y": 937,
+            "width": 184,
+            "height": 59
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            48,
+            21,
+            48,
+            21
+          ],
+          "displayBorderLTRB": [
+            32,
+            14,
+            32,
+            14
+          ]
+        },
+        {
+          "id": "row2Coin",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_coin",
+          "rect": {
+            "x": 531,
+            "y": 945,
+            "width": 38,
+            "height": 38
+          },
+          "spriteRect": {
+            "x": 529.944,
+            "y": 943.973,
+            "width": 40.111,
+            "height": 40.054
+          }
+        },
+        {
+          "id": "row2PriceText",
+          "text": "42.5K",
+          "rect": {
+            "x": 575,
+            "y": 940,
+            "width": 101,
+            "height": 49
+          },
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "row2Rule",
+          "bundle": "resources",
+          "asset": "ui/stall/row_rule",
+          "rect": {
+            "x": 28,
+            "y": 1009,
+            "width": 664,
+            "height": 2
+          },
+          "spriteRect": {
+            "x": 20,
+            "y": 1009,
+            "width": 676,
+            "height": 2
+          }
+        },
+        {
+          "id": "row3Tile",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_tile",
+          "rect": {
+            "x": 37,
+            "y": 1017,
+            "width": 98,
+            "height": 79
+          },
+          "spriteRect": {
+            "x": 37,
+            "y": 1017,
+            "width": 98,
+            "height": 79
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            28,
+            25,
+            28,
+            25
+          ],
+          "displayBorderLTRB": [
+            19,
+            17,
+            19,
+            17
+          ]
+        },
+        {
+          "id": "row3Icon",
+          "bundle": "resources",
+          "asset": "ui/blaze_flame",
+          "rect": {
+            "x": 53,
+            "y": 1019,
+            "width": 67,
+            "height": 74
+          },
+          "spriteRect": {
+            "x": 53.0,
+            "y": 1019.0,
+            "width": 67.0,
+            "height": 74.0
+          }
+        },
+        {
+          "id": "row3Name",
+          "text": "Full Blast",
+          "rect": {
+            "x": 155,
+            "y": 1012,
+            "width": 182,
+            "height": 34
+          },
+          "style": {
+            "fontSizeEstimate": 29,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "row3Current",
+          "text": "Time 36s",
+          "rect": {
+            "x": 155,
+            "y": 1044,
+            "width": 87,
+            "height": 23
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Arial Bold",
+            "fontRole": "普通粗体"
+          }
+        },
+        {
+          "id": "row3Next",
+          "text": "→ 37.5s",
+          "rect": {
+            "x": 246,
+            "y": 1044,
+            "width": 89,
+            "height": 23
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#06821D",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Arial Bold",
+            "fontRole": "普通粗体"
+          }
+        },
+        {
+          "id": "row3Note",
+          "text": "Cooldown 3 min",
+          "rect": {
+            "x": 155,
+            "y": 1066,
+            "width": 181,
+            "height": 25
+          },
+          "style": {
+            "fontSizeEstimate": 20,
+            "fillHex": "#615A52",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Arial Bold",
+            "fontRole": "普通粗体"
+          }
+        },
+        {
+          "id": "row3Level",
+          "text": "Lv.15/20",
+          "rect": {
+            "x": 355,
+            "y": 1013,
+            "width": 132,
+            "height": 32
+          },
+          "style": {
+            "fontSizeEstimate": 26,
+            "fillHex": "#29180F",
+            "align": "left",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "row3LevelTrack",
+          "bundle": "resources",
+          "asset": "ui/stall/level_track",
+          "rect": {
+            "x": 355,
+            "y": 1046,
+            "width": 126,
+            "height": 14
+          },
+          "spriteRect": {
+            "x": 355,
+            "y": 1046,
+            "width": 126,
+            "height": 14
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            12,
+            6,
+            12,
+            6
+          ],
+          "displayBorderLTRB": [
+            8,
+            4,
+            8,
+            4
+          ]
+        },
+        {
+          "id": "row3LevelFill",
+          "bundle": "resources",
+          "asset": "ui/stall/level_fill",
+          "rect": {
+            "x": 356,
+            "y": 1048,
+            "width": 96,
+            "height": 10
+          },
+          "spriteRect": {
+            "x": 356,
+            "y": 1048,
+            "width": 96,
+            "height": 10
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            6,
+            3,
+            6,
+            3
+          ],
+          "displayBorderLTRB": [
+            4,
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "id": "row3ColumnRule1",
+          "bundle": "resources",
+          "asset": "ui/stall/rail_rule",
+          "rect": {
+            "x": 339,
+            "y": 1024,
+            "width": 1,
+            "height": 65
+          },
+          "spriteRect": {
+            "x": 339,
+            "y": 1023,
+            "width": 1,
+            "height": 68
+          }
+        },
+        {
+          "id": "row3ColumnRule2",
+          "bundle": "resources",
+          "asset": "ui/stall/rail_rule",
+          "rect": {
+            "x": 495,
+            "y": 1024,
+            "width": 1,
+            "height": 65
+          },
+          "spriteRect": {
+            "x": 495,
+            "y": 1023,
+            "width": 1,
+            "height": 68
+          }
+        },
+        {
+          "id": "row3Price",
+          "bundle": "resources",
+          "asset": "ui/stall/price_off",
+          "rect": {
+            "x": 509,
+            "y": 1030,
+            "width": 182,
+            "height": 57
+          },
+          "spriteRect": {
+            "x": 507,
+            "y": 1030,
+            "width": 186,
+            "height": 59
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            48,
+            21,
+            48,
+            21
+          ],
+          "displayBorderLTRB": [
+            32,
+            14,
+            32,
+            14
+          ]
+        },
+        {
+          "id": "row3Coin",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_coin",
+          "rect": {
+            "x": 531,
+            "y": 1038,
+            "width": 38,
+            "height": 38
+          },
+          "spriteRect": {
+            "x": 529.944,
+            "y": 1036.973,
+            "width": 40.111,
+            "height": 40.054
+          }
+        },
+        {
+          "id": "row3PriceText",
+          "text": "49.6K",
+          "rect": {
+            "x": 575,
+            "y": 1033,
+            "width": 101,
+            "height": 49
+          },
+          "style": {
+            "fontSizeEstimate": 33,
+            "fillHex": "#FFFFFF",
+            "align": "center",
+            "verticalAlign": "center",
+            "overflow": "shrink",
+            "font": "Lilita One",
+            "fontRole": "展示字体"
+          }
+        },
+        {
+          "id": "menuButton1",
+          "bundle": "resources",
+          "asset": "ui/stall/menu_button_on",
+          "rect": {
+            "x": 15,
+            "y": 1152,
+            "width": 138,
+            "height": 100
+          },
+          "spriteRect": {
+            "x": 14,
+            "y": 1151,
+            "width": 141,
+            "height": 102
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            48,
+            45,
+            48,
+            45
+          ],
+          "displayBorderLTRB": [
+            32,
+            30,
+            32,
+            30
+          ]
+        },
+        {
+          "id": "menuIcon1",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_stall",
+          "rect": {
+            "x": 37,
+            "y": 1141,
+            "width": 99,
+            "height": 77
+          },
+          "spriteRect": {
+            "x": 35.114,
+            "y": 1139.379,
+            "width": 102.771,
+            "height": 80.242
+          }
+        },
+        {
+          "id": "menuButton2",
+          "bundle": "resources",
+          "asset": "ui/stall/menu_button",
+          "rect": {
+            "x": 161,
+            "y": 1162,
+            "width": 128,
+            "height": 90
+          },
+          "spriteRect": {
+            "x": 158,
+            "y": 1161,
+            "width": 133,
+            "height": 92
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            48,
+            45,
+            48,
+            45
+          ],
+          "displayBorderLTRB": [
+            32,
+            30,
+            32,
+            30
+          ]
+        },
+        {
+          "id": "menuIcon2",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_flask",
+          "rect": {
+            "x": 191,
+            "y": 1138,
+            "width": 72,
+            "height": 96
+          },
+          "spriteRect": {
+            "x": 189.326,
+            "y": 1136.061,
+            "width": 75.349,
+            "height": 99.879
+          }
+        },
+        {
+          "id": "menuButton3",
+          "bundle": "resources",
+          "asset": "ui/stall/menu_button",
+          "rect": {
+            "x": 296,
+            "y": 1162,
+            "width": 131,
+            "height": 90
+          },
+          "spriteRect": {
+            "x": 293,
+            "y": 1161,
+            "width": 136,
+            "height": 92
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            48,
+            45,
+            48,
+            45
+          ],
+          "displayBorderLTRB": [
+            32,
+            30,
+            32,
+            30
+          ]
+        },
+        {
+          "id": "menuIcon3",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_pantry",
+          "rect": {
+            "x": 325,
+            "y": 1142,
+            "width": 74,
+            "height": 92
+          },
+          "spriteRect": {
+            "x": 323.217,
+            "y": 1140.196,
+            "width": 77.566,
+            "height": 95.608
+          }
+        },
+        {
+          "id": "menuButton4",
+          "bundle": "resources",
+          "asset": "ui/stall/menu_button",
+          "rect": {
+            "x": 433,
+            "y": 1162,
+            "width": 132,
+            "height": 90
+          },
+          "spriteRect": {
+            "x": 430,
+            "y": 1161,
+            "width": 137,
+            "height": 92
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            48,
+            45,
+            48,
+            45
+          ],
+          "displayBorderLTRB": [
+            32,
+            30,
+            32,
+            30
+          ]
+        },
+        {
+          "id": "menuIcon4",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_globe",
+          "rect": {
+            "x": 455,
+            "y": 1144,
+            "width": 90,
+            "height": 91
+          },
+          "spriteRect": {
+            "x": 452.216,
+            "y": 1142.375,
+            "width": 94.639,
+            "height": 94.25
+          }
+        },
+        {
+          "id": "menuButton5",
+          "bundle": "resources",
+          "asset": "ui/stall/menu_button",
+          "rect": {
+            "x": 572,
+            "y": 1162,
+            "width": 135,
+            "height": 90
+          },
+          "spriteRect": {
+            "x": 569,
+            "y": 1161,
+            "width": 140,
+            "height": 92
+          },
+          "sliced": true,
+          "textureBorderLTRB": [
+            48,
+            45,
+            48,
+            45
+          ],
+          "displayBorderLTRB": [
+            32,
+            30,
+            32,
+            30
+          ]
+        },
+        {
+          "id": "menuIcon5",
+          "bundle": "resources",
+          "asset": "ui/stall/icon_scroll",
+          "rect": {
+            "x": 590,
+            "y": 1142,
+            "width": 103,
+            "height": 90
+          },
+          "spriteRect": {
+            "x": 587.425,
+            "y": 1140.318,
+            "width": 107.292,
+            "height": 93.364
+          }
+        }
+      ],
+      "regions": {
+        "row1": {
+          "rect": {
+            "x": 18,
+            "y": 822,
+            "width": 683,
+            "height": 93
+          }
+        },
+        "row2": {
+          "rect": {
+            "x": 18,
+            "y": 915,
+            "width": 683,
+            "height": 93
+          }
+        },
+        "row3": {
+          "rect": {
+            "x": 18,
+            "y": 1008,
+            "width": 683,
+            "height": 93
+          }
+        },
+        "menuCell1": {
+          "rect": {
+            "x": 15,
+            "y": 1152,
+            "width": 138,
+            "height": 100
+          },
+          "iconRect": {
+            "x": 37,
+            "y": 1141,
+            "width": 99,
+            "height": 77
+          },
+          "selected": true,
+          "selectedLift": 6
+        },
+        "menuCell2": {
+          "rect": {
+            "x": 161,
+            "y": 1162,
+            "width": 128,
+            "height": 90
+          },
+          "iconRect": {
+            "x": 191,
+            "y": 1138,
+            "width": 72,
+            "height": 96
+          },
+          "selected": false,
+          "selectedLift": 0
+        },
+        "menuCell3": {
+          "rect": {
+            "x": 296,
+            "y": 1162,
+            "width": 131,
+            "height": 90
+          },
+          "iconRect": {
+            "x": 325,
+            "y": 1142,
+            "width": 74,
+            "height": 92
+          },
+          "selected": false,
+          "selectedLift": 0
+        },
+        "menuCell4": {
+          "rect": {
+            "x": 433,
+            "y": 1162,
+            "width": 132,
+            "height": 90
+          },
+          "iconRect": {
+            "x": 455,
+            "y": 1144,
+            "width": 90,
+            "height": 91
+          },
+          "selected": false,
+          "selectedLift": 0
+        },
+        "menuCell5": {
+          "rect": {
+            "x": 572,
+            "y": 1162,
+            "width": 135,
+            "height": 90
+          },
+          "iconRect": {
+            "x": 590,
+            "y": 1142,
+            "width": 103,
+            "height": 90
+          },
+          "selected": false,
+          "selectedLift": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 7,
+            "y": 74,
+            "width": 702,
+            "height": 90
+          }
+        },
+        "newsBar": {
+          "rect": {
+            "x": 35,
+            "y": 165,
+            "width": 669,
+            "height": 47
+          }
+        },
+        "activityButtons": {
+          "rect": {
+            "x": 15,
+            "y": 241,
+            "width": 99,
+            "height": 323
+          }
+        },
+        "dailyRound": {
+          "rect": {
+            "x": 16,
+            "y": 241,
+            "width": 96,
+            "height": 94
+          }
+        },
+        "passRound": {
+          "rect": {
+            "x": 16,
+            "y": 346,
+            "width": 96,
+            "height": 94
+          }
+        },
+        "festivalRound": {
+          "rect": {
+            "x": 16,
+            "y": 451,
+            "width": 96,
+            "height": 94
+          }
+        },
+        "timer": {
+          "rect": {
+            "x": 17,
+            "y": 529,
+            "width": 96,
+            "height": 35
+          }
+        },
+        "taskPanel": {
+          "rect": {
+            "x": 537,
+            "y": 232,
+            "width": 174,
+            "height": 151
+          }
+        },
+        "world": {
+          "rect": {
+            "x": 0,
+            "y": 232,
+            "width": 720,
+            "height": 348
+          }
+        },
+        "counter": {
+          "rect": {
+            "x": 222,
+            "y": 503,
+            "width": 237,
+            "height": 40
+          }
+        },
+        "pizzaAndBoard": {
+          "rect": {
+            "x": 168,
+            "y": 589,
+            "width": 379,
+            "height": 171
+          }
+        },
+        "blazeBase": {
+          "rect": {
+            "x": 33,
+            "y": 609,
+            "width": 117,
+            "height": 117
+          }
+        },
+        "techBase": {
+          "rect": {
+            "x": 570,
+            "y": 612,
+            "width": 113,
+            "height": 113
+          }
+        },
+        "nameplates": {
+          "rect": {
+            "x": 20,
+            "y": 704,
+            "width": 675,
+            "height": 42
+          }
+        },
+        "frame": {
+          "rect": {
+            "x": 8,
+            "y": 764,
+            "width": 704,
+            "height": 359
+          }
+        },
+        "topBand": {
+          "rect": {
+            "x": 8,
+            "y": 764,
+            "width": 704,
+            "height": 60
+          }
+        },
+        "rows": {
+          "rect": {
+            "x": 18,
+            "y": 822,
+            "width": 683,
+            "height": 285
+          }
+        },
+        "menu": {
+          "rect": {
+            "x": 15,
+            "y": 1138,
+            "width": 692,
+            "height": 114
+          }
+        },
+        "bottomBuffer": {
+          "rect": {
+            "x": 0,
+            "y": 1253,
+            "width": 720,
+            "height": 27
+          }
+        },
+        "coinPlate": {
+          "rect": {
+            "x": 24,
+            "y": 94,
+            "width": 219,
+            "height": 52
+          }
+        },
+        "rankPlate": {
+          "rect": {
+            "x": 248,
+            "y": 83,
+            "width": 208,
+            "height": 68
+          }
+        },
+        "gemPlate": {
+          "rect": {
+            "x": 471,
+            "y": 94,
+            "width": 158,
+            "height": 52
+          }
+        },
+        "gearPlate": {
+          "rect": {
+            "x": 635,
+            "y": 86,
+            "width": 74,
+            "height": 65
+          }
+        },
+        "newsIcon": {
+          "rect": {
+            "x": 18,
+            "y": 158,
+            "width": 85,
+            "height": 56
+          }
+        },
+        "taskHead": {
+          "rect": {
+            "x": 539,
+            "y": 233,
+            "width": 170,
+            "height": 42
+          }
+        },
+        "pizza": {
+          "rect": {
+            "x": 176,
+            "y": 589,
+            "width": 362,
+            "height": 146
+          }
+        },
+        "board": {
+          "rect": {
+            "x": 168,
+            "y": 625,
+            "width": 379,
+            "height": 135
+          }
+        },
+        "blazePlate": {
+          "rect": {
+            "x": 20,
+            "y": 704,
+            "width": 145,
+            "height": 42
+          }
+        },
+        "techPlate": {
+          "rect": {
+            "x": 562,
+            "y": 704,
+            "width": 133,
+            "height": 42
+          }
+        }
+      }
+    },
+    "stall20": {
+      "reference": "docs/work-log/stall-polish/V3_20x9.png",
+      "sourcePixels": [
+        720,
+        1600
+      ],
+      "scale": 1,
+      "elements": [],
+      "regions": {
+        "hud": {
+          "rect": {
+            "x": 9,
+            "y": 88,
+            "width": 700,
+            "height": 104
+          },
+          "y16": 74,
+          "y20": 88,
+          "deltaY": 14
+        },
+        "newsBar": {
+          "rect": {
+            "x": 34,
+            "y": 192,
+            "width": 669,
+            "height": 47
+          },
+          "y16": 165,
+          "y20": 192,
+          "deltaY": 27
+        },
+        "activityButtons": {
+          "rect": {
+            "x": 15,
+            "y": 284,
+            "width": 101,
+            "height": 371
+          },
+          "y16": 241,
+          "y20": 284,
+          "deltaY": 43
+        },
+        "dailyRound": {
+          "rect": {
+            "x": 15,
+            "y": 285,
+            "width": 98,
+            "height": 95
+          },
+          "y16": 241,
+          "y20": 285,
+          "deltaY": 44
+        },
+        "passRound": {
+          "rect": {
+            "x": 16,
+            "y": 407,
+            "width": 98,
+            "height": 100
+          },
+          "y16": 346,
+          "y20": 407,
+          "deltaY": 61
+        },
+        "festivalRound": {
+          "rect": {
+            "x": 15,
+            "y": 535,
+            "width": 100,
+            "height": 99
+          },
+          "y16": 451,
+          "y20": 535,
+          "deltaY": 84
+        },
+        "timer": {
+          "rect": {
+            "x": 18,
+            "y": 617,
+            "width": 96,
+            "height": 39
+          },
+          "y16": 529,
+          "y20": 617,
+          "deltaY": 88
+        },
+        "taskPanel": {
+          "rect": {
+            "x": 540,
+            "y": 260,
+            "width": 171,
+            "height": 152
+          },
+          "y16": 232,
+          "y20": 260,
+          "deltaY": 28
+        },
+        "world": {
+          "rect": {
+            "x": 0,
+            "y": 257,
+            "width": 720,
+            "height": 672
+          },
+          "y16": 232,
+          "y20": 257,
+          "deltaY": 25
+        },
+        "counter": {
+          "rect": {
+            "x": 220,
+            "y": 864,
+            "width": 238,
+            "height": 34
+          },
+          "y16": 503,
+          "y20": 864,
+          "deltaY": 361
+        },
+        "pizzaAndBoard": {
+          "rect": {
+            "x": 167,
+            "y": 930,
+            "width": 382,
+            "height": 158
+          },
+          "y16": 589,
+          "y20": 930,
+          "deltaY": 341
+        },
+        "blazeBase": {
+          "rect": {
+            "x": 34,
+            "y": 950,
+            "width": 115,
+            "height": 114
+          },
+          "y16": 609,
+          "y20": 950,
+          "deltaY": 341
+        },
+        "techBase": {
+          "rect": {
+            "x": 571,
+            "y": 952,
+            "width": 112,
+            "height": 111
+          },
+          "y16": 612,
+          "y20": 952,
+          "deltaY": 340
+        },
+        "nameplates": {
+          "rect": {
+            "x": 21,
+            "y": 1037,
+            "width": 673,
+            "height": 41
+          },
+          "y16": 704,
+          "y20": 1037,
+          "deltaY": 333
+        },
+        "frame": {
+          "rect": {
+            "x": 10,
+            "y": 1092,
+            "width": 701,
+            "height": 320
+          },
+          "y16": 764,
+          "y20": 1092,
+          "deltaY": 328
+        },
+        "topBand": {
+          "rect": {
+            "x": 10,
+            "y": 1092,
+            "width": 701,
+            "height": 54
+          },
+          "y16": 764,
+          "y20": 1092,
+          "deltaY": 328
+        },
+        "rows": {
+          "rect": {
+            "x": 19,
+            "y": 1144,
+            "width": 680,
+            "height": 258
+          },
+          "y16": 822,
+          "y20": 1144,
+          "deltaY": 322
+        },
+        "menu": {
+          "rect": {
+            "x": 16,
+            "y": 1436,
+            "width": 690,
+            "height": 114
+          },
+          "y16": 1138,
+          "y20": 1436,
+          "deltaY": 298
+        },
+        "bottomBuffer": {
+          "rect": {
+            "x": 0,
+            "y": 1550,
+            "width": 720,
+            "height": 50
+          },
+          "y16": 1253,
+          "y20": 1550,
+          "deltaY": 297
+        },
+        "coinPlate": {
+          "rect": {
+            "x": 26,
+            "y": 119,
+            "width": 216,
+            "height": 54
+          },
+          "y16": 94,
+          "y20": 119,
+          "deltaY": 25
+        },
+        "rankPlate": {
+          "rect": {
+            "x": 249,
+            "y": 110,
+            "width": 207,
+            "height": 66
+          },
+          "y16": 83,
+          "y20": 110,
+          "deltaY": 27
+        },
+        "gemPlate": {
+          "rect": {
+            "x": 471,
+            "y": 119,
+            "width": 158,
+            "height": 54
+          },
+          "y16": 94,
+          "y20": 119,
+          "deltaY": 25
+        },
+        "gearPlate": {
+          "rect": {
+            "x": 636,
+            "y": 111,
+            "width": 73,
+            "height": 65
+          },
+          "y16": 86,
+          "y20": 111,
+          "deltaY": 25
+        },
+        "newsIcon": {
+          "rect": {
+            "x": 18,
+            "y": 184,
+            "width": 85,
+            "height": 60
+          },
+          "y16": 158,
+          "y20": 184,
+          "deltaY": 26
+        },
+        "taskHead": {
+          "rect": {
+            "x": 540,
+            "y": 260,
+            "width": 170,
+            "height": 43
+          },
+          "y16": 233,
+          "y20": 260,
+          "deltaY": 27
+        },
+        "pizza": {
+          "rect": {
+            "x": 175,
+            "y": 930,
+            "width": 363,
+            "height": 133
+          },
+          "y16": 589,
+          "y20": 930,
+          "deltaY": 341
+        },
+        "board": {
+          "rect": {
+            "x": 167,
+            "y": 965,
+            "width": 382,
+            "height": 123
+          },
+          "y16": 625,
+          "y20": 965,
+          "deltaY": 340
+        },
+        "blazePlate": {
+          "rect": {
+            "x": 21,
+            "y": 1037,
+            "width": 143,
+            "height": 41
+          },
+          "y16": 704,
+          "y20": 1037,
+          "deltaY": 333
+        },
+        "techPlate": {
+          "rect": {
+            "x": 563,
+            "y": 1037,
+            "width": 131,
+            "height": 41
+          },
+          "y16": 704,
+          "y20": 1037,
+          "deltaY": 333
+        }
+      }
+    }
+  },
+  "textures": {
+    "stage-stall/bg_street": {
+      "path": "assets/resources/stage-stall/bg_street.jpg",
+      "texturePixels": [
+        1080,
+        2340
+      ],
+      "designSize": [
+        720.0,
+        1560.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/icon_stall": {
+      "path": "assets/resources/ui/icon_stall.png",
+      "texturePixels": [
+        111,
+        87
+      ],
+      "designSize": [
+        74.0,
+        58.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stage-stall/stall_cart": {
+      "path": "assets/resources/stage-stall/stall_cart.png",
+      "texturePixels": [
+        364,
+        342
+      ],
+      "designSize": [
+        242.667,
+        228.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stage-stall/staff_master_1": {
+      "path": "assets/resources/stage-stall/staff_master_1.png",
+      "texturePixels": [
+        161,
+        173
+      ],
+      "designSize": [
+        107.333,
+        115.333
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stage-stall/staff_apprentice_1": {
+      "path": "assets/resources/stage-stall/staff_apprentice_1.png",
+      "texturePixels": [
+        117,
+        135
+      ],
+      "designSize": [
+        78.0,
+        90.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stage-stall/customer_office_stand": {
+      "path": "assets/resources/stage-stall/customer_office_stand.png",
+      "texturePixels": [
+        97,
+        146
+      ],
+      "designSize": [
+        64.667,
+        97.333
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stage-stall/customer_student_stand": {
+      "path": "assets/resources/stage-stall/customer_student_stand.png",
+      "texturePixels": [
+        85,
+        140
+      ],
+      "designSize": [
+        56.667,
+        93.333
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stage-stall/customer_rider_stand": {
+      "path": "assets/resources/stage-stall/customer_rider_stand.png",
+      "texturePixels": [
+        102,
+        163
+      ],
+      "designSize": [
+        68.0,
+        108.667
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stage-stall/scene_rope": {
+      "path": "assets/resources/stage-stall/scene_rope.png",
+      "texturePixels": [
+        369,
+        89
+      ],
+      "designSize": [
+        246.0,
+        59.333
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/plate": {
+      "path": "assets/resources/ui/stall/plate.png",
+      "texturePixels": [
+        336,
+        101
+      ],
+      "designSize": [
+        224.0,
+        67.333
+      ],
+      "designBorderLTRB": [
+        22.0,
+        20.0,
+        22.0,
+        20.0
+      ],
+      "textureBorderLTRB": [
+        33,
+        30,
+        33,
+        30
+      ]
+    },
+    "ui/stall/icon_coin": {
+      "path": "assets/resources/ui/stall/icon_coin.png",
+      "texturePixels": [
+        76,
+        78
+      ],
+      "designSize": [
+        50.667,
+        52.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/boost": {
+      "path": "assets/resources/ui/stall/boost.png",
+      "texturePixels": [
+        96,
+        54
+      ],
+      "designSize": [
+        64.0,
+        36.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/icon_bolt": {
+      "path": "assets/resources/ui/stall/icon_bolt.png",
+      "texturePixels": [
+        30,
+        36
+      ],
+      "designSize": [
+        20.0,
+        24.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/icon_crown": {
+      "path": "assets/resources/ui/stall/icon_crown.png",
+      "texturePixels": [
+        81,
+        75
+      ],
+      "designSize": [
+        54.0,
+        50.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/track": {
+      "path": "assets/resources/ui/stall/track.png",
+      "texturePixels": [
+        216,
+        30
+      ],
+      "designSize": [
+        144.0,
+        20.0
+      ],
+      "designBorderLTRB": [
+        10.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "textureBorderLTRB": [
+        15,
+        9,
+        15,
+        9
+      ]
+    },
+    "ui/stall/fill": {
+      "path": "assets/resources/ui/stall/fill.png",
+      "texturePixels": [
+        198,
+        24
+      ],
+      "designSize": [
+        132.0,
+        16.0
+      ],
+      "designBorderLTRB": [
+        8.0,
+        4.0,
+        8.0,
+        4.0
+      ],
+      "textureBorderLTRB": [
+        12,
+        6,
+        12,
+        6
+      ]
+    },
+    "ui/stall/icon_gem": {
+      "path": "assets/resources/ui/stall/icon_gem.png",
+      "texturePixels": [
+        71,
+        60
+      ],
+      "designSize": [
+        47.333,
+        40.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/plus": {
+      "path": "assets/resources/ui/stall/plus.png",
+      "texturePixels": [
+        39,
+        39
+      ],
+      "designSize": [
+        26.0,
+        26.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/icon_gear": {
+      "path": "assets/resources/ui/stall/icon_gear.png",
+      "texturePixels": [
+        78,
+        77
+      ],
+      "designSize": [
+        52.0,
+        51.333
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/news": {
+      "path": "assets/resources/ui/stall/news.png",
+      "texturePixels": [
+        1008,
+        66
+      ],
+      "designSize": [
+        672.0,
+        44.0
+      ],
+      "designBorderLTRB": [
+        28.0,
+        12.0,
+        28.0,
+        12.0
+      ],
+      "textureBorderLTRB": [
+        42,
+        18,
+        42,
+        18
+      ]
+    },
+    "ui/stall/icon_megaphone": {
+      "path": "assets/resources/ui/stall/icon_megaphone.png",
+      "texturePixels": [
+        115,
+        90
+      ],
+      "designSize": [
+        76.667,
+        60.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/round": {
+      "path": "assets/resources/ui/stall/round.png",
+      "texturePixels": [
+        138,
+        138
+      ],
+      "designSize": [
+        92.0,
+        92.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/icon_daily": {
+      "path": "assets/resources/ui/stall/icon_daily.png",
+      "texturePixels": [
+        104,
+        111
+      ],
+      "designSize": [
+        69.333,
+        74.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/dot": {
+      "path": "assets/resources/ui/stall/dot.png",
+      "texturePixels": [
+        36,
+        36
+      ],
+      "designSize": [
+        24.0,
+        24.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/icon_pass": {
+      "path": "assets/resources/ui/stall/icon_pass.png",
+      "texturePixels": [
+        117,
+        95
+      ],
+      "designSize": [
+        78.0,
+        63.333
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/icon_festival": {
+      "path": "assets/resources/ui/stall/icon_festival.png",
+      "texturePixels": [
+        117,
+        97
+      ],
+      "designSize": [
+        78.0,
+        64.667
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/timer": {
+      "path": "assets/resources/ui/stall/timer.png",
+      "texturePixels": [
+        138,
+        51
+      ],
+      "designSize": [
+        92.0,
+        34.0
+      ],
+      "designBorderLTRB": [
+        18.0,
+        8.0,
+        18.0,
+        8.0
+      ],
+      "textureBorderLTRB": [
+        27,
+        12,
+        27,
+        12
+      ]
+    },
+    "ui/stall/task": {
+      "path": "assets/resources/ui/stall/task.png",
+      "texturePixels": [
+        251,
+        195
+      ],
+      "designSize": [
+        167.333,
+        130.0
+      ],
+      "designBorderLTRB": [
+        18.0,
+        18.0,
+        18.0,
+        18.0
+      ],
+      "textureBorderLTRB": [
+        27,
+        27,
+        27,
+        27
+      ]
+    },
+    "ui/stall/task_head": {
+      "path": "assets/resources/ui/stall/task_head.png",
+      "texturePixels": [
+        255,
+        63
+      ],
+      "designSize": [
+        170.0,
+        42.0
+      ],
+      "designBorderLTRB": [
+        17.333,
+        0.0,
+        17.333,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        26,
+        0,
+        26,
+        0
+      ]
+    },
+    "ui/stall/icon_target": {
+      "path": "assets/resources/ui/stall/icon_target.png",
+      "texturePixels": [
+        84,
+        84
+      ],
+      "designSize": [
+        56.0,
+        56.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/task_arrow": {
+      "path": "assets/resources/ui/stall/task_arrow.png",
+      "texturePixels": [
+        18,
+        24
+      ],
+      "designSize": [
+        12.0,
+        16.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stage-stall/pizza_board": {
+      "path": "assets/resources/stage-stall/pizza_board.png",
+      "texturePixels": [
+        647,
+        326
+      ],
+      "designSize": [
+        431.333,
+        217.333
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stage-stall/shaobing_main": {
+      "path": "assets/resources/stage-stall/shaobing_main.png",
+      "texturePixels": [
+        665,
+        288
+      ],
+      "designSize": [
+        443.333,
+        192.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/blaze_base": {
+      "path": "assets/resources/ui/stall/blaze_base.png",
+      "texturePixels": [
+        230,
+        230
+      ],
+      "designSize": [
+        153.333,
+        153.333
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/blaze_track": {
+      "path": "assets/resources/ui/stall/blaze_track.png",
+      "texturePixels": [
+        204,
+        204
+      ],
+      "designSize": [
+        136.0,
+        136.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/blaze_ring": {
+      "path": "assets/resources/ui/stall/blaze_ring.png",
+      "texturePixels": [
+        204,
+        204
+      ],
+      "designSize": [
+        136.0,
+        136.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/blaze_flame": {
+      "path": "assets/resources/ui/blaze_flame.png",
+      "texturePixels": [
+        118,
+        127
+      ],
+      "designSize": [
+        78.667,
+        84.667
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/nameplate": {
+      "path": "assets/resources/ui/stall/nameplate.png",
+      "texturePixels": [
+        207,
+        60
+      ],
+      "designSize": [
+        138.0,
+        40.0
+      ],
+      "designBorderLTRB": [
+        22.0,
+        12.0,
+        22.0,
+        12.0
+      ],
+      "textureBorderLTRB": [
+        33,
+        18,
+        33,
+        18
+      ]
+    },
+    "ui/stall/icon_flask": {
+      "path": "assets/resources/ui/stall/icon_flask.png",
+      "texturePixels": [
+        90,
+        103
+      ],
+      "designSize": [
+        60.0,
+        68.667
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/frame": {
+      "path": "assets/resources/ui/stall/frame.png",
+      "texturePixels": [
+        1080,
+        555
+      ],
+      "designSize": [
+        720.0,
+        370.0
+      ],
+      "designBorderLTRB": [
+        34.0,
+        64.0,
+        34.0,
+        44.0
+      ],
+      "textureBorderLTRB": [
+        51,
+        96,
+        51,
+        66
+      ]
+    },
+    "ui/stall/tab_on": {
+      "path": "assets/resources/ui/stall/tab_on.png",
+      "texturePixels": [
+        246,
+        81
+      ],
+      "designSize": [
+        164.0,
+        54.0
+      ],
+      "designBorderLTRB": [
+        28.0,
+        12.0,
+        28.0,
+        10.0
+      ],
+      "textureBorderLTRB": [
+        42,
+        18,
+        42,
+        15
+      ]
+    },
+    "ui/stall/rail_rule": {
+      "path": "assets/resources/ui/stall/rail_rule.png",
+      "texturePixels": [
+        6,
+        54
+      ],
+      "designSize": [
+        4.0,
+        36.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/chevron": {
+      "path": "assets/resources/ui/stall/chevron.png",
+      "texturePixels": [
+        60,
+        39
+      ],
+      "designSize": [
+        40.0,
+        26.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/batch": {
+      "path": "assets/resources/ui/stall/batch.png",
+      "texturePixels": [
+        144,
+        60
+      ],
+      "designSize": [
+        96.0,
+        40.0
+      ],
+      "designBorderLTRB": [
+        20.0,
+        10.0,
+        20.0,
+        10.0
+      ],
+      "textureBorderLTRB": [
+        30,
+        15,
+        30,
+        15
+      ]
+    },
+    "ui/stall/icon_tile": {
+      "path": "assets/resources/ui/stall/icon_tile.png",
+      "texturePixels": [
+        144,
+        117
+      ],
+      "designSize": [
+        96.0,
+        78.0
+      ],
+      "designBorderLTRB": [
+        18.667,
+        16.667,
+        18.667,
+        16.667
+      ],
+      "textureBorderLTRB": [
+        28,
+        25,
+        28,
+        25
+      ]
+    },
+    "icons/boss_1": {
+      "path": "assets/resources/icons/boss_1.png",
+      "texturePixels": [
+        150,
+        120
+      ],
+      "designSize": [
+        100.0,
+        80.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/level_track": {
+      "path": "assets/resources/ui/stall/level_track.png",
+      "texturePixels": [
+        186,
+        21
+      ],
+      "designSize": [
+        124.0,
+        14.0
+      ],
+      "designBorderLTRB": [
+        8.0,
+        4.0,
+        8.0,
+        4.0
+      ],
+      "textureBorderLTRB": [
+        12,
+        6,
+        12,
+        6
+      ]
+    },
+    "ui/stall/level_fill": {
+      "path": "assets/resources/ui/stall/level_fill.png",
+      "texturePixels": [
+        141,
+        15
+      ],
+      "designSize": [
+        94.0,
+        10.0
+      ],
+      "designBorderLTRB": [
+        4.0,
+        2.0,
+        4.0,
+        2.0
+      ],
+      "textureBorderLTRB": [
+        6,
+        3,
+        6,
+        3
+      ]
+    },
+    "ui/stall/price_on": {
+      "path": "assets/resources/ui/stall/price_on.png",
+      "texturePixels": [
+        264,
+        90
+      ],
+      "designSize": [
+        176.0,
+        60.0
+      ],
+      "designBorderLTRB": [
+        32.0,
+        14.0,
+        32.0,
+        14.0
+      ],
+      "textureBorderLTRB": [
+        48,
+        21,
+        48,
+        21
+      ]
+    },
+    "ui/stall/row_rule": {
+      "path": "assets/resources/ui/stall/row_rule.png",
+      "texturePixels": [
+        1002,
+        3
+      ],
+      "designSize": [
+        668.0,
+        2.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "craft/skill_double": {
+      "path": "assets/resources/craft/skill_double.png",
+      "texturePixels": [
+        165,
+        132
+      ],
+      "designSize": [
+        110.0,
+        88.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/price_off": {
+      "path": "assets/resources/ui/stall/price_off.png",
+      "texturePixels": [
+        264,
+        90
+      ],
+      "designSize": [
+        176.0,
+        60.0
+      ],
+      "designBorderLTRB": [
+        32.0,
+        14.0,
+        32.0,
+        14.0
+      ],
+      "textureBorderLTRB": [
+        48,
+        21,
+        48,
+        21
+      ]
+    },
+    "ui/stall/menu_button_on": {
+      "path": "assets/resources/ui/stall/menu_button_on.png",
+      "texturePixels": [
+        192,
+        138
+      ],
+      "designSize": [
+        128.0,
+        92.0
+      ],
+      "designBorderLTRB": [
+        32.0,
+        30.0,
+        32.0,
+        30.0
+      ],
+      "textureBorderLTRB": [
+        48,
+        45,
+        48,
+        45
+      ]
+    },
+    "ui/stall/icon_stall": {
+      "path": "assets/resources/ui/stall/icon_stall.png",
+      "texturePixels": [
+        109,
+        99
+      ],
+      "designSize": [
+        72.667,
+        66.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/menu_button": {
+      "path": "assets/resources/ui/stall/menu_button.png",
+      "texturePixels": [
+        192,
+        138
+      ],
+      "designSize": [
+        128.0,
+        92.0
+      ],
+      "designBorderLTRB": [
+        32.0,
+        30.0,
+        32.0,
+        30.0
+      ],
+      "textureBorderLTRB": [
+        48,
+        45,
+        48,
+        45
+      ]
+    },
+    "ui/stall/icon_pantry": {
+      "path": "assets/resources/ui/stall/icon_pantry.png",
+      "texturePixels": [
+        87,
+        106
+      ],
+      "designSize": [
+        58.0,
+        70.667
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/icon_globe": {
+      "path": "assets/resources/ui/stall/icon_globe.png",
+      "texturePixels": [
+        102,
+        116
+      ],
+      "designSize": [
+        68.0,
+        77.333
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ui/stall/icon_scroll": {
+      "path": "assets/resources/ui/stall/icon_scroll.png",
+      "texturePixels": [
+        125,
+        111
+      ],
+      "designSize": [
+        83.333,
+        74.0
+      ],
+      "designBorderLTRB": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "textureBorderLTRB": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "row88": {
+    "origin": "相对 16:9 行左上 x=18；三行实测间距 93，归一到 88。每行价钮中心绝对 x=600。",
+    "width": 683,
+    "height": 88,
+    "firstRowY": {
+      "stall16Reference": 822,
+      "stall16Runtime": 822
+    },
+    "offsets": {
+      "iconTile": {
+        "x": 19,
+        "y": 7,
+        "width": 98,
+        "height": 74
+      },
+      "iconSlot": {
+        "x": 25,
+        "y": 5,
+        "width": 86,
+        "height": 74
+      },
+      "name": {
+        "x": 137,
+        "y": 3,
+        "width": 182,
+        "height": 29
+      },
+      "current": {
+        "x": 137,
+        "y": 32,
+        "width": 86,
+        "height": 22
+      },
+      "next": {
+        "x": 227,
+        "y": 32,
+        "width": 91,
+        "height": 22
+      },
+      "note": {
+        "x": 137,
+        "y": 55,
+        "width": 181,
+        "height": 24
+      },
+      "level": {
+        "x": 337,
+        "y": 4,
+        "width": 132,
+        "height": 28
+      },
+      "levelTrack": {
+        "x": 337,
+        "y": 36,
+        "width": 126,
+        "height": 13
+      },
+      "levelFill": {
+        "x": 338,
+        "y": 38,
+        "width": 95,
+        "height": 9
+      },
+      "price": {
+        "x": 491,
+        "y": 18,
+        "width": 182,
+        "height": 54
+      },
+      "priceCoin": {
+        "x": 513,
+        "y": 26,
+        "width": 38,
+        "height": 38
+      },
+      "priceText": {
+        "x": 557,
+        "y": 22,
+        "width": 101,
+        "height": 45
+      },
+      "rowRule": {
+        "x": 10,
+        "y": 86,
+        "width": 664,
+        "height": 2
+      }
+    },
+    "priceTargetCenterX": 600,
+    "normalizedBatch": {
+      "x": 554,
+      "y": "frame.y + 11",
+      "width": 93,
+      "height": 38
+    },
+    "notes": "后值 x 以当前值实际宽度加 4；三行图标等比放入，末行隐藏分隔。"
+  },
+  "stretch": {
+    "measured": "双稿独立生成；长屏仅记录地标差值。",
+    "menu": "标准 128×92，选中中心上移 6；实测大小见五个 menuCell。",
+    "nineSlice": "按每个 textureBorderLTRB 保护源纹理边角，显示边距除以 1.5。",
+    "newsOpacity": "75% 已写入 news.png alpha，节点 alpha=255。"
+  },
+  "measurement": "两张最终原稿等比近似缩到设计像素后逐区量读。英文字体角色为接入建议，字号与颜色是视觉估计。"
+}
