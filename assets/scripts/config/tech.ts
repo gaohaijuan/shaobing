@@ -8,21 +8,23 @@ import { t } from './locale';
 // the approved home stage and S3A (docs/work-log/home-stage-final-slices).
 
 export const SKILL_BAR = {
-    // One tile right of the pizza, level with 火力全开 on its left, in
-    // mock-up coordinates (config/mainLayout skillSlot). Producer
-    // 2026-11-29: a single button that opens every upgrade card on offer.
-    slot: { x: 586.1, y: 487, w: 107.1, h: 100 },
-    // Its name plate under it, like 火力全开's (relative to the tile).
-    plate: { x: -6.5, y: 99, w: 120, h: 46 },
-    plateText: { x: 2, y: 103, w: 103, h: 34 },
-    tile: 'ui/skill_tile',
-    // Inside the tile: the picture of the family to buy from next, the coin
-    // and its cheapest price under it, and the red dot when coins cover one.
-    icon: { x: 20, y: 9, w: 67, h: 52 },
-    coin: { x: 14, y: 65, w: 25, h: 25 },
-    price: { x: 41, y: 63, w: 54, h: 29 },
-    dot: { x: 77.3, y: -6, w: 24.5, h: 26 },
-    priceStyle: { size: 25, color: '#35150A', bold: true },
+    // One round button right of the pizza, level with 火力全开 on its left,
+    // in mock-up coordinates (config/mainLayout skillSlot; stall page redo
+    // B). Producer 2026-11-29: a single button that opens every upgrade
+    // card on offer.
+    slot: { x: 580, y: 617, w: 108, h: 108 },
+    // Its name plate over its lower edge, like 火力全开's (relative to it).
+    plate: { x: -12, y: 88, w: 132, h: 39 },
+    plateText: { x: -5, y: 90, w: 118, h: 35 },
+    tile: 'ui/stall/round',
+    plateSprite: 'ui/stall/nameplate',
+    // Inside: the picture of the family to buy from next, the coin and its
+    // cheapest price under it, and the red dot when coins cover one.
+    icon: { x: 28, y: 8, w: 52, h: 50 },
+    coin: { x: 20, y: 60, w: 26, h: 26 },
+    price: { x: 48, y: 58, w: 46, h: 30 },
+    dot: { x: 80, y: -2, w: 26, h: 26 },
+    priceStyle: { size: 22, color: '#16372B', bold: true },
     // The price when the coins do not cover it yet.
     priceDim: '#8A7460',
 };
@@ -90,7 +92,7 @@ export const BUY_MODE_TEXT = t(
     { one: '×1', ten: '×10', next: '到突破', max: '最大' },
     { one: '×1', ten: '×10', next: 'Next', max: 'Max' },
 );
-// Approved release-ui-art S3A (授权 Claude 选定, 2026-11-29): a pill at the
-// strip's right end, inside the list window's inner edge.
-export const BUY_MODE_BUTTON = { sprite: 'ui/buy_mode_pill', w: 100, h: 38, right: 28, y: 7 };
+// Stall page redo B: a cream pill on the frame's rail, centred on the
+// price column (x from the frame's left edge).
+export const BUY_MODE_BUTTON = { sprite: 'ui/stall/batch', w: 108, h: 42, x: 546, y: 10 };
 export const BUY_MODE_KEY = 'pizza.buyMode';

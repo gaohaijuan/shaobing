@@ -64,6 +64,14 @@ export function nextBreakthrough(level: number): { level: number; mult: number }
     return { level: next, mult: Math.round((breakthroughMult(next) / breakthroughMult(next - 1)) * 100) / 100 };
 }
 
+// How far a level is from the last breakthrough to the next one, 0..1: the
+// thin bar beside a row's level.
+export function breakthroughProgress(level: number): number {
+    const next = nextBreakthrough(level).level;
+    const prev = next <= BREAKTHROUGH.first.level ? 0 : Math.max(BREAKTHROUGH.first.level, next - 25);
+    return Math.min(1, Math.max(0, (level - prev) / (next - prev)));
+}
+
 // ---- Modifiers ----
 
 function perkEffects(state: GameState): PerkEffect[] {

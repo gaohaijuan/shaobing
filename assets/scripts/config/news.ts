@@ -95,7 +95,6 @@ export const BOOST_TEXT = t({
     close: '关闭',
     badge: '×2',
     effect: '全部产量 ×2',
-    timer: (left: string) => `×2 ${left}`,
 }, {
     title: 'Business Boost',
     body: (left: string, max: string) => `All production ×2, even while away.\n${left} left (up to ${max})`,
@@ -105,7 +104,6 @@ export const BOOST_TEXT = t({
     close: 'Close',
     badge: '×2',
     effect: 'All production ×2',
-    timer: (left: string) => `×2 ${left}`,
 });
 
 // Gem shop and daily page (approved G1 / T1).
@@ -458,6 +456,7 @@ export const ROW_TEXT = t({
     maxed: '满级',
     notOwned: '未获得',
     notLearned: '未学会',
+    locked: '未解锁',
     buy: '购买',
     // Several levels at one press.
     levels: (n: number) => `+${n}级`,
@@ -468,6 +467,7 @@ export const ROW_TEXT = t({
     maxed: 'MAX',
     notOwned: 'Not owned',
     notLearned: 'Not learned',
+    locked: 'Locked',
     buy: 'Buy',
     levels: (n: number) => `+${n} Lv`,
 });
@@ -476,7 +476,6 @@ export const GOAL_DONE = t('生意越做越大，继续加油！', 'Business is 
 // The goal block is narrow: its heading, then the item's name with the
 // level to reach on its own line.
 export const GOAL_TITLE = t('下一步', 'Next');
-export const NEXT_LINE = (name: string, level: number) => `${name}\nLv.${level}`;
 
 export const SETTINGS_TEXT = t({
     title: '设置',

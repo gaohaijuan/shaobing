@@ -5,6 +5,7 @@
 import { PERKS } from './perks';
 import { CardEffect } from './upgrades';
 import { SCENE_FRAMES } from './scene';
+import { MENU, STALL_ART } from './mainLayout';
 
 export const TEXTURE_SCALE = 1.5;
 
@@ -32,9 +33,25 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/skill_tile': b(34, 34, 35, 35),
     // The buying step on the list's header strip (release-ui-art S3A).
     'ui/buy_mode_pill': b(9, 9, 34, 34),
-    // Main menu redo A: the list's three-way switch (main-menu-slices).
-    'ui/seg_on': b(19, 19, 39, 39),
-    'ui/seg_off': b(19, 19, 39, 39),
+    // Stall page redo B (stall-page-slices slices.md, texture px).
+    // PROVISIONAL until the slices arrive.
+    'ui/stall/plate': b(30, 30, 30, 30),
+    'ui/stall/boost': b(0, 0, 24, 24),
+    'ui/stall/news': b(0, 0, 40, 40),
+    'ui/stall/task': b(30, 30, 30, 30),
+    'ui/stall/rail': b(60, 60, 0, 0),
+    'ui/stall/timer': b(0, 0, 22, 22),
+    'ui/stall/nameplate': b(0, 0, 26, 26),
+    'ui/stall/track': b(0, 0, 12, 12),
+    'ui/stall/fill': b(0, 0, 12, 12),
+    'ui/stall/frame': b(96, 36, 36, 36),
+    'ui/stall/tab_on': b(0, 0, 60, 60),
+    'ui/stall/batch': b(0, 0, 28, 28),
+    'ui/stall/row_rule': b(0, 0, 6, 6),
+    'ui/stall/price_on': b(0, 0, 44, 44),
+    'ui/stall/price_off': b(0, 0, 44, 44),
+    'ui/stall/level_track': b(0, 0, 8, 8),
+    'ui/stall/level_fill': b(0, 0, 8, 8),
     // Release-ui-art S1A / S2 (popups bundle, borders as in their .meta).
     'popups/row_settings': b(47, 47, 47, 47),
     'popups/age_row': b(40, 40, 40, 40),
@@ -113,7 +130,8 @@ export const FRAMES: readonly string[] = [
     'ui/pill_boost', 'ui/icon_boost', 'ui/entry_bar', 'ui/entry_pill', 'ui/icon_world', 'ui/icon_lab', 'ui/icon_pantry', 'ui/icon_pass',
     'ui/next_bar', 'ui/card_slot', 'ui/shop_buy_pill', 'ui/icon_delivery_bike',
     'ui/list_window', 'ui/list_chevron_gold', 'ui/skill_tile', 'ui/buy_mode_pill',
-    'ui/seg_on', 'ui/seg_off', 'ui/icon_stall', 'ui/round_button',
+    // Stall page redo B (stall-page-slices).
+    ...Object.values(STALL_ART), ...MENU.map(m => m.icon),
     'fx/crumb_cheese', 'fx/crumb_basil', 'fx/crumb_tomato', 'fx/crumb_crust', 'fx/crumb_flour',
     'fx/sheen', 'fx/frenzy_ring', 'fx/frenzy_wisp', 'fx/frenzy_edge', 'ui/pill_frenzy',
     'ui/blaze_base', 'ui/blaze_track', 'ui/blaze_ring', 'ui/blaze_flame', 'ui/blaze_glow',

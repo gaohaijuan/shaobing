@@ -44,10 +44,10 @@ export function listWindowH(rows: number): number {
 
 // How the main screen shares out its height (config MAIN_LAYOUT listRows,
 // streetGap): the upgrade list rests at the same height on every screen,
-// unlike L3's window, so what sits above it moves by the difference (`upper`,
-// negative = down); the street moves with it and, on a screen taller than
-// L3's frame, a share of the extra goes between the shop row and the pizza
-// (`scene` adds that and the street's own lift over L3, SCENE_LIFT).
+// which is not the mock-up frame's, so what sits above it moves by the
+// difference (`upper`, negative = down); the street moves with it and, on a
+// screen taller than the mock-up's frame, a share of the extra goes between
+// the shop row and the pizza (`scene` adds that and SCENE_LIFT).
 export interface MainLifts {
     upper: number;
     scene: number;
@@ -57,9 +57,12 @@ export function mainLifts(m: ScreenMetrics): MainLifts {
     const L = MAIN_LAYOUT;
     const spare = Math.max(0, m.visibleHeight - m.safeTop - m.safeBottom - L3_HEIGHT);
     const upper = listWindowH(L.listRows.rest) - L.list.h;
-    const scene = upper + SCENE_LIFT + Math.min(L.streetGap.max, spare * L.streetGap.share);
-    // The HUD has no panel: the background's sky must reach the screen's top
-    // edge, so on the tallest screens the street rises as far as that takes.
-    const toTop = m.visibleHeight - m.safeBottom - (BACKGROUND.mockupOffsetY + MOCKUP.bottomBandTop);
-    return { upper, scene: Math.max(scene, toTop) };
+    return { upper, scene: upper + SCENE_LIFT + Math.min(L.streetGap.max, spare * L.streetGap.share) };
+}
+
+// Where the background picture's top edge falls on a screen whose street is
+// lifted `scene`. The HUD has no panel, so the sky must reach the screen's
+// top: above 0, the view carries the sky's top rows on up to the edge.
+export function backgroundTop(m: ScreenMetrics, scene: number): number {
+    return m.visibleHeight - m.safeBottom - (BACKGROUND.mockupOffsetY + MOCKUP.bottomBandTop) - scene;
 }

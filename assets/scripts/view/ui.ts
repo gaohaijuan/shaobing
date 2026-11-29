@@ -167,6 +167,13 @@ export function addLabel(n: Node, text: string, style: TextStyle, align: 'left' 
     return l;
 }
 
+// A label's size and colour changed in place (a tab chosen or not).
+export function styleLabel(l: Label, style: TextStyle): void {
+    l.fontSize = style.size;
+    l.lineHeight = Math.round(style.size * 1.2);
+    l.color = hex(style.color);
+}
+
 // Multi-line text with inline <color=#rrggbb> runs; bold throughout.
 export function addRichText(n: Node, style: TextStyle, align: 'left' | 'center' = 'left'): RichText {
     // Read the width first: adding RichText resizes the node to its (empty)

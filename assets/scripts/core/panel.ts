@@ -6,7 +6,7 @@ import { availableCards, cardOwned } from './cards';
 import { formatDuration, formatNumber } from './format';
 import {
     blazeRate, blazeSeconds, bondTier, breakthroughCount, BuyMode, buyQty, computeRates, holdTapsPerSec, isItemVisible, isSkillVisible, levelCost,
-    nextBreakthrough, previewCard, previewRates, RateContext, skillEffect, staffSteps, Target,
+    breakthroughProgress, nextBreakthrough, previewCard, previewRates, RateContext, skillEffect, staffSteps, Target,
 } from './rules';
 import { GameState } from './state';
 
@@ -35,6 +35,9 @@ export interface PanelRow {
     affordable: boolean;
     // Skills stop at their top level.
     maxed: boolean;
+    // The bar beside the level, 0..1: toward the top level for a skill,
+    // from the last breakthrough to the next for everything else.
+    progress: number;
 }
 
 export interface LockedRow {
@@ -163,7 +166,7 @@ function craftPanel(state: GameState, ctx: RateContext, click: number, mode: Buy
     const rows: PanelRow[] = [{
         target: 'tap', name: TAP.name, level,
         now: t(`点击 ${formatNumber(click)}`, `${formatNumber(click)}/tap`), next: n.text, breakthrough: n.breakthrough,
-        extra, qty, cost, affordable: cost <= state.run.coins, maxed: false,
+        extra, qty, cost, affordable: cost <= state.run.coins, maxed: false, progress: breakthroughProgress(level),
     }];
     let locked: LockedRow | null = null;
     for (const def of SKILLS) {
@@ -182,7 +185,7 @@ function craftPanel(state: GameState, ctx: RateContext, click: number, mode: Buy
             now: texts.now, next: maxed ? '' : texts.next,
             breakthrough: texts.breakthrough && !maxed,
             extra: def.id === 'blaze' ? t(`冷却${BLAZE.cooldownSec / 60}分钟 可看视频试用`, `Cooldown ${BLAZE.cooldownSec / 60} min`) : def.desc,
-            qty: skillQty, cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed,
+            qty: skillQty, cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed, progress: lv / def.maxLevel,
         });
     }
     return { rows, locked };
@@ -265,7 +268,7 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
         rows.push({
             target: def.id, name: def.name, level,
             now: t(`每秒 ${formatNumber(now.perItem[def.id])}`, `${formatNumber(now.perItem[def.id])}/s`), next: n.text, breakthrough: n.breakthrough,
-            extra, qty, cost, affordable: cost <= state.run.coins, maxed: false,
+            extra, qty, cost, affordable: cost <= state.run.coins, maxed: false, progress: breakthroughProgress(level),
         });
     }
     return { rows, locked };

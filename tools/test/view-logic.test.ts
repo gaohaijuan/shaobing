@@ -1,24 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { fitDesignHeight, listWindowH, mainLifts, resolveRect } from '../../assets/scripts/core/layout';
+import { backgroundTop, fitDesignHeight, listWindowH, mainLifts, resolveRect } from '../../assets/scripts/core/layout';
 import { currentGoal, currentTask } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
-import { BACKGROUND, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, skillSlot } from '../../assets/scripts/config/mainLayout';
-import { SKILL_BAR } from '../../assets/scripts/config/tech';
+import { BACKGROUND, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, SEG_LAYOUT, skillSlot, TABS } from '../../assets/scripts/config/mainLayout';
+import { BUY_MODE_BUTTON, SKILL_BAR } from '../../assets/scripts/config/tech';
 import { RANKS } from '../../assets/scripts/config/balance';
-import { rankProgress } from '../../assets/scripts/core/rules';
+import { breakthroughProgress, rankProgress } from '../../assets/scripts/core/rules';
 import { Game } from '../../assets/scripts/core/game';
 import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 
 const mock = { visibleHeight: MOCKUP.height, safeTop: MOCKUP.topBandBottom, safeBottom: MOCKUP.height - MOCKUP.bottomBandTop };
-// L3's own frame: 720 x 1280 with no reserved bands.
+// The stall page mock-up's frame: 720 x 1280, here with no reserved bands.
 const l3 = { visibleHeight: L3_HEIGHT, safeTop: 0, safeBottom: 0 };
 
 describe('layout', () => {
-    it('reproduces the L3 mock-up on an L3 sized screen', () => {
+    it('places the stall page mock-up on a 16:9 screen: the HUD close under the top, the menu close above the bottom', () => {
         const hud = resolveRect(MAIN_LAYOUT.coinPill, l3);
         expect(hud.x).toBe(MAIN_LAYOUT.coinPill.x);
-        expect(hud.y).toBeCloseTo(8);
-        expect(resolveRect(MAIN_LAYOUT.list, l3).y).toBeCloseTo(740.7);
+        // The mock-up's status band is not kept: 12 px of sky above the HUD.
+        expect(hud.y).toBeCloseTo(12);
+        // The mock-up's frame top (759) moves with its 21 px bottom band cut to 9.
+        expect(resolveRect(MAIN_LAYOUT.list, l3).y).toBeCloseTo(771);
+        const menu = resolveRect(MAIN_LAYOUT.tabbar, l3);
+        expect(L3_HEIGHT - (menu.y + menu.h)).toBeCloseTo(9);
         expect(resolveRect(MAIN_LAYOUT.tabbar, mock).y).toBeCloseTo(MAIN_LAYOUT.tabbar.y);
     });
 
@@ -48,11 +52,31 @@ describe('layout', () => {
         expect(pizza.w / pizza.h).toBeCloseTo(665 / 288, 1);
     });
 
-    it('shows four whole rows in the folded list window on a 16:9 screen', () => {
+    it('shows three whole rows in the resting upgrade frame, its rail holding the tabs, the chevron and the buying step', () => {
         const I = MAIN_LAYOUT.listFrame.inset;
         expect(I.t).toBeGreaterThanOrEqual(MAIN_LAYOUT.listHeader.h);
         const rowsH = MAIN_LAYOUT.list.h - I.t - I.b;
-        expect(rowsH / (MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap)).toBeGreaterThanOrEqual(4);
+        expect(rowsH / (MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap)).toBeGreaterThanOrEqual(3);
+        // The tabs, then the chevron, then the buying step, none overlapping.
+        const G = SEG_LAYOUT;
+        const tabsEnd = G.first.x + TABS.length * (G.first.w + G.gap);
+        expect(tabsEnd).toBeLessThanOrEqual(G.chevron.x);
+        expect(G.chevron.x + G.chevron.w).toBeLessThanOrEqual(BUY_MODE_BUTTON.x);
+        expect(BUY_MODE_BUTTON.x + BUY_MODE_BUTTON.w).toBeLessThanOrEqual(720 - I.r);
+        expect(BUY_MODE_BUTTON.y + BUY_MODE_BUTTON.h).toBeLessThanOrEqual(MAIN_LAYOUT.listHeader.h);
+        // The buying step stands over the price column, on its centre.
+        expect(BUY_MODE_BUTTON.x + BUY_MODE_BUTTON.w / 2).toBeCloseTo(I.l + ROW_LAYOUT.button.x + ROW_LAYOUT.button.w / 2);
+        // Every tap area on the rail is at least 88 x 56 (spec).
+        expect(G.first.w).toBeGreaterThanOrEqual(88);
+        expect(G.first.h).toBeGreaterThanOrEqual(56);
+        expect(BUY_MODE_BUTTON.w).toBeGreaterThanOrEqual(88);
+        // In a row the text column, the level bar and the button do not overlap.
+        const R = ROW_LAYOUT;
+        expect(R.icon.x + R.icon.w).toBeLessThanOrEqual(R.name.x);
+        expect(R.name.x + R.name.w).toBeLessThanOrEqual(R.level.x);
+        expect(R.levelTrack.y + R.levelTrack.h).toBeLessThanOrEqual(R.effect.y + 6);
+        expect(R.effect.x + R.effect.w).toBeLessThanOrEqual(R.button.x);
+        expect(R.note.y + R.note.h).toBeLessThanOrEqual(MAIN_LAYOUT.rowHeight);
         // The window ends where the tab bar begins.
         const list = resolveRect(MAIN_LAYOUT.list, l3);
         expect(list.y + list.h).toBeLessThanOrEqual(resolveRect(MAIN_LAYOUT.tabbar, l3).y);
@@ -83,30 +107,33 @@ describe('layout', () => {
 
     it('lifts bottom-anchored items by the given lift', () => {
         const r = resolveRect(MAIN_LAYOUT.list, { ...l3, lift: 30 });
-        expect(r.y).toBeCloseTo(710.7);
-        expect(resolveRect(MAIN_LAYOUT.coinPill, { ...l3, lift: 30 }).y).toBeCloseTo(8);
+        expect(r.y).toBeCloseTo(741);
+        expect(resolveRect(MAIN_LAYOUT.coinPill, { ...l3, lift: 30 }).y).toBeCloseTo(12);
     });
 
     it('rests the list at three rows on every screen and gives tall screens\' extra to the street', () => {
         const L = MAIN_LAYOUT;
         const pitch = L.rowHeight + L.rowGap;
-        // L3's window holds four rows; resting at three moves everything above down one.
-        expect(listWindowH(4)).toBeCloseTo(L.list.h, 1);
+        // The frame rests at three 88 px rows, a little shorter than the mock-up drew it: what is above moves down by the difference.
         const short = mainLifts(l3);
-        expect(short.upper).toBeCloseTo(-pitch, 1);
-        expect(short.scene).toBeCloseTo(-pitch + SCENE_LIFT, 1);
+        expect(short.upper).toBeCloseTo(listWindowH(L.listRows.rest) - L.list.h, 5);
+        expect(short.upper).toBeLessThanOrEqual(0);
+        expect(Math.abs(short.upper)).toBeLessThan(pitch);
+        expect(short.scene).toBeCloseTo(short.upper + SCENE_LIFT, 5);
         // The extra never goes to the list: the same `upper` on any height.
         for (const h of [1386, 1560, 1688, 1760]) {
             const m = { visibleHeight: h, safeTop: 90, safeBottom: 60 };
             const lifts = mainLifts(m);
             expect(lifts.upper).toBe(short.upper);
             const spare = Math.max(0, h - 150 - L3_HEIGHT);
-            // The street's share of the extra, or as much as brings the background's sky to the screen's top edge.
-            const toTop = h - 60 - (BACKGROUND.mockupOffsetY + MOCKUP.bottomBandTop);
-            expect(lifts.scene).toBeCloseTo(Math.max(short.scene + Math.min(L.streetGap.max, spare * L.streetGap.share), toTop));
+            // A share of the extra opens between the shop row and the pizza, never more than `max`.
+            expect(lifts.scene).toBeCloseTo(short.scene + Math.min(L.streetGap.max, spare * L.streetGap.share));
+            // Where the picture ends short of the screen's top, the view knows how much sky to add.
             const bgTop = resolveRect({ x: 0, y: -BACKGROUND.mockupOffsetY, w: 720, h: BACKGROUND.h, anchor: 'bottom' }, { ...m, lift: lifts.scene }).y;
-            expect(bgTop).toBeLessThanOrEqual(0.001);
+            expect(backgroundTop(m, lifts.scene)).toBeCloseTo(bgTop);
         }
+        // A 16:9 screen is covered by the picture itself.
+        expect(backgroundTop(l3, short.scene)).toBeLessThanOrEqual(0);
         // The open steps hold more rows than the resting one.
         expect(L.listRows.mid).toBeGreaterThan(L.listRows.rest);
     });
@@ -126,6 +153,33 @@ describe('layout', () => {
         const scene = { ...l3, lift: SCENE_LIFT };
         const bar = resolveRect(NEWS_LAYOUT.bar, l3);
         for (const s of SCENE_LAYOUT.staff) expect(resolveRect(s.rect, scene).y + (s.headroom ?? 0)).toBeGreaterThanOrEqual(bar.y + bar.h);
+    });
+});
+
+describe('level bar', () => {
+    it('runs from the last breakthrough to the next one', () => {
+        expect(breakthroughProgress(0)).toBe(0);
+        expect(breakthroughProgress(5)).toBeCloseTo(0.5);
+        // Level 10 is the first breakthrough: the bar starts over toward 25.
+        expect(breakthroughProgress(10)).toBe(0);
+        expect(breakthroughProgress(24)).toBeCloseTo(14 / 15);
+        expect(breakthroughProgress(25)).toBe(0);
+        expect(breakthroughProgress(40)).toBeCloseTo(15 / 25);
+        expect(breakthroughProgress(100)).toBe(0);
+    });
+
+    it('gives every row a bar between 0 and 1, a skill\'s toward its top level', () => {
+        const g = new Game({ now: 0, hourOf: () => 10 });
+        g.state.run.tapLevel = 30;
+        g.state.run.skills.double = 5;
+        const panel = buildPanel(g.state, { now: 0, hour: 12 }, 'craft', g.rates(0), 'one');
+        for (const r of panel.rows) {
+            expect(r.progress).toBeGreaterThanOrEqual(0);
+            expect(r.progress).toBeLessThanOrEqual(1);
+        }
+        expect(panel.rows.find(r => r.target === 'tap')!.progress).toBeCloseTo(5 / 25);
+        const double = panel.rows.find(r => r.target === 'double');
+        if (double) expect(double.progress).toBeGreaterThan(0);
     });
 });
 

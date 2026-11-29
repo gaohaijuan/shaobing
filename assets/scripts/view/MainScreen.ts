@@ -11,10 +11,10 @@ import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { AGE_LAYOUT, DIALOG_FRAME, HERITAGE_TEXT_STYLE, LEGAL_LAYOUT, LEGAL_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
-import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, LayoutRect, LOCKED_TINT, MAIN_LAYOUT, MENU, MENU_STYLE, MenuId, MOCKUP, NEWS_LAYOUT, ROUND_LAYOUT, ROW_LAYOUT, SEG_LAYOUT, skillSlot, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, LayoutRect, LOCKED_TINT, MAIN_LAYOUT, MENU, MENU_STYLE, MenuId, NEWS_LAYOUT, ROUND_LAYOUT, ROW_LAYOUT, SEG_LAYOUT, skillSlot, STALL_ART, stallTop, TABS, TEXT_STYLE } from '../config/mainLayout';
 import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, SKILL_BAR, TECH_TEXT } from '../config/tech';
 import {
-    ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, GOAL_TITLE, NEXT_LINE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
+    ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
     SPEND_CONFIRM, SPEND_CONFIRM_TEXT, AGE_TEXT, LEGAL_TEXT,
 } from '../config/news';
@@ -30,7 +30,7 @@ import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOut
 import { trackedEvent, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
-import { listWindowH, mainLifts, resolveRect, ScreenMetrics } from '../core/layout';
+import { backgroundTop, listWindowH, mainLifts, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
@@ -52,7 +52,7 @@ import { placeCost } from './rowCost';
 import { TechPanel } from './TechPanel';
 import { StallScene } from './StallScene';
 import { SpendAsk } from './confirm';
-import { addLabel, addRichText, addSprite, colored, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
+import { addLabel, addRichText, addSprite, bandFrame, colored, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, styleLabel } from './ui';
 import { Platform } from '../platform/Platform';
 import { INGREDIENTS, PANTRY, PANTRY_TEXT } from '../config/pantry';
 import { levelUpCost, pantryUnlocked } from '../core/pantry';
@@ -109,9 +109,14 @@ interface Row {
     target: Target;
     node: Node;
     level: Label;
+    // The thin bar beside the level and how wide it was last drawn.
+    fill: Node;
+    fillW?: number;
     badge: Node;
     effect: RichText;
+    note: Label;
     cost: Label;
+    // "MAX", in place of the coin and the price.
     title: Label;
     coin: Node;
     button: Sprite;
@@ -136,7 +141,8 @@ interface Entry {
 interface MenuButton {
     id: MenuId;
     node: Node;
-    back: Sprite;
+    // The terracotta plate under the open page's cell.
+    plate: Node;
     icon: Sprite;
     text: Label;
     dot: Node;
@@ -184,6 +190,8 @@ export class MainScreen {
     private shaobing!: Node;
     private shaobingSprite!: Sprite;
     private background!: Sprite;
+    // The sky above the background picture on screens it does not reach the top of.
+    private sky: Sprite | null = null;
     private stageWanted: SceneStage | null = null;
     // Popup art (a subpackage); until it is in, popups use the R2 frame.
     private popupsLoad!: Promise<boolean>;
@@ -192,6 +200,8 @@ export class MainScreen {
     private popupsSettled = false;
     private collectionLoad: Promise<void> | null = null;
     private goalText!: Label;
+    private goalLevel!: Label;
+    private goalTrack!: Node;
     // The tutorial step last reported to analytics.
     private trackedStep: TutorialStep | null = null;
     private goalProgressLabel!: Label;
@@ -213,7 +223,10 @@ export class MainScreen {
     private rowsKey = '';
     // The upgrade list's page (TABS) and the switch on its header strip.
     private tab = 0;
-    private segButtons: Sprite[] = [];
+    private segLabels: Label[] = [];
+    private segTab!: Node;
+    private segRules: Node[] = [];
+    private roundRail!: Node;
     private shownTab = -1;
     // The bottom menu and which of its buttons shows as picked.
     private menu: MenuButton[] = [];
@@ -242,7 +255,8 @@ export class MainScreen {
     private golden!: Node;
     private goldenBody!: Node;
     private goldenBox!: Node;
-    private boostLabel!: Label;
+    private boostBadge!: Sprite;
+    private boostOn: boolean | null = null;
     private hudFirst!: Node;
     private gemLabel!: Label;
     private rankFill!: Node;
@@ -261,7 +275,6 @@ export class MainScreen {
     private frenzyOn = false;
     private frenzyShown = '';
     private wispTimer = 0;
-    private pillRate!: Sprite;
     private floatSeq = 0;
     private critAt = 0;
     private shaobingRest = new Vec3();
@@ -372,6 +385,13 @@ export class MainScreen {
         const L = MAIN_LAYOUT;
         const bg = makeNode('Background', this.root, resolveRect({ x: 0, y: -BACKGROUND.mockupOffsetY, w: BACKGROUND.w, h: BACKGROUND.h, anchor: 'bottom' }, this.mScene));
         this.background = addSprite(bg, STAGES[0].background);
+        // Where the picture ends short of the screen's top, its top rows of
+        // sky run on up to the edge.
+        const skyTop = backgroundTop(this.m, this.mScene.lift ?? 0);
+        if (skyTop > 0) {
+            this.sky = addSprite(makeNode('Sky', this.root, { x: 0, y: 0, w: 720, h: skyTop + BACKGROUND.skyOverlap }), STAGES[0].background);
+            this.showSky(STAGES[0].background);
+        }
 
         this.popupsLoad = loadBundleFrames(POPUP_BUNDLE, [...POPUP_FRAMES, ...PERK_TILE_FRAMES, ...EXTRA_POPUP_FRAMES]).then(missing => {
             if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
@@ -506,11 +526,11 @@ export class MainScreen {
         const N = NEWS_LAYOUT;
         const news = this.at(N.bar);
         this.notice = makeNode('Notice', this.root, news);
-        addSprite(this.notice, 'ui/bar_news');
+        addSprite(this.notice, STALL_ART.news);
         const icon = this.at(N.icon);
-        addSprite(makeNode('Megaphone', this.notice, fitRect('ui/icon_megaphone', { ...icon, x: icon.x - news.x, y: icon.y - news.y })), 'ui/icon_megaphone');
+        addSprite(makeNode('Megaphone', this.notice, fitRect(STALL_ART.megaphone, { ...icon, x: icon.x - news.x, y: icon.y - news.y })), STALL_ART.megaphone);
         const text = this.at(N.text);
-        this.noticeLabel = addLabel(makeNode('Text', this.notice, { x: text.x - news.x, y: text.y - news.y, w: text.w, h: text.h }), '', N.style);
+        this.noticeLabel = addLabel(makeNode('Text', this.notice, { x: text.x - news.x, y: text.y - news.y, w: text.w, h: text.h }), '', N.style, 'left');
         this.noticePos = this.notice.position.clone();
         this.newsLine = this.rotatingNews();
         this.noticeLabel.string = this.newsLine;
@@ -521,12 +541,14 @@ export class MainScreen {
         });
     }
 
-    // The HUD: no panel, each item on its own plate over the street's sky —
-    // coins with production under them; the title badge with its progress
-    // (opens the collection); the gems (open the shop); the settings. Under
-    // the news bar: the business boost, and the goal block at the top right.
+    // The HUD (stall page redo B): no panel, each item on its own riveted
+    // plate over the street's sky — coins with production under them and
+    // the business boost badge beside them; the crown, the title and its
+    // progress (opens the collection); the gems (open the shop); the
+    // settings. Under the news bar: the task block at the top right.
     private buildHud(): void {
         const L = MAIN_LAYOUT;
+        const A = STALL_ART;
         const tap = (n: Node, f: () => void) => onTap(n, () => {
             this.fx.on('button');
             f();
@@ -536,67 +558,67 @@ export class MainScreen {
             addSprite(n, path);
             return n;
         };
+        // A picture keeps its shape inside its slot.
+        const icon = (name: string, rect: LayoutRect, path: string) => addSprite(makeNode(name, this.root, fitRect(path, this.at(rect))), path);
         // The first HUD node: the gift drone flies under everything from here on.
-        this.hudFirst = sprite('CoinPill', L.coinPill, 'ui/pill_coin');
-        sprite('IconCoin', L.iconCoinHud, 'ui/icon_coin');
-        this.coinLabel = addLabel(makeNode('Coins', this.root, this.at(L.coinText)), '0', TEXT_STYLE.coin);
-        this.pillRate = sprite('PillRate', L.pillRate, 'ui/pill_rate').getComponentInChildren(Sprite)!;
-        this.rateLabel = addLabel(makeNode('Rate', this.root, this.at(L.rateText)), '', TEXT_STYLE.rate);
+        this.hudFirst = sprite('CoinPill', L.coinPill, A.plate);
+        icon('IconCoin', L.iconCoinHud, A.coin);
+        this.coinLabel = addLabel(makeNode('Coins', this.root, this.at(L.coinText)), '0', TEXT_STYLE.coin, 'left');
+        this.rateLabel = addLabel(makeNode('Rate', this.root, this.at(L.rateText)), '', TEXT_STYLE.rate, 'left');
+        // The business boost: lit while one runs; a tap shows the time left
+        // or how to get one.
+        const boost = sprite('BoostPill', L.boostPill, A.boost);
+        this.boostBadge = boost.getComponentInChildren(Sprite)!;
+        tap(boost, () => this.showBoost());
+        icon('BoostIcon', L.boostIcon, A.bolt);
+        addLabel(makeNode('BoostText', this.root, this.at(L.boostText)), BOOST_TEXT.badge, TEXT_STYLE.boost);
 
-        // The title: M1's badge (its crown is part of it), progress under it.
-        const badge = sprite('BadgeRank', L.badgeRank, 'ui/badge_rank');
+        const badge = sprite('BadgeRank', L.badgeRank, A.plate);
         tap(badge, () => this.openCollection());
-        this.rankLabel = addLabel(makeNode('Rank', this.root, this.at(L.rankText)), '', TEXT_STYLE.rank);
-        sprite('RankTrack', L.rankTrack, 'ui/progress_track');
-        this.rankFill = sprite('RankFill', L.rankFill, 'ui/progress_fill');
-        this.rankFill.getComponentInChildren(Sprite)!.color = hex(L.rankFillTint);
+        icon('RankIcon', L.rankIcon, A.crown);
+        this.rankLabel = addLabel(makeNode('Rank', this.root, this.at(L.rankText)), '', TEXT_STYLE.rank, 'left');
+        sprite('RankTrack', L.rankTrack, A.track);
+        this.rankFill = sprite('RankFill', L.rankFill, A.fill);
 
         // The gems; the shop is behind them.
-        const gems = sprite('GemPill', L.gemPill, 'ui/pill_coin');
+        const gems = sprite('GemPill', L.gemPill, A.plate);
         tap(gems, () => this.showShop());
-        sprite('GemIcon', L.gemIcon, 'ui/icon_gem');
+        icon('GemIcon', L.gemIcon, A.gem);
         this.gemLabel = addLabel(makeNode('Gems', this.root, this.at(L.gemText)), '0', TEXT_STYLE.tileValue);
-        const settings = sprite('SettingsFace', L.settingsFace, 'ui/tile_settings');
+        const settings = sprite('SettingsFace', L.settingsFace, A.plate);
         tap(settings, () => this.openSettings());
-        sprite('SettingsIcon', L.settingsIcon, 'ui/icon_gear');
-
-        const boost = sprite('BoostPill', L.boostPill, 'ui/pill_boost');
-        tap(boost, () => this.showBoost());
-        sprite('BoostIcon', L.boostIcon, 'ui/icon_boost');
-        this.boostLabel = addLabel(makeNode('BoostText', this.root, this.at(L.boostText)), BOOST_TEXT.badge, TEXT_STYLE.boost);
+        icon('SettingsIcon', L.settingsIcon, A.gear);
 
         // The task block: what to do next and how far along. A tap leads to
         // its row in the list; buying happens there.
-        const card = sprite('GoalCard', L.goalCard, 'ui/card_goal');
+        const card = sprite('GoalCard', L.goalCard, A.task);
         this.goalCard = card;
-        sprite('GoalIcon', L.goalIcon, 'ui/icon_target');
+        icon('GoalIcon', L.goalIcon, A.target);
         addLabel(makeNode('GoalTitle', this.root, this.at(L.goalTitle)), GOAL_TITLE, TEXT_STYLE.goalTitle, 'left');
         this.goalText = addLabel(makeNode('GoalText', this.root, this.at(L.goalText)), '', TEXT_STYLE.goal);
-        this.goalText.overflow = Label.Overflow.SHRINK;
-        this.goalText.enableWrapText = true;
-        sprite('GoalTrack', L.goalTrack, 'ui/progress_track');
-        this.goalFill = sprite('GoalFill', L.goalFill, 'ui/progress_fill');
-        this.goalFill.getComponentInChildren(Sprite)!.color = hex(L.nextFillTint);
+        this.goalLevel = addLabel(makeNode('GoalLevel', this.root, this.at(L.goalLevel)), '', TEXT_STYLE.goalLevel);
+        this.goalTrack = sprite('GoalTrack', L.goalTrack, A.track);
+        this.goalFill = sprite('GoalFill', L.goalFill, A.fill);
         this.goalProgressLabel = addLabel(makeNode('GoalLabel', this.root, this.at(L.goalLabel)), '', TEXT_STYLE.progress);
         onTap(card, () => this.onGoalTap());
     }
 
-    // Below the street: the cream panel, the upgrade list in its frame, and
-    // the bottom menu.
+    // Below the street: the green behind everything, the upgrade frame with
+    // its rail and rows, and the bottom menu.
     private buildLower(): void {
         const L = MAIN_LAYOUT;
-        const panelTop = this.up(L.lowerPanel).y;
-        const tabTop = this.at(L.tabbar).y;
-        addSprite(makeNode('LowerPanel', this.root, { ...this.up(L.lowerPanel), h: tabTop + 40 - panelTop }), 'ui/card_row').color = hex(L.lowerTint);
+        const A = STALL_ART;
+        const back = this.up(L.lowerPanel);
+        addSprite(makeNode('LowerPanel', this.root, { ...back, h: this.m.visibleHeight - back.y + 40 }), 'ui/card_row').color = hex(L.lowerTint);
 
         // Upgrade list
         const base = this.listBase();
         const listRect = this.listRows(base);
         this.listHeight = listRect.h;
         this.listTop = base.y;
-        // The list's window: opaque, so an open list covers the street.
+        // The frame: opaque, so an open list covers the street.
         this.listFrame = makeNode('ListFrame', this.root, base);
-        addSprite(this.listFrame, 'ui/list_window');
+        addSprite(this.listFrame, A.frame);
         const viewport = makeNode('List', this.root, listRect);
         this.listViewport = viewport;
         viewport.addComponent(Mask);
@@ -612,19 +634,23 @@ export class MainScreen {
             this.scrollListTo(this.dragStartOffset + dy);
         });
 
-        // The header strip is the list's top edge: tapping it outside its
-        // buttons opens the list a step or folds it. After the chevron, the
-        // switch between the list's three pages (main menu redo A).
+        // The rail is the frame's top edge: tapping it outside its buttons
+        // (the chevron's place above all) opens the list a step or folds
+        // it. On it, the three tabs: the chosen one on the cream face that
+        // joins the rows, the others as words on the rail with rules
+        // between them.
         const H = L.listHeader;
         const G = SEG_LAYOUT;
         this.listHeader = makeNode('ListHeader', this.root, { x: 0, y: 0, w: base.w, h: H.h });
-        this.listChevron = makeNode('Chevron', this.listHeader, G.chevron);
-        addSprite(this.listChevron, 'ui/list_chevron_gold');
+        this.segTab = makeNode('TabOn', this.listHeader, this.segTabRect(this.tab));
+        addSprite(this.segTab, A.tabOn);
         TABS.forEach((name, i) => {
             const r = { ...G.first, x: G.first.x + i * (G.first.w + G.gap) };
             const seg = makeNode(`Seg${i}`, this.listHeader, r);
-            this.segButtons.push(addSprite(seg, i === this.tab ? G.on : G.off));
-            addLabel(makeNode('Text', seg, { x: 4, y: 0, w: r.w - 8, h: r.h }), name, G.style);
+            this.segLabels.push(addLabel(makeNode('Text', seg, { x: 6, y: 4, w: r.w - 12, h: r.h - 6 }), name, i === this.tab ? G.on : G.off));
+            const rule = makeNode(`Rule${i}`, this.listHeader, { ...G.rule, x: r.x + r.w - G.rule.w / 2 });
+            addSprite(rule, A.railRule);
+            this.segRules.push(rule);
             seg.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
                 e.propagationStopped = true;
                 press(seg);
@@ -639,15 +665,18 @@ export class MainScreen {
                 this.selectTab(i);
             });
         });
-        this.listHeader.on(Node.EventType.TOUCH_START, () => press(this.listHeader));
-        this.listHeader.on(Node.EventType.TOUCH_CANCEL, () => release(this.listHeader));
+        for (const x of G.rulesAt) addSprite(makeNode('Rule', this.listHeader, { ...G.rule, x }), A.railRule);
+        this.listChevron = makeNode('Chevron', this.listHeader, G.chevron);
+        addSprite(this.listChevron, A.chevron);
+        this.listHeader.on(Node.EventType.TOUCH_START, () => press(this.listChevron));
+        this.listHeader.on(Node.EventType.TOUCH_CANCEL, () => release(this.listChevron));
         this.listHeader.on(Node.EventType.TOUCH_END, () => {
-            release(this.listHeader);
+            release(this.listChevron);
             this.toggleList();
         });
-        // The buying step at the strip's right end: a tap moves to the next.
+        // The buying step above the price column: a tap moves to the next.
         const B = BUY_MODE_BUTTON;
-        const mode = makeNode('BuyMode', this.listHeader, { x: base.w - B.right - B.w, y: B.y, w: B.w, h: B.h });
+        const mode = makeNode('BuyMode', this.listHeader, { x: B.x, y: B.y, w: B.w, h: B.h });
         addSprite(mode, B.sprite);
         this.buyModeLabel = addLabel(makeNode('Text', mode, { x: 6, y: 0, w: B.w - 12, h: B.h }), BUY_MODE_TEXT[this.buyMode], TEXT_STYLE.buyMode);
         mode.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
@@ -668,29 +697,32 @@ export class MainScreen {
         this.buildMenu();
     }
 
-    // The bottom menu (main menu redo A), in L3's tab bar place: the stall
-    // (the main screen), Lab, Pantry, World and Legacy, which open as pages
-    // between the news bar and the menu.
+    // Where the chosen tab's cream face sits on the rail.
+    private segTabRect(i: number): Rect {
+        const G = SEG_LAYOUT;
+        return { x: G.first.x + i * (G.first.w + G.gap) + G.tab.x, y: G.tab.y, w: G.tab.w, h: G.tab.h };
+    }
+
+    // The bottom menu: one bar of five cells — the stall (the main screen),
+    // Lab, Pantry, World and Legacy, which open as pages between the news
+    // bar and the menu; the open one's cell stands on a terracotta plate.
     private buildMenu(): void {
         const L = MAIN_LAYOUT;
-        const tabbar = this.at(L.tabbar);
-        // L3's bar ends at the screen edge: run it on under the home
-        // indicator, so no sky shows under it.
-        const extra = this.m.safeBottom + 20;
-        addSprite(makeNode('TabBar', this.root, { ...tabbar, h: tabbar.h + extra }), 'ui/tabbar_bg');
+        addSprite(makeNode('TabBar', this.root, this.at(L.tabbar)), STALL_ART.menu);
         MENU.forEach((m, i) => {
             const t = L.tabs[i];
             const node = makeNode(`Menu_${m.id}`, this.root, this.at(t.button));
-            const back = addSprite(node, i === 0 ? 'ui/tab_button_selected' : 'ui/tab_button');
-            const ir = this.at(t.icon);
-            const icon = addSprite(makeNode(`MenuIcon_${m.id}`, this.root, fitRect(m.icon, ir)), m.icon);
+            const plate = makeNode(`MenuPlate_${m.id}`, this.root, this.at(t.plate));
+            addSprite(plate, STALL_ART.menuOn);
+            plate.active = i === 0;
+            const icon = addSprite(makeNode(`MenuIcon_${m.id}`, this.root, fitRect(m.icon, this.at(t.icon))), m.icon);
             const text = addLabel(makeNode(`MenuText_${m.id}`, this.root, this.at(t.text)), m.label, TEXT_STYLE.tab);
-            const b = this.at(t.button);
-            const dot = makeNode(`MenuDot_${m.id}`, this.root, { ...this.at(L.legacyDot), x: b.x + b.w - 30 });
-            addSprite(dot, 'ui/dot_red');
+            const b = this.at(t.plate);
+            const dot = makeNode(`MenuDot_${m.id}`, this.root, { ...this.at(L.legacyDot), x: b.x + b.w - 24 });
+            addSprite(dot, STALL_ART.dot);
             dot.active = false;
             onTap(node, () => this.selectMenu(m.id));
-            this.menu.push({ id: m.id, node, back, icon, text, dot });
+            this.menu.push({ id: m.id, node, plate, icon, text, dot });
         });
         this.legacyDot = this.menu.find(b => b.id === 'legacy')!.dot;
     }
@@ -907,8 +939,7 @@ export class MainScreen {
         const on = !!buff;
         if (on !== this.frenzyOn) {
             this.frenzyOn = on;
-            setSprite(this.pillRate, on ? 'ui/pill_frenzy' : 'ui/pill_rate');
-            this.rateLabel.color = hex(on ? '#FFFFFF' : TEXT_STYLE.rate.color);
+            this.rateLabel.color = hex(on ? TEXT_STYLE.rateFrenzy : TEXT_STYLE.rate.color);
             punch(this.rateLabel.node);
             const parts: [Node, number, number, number][] = [
                 [this.frenzyRing, F.ring.dim, F.ring.breatheSec, F.ring.scale],
@@ -981,7 +1012,7 @@ export class MainScreen {
         ring.fillRange = -1;
         this.blazeRing = ring;
         part('BlazeFlame', L.blazeFlame, 'ui/blaze_flame');
-        part('BlazePlate', L.blazePlate, 'ui/entry_label');
+        part('BlazePlate', L.blazePlate, STALL_ART.nameplate);
         this.blazeLabel = addLabel(makeNode('BlazeLabel', group, this.up(L.blazeLabel)), '', TEXT_STYLE.blazeName);
         onTap(this.blazeButton, () => this.onBlazeTap());
         this.buildSkillBar();
@@ -995,11 +1026,11 @@ export class MainScreen {
         const node = makeNode('Skill', this.root, this.up(skillSlot(B.slot)));
         addSprite(node, B.tile);
         const icon = makeNode('Icon', node, B.icon);
-        addSprite(makeNode('Coin', node, B.coin), 'ui/icon_coin');
+        addSprite(makeNode('Coin', node, B.coin), STALL_ART.coin);
         const price = addLabel(makeNode('Price', node, B.price), '', B.priceStyle, 'left');
         const dot = makeNode('Dot', node, B.dot);
-        addSprite(dot, 'ui/dot_red');
-        addSprite(makeNode('Plate', node, B.plate), 'ui/entry_label');
+        addSprite(dot, STALL_ART.dot);
+        addSprite(makeNode('Plate', node, B.plate), B.plateSprite);
         addLabel(makeNode('Name', node, B.plateText), TECH_TEXT.tile, TEXT_STYLE.blazeName);
         this.skill = { node, icon, price, dot, shown: '' };
         node.active = false;
@@ -1138,7 +1169,7 @@ export class MainScreen {
     private selectTab(i: number): void {
         if (i === this.tab) return;
         this.fx.on('button');
-        punch(this.segButtons[i].node.parent!, ANIM.tabPunch);
+        punch(this.segLabels[i].node.parent!, ANIM.tabPunch);
         this.tab = i;
         this.listOffset = 0;
         this.rowsKey = '';
@@ -1350,11 +1381,14 @@ export class MainScreen {
         const shown = this.openPage();
         if (shown !== this.shownMenu) {
             this.shownMenu = shown;
-            for (const b of this.menu) setSprite(b.back, b.id === shown ? 'ui/tab_button_selected' : 'ui/tab_button');
+            for (const b of this.menu) b.plate.active = b.id === shown;
         }
         if (this.shownTab !== this.tab) {
             this.shownTab = this.tab;
-            this.segButtons.forEach((b, k) => setSprite(b, k === this.tab ? SEG_LAYOUT.on : SEG_LAYOUT.off));
+            placeNode(this.segTab, this.segTabRect(this.tab));
+            this.segLabels.forEach((l, k) => styleLabel(l, k === this.tab ? SEG_LAYOUT.on : SEG_LAYOUT.off));
+            // A rule stands between two tabs that are both words on the rail.
+            this.segRules.forEach((n, k) => (n.active = k !== this.tab && k + 1 !== this.tab));
         }
     }
 
@@ -2034,7 +2068,9 @@ export class MainScreen {
         this.stageWanted = stage;
         const show = () => {
             if (this.stageWanted !== stage) return;
-            setSprite(this.background, stageSprite(stage, stage.background));
+            const picture = stageSprite(stage, stage.background);
+            setSprite(this.background, picture);
+            this.showSky(picture);
             this.scene.setStage(stage, this.game.state);
         };
         if (!stage.bundle) {
@@ -2053,6 +2089,10 @@ export class MainScreen {
             // Try again on the next rank-up or restart.
             if (this.stageWanted === stage) this.stageWanted = null;
         });
+    }
+
+    private showSky(picture: string): void {
+        if (this.sky) this.sky.spriteFrame = bandFrame(picture, 0, BACKGROUND.skyRows);
     }
 
     // ---- Collection ----
@@ -2469,7 +2509,10 @@ export class MainScreen {
         this.rankLabel.string = RANKS[storyRank(s.perm)].name;
         this.refreshRankBar();
         const boostLeft = this.game.boostLeftSec(now);
-        this.boostLabel.string = boostLeft > 0 ? BOOST_TEXT.timer(formatHms(boostLeft)) : BOOST_TEXT.badge;
+        if (boostLeft > 0 !== this.boostOn) {
+            this.boostOn = boostLeft > 0;
+            this.boostBadge.color = hex(this.boostOn ? '#FFFFFF' : DISABLED_TINT);
+        }
         this.gemLabel.string = formatNumber(s.perm.gems);
         this.scene.update(this.frameDt, s, now, rates.cps);
         if (rates.rush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
@@ -2568,18 +2611,22 @@ export class MainScreen {
         this.buildRound();
     }
 
-    // Round buttons at the street's top left: daily, the pass once open, the
-    // food festival while one is on. Under the floats, over the street.
+    // Round buttons on their rail at the street's top left: daily, the pass
+    // once open, the food festival while one is on. Under the floats, over
+    // the street.
     private buildRound(): void {
         const R = ROUND_LAYOUT;
+        const A = STALL_ART;
         const layer = makeNode('Round', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         layer.setSiblingIndex(this.floatLayer.getSiblingIndex());
+        this.roundRail = makeNode('Rail', layer, { x: R.rail.x, y: 0, w: R.rail.w, h: R.size });
+        addSprite(this.roundRail, A.rail);
         const button = (id: RoundButton['id'], icon: string, onOpen: () => void): RoundButton => {
             const node = makeNode(`Round_${id}`, layer, { x: 0, y: 0, w: R.size, h: R.size });
-            addSprite(node, R.sprite);
+            addSprite(node, A.round);
             addSprite(makeNode('Icon', node, fitRect(icon, R.icon)), icon);
             const dot = makeNode('Dot', node, R.dot);
-            addSprite(dot, 'ui/dot_red');
+            addSprite(dot, A.dot);
             dot.active = false;
             node.active = false;
             onTap(node, () => {
@@ -2590,17 +2637,19 @@ export class MainScreen {
         };
         const pass = this.entries.find(e => e.id === 'pass')!;
         this.round = [
-            button('daily', 'ui/icon_daily', () => this.showDaily()),
-            button('pass', 'ui/icon_pass', () => {
+            button('daily', A.daily, () => this.showDaily()),
+            button('pass', A.pass, () => {
                 Platform.track(EVENT.panelOpen, { panel: 'pass' });
                 pass.open();
             }),
-            button('festival', 'ui/entry_festival', () => {
+            button('festival', A.festival, () => {
                 Platform.track(EVENT.panelOpen, { panel: 'festival' });
                 this.festival.open(this.popupsLoad);
             }),
         ];
+        // The festival's time left, on a small plate under its button.
         const festival = this.round[2].node;
+        addSprite(makeNode('Timer', festival, R.timer), A.timer);
         this.festivalTime = addLabel(makeNode('Time', festival, R.time), '', R.timeStyle);
     }
 
@@ -2620,7 +2669,6 @@ export class MainScreen {
                 const on = open.includes(b.id);
                 const tint = hex(on ? '#FFFFFF' : MENU_STYLE.lockedTint);
                 b.icon.color = tint;
-                b.back.color = tint;
                 b.text.color = hex(on ? TEXT_STYLE.tab.color : MENU_STYLE.lockedText);
             }
             for (const e of this.entries) {
@@ -2634,8 +2682,12 @@ export class MainScreen {
             const R = ROUND_LAYOUT;
             const shown = this.round.filter(r => r.id === 'daily' || (r.id === 'pass' && open.includes('pass')) || (r.id === 'festival' && festival));
             for (const r of this.round) r.node.active = shown.includes(r);
-            // Mock-up y like HT's: from the top of L3's frame.
-            shown.forEach((r, i) => placeNode(r.node, this.at({ x: R.x, y: MOCKUP.topBandBottom + R.y + i * (R.size + R.gap), w: R.size, h: R.size, anchor: 'top' })));
+            shown.forEach((r, i) => placeNode(r.node, this.at(stallTop(R.x, R.y + i * (R.size + R.gap), R.size, R.size))));
+            // The rail is as long as what stands on it.
+            const under = festival ? R.timer.y + R.timer.h - R.size : 0;
+            const rail = this.at(stallTop(R.rail.x, R.rail.y, R.rail.w, R.rail.padTop + shown.length * (R.size + R.gap) - R.gap + under + R.rail.padBottom));
+            placeNode(this.roundRail, rail);
+            resizeSprite(this.roundRail, rail.w, rail.h);
         }
         for (const b of this.menu) {
             const e = this.entries.find(x => x.id === b.id);
@@ -2647,18 +2699,27 @@ export class MainScreen {
         if (festival) this.festivalTime.string = formatCountdown(festivalEndsIn(this.game, now) / 1000);
     }
 
-    // The "next" bar: the goal, its progress, and Buy (greyed until a level
-    // of it is affordable).
+    // The task block: the task's name, the level to reach, its progress.
     private refreshGoal(): void {
+        const L = MAIN_LAYOUT;
         const task = currentTask(this.game.state);
-        const track = this.at(MAIN_LAYOUT.goalFill);
+        const track = this.at(L.goalFill);
+        this.goalTrack.active = !!task;
+        this.goalText.enableWrapText = !task;
         if (!task) {
+            // Nothing left to aim at: one line of cheer over the whole block.
+            const name = this.at(L.goalText);
+            const bar = this.at(L.goalTrack);
+            placeNode(this.goalText.node, { ...name, h: bar.y + bar.h - name.y });
             this.goalText.string = GOAL_DONE;
+            this.goalLevel.string = '';
             this.goalFill.active = false;
             this.goalProgressLabel.string = '';
             return;
         }
-        this.goalText.string = NEXT_LINE(task.name, task.atLevel);
+        placeNode(this.goalText.node, this.at(L.goalText));
+        this.goalText.string = task.name;
+        this.goalLevel.string = `Lv.${task.atLevel}`;
         this.goalProgressLabel.string = task.label;
         // The fill cannot be narrower than its rounded ends.
         const w = Math.round(track.w * task.progress);
@@ -2713,39 +2774,56 @@ export class MainScreen {
         panel.rows.forEach((r, i) => {
             const row = this.rows[i];
             row.level.string = this.levelText(r);
-            row.title.string = r.maxed ? ROW_TEXT.maxed : r.qty > 1 ? ROW_TEXT.levels(r.qty) : r.level > 0 ? ROW_TEXT.upgrade : isSkillId(r.target) ? ROW_TEXT.learn : ROW_TEXT.acquire;
+            // The button holds a coin and the price, or "MAX".
+            row.title.node.active = r.maxed;
             row.coin.active = !r.maxed;
-            placeNode(row.title.node, r.maxed ? ROW_LAYOUT.buttonTitleMaxed : ROW_LAYOUT.buttonTitle);
+            row.cost.node.active = !r.maxed;
             placeCost(row.coin, row.cost, r.maxed ? '' : formatNumber(r.cost));
-            // Several levels at once: the orange value says it; the badge
-            // would cover the "+N Lv" on the button.
+            // Several levels at once: the orange value says it.
             row.badge.active = r.breakthrough && r.qty === 1;
+            if (row.note.string !== r.extra) row.note.string = r.extra;
+            const F = ROW_LAYOUT.levelFill;
+            const w = Math.round(F.w * r.progress);
+            if (w !== row.fillW) {
+                row.fillW = w;
+                // The fill cannot be narrower than its rounded ends.
+                row.fill.active = w >= F.h;
+                if (row.fill.active) {
+                    resizeSprite(row.fill, w, F.h);
+                    placeNode(row.fill, { ...F, w });
+                }
+            }
             const text = this.effectText(r);
             if (text !== row.shown) {
                 row.shown = text;
                 row.effect.string = text;
+                // One line: a long one is drawn smaller rather than wrapped.
+                const width = row.effect.node.getComponent(UITransform)!.width;
+                const k = width > 0 ? Math.min(1, ROW_LAYOUT.effect.w / width) : 1;
+                row.effect.node.setScale(k, k, 1);
             }
             if (r.affordable !== row.affordable) {
                 // The coins have just come to cover it: a streak of light.
                 const became = row.affordable === false && r.affordable;
                 row.affordable = r.affordable;
-                setSprite(row.button, r.affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
+                setSprite(row.button, r.affordable ? STALL_ART.priceOn : STALL_ART.priceOff);
                 if (became) sheen(row.button.node.parent!);
             }
         });
     }
 
+    // The level, with the levels one press buys when that is more than one.
     private levelText(r: PanelRow): string {
-        if (!isSkillId(r.target)) return r.level > 0 ? `Lv.${r.level}` : ROW_TEXT.notOwned;
-        return r.level > 0 ? `Lv.${r.level}/${skillDef(r.target).maxLevel}` : ROW_TEXT.notLearned;
+        const more = r.qty > 1 && !r.maxed ? ` ${ROW_TEXT.levels(r.qty)}` : '';
+        if (!isSkillId(r.target)) return r.level > 0 ? `Lv.${r.level}${more}` : ROW_TEXT.notOwned;
+        return r.level > 0 ? `Lv.${r.level}/${skillDef(r.target).maxLevel}${more}` : ROW_TEXT.notLearned;
     }
 
-    // Two lines (producer feedback 2026-11-23): the value now with the next
-    // level's value after a green arrow, then one line of detail.
+    // The value now with the next level's value after a green arrow, on one
+    // line; the detail is the grey note under it.
     private effectText(r: PanelRow): string {
         const next = r.next ? ` ${colored(`→ ${r.next}`, r.breakthrough ? EFFECT_COLORS.breakthrough : EFFECT_COLORS.next)}` : '';
-        const extra = r.extra ? `\n${colored(r.extra, EFFECT_COLORS.extra)}` : '';
-        return `${r.now}${next}${extra}`;
+        return `${r.now}${next}`;
     }
 
     private rebuildRows(panel: Panel, key: string): void {
@@ -2764,21 +2842,32 @@ export class MainScreen {
 
         // In the order things were unlocked; the next one to unlock is last.
         const rowRect = (i: number): Rect => ({ x: 0, y: i * pitch, w: listW, h: L.rowHeight });
+        const R = ROW_LAYOUT;
+        const A = STALL_ART;
         panel.rows.forEach((r, i) => {
             const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(i));
-            addSprite(node, 'ui/card_row');
+            if (i > 0) addSprite(makeNode('Rule', node, R.rule), A.rowRule);
             const icon = this.rowIcon(r.target);
-            addSprite(makeNode('Icon', node, ICON_FIT[icon] ? iconRect(ROW_LAYOUT.icon, icon) : fitRect(icon, ROW_LAYOUT.icon)), icon);
-            addLabel(makeNode('Name', node, ROW_LAYOUT.name), r.name, TEXT_STYLE.rowName, 'left');
-            const level = addLabel(makeNode('Level', node, ROW_LAYOUT.level), '', TEXT_STYLE.rowLevel, 'left');
-            addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
-            const effect = addRichText(makeNode('Effect', node, ROW_LAYOUT.effect), TEXT_STYLE.effect);
-            const buttonNode = makeNode('Upgrade', node, ROW_LAYOUT.button);
-            const button = addSprite(buttonNode, 'ui/button_buy');
-            const title = addLabel(makeNode('Title', buttonNode, ROW_LAYOUT.buttonTitle), '', TEXT_STYLE.buttonTitle);
-            const coin = makeNode('Coin', buttonNode, ROW_LAYOUT.buttonCoin);
-            addSprite(coin, 'ui/icon_coin');
-            const cost = addLabel(makeNode('Cost', buttonNode, ROW_LAYOUT.buttonCost), '', TEXT_STYLE.buttonCost, 'left');
+            addSprite(makeNode('Icon', node, ICON_FIT[icon] ? iconRect(R.icon, icon) : fitRect(icon, R.icon)), icon);
+            addLabel(makeNode('Name', node, R.name), r.name, TEXT_STYLE.rowName, 'left');
+            const level = addLabel(makeNode('Level', node, R.level), '', TEXT_STYLE.rowLevel, 'left');
+            addSprite(makeNode('LevelTrack', node, R.levelTrack), A.levelTrack);
+            const fill = makeNode('LevelFill', node, R.levelFill);
+            addSprite(fill, A.levelFill);
+            // One line from the text column's left edge, as wide as it says.
+            const effectNode = makeNode('Effect', node, R.effect);
+            const effect = addRichText(effectNode, TEXT_STYLE.effect);
+            effect.maxWidth = 0;
+            effectNode.getComponent(UITransform)!.setAnchorPoint(0, 0.5);
+            effectNode.setPosition(effectNode.position.x - R.effect.w / 2, effectNode.position.y);
+            const note = addLabel(makeNode('Note', node, R.note), '', TEXT_STYLE.note, 'left');
+            const buttonNode = makeNode('Upgrade', node, R.button);
+            const button = addSprite(buttonNode, A.priceOn);
+            const title = addLabel(makeNode('Title', buttonNode, R.buttonTitleMaxed), ROW_TEXT.maxed, TEXT_STYLE.buttonTitle);
+            title.node.active = false;
+            const coin = makeNode('Coin', buttonNode, R.buttonCoin);
+            addSprite(coin, A.coin);
+            const cost = addLabel(makeNode('Cost', buttonNode, R.buttonCost), '', TEXT_STYLE.buttonCost, 'left');
             buttonNode.on(Node.EventType.TOUCH_START, () => {
                 press(buttonNode);
                 this.onUpgradePress(r.target);
@@ -2792,24 +2881,28 @@ export class MainScreen {
                 this.onUpgradeRelease(r.target, true);
             });
             // Added after the button so it draws on top of its corner.
-            const badge = makeNode('Badge', node, ROW_LAYOUT.badge);
+            const badge = makeNode('Badge', node, R.badge);
             addSprite(badge, 'ui/badge_breakthrough');
-            const badgeText = makeNode('Text', badge, { x: 0, y: 0, w: ROW_LAYOUT.badge.w, h: ROW_LAYOUT.badge.h });
+            const badgeText = makeNode('Text', badge, { x: 0, y: 0, w: R.badge.w, h: R.badge.h });
             addLabel(badgeText, t('突破', 'Break'), TEXT_STYLE.badge);
             // G2 tilts the word 10 degrees counter-clockwise with the badge.
             badgeText.angle = BADGE_TEXT_ANGLE;
             badge.active = false;
-            this.rows.push({ target: r.target, node, level, badge, effect, cost, title, coin, button });
+            this.rows.push({ target: r.target, node, level, fill, badge, effect, note, cost, title, coin, button });
         });
         if (panel.locked) {
+            // The next thing to unlock: its picture as a dark silhouette,
+            // how it opens, and a grey button with a lock.
             const node = makeNode('Row_locked', this.listContent, rowRect(panel.rows.length));
-            addSprite(node, 'ui/card_row_locked');
-            // The next item's own picture as a dark silhouette.
+            if (panel.rows.length > 0) addSprite(makeNode('Rule', node, R.rule), A.rowRule);
             const lockedIcon = iconOf(panel.locked.target);
-            addSprite(makeNode('Icon', node, iconRect(ROW_LAYOUT.lockedIcon, lockedIcon)), lockedIcon).color = hex(LOCKED_TINT);
-            addLabel(makeNode('Name', node, { ...ROW_LAYOUT.name, h: 66 }), panel.locked.name, TEXT_STYLE.rowName);
-            addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
-            addLabel(makeNode('Hint', node, ROW_LAYOUT.lockedHint), panel.locked.hint, TEXT_STYLE.rowLocked, 'left');
+            addSprite(makeNode('Icon', node, iconRect(R.lockedIcon, lockedIcon)), lockedIcon).color = hex(LOCKED_TINT);
+            addLabel(makeNode('Name', node, { ...R.name, w: R.effect.w }), panel.locked.name, TEXT_STYLE.rowName, 'left');
+            addLabel(makeNode('Hint', node, R.lockedHint), panel.locked.hint, TEXT_STYLE.rowLocked, 'left');
+            const b = makeNode('Locked', node, R.button);
+            addSprite(b, A.priceOff);
+            addSprite(makeNode('Lock', b, fitRect(A.lock, R.buttonLock)), A.lock);
+            addLabel(makeNode('Text', b, R.buttonLocked), ROW_TEXT.locked, TEXT_STYLE.buttonTitle, 'left');
         }
         // A newly revealed item appears at the end: scroll until it shows.
         this.scrollListTo(grew ? Math.max(this.listOffset, panel.rows.length * pitch - this.listHeight) : this.listOffset);
