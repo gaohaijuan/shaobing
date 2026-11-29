@@ -290,12 +290,30 @@ describe('street scene', () => {
         expect(L.counter.x).toBeGreaterThan(staffRight);
         expect(L.counter.x).toBeGreaterThan(shop.window!.sillRect.x + shop.window!.sillRect.w);
         expect(L.counter.x).toBeGreaterThan(L.stallCart.x + L.stallCart.w);
-        // The one who hands the box over is the staff member nearest it, facing right.
+        // The one who hands the box over is the staff member nearest it, drawn
+        // facing right, holding the box out on the customer's side; the empty
+        // hands after it are a frame of their own, and neither is in the loop.
         const hand = L.staff.filter(p => p.hand !== undefined);
         expect(hand.length).toBe(1);
-        expect(hand[0].mirror).toBe(true);
+        expect(hand[0].mirror).toBeUndefined();
+        for (const f of hand[0].sprites) expect(f).toMatch(/_r\d$/);
         expect(hand[0].hand!).toBeLessThan(hand[0].sprites.length);
+        expect(hand[0].after!).toBeLessThan(hand[0].sprites.length);
+        expect(hand[0].after).not.toBe(hand[0].hand);
+        expect(hand[0].handAt!.x).toBeGreaterThan(0.6);
         expect(hand[0].rect.x).toBe(Math.max(...L.staff.map(p => p.rect.x)));
+        // Beside a conveyor oven the one in the middle packs, standing
+        // between the machine and the one who hands over, reaching both.
+        const packer = L.staff.filter(p => p.packing);
+        expect(packer.map(p => p.id)).toEqual(['master']);
+        expect(packer[0].packing!.sprites.length).toBe(4);
+        expect(shop.tools.filter(id => SCENE_TOOLS[id]!.packing)).toEqual(['tunnel', 'line']);
+        const pw = packer[0].packing!.window;
+        const handIn = shop.window!.staff[L.staff.indexOf(hand[0])];
+        for (const id of ['tunnel', 'line'] as const) expect(pw.x, id).toBeLessThan(SCENE_TOOLS[id]!.rect.x + SCENE_TOOLS[id]!.rect.w);
+        expect(pw.x + pw.w).toBeGreaterThan(handIn.x);
+        expect(pw.x + pw.w / 2).toBeLessThan(handIn.x + handIn.w / 2);
+        for (const f of packer[0].packing!.sprites) expect(SCENE_FRAMES).toContain(f);
         // The conveyor ovens' way out faces the staff.
         expect(SCENE_TOOLS.tunnel!.mirror).toBe(true);
         expect(SCENE_TOOLS.line!.mirror).toBe(true);
@@ -345,6 +363,13 @@ describe('street scene', () => {
             // Heads stay under the goal block like the street's customers.
             expect(k.h - SCENE_LAYOUT.feetMargin, k.stand).toBeLessThanOrEqual(SCENE_LAYOUT.personMaxH + 12);
             expect(k.h, k.stand).toBeGreaterThan(SCENE_LAYOUT.feetMargin);
+        }
+        // They walk on a drawn cycle like the street's customers.
+        for (const k of kinds) {
+            expect(k.cycle, k.stand).toBe(true);
+            expect(k.steps.length, k.stand).toBe(4);
+            expect(k.stepW, k.stand).toBeGreaterThanOrEqual(k.w);
+            expect(k.stepH, k.stand).toBeGreaterThanOrEqual(k.h);
         }
         // Only the moon has a crowd of its own.
         expect(STAGES.filter(st => st.customers).map(st => st.id)).toEqual(['space']);

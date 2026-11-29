@@ -28,8 +28,16 @@ export interface SceneProp {
     // (docs/design/scene-animation.md).
     mirror?: boolean;
     // The frame that hands a box over. It is left out of the loop and shown
-    // when a customer stands at the pick-up point.
+    // when a customer stands at the pick-up point; `after` (hands empty)
+    // shows for a moment once the box is gone. `handAt`: where the box is
+    // in the hand-over frame, as shares of the frame's width and height.
     hand?: number;
+    after?: number;
+    handAt?: { x: number; y: number };
+    // What this one does instead where the machine brings the pizzas baked
+    // (SCENE_TOOLS `packing`): frames, the place in the shop window and the
+    // seconds per frame.
+    packing?: { sprites: string[]; window: LayoutRect; frameSec: number };
     // The frame that uses that room (the dough at its highest). Where the
     // entry bar covers it, the loop leaves this frame out, so the dough is
     // never thrown out of sight.
@@ -70,11 +78,25 @@ export const SCENE_LAYOUT = {
     cartFront: [[0, 103], [212, 342]],
     cartTextureH: 342,
     staff: [
-        // Four work frames each (approved K2): boxing a pizza; tossing the
-        // dough, whose frames are 21.33 taller than the old ones for the
-        // dough in the air (the bottom edge stays where it was).
-        { id: 'apprentice', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_apprentice_${i}`), rect: B(358.0291, 460.1467, 78, 90), frameSec: 0.42, mirror: true, hand: 3 },
-        { id: 'master', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_${i}`), rect: B(264.6816, 432.6922, 107.3333, 115.3333), frameSec: 0.2, headroom: 21.3333, peak: 2 },
+        // The apprentice (docs/work-log/scene-flow-art) faces right: holds
+        // a closed box taken from the left, brings it in front (these two
+        // loop), holds it out to the customer, draws back empty hands. The
+        // figure is drawn at two thirds of the old frames' size, so the
+        // frame shows 1.5 times larger, eyes where the old ones were.
+        {
+            id: 'apprentice', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_apprentice_r${i}`), rect: B(344.2, 444.9, 117, 135), frameSec: 0.5,
+            // The top 21 of the frame are empty above the cap.
+            headroom: 21, hand: 2, after: 3, handAt: { x: 0.748, y: 0.493 },
+        },
+        // The master tosses the dough (approved K2; the frames are 21.33
+        // taller than the body for the dough in the air). Beside a conveyor
+        // oven he packs instead: takes a pizza from the left, boxes it,
+        // shuts the lid, pushes the box to the right (frames 1.5 times
+        // larger like the apprentice's).
+        {
+            id: 'master', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_${i}`), rect: B(264.6816, 432.6922, 107.3333, 115.3333), frameSec: 0.2, headroom: 21.3333, peak: 2,
+            packing: { sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_pack${i}`), window: B(304, 431.7, 124.5, 109), frameSec: 0.3 },
+        },
     ] as SceneProp[],
     // In front of the whole queue, and in front of the equipment at the stall.
     rope: B(459.8076, 540.6271, 247.9937, 60.3398),
@@ -131,8 +153,10 @@ export const QUEUE = {
     leaveSpeed: 150,
     walkFloor: 0.4,
     paySec: 0.5,
-    // A box crosses from the staff's hands to the customer's in this long.
+    // A box crosses from the staff's hands to the customer's in this long;
+    // the empty hands show this long before the next box.
     handSec: 0.28,
+    afterSec: 0.3,
     // Leaving (docs/design/scene-animation.md): the customer turns round and
     // walks back out to the right, on a lane this much nearer the camera
     // than the queue, outside the rope, to beyond the screen's edge.
@@ -159,10 +183,10 @@ export const QUEUE = {
 // the counter (docs/work-log/v3c-slices/layout.json `shop`).
 // `frames` loop while the machine runs (approved E1, docs/work-log/
 // stage-motion-slices): fire flickering, the hook turning, the belt moving.
-// The box a customer leaves with, held at the chest in front of them (share
-// of the sprite's width and height). Placeholder: the open pizza box drawn
-// small, until a closed take-away box is drawn.
-export const TAKEAWAY = { sprite: 'stage-stall/pizza_box', w: 27, h: 10.4, holdX: 0.26, holdY: 0.4 };
+// The box a customer leaves with (docs/work-log/scene-flow-art, the white
+// one with the green edge), held at the chest in front of them (share of the
+// sprite's width and height).
+export const TAKEAWAY = { sprite: 'stage-stall/takeaway_box', w: 30, h: 20, holdX: 0.26, holdY: 0.4 };
 
 // Every sale shows (docs/design/scene-animation.md 3): a coin hops up from
 // whoever just got their order - the customer, the lorry or courier driving
@@ -171,7 +195,7 @@ export const SALE = { sprite: 'ui/icon_coin', size: 30, rise: 54, sec: 0.75, fad
 
 const run = (base: string): string[] => [1, 2, 3].map(i => `${base}_${i}`);
 export const TOOL_FRAME_SEC = 0.25;
-export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: LayoutRect; mirror?: boolean }>> = {
+export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: LayoutRect; mirror?: boolean; packing?: boolean }>> = {
     // At the stall the oven stands against the cart's left side, behind the
     // left rope (producer 2026-11-29: W2's spot, half a metre away in front
     // of the cafe next door, read as not ours).
@@ -185,11 +209,12 @@ export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: Layou
     mixer: { frames: run('stage-shop/shop_mixer'), rect: B(248, 462, 70.6667, 56) },
     stoneOven: { frames: run('stage-shop/shop_stoneOven'), rect: B(248, 462, 70, 55.8) },
     // The conveyor ovens are drawn with the way out on the left; mirrored,
-    // the pizzas come out toward the staff.
-    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(248, 462, 70, 55.8), mirror: true },
+    // the pizzas come out toward the staff, baked: the one in the middle
+    // packs them rather than tossing dough.
+    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(248, 462, 70, 55.8), mirror: true, packing: true },
     // The line's frames are 16 design pixels taller (room for the arm), the
     // machine itself where it was.
-    line: { frames: run('stage-shop/shop_line'), rect: B(248, 448.875, 70, 68.925), mirror: true },
+    line: { frames: run('stage-shop/shop_line'), rect: B(248, 448.875, 70, 68.925), mirror: true, packing: true },
 };
 
 // The business moves with its equipment (producer feedback 2026-11-22 and
@@ -333,20 +358,22 @@ const FORECOURT = G(769.3);
 
 // On the moon everyone from Earth wears a space suit, and the neighbours
 // drop by (producer feedback 2026-11-23; approved C2, docs/work-log/space-crew).
-const moonCustomer = (kind: string, w: number, h: number): CustomerKind => ({
+// Each has a four-frame walk cycle like the street's (docs/work-log/
+// scene-flow-art; the jelly creeps on its soft feet).
+const moonCustomer = (kind: string, w: number, h: number, stepW: number, stepH: number): CustomerKind => ({
     stand: `stage-global/customer_${kind}_stand`,
-    steps: [`stage-global/customer_${kind}_walk`, `stage-global/customer_${kind}_stand`],
-    cycle: false, w, h, stepW: w, stepH: h,
+    steps: [1, 2, 3, 4].map(i => `stage-global/customer_${kind}_walk${i}`),
+    cycle: true, w, h, stepW, stepH,
 });
 
 export const MOON_CUSTOMERS: readonly CustomerKind[] = [
-    moonCustomer('astro_office', 65.3333, 101.3333),
-    moonCustomer('alien_green', 61.3333, 75.3333),
-    moonCustomer('astro_mom', 61.3333, 101.3333),
-    moonCustomer('alien_teal', 62.6667, 105.3333),
-    moonCustomer('astro_rider', 73.3333, 105.3333),
-    moonCustomer('alien_purple', 106.6667, 79.3333),
-    moonCustomer('astro_granny', 60, 95.3333),
+    moonCustomer('astro_office', 65.3333, 101.3333, 82.6667, 101.3333),
+    moonCustomer('alien_green', 61.3333, 75.3333, 61.3333, 77.3333),
+    moonCustomer('astro_mom', 61.3333, 101.3333, 69.3333, 101.3333),
+    moonCustomer('alien_teal', 62.6667, 105.3333, 64, 105.3333),
+    moonCustomer('astro_rider', 73.3333, 105.3333, 74.6667, 105.3333),
+    moonCustomer('alien_purple', 106.6667, 79.3333, 121.3333, 81.3333),
+    moonCustomer('astro_granny', 60, 95.3333, 68, 98),
 ];
 
 export const STAGES: readonly SceneStage[] = [
@@ -359,7 +386,7 @@ export const STAGES: readonly SceneStage[] = [
         // Served through the window; this background has no registered door.
         door: null,
         // Staff in SCENE_LAYOUT.staff order: apprentice, master.
-        window: { staff: [B(401, 452, 63, 72.7), B(319, 428.4326, 83, 89.5674)], sill: 'shop_counter', sillRect: B(246, 500, 224, 44) },
+        window: { staff: [B(389.8, 439.7, 94.5, 109), B(319, 428.4326, 83, 89.5674)], sill: 'shop_counter', sillRect: B(246, 500, 224, 44) },
         crowd: { min: 3, max: 5, rush: 6, decades: 3 },
     },
     // From here on the backgrounds were redrawn for the short street band
@@ -401,6 +428,6 @@ export const SCENE_FRAMES: readonly string[] = [
     'stage-stall/scene_rope',
     'stage-stall/pizza_board', TAKEAWAY.sprite,
     ...run('stage-stall/oven_small'), ...run('stage-stall/tool_double_oven'),
-    ...SCENE_LAYOUT.staff.flatMap(p => p.sprites),
+    ...SCENE_LAYOUT.staff.flatMap(p => [...p.sprites, ...(p.packing?.sprites ?? [])]),
     ...SCENE_LAYOUT.customers.flatMap(c => [c.stand, ...c.steps]),
 ];

@@ -120,7 +120,7 @@ export class StallScene {
                 node.setScale(0.2, 0.2, 1);
                 tween(node).to(0.25, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: ONE }).start();
             }
-            if (prop.sprites.length > 1) this.work(node, prop);
+            this.work(node, prop);
         }
     }
 
@@ -130,10 +130,15 @@ export class StallScene {
         this.toolShown = tool;
         const look = tool ? SCENE_TOOLS[tool] : undefined;
         this.tool.active = !!look;
-        if (!look) return;
+        if (!look) {
+            this.placeStaff();
+            return;
+        }
         placeNode(this.tool, resolveRect(look.rect, this.m));
         resizeSprite(this.tool, look.rect.w, look.rect.h);
         this.runTool();
+        // Beside a conveyor oven the master packs: other frames, another place.
+        this.placeStaff();
         Tween.stopAllByTarget(this.tool);
         this.tool.setScale(ONE);
         if (!animate) return;
@@ -184,14 +189,7 @@ export class StallScene {
         this.ropeLeft.active = stage.cart;
         const w = stage.window;
         this.staffLayer.active = stage.cart || w !== null;
-        SCENE_LAYOUT.staff.forEach((p, i) => {
-            const n = this.props.get(p.id)!.node;
-            const r = stage.cart || !w ? p.rect : w.staff[i];
-            placeNode(n, resolveRect(r, this.m));
-            resizeSprite(n, r.w, r.h);
-            // Moved: which frames show may change with it.
-            if (n.active && p.sprites.length > 1) this.work(n, p);
-        });
+        this.placeStaff();
         this.sill.active = w !== null;
         if (w) {
             placeNode(this.sill, resolveRect(w.sillRect, this.m));
@@ -200,13 +198,31 @@ export class StallScene {
         }
     }
 
+    // Whether the one in the middle packs baked pizzas here rather than
+    // doing their usual work: in the shop, beside a conveyor oven.
+    private packs(p: SceneProp): boolean {
+        return !!p.packing && !!this.stage.window && !!this.toolShown && !!SCENE_TOOLS[this.toolShown]?.packing;
+    }
+
+    // Stands the staff where the stage has them and starts their work.
+    private placeStaff(): void {
+        const w = this.stage.window;
+        SCENE_LAYOUT.staff.forEach((p, i) => {
+            const n = this.props.get(p.id)!.node;
+            const r = this.packs(p) ? p.packing!.window : this.stage.cart || !w ? p.rect : w.staff[i];
+            placeNode(n, resolveRect(r, this.m));
+            resizeSprite(n, r.w, r.h);
+            if (n.active) this.work(n, p);
+        });
+    }
+
     update(dt: number, s: GameState, now: number, cps: number): void {
         const busy = sceneBusy(s, now);
         if (busy !== this.rush) {
             // A rush starts or ends: staff and machines change pace.
             this.rush = busy;
             this.runTool();
-            for (const { node, prop } of this.props.values()) if (node.active && prop.sprites.length > 1) this.work(node, prop);
+            for (const { node, prop } of this.props.values()) if (node.active) this.work(node, prop);
         }
         this.traffic.update(dt, busy, cps);
         // Lorries load here; nobody queues.
@@ -257,16 +273,19 @@ export class StallScene {
 
     // Staff loop their work frames, without the highest one where its top
     // (the dough in the air) would be covered, and without the hand-over
-    // frame, which shows when a customer is there to take the box.
+    // frames, which show when a customer is there to take the box. Packing
+    // has its own frames.
     private work(n: Node, p: SceneProp): void {
         const sprite = n.getComponentInChildren(Sprite)!;
         const top = this.m.visibleHeight / 2 - n.position.y - n.getComponent(UITransform)!.height / 2;
         const hidden = p.peak !== undefined && top + (p.headroom ?? 0) / 2 < this.clipTop;
-        const frames = p.sprites.filter((_, i) => i !== p.hand && !(hidden && i === p.peak));
+        const packs = this.packs(p);
+        const frames = packs ? p.packing!.sprites : p.sprites.filter((_, i) => i !== p.hand && i !== p.after && !(hidden && i === p.peak));
+        const sec = packs ? p.packing!.frameSec : p.frameSec ?? QUEUE.staffFrameSec;
         let i = 0;
         setSprite(sprite, frames[0]);
         Tween.stopAllByTarget(n);
-        tween(n).delay((p.frameSec ?? QUEUE.staffFrameSec) * this.workPace()).call(() => {
+        tween(n).delay(sec * this.workPace()).call(() => {
             i = (i + 1) % frames.length;
             setSprite(sprite, frames[i]);
         }).union().repeatForever().start();
@@ -311,7 +330,8 @@ export class StallScene {
         setSprite(node.getComponentInChildren(Sprite)!, prop.sprites[prop.hand!]);
         // From the staff's outstretched hands to the customer's.
         const t = node.getComponent(UITransform)!;
-        const from = new Vec3(node.position.x + t.width * 0.36, node.position.y - t.height * 0.12, 0);
+        const at = prop.handAt ?? { x: 0.5, y: 0.5 };
+        const from = new Vec3(node.position.x + t.width * (at.x - 0.5), node.position.y - t.height * (at.y - 0.5), 0);
         const box = makeNode('Box', this.front, { x: 0, y: 0, w: TAKEAWAY.w, h: TAKEAWAY.h });
         addSprite(box, TAKEAWAY.sprite);
         box.setPosition(from);
@@ -319,8 +339,15 @@ export class StallScene {
             box.destroy();
             if (!c.node.isValid) return;
             this.giveBox(c);
-            if (node.isValid && node.active) this.work(node, prop);
             done();
+            if (!node.isValid || !node.active) return;
+            // Empty hands for a moment, then the next box.
+            if (prop.after === undefined) {
+                this.work(node, prop);
+                return;
+            }
+            setSprite(node.getComponentInChildren(Sprite)!, prop.sprites[prop.after]);
+            tween(node).delay(QUEUE.afterSec * this.workPace()).call(() => this.work(node, prop)).start();
         }).start();
     }
 
