@@ -169,6 +169,8 @@ export const LEGAL_LAYOUT = {
     arrow: { x: 512, y: 22, w: 19, h: 29 },
     textStyle: { size: 30, color: '#35150C', bold: true },
     version: { x: 160, y: 0, w: 400, h: 40 },
+    // Room under the rows for the version line.
+    bottom: 56,
 };
 
 // The confirm button reuses H3's button_primary scaled up as a whole, so its

@@ -2154,7 +2154,8 @@ export class MainScreen {
         );
         this.dialogs.show({
             title: T.title,
-            bodyHeight: DIALOG_FRAME.bodyHeights.legal,
+            // As tall as its rows (privacy options show only where required).
+            bodyHeight: Math.min(DIALOG_FRAME.bodyHeights.legal, items.length * L.rowStep + L.bottom),
             content: (sheet, at) => {
                 items.forEach((item, i) => {
                     const r = at({ ...L.row, y: L.row.y + i * L.rowStep });
