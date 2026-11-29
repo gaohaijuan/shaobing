@@ -4,6 +4,7 @@
   "outputName": "web-mobile",
   "buildPath": "project://build",
   "debug": false,
+  "md5Cache": true,
   "startScene": "9e31c0dd-c6df-4f1e-a952-d758231c85db",
   "scenes": [
     {
