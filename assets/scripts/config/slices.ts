@@ -218,8 +218,10 @@ export const PERK_TILE_FRAMES: readonly string[] = PERKS.map(tileOf).filter((f, 
 export const PERK_TILE_ASPECT = 184 / 160;
 export const routeIcon = (id: string): string => `routes/${id}`;
 
-// Sky colour above the background on screens taller than 9:19.5.
-export const SKY_COLOR = '#8EC9F2';
+// The bars round the game when the window is not a phone's shape (config
+// SCREEN_FIT): a quiet dark brown. The background picture covers the whole
+// game area, so this never shows inside it.
+export const LETTERBOX_COLOR = '#1F1611';
 
 // Popups-bundle sprites drawn by code rather than by a generated page
 // (docs/work-log/v4-slices-a): loaded with the rest of the bundle.

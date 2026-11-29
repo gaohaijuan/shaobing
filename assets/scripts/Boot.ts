@@ -1,6 +1,6 @@
 import { _decorator, Camera, Component, EventKeyboard, Input, input, KeyCode } from 'cc';
 import { SCREEN_FIT } from './config/mainLayout';
-import { FRAMES, SKY_COLOR } from './config/slices';
+import { FRAMES, LETTERBOX_COLOR } from './config/slices';
 import { Game } from './core/game';
 import { deserialize, serialize } from './core/save';
 import { Platform } from './platform/Platform';
@@ -25,7 +25,7 @@ export class Boot extends Component {
 
     async start() {
         const camera = this.node.parent?.getComponentInChildren(Camera);
-        if (camera) camera.clearColor = hex(SKY_COLOR);
+        if (camera) camera.clearColor = hex(LETTERBOX_COLOR);
 
         Platform.init();
         Platform.fitScreen();
