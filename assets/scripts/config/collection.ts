@@ -28,8 +28,8 @@ export const SHAOBING_KINDS: readonly ShaobingKind[] = [
     { id: 'plain', name: t('那不勒斯玛格丽特', 'Naples Margherita'), intro: t('番茄、芝士、罗勒，最经典的那一张。', 'Tomato, mozzarella, basil. The classic.'), at: 0, sprite: 'stage-stall/shaobing_main' },
     { id: 'newyork', name: t('纽约大片', 'New York Slice'), intro: t('又大又薄，对折着边走边吃。', 'Big and thin. Fold it and eat on the go.'), at: 1e5, sprite: kind('newyork') },
     // Producer 2026-11-29: new kinds won by achievements or bought with gems
-    // (art pizza-skins-art, 授权 Claude 选定). Gem prices PROVISIONAL until
-    // the producer signs them off.
+    // (art pizza-skins-art, 授权 Claude 选定). Gem prices signed off by the
+    // producer 2026-11-29.
     { id: 'garden', name: t('田园蔬菜', 'Garden Veggie'), intro: t('三色甜椒、蘑菇和樱桃番茄，满满一园子。', 'Peppers, mushrooms and cherry tomatoes. A whole garden.'), at: { achievement: 'taps_1' }, sprite: kind('garden') },
     { id: 'fourseasons', name: t('四季披萨', 'Four Seasons'), intro: t('蘑菇、洋蓟、橄榄、烤红椒，一张吃遍四季。', 'Mushrooms, artichokes, olives and peppers. Four seasons in one.'), at: { achievement: 'drones_2' }, sprite: kind('fourseasons') },
     { id: 'heart', name: t('甜心披萨', 'Sweetheart'), intro: t('心形的玛格丽特，送给每一位回头客。', 'A heart-shaped Margherita for every regular.'), at: { achievement: 'heritage' }, sprite: kind('heart') },
