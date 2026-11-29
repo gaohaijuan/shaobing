@@ -102,6 +102,7 @@
 |---|---|---|
 | 48 应用图标 | 不达标（未做） | 公开上架前按 03 第 6 节重做：竞品墙 → 4–6 个概念 → Codex 出图 → 货架检查 → 只给制作人一张货架图选正选和备选 → docs/store/icon.md。开始前先把概念方向告诉制作人。 |
 | 49 游戏取名 | 部分达标 | 制作人定品牌名 Pizza Baron（11 字符），商店标题 Pizza Baron: Idle Tycoon Game（29）；App Store 五区无同名。待：Google Play 同名与商标库人工查、各语言标题、安卓应用显示名（settings/android.json 的 name，与换正式包名一起由 Codex 改）。记在 docs/store/naming.md。 |
+| 50 Codex 只出图切图 | 部分达标 | 从 2026-11-29 起构建、试玩包、真机验收、商店资料都由 Claude 在 win-orca 自己做；已派出的 android-age3-verify（非美术）做完这单后不再续派。项目 CLAUDE.md 第 2 节角色表仍写着 Codex 负责“操作 Cocos 编辑器、构建、跑测试、出试玩包”，要等制作人同意后改。 |
 
 ## 2. 待办（合规 > 发布 > 测试 > 其余）
 **合规（上架前必须完成）**
