@@ -321,3 +321,12 @@ describe('task block', () => {
         expect('goalCard' in MAIN_LAYOUT).toBe(true);
     });
 });
+
+describe('labels in the display font', () => {
+    it('get their overflow before their font (a TTF font assigned first collapsed the label to its text)', () => {
+        const src = require('fs').readFileSync(require('path').join(__dirname, '../../assets/scripts/view/ui.ts'), 'utf8') as string;
+        const body = src.slice(src.indexOf('export function addLabel'), src.indexOf('export function styleLabel'));
+        expect(body.indexOf('l.overflow = Label.Overflow.SHRINK')).toBeGreaterThan(0);
+        expect(body.indexOf('setFont(l, style)')).toBeGreaterThan(body.indexOf('l.overflow = Label.Overflow.SHRINK'));
+    });
+});

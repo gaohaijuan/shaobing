@@ -200,13 +200,17 @@ export function addLabel(n: Node, text: string, style: TextStyle, align: 'left' 
     l.fontSize = style.size;
     l.lineHeight = Math.round(style.size * 1.2);
     l.color = hex(style.color);
-    setFont(l, style);
     l.horizontalAlign = align === 'left' ? Label.HorizontalAlign.LEFT : align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.CENTER;
     l.verticalAlign = Label.VerticalAlign.CENTER;
     // Single-line labels: shrink to fit instead of wrapping (a long rank name
     // used to drop its last character onto a second line).
     l.enableWrapText = false;
     l.overflow = Label.Overflow.SHRINK;
+    // Only after the overflow: assigning a TTF font lays the label out at
+    // once, and under the default overflow (resize to the text) that shrank
+    // the node to its text, or to nothing for an empty string; every later
+    // text then shrank to fit a width of 0 and vanished.
+    setFont(l, style);
     if (style.outline) {
         const o = n.addComponent(LabelOutline);
         o.color = hex(style.outline);
