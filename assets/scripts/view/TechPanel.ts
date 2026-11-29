@@ -11,7 +11,7 @@ import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
 import { PanelCard, TechFamily } from '../core/panel';
 import { Platform } from '../platform/Platform';
-import { isClosing, overlayIn, overlayOut, press, punch, release } from './anim';
+import { isClosing, overlayIn, overlayOut, press, punch, release, sheen } from './anim';
 import { addDim, addSheet } from './Dialog';
 import { CostBox, placeCost } from './rowCost';
 import { addLabel, addRichText, addSprite, colored, makeNode, placeNode, Rect, setSprite } from './ui';
@@ -174,8 +174,10 @@ export class TechPanel {
                 row.text.string = text;
             }
             if (c.affordable !== row.affordable) {
+                const became = row.affordable === false && c.affordable;
                 row.affordable = c.affordable;
                 setSprite(row.button, c.affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
+                if (became) sheen(row.button.node.parent!);
             }
         });
     }

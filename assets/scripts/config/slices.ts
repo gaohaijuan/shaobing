@@ -30,6 +30,9 @@ export const SLICED: Record<string, SliceBorder> = {
     // Home stage: the list window (its top border holds the header strip) and a skill tile.
     'ui/list_window': b(67, 36, 53, 53),
     'ui/skill_tile': b(34, 34, 35, 35),
+    // Frenzy: the glow round the screen's edges, and the rate pill's orange look.
+    'fx/frenzy_edge': b(74, 74, 74, 74),
+    'ui/pill_frenzy': b(17, 17, 32, 32),
     'ui/shop_buy_pill': b(24, 24, 31, 31),
     // From slices.md (design px, left/top/right/bottom) x TEXTURE_SCALE.
     'ui/pill_coin': b(21, 21, 59, 53),
@@ -99,6 +102,8 @@ export const FRAMES: readonly string[] = [
     'ui/pill_boost', 'ui/icon_boost', 'ui/entry_bar', 'ui/entry_pill', 'ui/icon_world', 'ui/icon_lab', 'ui/icon_pantry', 'ui/icon_pass',
     'ui/next_bar', 'ui/card_slot', 'ui/shop_buy_pill', 'ui/icon_delivery_bike',
     'ui/list_window', 'ui/list_chevron_gold', 'ui/skill_tile',
+    'fx/crumb_cheese', 'fx/crumb_basil', 'fx/crumb_tomato', 'fx/crumb_crust', 'fx/crumb_flour',
+    'fx/sheen', 'fx/frenzy_ring', 'fx/frenzy_wisp', 'fx/frenzy_edge', 'ui/pill_frenzy',
     'ui/blaze_base', 'ui/blaze_track', 'ui/blaze_ring', 'ui/blaze_flame', 'ui/blaze_glow',
     // Heritage panel, start-over dialog and golden shaobing (approved H3 / R2 / J2).
     'ui/panel_heritage', 'ui/ribbon_title', 'ui/icon_scroll', 'ui/button_close', 'ui/pill_points', 'ui/pill_bonus',
@@ -224,4 +229,5 @@ export const EXTRA_POPUP_FRAMES: readonly string[] = [
     'card_collection', 'collection_locked', 'card_reopen', 'card_reopen_active', 'route_classic', 'route_delivery', 'route_global', 'route_rule',
     'setting_music', 'setting_sound', 'setting_vibration', 'setting_language', 'setting_avatar', 'setting_portrait',
     'tech_panel', 'tech_close', 'tech_owned', 'tech_row', 'tech_icon_tile',
+    'rank_panel', 'rank_portrait', 'rank_ribbon', 'rank_confetti_gold',
 ];

@@ -68,6 +68,39 @@ export const ANIM = {
         // Automatic taps (holding, Full Blast) show it at most this often.
         autoGapSec: 0.35,
     },
+    // Tapping the pizza throws up a few crumbs (approved K3B: cheese, basil,
+    // tomato, crust, flour): out over a fan above the finger, spinning, then
+    // dropping as they fade. A lucky tap throws more; automatic taps throw
+    // one every few taps.
+    crumbs: {
+        sprites: ['fx/crumb_cheese', 'fx/crumb_basil', 'fx/crumb_tomato', 'fx/crumb_crust', 'fx/crumb_flour'],
+        count: [2, 3], critCount: 7, autoEvery: 3,
+        size: 32, dist: [55, 125], fanDeg: 75, sec: 0.62, fall: 140, spinDeg: 320, fadeFrom: 0.6, max: 18,
+    },
+    // A button the coins now cover: a streak of light crosses it once (K4A).
+    sheen: { sec: 0.55, w: 88, h: 110, inset: 4, easing: 'quadInOut' },
+    // Frenzy (approved K5B), while a gift drone's "all production x7" lasts:
+    // a gold ring breathing round the pizza, wisps of heat rising from it, a
+    // warm glow round the screen's edges, and the rate pill turned orange
+    // showing the multiplier and the time left.
+    frenzy: {
+        inSec: 0.35, outSec: 0.5,
+        ring: { breatheSec: 0.55, scale: 1.045, dim: 185 },
+        edge: { breatheSec: 0.9, dim: 150 },
+        wisp: { everySec: 0.2, w: 34, h: 46, rise: [70, 120], sec: 0.95, drift: 16, max: 7 },
+    },
+    // A new title (approved K6B): the light spreads, the portrait pops and
+    // the crown drops on it, the ribbon unrolls, confetti bursts out from the
+    // portrait to where it lies, then the name and the button come in.
+    rankUp: {
+        raysSec: 0.45, raysFrom: 0.35, raysTurnSec: 16,
+        portraitDelay: 0.08, portraitSec: 0.32, portraitFrom: 0.3,
+        crownDelay: 0.3, crownDrop: 70, crownSec: 0.4,
+        ribbonDelay: 0.28, ribbonSec: 0.3, ribbonFrom: 0.15,
+        confettiDelay: 0.3, confettiSec: 0.55, confettiSpinDeg: 360, swaySec: 1.1, swayDeg: 12,
+        nameDelay: 0.5, nameSec: 0.25, buttonDelay: 0.85,
+    },
+
     // Spending: the price floats up from the button.
     spend: { riseSec: 0.6, rise: 70, easing: 'quadOut', fadeFrom: 0.5, gapSec: 0.25 },
 

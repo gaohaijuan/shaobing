@@ -1,7 +1,7 @@
-import { BlockInputEvents, Node, Tween, tween, TweenEasing, UIOpacity, UITransform, Vec3 } from 'cc';
+import { BlockInputEvents, Mask, Node, Tween, tween, TweenEasing, UIOpacity, UITransform, Vec3 } from 'cc';
 import { ANIM } from '../config/anim';
 import { DIM } from '../config/heritageLayout';
-import { makeNode } from './ui';
+import { addSprite, makeNode } from './ui';
 
 // Shared interface motion (config/anim): dialogs and panels coming and going,
 // presses, punches and pop-ins. Every helper animates away from a node's
@@ -174,6 +174,24 @@ export function release(n: Node): void {
     if (!r) return;
     Tween.stopAllByTarget(n);
     tween(n).to(ANIM.release.sec, { scale: r.scale.clone() }, ease(ANIM.release.easing)).call(() => settle(n)).start();
+}
+
+// A streak of light crosses the button once (it has just become affordable),
+// clipped to the button's face.
+export function sheen(button: Node): void {
+    const S = ANIM.sheen;
+    const t = button.getComponent(UITransform)!;
+    button.getChildByName('Sheen')?.destroy();
+    const w = t.width - 2 * S.inset;
+    const h = t.height - 2 * S.inset;
+    const face = makeNode('Sheen', button, { x: S.inset, y: S.inset, w, h });
+    face.addComponent(Mask);
+    const streakH = Math.max(S.h, h * 1.25);
+    const streak = makeNode('Streak', face, { x: 0, y: 0, w: S.w, h: streakH });
+    addSprite(streak, 'fx/sheen');
+    const from = -(w + S.w) / 2;
+    streak.setPosition(from, 0);
+    tween(streak).to(S.sec, { position: new Vec3(-from, 0, 0) }, ease(S.easing)).call(() => face.destroy()).start();
 }
 
 // A new card or row pops in.

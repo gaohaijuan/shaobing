@@ -112,6 +112,9 @@ export const MAIN_LAYOUT = {
     // and the skill tiles right of it.
     shaobing: HB(PIZZA.x, PIZZA.y, PIZZA.w, PIZZA.h),
     pizzaBoard: HB(144.2, 392.5, 431.5, 217.3),
+    // The frenzy ring round the pizza: its texture is the pizza's plus room
+    // for the glow (725 x 314 against 665 x 288), on the same centre.
+    frenzyRing: HB(PIZZA.x - PIZZA.w * (725 / 665 - 1) / 2, PIZZA.y - PIZZA.h * (314 / 288 - 1) / 2, PIZZA.w * 725 / 665, PIZZA.h * 314 / 288),
     steams: [P(236.6, 537.3, 59, 83.3), P(332.5, 574.2, 56.6, 40.1), P(452, 582.9, 42.4, 49.5)],
     sparkLeft: P(110, 615.1, 56.6, 59),
     sparkRight: P(560, 579, 25.2, 40.9),

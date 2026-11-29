@@ -33,7 +33,7 @@ import { affordableLevels, currentLevel, levelCost, nextBreakthrough, rankProgre
 import { Buff } from '../core/state';
 import { tutorialStep, TutorialStep } from '../core/tutorial';
 import { bold, Dialogs } from './Dialog';
-import { appear, fadeIn, opacityOf, press, punch, release } from './anim';
+import { appear, fadeIn, opacityOf, press, punch, release, sheen } from './anim';
 import { Feedback } from './Feedback';
 import { AchievementsPanel } from './AchievementsPanel';
 import { PantryPanel } from './PantryPanel';
@@ -59,6 +59,7 @@ import { labUnlocked, studyStatus } from '../core/lab';
 import { PASS, PASS_TEXT } from '../config/pass';
 import { passClaimable, passUnlocked, seasonDef } from '../core/pass';
 import { FESTIVAL_TEXT } from '../config/festival';
+import { RANK_UP_BOSS, RANK_UP_CONFETTI_TURN, RANK_UP_PAGE, RANK_UP_TEXT } from '../config/rankUp';
 import { festivalDef } from '../core/festival';
 
 // Taps shorter than this are single taps; longer presses start "hold to bake".
@@ -222,6 +223,15 @@ export class MainScreen {
     private floatLayer!: Node;
     private floats: Node[] = [];
     private critFloats: Node[] = [];
+    private crumbs: Node[] = [];
+    private autoTaps = 0;
+    private frenzyRing!: Node;
+    private frenzyWisps!: Node;
+    private frenzyEdge!: Node;
+    private frenzyOn = false;
+    private frenzyShown = '';
+    private wispTimer = 0;
+    private pillRate!: Sprite;
     private floatSeq = 0;
     private critAt = 0;
     private shaobingRest = new Vec3();
@@ -325,6 +335,12 @@ export class MainScreen {
         this.shaobing = makeNode('Shaobing', this.root, this.up(L.shaobing));
         this.shaobingRest = this.shaobing.position.clone();
         this.shaobingSprite = addSprite(this.shaobing, 'stage-stall/shaobing_main');
+        // Frenzy: the ring round the pizza and the heat rising from it.
+        this.frenzyRing = makeNode('FrenzyRing', this.root, this.up(L.frenzyRing));
+        addSprite(this.frenzyRing, 'fx/frenzy_ring');
+        this.frenzyRing.addComponent(UIOpacity).opacity = 0;
+        this.frenzyRing.active = false;
+        this.frenzyWisps = makeNode('FrenzyWisps', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         this.showKind();
         this.sparks = [L.sparkLeft, L.sparkRight].map((r, i) => {
             const n = makeNode(`Spark${i}`, this.root, this.up(r));
@@ -342,6 +358,11 @@ export class MainScreen {
         // The HUD band goes over the lifted street (its upper floors).
         this.buildHud();
 
+        // Frenzy: the warm glow round the screen's edges, over the HUD.
+        this.frenzyEdge = makeNode('FrenzyEdge', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
+        addSprite(this.frenzyEdge, 'fx/frenzy_edge');
+        this.frenzyEdge.addComponent(UIOpacity).opacity = 0;
+        this.frenzyEdge.active = false;
         this.floatLayer = makeNode('Floats', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         const screen = this;
         this.heritage = new HeritagePanel(this.root, this.game, this.m, {
@@ -441,7 +462,7 @@ export class MainScreen {
         this.hudPanel = sprite('HudPanel', L.hudPanel, 'ui/hud_panel');
         sprite('IconCoin', L.iconCoinHud, 'ui/icon_coin');
         this.coinLabel = addLabel(makeNode('Coins', this.root, this.at(L.coinText)), '0', TEXT_STYLE.coin);
-        sprite('PillRate', L.pillRate, 'ui/pill_rate');
+        this.pillRate = sprite('PillRate', L.pillRate, 'ui/pill_rate').getComponentInChildren(Sprite)!;
         this.rateLabel = addLabel(makeNode('Rate', this.root, this.at(L.rateText)), '', TEXT_STYLE.rate);
         const boost = sprite('BoostPill', L.boostPill, 'ui/pill_boost');
         tap(boost, () => this.showBoost());
@@ -637,6 +658,10 @@ export class MainScreen {
             !lucky && r.combo >= COMBO_SHOWN_FROM ? NEWS_EVENTS.combo(r.combo) : '',
         ].filter(x => x);
         const kind: FloatKind = big ? 'crit' : lucky || r.double ? 'double' : 'plain';
+        const K = ANIM.crumbs;
+        if (big) this.spawnCrumbs(at, K.critCount);
+        else if (!auto) this.spawnCrumbs(at, K.count[0] + Math.floor(Math.random() * (K.count[1] - K.count[0] + 1)));
+        else if (++this.autoTaps % K.autoEvery === 0) this.spawnCrumbs(at, 1);
         this.spawnFloat(at, `+${formatNumber(r.gain)}`, kind, tags.join('  '));
         if (auto) this.fx.on('tap');
         else if (lucky) {
@@ -715,6 +740,101 @@ export class MainScreen {
             }).call(() => coin.destroy()).start();
             tween(op).delay(K.sec * K.fadeFrom).to(K.sec * (1 - K.fadeFrom), { opacity: 0 }).start();
         }
+    }
+
+    // Crumbs thrown up from a tap: out over a fan above the finger, spinning,
+    // dropping as they fade. Older ones give way past the cap.
+    private spawnCrumbs(at: Vec3, count: number): void {
+        const K = ANIM.crumbs;
+        for (let i = 0; i < count; i++) {
+            while (this.crumbs.length >= K.max) this.crumbs.shift()!.destroy();
+            const path = K.sprites[Math.floor(Math.random() * K.sprites.length)];
+            const box = fitRect(path, { x: 0, y: 0, w: K.size, h: K.size });
+            const bit = makeNode('Crumb', this.floatLayer, { x: 0, y: 0, w: box.w, h: box.h });
+            bit.setPosition(at);
+            addSprite(bit, path);
+            const op = bit.addComponent(UIOpacity);
+            this.crumbs.push(bit);
+            const rad = ((Math.random() * 2 - 1) * K.fanDeg * Math.PI) / 180;
+            const dist = K.dist[0] + Math.random() * (K.dist[1] - K.dist[0]);
+            const dx = Math.sin(rad) * dist;
+            const dy = Math.cos(rad) * dist;
+            const spin = (Math.random() < 0.5 ? -1 : 1) * K.spinDeg * (0.6 + Math.random() * 0.4);
+            const p = { t: 0 };
+            tween(p).to(K.sec, { t: 1 }, {
+                onUpdate: () => {
+                    if (!bit.isValid) return;
+                    const e = 1 - (1 - p.t) * (1 - p.t);
+                    bit.setPosition(at.x + dx * e, at.y + dy * e - K.fall * p.t * p.t, 0);
+                    bit.angle = spin * p.t;
+                },
+            }).start();
+            tween(op).delay(K.sec * K.fadeFrom).to(K.sec * (1 - K.fadeFrom), { opacity: 0 }).call(() => {
+                const j = this.crumbs.indexOf(bit);
+                if (j >= 0) this.crumbs.splice(j, 1);
+                if (bit.isValid) bit.destroy();
+            }).start();
+        }
+    }
+
+    // ---- Frenzy ----
+
+    // While a gift drone's frenzy lasts (approved K5B): a gold ring breathes
+    // round the pizza, heat rises from it, the screen's edges glow, and the
+    // rate pill turns orange with the multiplier and the time left.
+    private refreshFrenzy(now: number, dt: number): void {
+        const F = ANIM.frenzy;
+        const buff = this.game.state.buffs.find(b => b.kind === 'frenzy' && b.endsAt > now);
+        const on = !!buff;
+        if (on !== this.frenzyOn) {
+            this.frenzyOn = on;
+            setSprite(this.pillRate, on ? 'ui/pill_frenzy' : 'ui/pill_rate');
+            this.rateLabel.color = hex(on ? '#FFFFFF' : TEXT_STYLE.rate.color);
+            punch(this.rateLabel.node);
+            const parts: [Node, number, number, number][] = [
+                [this.frenzyRing, F.ring.dim, F.ring.breatheSec, F.ring.scale],
+                [this.frenzyEdge, F.edge.dim, F.edge.breatheSec, 1],
+            ];
+            for (const [n, dim, sec, scale] of parts) {
+                const op = n.getComponent(UIOpacity)!;
+                Tween.stopAllByTarget(op);
+                Tween.stopAllByTarget(n);
+                n.setScale(ONE);
+                if (on) {
+                    n.active = true;
+                    // Fades in, then breathes between dim and full.
+                    tween(op).to(F.inSec, { opacity: 255 }).call(() => {
+                        tween(op).to(sec, { opacity: dim }, { easing: 'sineInOut' }).to(sec, { opacity: 255 }, { easing: 'sineInOut' }).union().repeatForever().start();
+                    }).start();
+                    if (scale !== 1) tween(n).to(sec, { scale: new Vec3(scale, scale, 1) }, { easing: 'sineInOut' }).to(sec, { scale: ONE }, { easing: 'sineInOut' }).union().repeatForever().start();
+                } else tween(op).to(F.outSec, { opacity: 0 }).call(() => (n.active = false)).start();
+            }
+        }
+        if (!buff) {
+            this.frenzyShown = '';
+            return;
+        }
+        const text = `×${buff.mult} ${formatClock(Math.ceil((buff.endsAt - now) / 1000))}`;
+        if (text !== this.frenzyShown) {
+            this.frenzyShown = text;
+            this.rateLabel.string = text;
+        }
+        this.wispTimer -= dt;
+        if (this.wispTimer > 0 || this.frenzyWisps.children.length >= F.wisp.max) return;
+        this.wispTimer = F.wisp.everySec;
+        // From somewhere along the pizza's rim, rising and thinning out.
+        const W = F.wisp;
+        const pizza = this.up(MAIN_LAYOUT.shaobing);
+        const a = Math.random() * Math.PI;
+        const x = pizza.x + pizza.w / 2 + Math.cos(a) * pizza.w * 0.46;
+        const y = pizza.y + pizza.h / 2 - Math.sin(a) * pizza.h * 0.42;
+        const wisp = makeNode('Wisp', this.frenzyWisps, { x: x - W.w / 2, y: y - W.h, w: W.w, h: W.h });
+        addSprite(wisp, 'fx/frenzy_wisp');
+        const op = wisp.addComponent(UIOpacity);
+        op.opacity = 0;
+        const rise = W.rise[0] + Math.random() * (W.rise[1] - W.rise[0]);
+        tween(wisp).by(W.sec, { position: new Vec3((Math.random() - 0.5) * 2 * W.drift, rise, 0) }, { easing: 'quadOut' }).call(() => wisp.destroy()).start();
+        tween(op).to(W.sec * 0.25, { opacity: 255 }).to(W.sec * 0.75, { opacity: 0 }).start();
     }
 
     // ---- 火力全开 ----
@@ -1358,6 +1478,7 @@ export class MainScreen {
         this.refresh(now);
         this.refreshBlaze(now);
         this.refreshSkillBar(now);
+        this.refreshFrenzy(now, dt);
         this.tech.update();
     }
 
@@ -1435,11 +1556,15 @@ export class MainScreen {
         if (e.type === 'rankUp') {
             this.toast(NEWS_EVENTS.rankUp(RANKS[e.rank].name), 'front');
             this.fx.on('rankUp');
-            // The title badge and name grow and settle (a fuller celebration needs art).
+            // The title badge and name grow and settle, then the celebration.
             const badge = this.root.getChildByName('BadgeRank');
             if (badge) punch(badge);
             punch(this.rankLabel.node);
             this.flashSparks();
+            const name = RANKS[e.rank].name;
+            void this.popupsLoad.then(ok => {
+                if (ok) this.showRankUp(name);
+            });
         }
         else if (e.type === 'newUnit') this.toast(NEWS_EVENTS.newUnit(e.unit, unitMeaning(e.unit)));
         else if (e.type === 'tycoon') {
@@ -1480,6 +1605,68 @@ export class MainScreen {
         } else if (e.type === 'choice') this.showChoice(e.choice);
         else if (e.type === 'buffEnded') this.onBuffEnded(e.buff);
         else if (e.type === 'autoTap') this.showTap(e.tap, true);
+    }
+
+    // The new-title celebration (approved K6B): the boss in the gold frame
+    // with the crown, the ribbon, the title won, confetti; Continue closes it.
+    private showRankUp(name: string): void {
+        const boss = this.rowIcon('tap');
+        const elements = RANK_UP_PAGE.map(e => (e.id === RANK_UP_BOSS && e.kind === 'sprite' ? { ...e, sprite: boss, rect: ICON_FIT[boss] ? iconRect(e.rect, boss) : fitRect(boss, e.rect) } : e));
+        this.dialogs.show({
+            elements,
+            texts: { title: RANK_UP_TEXT.title, rank: name, continue: RANK_UP_TEXT.ok },
+            taps: { confirm: () => undefined },
+            decorate: nodes => this.celebrateRank(nodes),
+        });
+    }
+
+    private celebrateRank(nodes: Map<string, Node>): void {
+        const R = ANIM.rankUp;
+        const get = (id: string) => nodes.get(id)!;
+        const popIn = (n: Node, delay: number, sec: number, from: Vec3) => {
+            const to = n.scale.clone();
+            n.setScale(from);
+            tween(n).delay(delay).to(sec, { scale: to }, { easing: 'backOut' }).start();
+        };
+        const rays = get('rays');
+        popIn(rays, 0, R.raysSec, new Vec3(R.raysFrom, R.raysFrom, 1));
+        tween(rays).by(R.raysTurnSec, { angle: -360 }).repeatForever().start();
+        const centre = get('portrait').position.clone();
+        for (const id of ['portrait', RANK_UP_BOSS]) popIn(get(id), R.portraitDelay, R.portraitSec, new Vec3(R.portraitFrom, R.portraitFrom, 1));
+        // The crown drops onto the frame.
+        const crown = get('crown');
+        const crownAt = crown.position.clone();
+        const crownOp = opacityOf(crown);
+        crownOp.opacity = 0;
+        crown.setPosition(crownAt.x, crownAt.y + R.crownDrop, 0);
+        tween(crownOp).delay(R.crownDelay).to(0.1, { opacity: 255 }).start();
+        tween(crown).delay(R.crownDelay).to(R.crownSec, { position: crownAt }, { easing: 'bounceOut' }).start();
+        // The ribbon unrolls from its middle; its line comes with it.
+        popIn(get('ribbon'), R.ribbonDelay, R.ribbonSec, new Vec3(R.ribbonFrom, 1, 1));
+        popIn(get('title'), R.ribbonDelay, R.ribbonSec, new Vec3(R.ribbonFrom, 1, 1));
+        // Confetti bursts from the portrait to where it lies, then sways.
+        for (const [id, turn] of Object.entries(RANK_UP_CONFETTI_TURN)) {
+            const n = nodes.get(id);
+            if (!n) continue;
+            const at = n.position.clone();
+            const op = opacityOf(n);
+            op.opacity = 0;
+            n.setPosition(centre);
+            n.angle = turn - R.confettiSpinDeg;
+            const delay = R.confettiDelay + Math.random() * 0.12;
+            tween(op).delay(delay).to(0.08, { opacity: 255 }).start();
+            tween(n).delay(delay).to(R.confettiSec, { position: at, angle: turn }, { easing: 'quadOut' })
+                .call(() => tween(n).to(R.swaySec, { angle: turn + R.swayDeg }, { easing: 'sineInOut' }).to(R.swaySec, { angle: turn - R.swayDeg }, { easing: 'sineInOut' }).union().repeatForever().start())
+                .start();
+        }
+        // Then the title won and the button.
+        for (const [id, delay] of [['rank', R.nameDelay], ['confirm', R.buttonDelay], ['continue', R.buttonDelay]] as const) {
+            const n = get(id);
+            const op = opacityOf(n);
+            op.opacity = 0;
+            tween(op).delay(delay).to(R.nameSec, { opacity: 255 }).start();
+            popIn(n, delay, R.nameSec, new Vec3(0.7, 0.7, 1));
+        }
     }
 
     private showTycoon(): void {
@@ -1891,7 +2078,8 @@ export class MainScreen {
         if (this.lastPerSec > 0 && rate >= this.lastPerSec * ANIM.rateJump) punch(this.rateLabel.node);
         this.lastPerSec = rate;
         const perSec = formatNumber(rate);
-        this.rateLabel.string = t(`每秒 ${perSec}`, `${perSec}/sec`);
+        // During a frenzy the pill shows the multiplier and the time left.
+        if (!this.frenzyOn) this.rateLabel.string = t(`每秒 ${perSec}`, `${perSec}/sec`);
         this.rankLabel.string = RANKS[storyRank(s.perm)].name;
         this.refreshRankBar();
         const boostLeft = this.game.boostLeftSec(now);
@@ -2085,7 +2273,11 @@ export class MainScreen {
         this.goalProgressLabel.string = goal.label;
         const can = affordableLevels(this.game.state, goal.target, 1) > 0;
         const look = can ? 'ui/button_buy' : 'ui/button_buy_disabled';
-        if (this.nextBuy.spriteFrame !== frame(look)) setSprite(this.nextBuy, look);
+        if (this.nextBuy.spriteFrame !== frame(look)) {
+            const became = can && this.nextBuy.spriteFrame === frame('ui/button_buy_disabled');
+            setSprite(this.nextBuy, look);
+            if (became) sheen(this.nextBuy.node.parent!);
+        }
         // The fill cannot be narrower than its rounded ends.
         const w = Math.round(track.w * goal.progress);
         this.goalFill.active = w >= track.h;
@@ -2137,8 +2329,11 @@ export class MainScreen {
                 row.effect.string = text;
             }
             if (r.affordable !== row.affordable) {
+                // The coins have just come to cover it: a streak of light.
+                const became = row.affordable === false && r.affordable;
                 row.affordable = r.affordable;
                 setSprite(row.button, r.affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
+                if (became) sheen(row.button.node.parent!);
             }
         });
     }
