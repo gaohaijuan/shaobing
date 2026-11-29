@@ -158,8 +158,12 @@ export const QUEUE = {
     handSec: 0.28,
     afterSec: 0.3,
     // Leaving (docs/design/scene-animation.md): the customer turns round and
-    // walks back out to the right, on a lane this much nearer the camera
-    // than the queue, outside the rope, to beyond the screen's edge.
+    // walks back out to the right, to beyond the screen's edge: behind the
+    // queue, along the shop fronts, on a lane `exitLaneBack` further from
+    // the camera and drawn `exitBackScale` as large (producer trial
+    // 2026-11-29: in front of the queue the leavers hid it). With
+    // `exitBehind` off they walk outside the rope, `exitLane` nearer the camera.
+    exitBehind: true, exitLaneBack: 16, exitBackScale: 0.94,
     exitLane: 22, exitStep: 26, exitX: 790,
     // At a stage with a real door the customer is inside this long.
     insideSec: 0.8,

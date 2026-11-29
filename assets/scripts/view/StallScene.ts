@@ -387,17 +387,20 @@ export class StallScene {
         tween(fade).delay(sec * 0.6).to(sec * 0.4, { opacity: 0 }).start();
     }
 
-    // Turns round and walks back out to the right on the lane outside the
-    // rope, to beyond the screen's edge.
+    // Turns round and walks back out to the right, to beyond the screen's
+    // edge: behind the queue along the shop fronts, or (QUEUE.exitBehind
+    // off) on the lane outside the rope.
     private exit(c: Customer): void {
         const at = c.node.position.clone();
-        c.node.parent = this.front;
+        const behind = QUEUE.exitBehind;
+        c.node.parent = behind ? this.queueLayer : this.front;
+        if (behind) c.node.setSiblingIndex(0);
         c.node.setPosition(at);
         c.face = -1;
         c.node.setScale(-Math.abs(c.node.scale.x), c.node.scale.y, 1);
-        const k = this.people();
-        const lane = this.ground() + QUEUE.exitLane * k;
-        this.walk(c, { x: c.at.x + QUEUE.exitStep * k, y: lane }, k, () => {
+        const k = this.people() * (behind ? QUEUE.exitBackScale : 1);
+        const lane = this.ground() + (behind ? -QUEUE.exitLaneBack : QUEUE.exitLane) * this.people();
+        this.walk(c, { x: c.at.x + QUEUE.exitStep * this.people(), y: lane }, k, () => {
             this.walk(c, { x: QUEUE.exitX, y: lane }, k, () => c.node.destroy(), QUEUE.leaveSpeed);
         }, QUEUE.leaveSpeed);
     }

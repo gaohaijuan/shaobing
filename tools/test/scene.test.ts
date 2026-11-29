@@ -317,8 +317,14 @@ describe('street scene', () => {
         // The conveyor ovens' way out faces the staff.
         expect(SCENE_TOOLS.tunnel!.mirror).toBe(true);
         expect(SCENE_TOOLS.line!.mirror).toBe(true);
-        // Leaving: on a lane nearer the camera than the queue, to beyond the right edge.
+        // Leaving: on a lane of its own beside the queue (behind it, their
+        // heads still under the entry bar on a 16:9 phone; or outside the
+        // rope), to beyond the right edge.
         expect(QUEUE.exitLane).toBeGreaterThan(0);
+        expect(QUEUE.exitLaneBack).toBeGreaterThan(8);
+        expect(QUEUE.exitLaneBack).toBeLessThanOrEqual(30);
+        // Behind the queue is still in front of the doorway.
+        for (const st of STAGES) if (st.door) expect(st.groundY! - QUEUE.exitLaneBack * st.customerScale!, st.id).toBeGreaterThan(st.door.y);
         const widest = Math.max(...STAGES.flatMap(st => st.customers ?? L.customers).map(c => Math.max(c.w, c.stepW)));
         expect(QUEUE.exitX - widest / 2).toBeGreaterThanOrEqual(720);
         expect(SCENE_FRAMES).toContain(TAKEAWAY.sprite);
