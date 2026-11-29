@@ -27,7 +27,7 @@ import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES
 import { collectionCards, kindById, kindPrice } from '../core/collection';
 import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber, unitMeaning } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
-import { trackedEvent, tutorialProgress } from '../core/analytics';
+import { stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
 import { backgroundTop, listWindowH, mainLifts, resolveRect, ScreenMetrics } from '../core/layout';
@@ -1182,6 +1182,7 @@ export class MainScreen {
                 return;
             }
             if (this.game.startBlazeTrial(Platform.now())) {
+                this.adGranted('blaze_trial', 'blaze');
                 this.toast(BLAZE_TEXT.trialStarted(BLAZE.trialSec / 60), 'now');
                 this.fx.on('rush');
                 this.save();
@@ -1472,7 +1473,7 @@ export class MainScreen {
     private watchAd(placement: AdPlacement, then: (ok: boolean) => void): void {
         if (this.game.adsLeft(Platform.now()) <= 0) {
             Platform.track(EVENT.adClick, { placement });
-            Platform.track(EVENT.adResult, { placement, result: 'capped' });
+            Platform.track(EVENT.adRewarded, { placement, result: 'capped' });
             this.toast(DRONE_TEXT.noAds, 'now');
             then(false);
             return;
@@ -1489,13 +1490,19 @@ export class MainScreen {
     private playAd(placement: AdPlacement): Promise<boolean> {
         Platform.track(EVENT.adClick, { placement });
         if (this.game.state.perm.vip) {
-            Platform.track(EVENT.adResult, { placement, result: 'vip' });
+            Platform.track(EVENT.adRewarded, { placement, result: 'vip' });
             return Promise.resolve(true);
         }
-        return Platform.showRewardedAd(placement).then(ok => {
-            Platform.track(EVENT.adResult, { placement, result: ok ? 'done' : 'not_done' });
-            return ok;
+        return Platform.showRewardedAd(placement).then(result => {
+            Platform.track(EVENT.adRewarded, { placement, result });
+            return result === 'earned';
         });
+    }
+
+    // The reward for a video has actually been credited (reported apart
+    // from the video's end: a full boost or an expired box can still say no).
+    private adGranted(placement: AdPlacement, reward: string): void {
+        Platform.track(EVENT.adRewardGranted, { placement, reward });
     }
 
     // A rewarded offer can be shown: a video is ready, or the player is VIP.
@@ -1514,6 +1521,7 @@ export class MainScreen {
         const claim = (watched: boolean) => {
             const out = this.game.claimAdBox(Platform.now(), watched);
             if (!out) return;
+            if (watched && out.kind !== 'consolation') this.adGranted('ad_box', out.kind);
             this.fx.on('buy');
             if (out.kind === 'coins' || out.kind === 'consolation') this.flyCoins(null);
             if (out.kind === 'coins') this.toast(T.got.coins(formatNumber(out.coins)), 'now');
@@ -1556,7 +1564,9 @@ export class MainScreen {
                 return;
             }
             this.watchAd('boost', ok => {
-                if (ok && this.game.addBoost(Platform.now())) this.toast(T.added(formatHms(this.game.boostLeftSec(Platform.now()))), 'now');
+                if (!ok || !this.game.addBoost(Platform.now())) return;
+                this.adGranted('boost', 'boost');
+                this.toast(T.added(formatHms(this.game.boostLeftSec(Platform.now()))), 'now');
             });
         };
         if (this.adReady()) this.adOffered('boost');
@@ -1819,6 +1829,7 @@ export class MainScreen {
         this.watchAd('offline_double', ok => {
             if (!ok) return;
             this.toast(OFFLINE_TEXT.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
+            this.adGranted('offline_double', 'coins');
             this.flyCoins(null);
         });
     }
@@ -2107,6 +2118,7 @@ export class MainScreen {
     private applyStage(): void {
         const stage = sceneStage(this.game.state);
         if (stage === this.stageWanted) return;
+        for (const e of stageEvents(this.stageWanted?.id ?? null, stage.id, this.game.state.perm.prestigeCount)) Platform.track(e.name, e.params);
         this.stageWanted = stage;
         const show = () => {
             if (this.stageWanted !== stage) return;
@@ -2473,7 +2485,10 @@ export class MainScreen {
     private refreshGuide(): void {
         const step = tutorialStep(this.game.state);
         const progress = tutorialProgress(this.trackedStep, step, this.game.state);
-        if (progress) Platform.track(EVENT.tutorialStep, { step: progress });
+        if (progress) {
+            Platform.track(EVENT.tutorialStep, { step: progress });
+            for (const e of tutorialEvents(progress, this.game.state)) Platform.track(e.name, e.params);
+        }
         this.trackedStep = step;
         const guide = step ? this.guideFor(step) : null;
         // Rows are rebuilt when the list changes, so key on the node itself.

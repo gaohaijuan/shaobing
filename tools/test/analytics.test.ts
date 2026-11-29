@@ -1,6 +1,8 @@
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { describe, expect, it } from 'vitest';
 import { ADMOB, ANALYTICS, EVENT } from '../../assets/scripts/config/analytics';
-import { trackedEvent, tutorialProgress } from '../../assets/scripts/core/analytics';
+import { stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../../assets/scripts/core/analytics';
 import { Game } from '../../assets/scripts/core/game';
 import { tutorialStep } from '../../assets/scripts/core/tutorial';
 
@@ -51,6 +53,30 @@ describe('analytics', () => {
         look();
         look();
         expect(seen).toEqual(['tap', 'upgrade', 'hire', 'done']);
+    });
+
+    it('uses GA4\'s tutorial and level events: a new game begins both, stages end and start levels', () => {
+        const g = new Game({ now: T0 });
+        expect(tutorialEvents('tap', g.state).map(e => e.name)).toEqual(['tutorial_begin', 'level_start']);
+        expect(tutorialEvents('tap', g.state)[1].params).toEqual({ level_name: 'stall', restarts: 0 });
+        // A later session still on the first step does not begin it again.
+        g.state.perm.lifetimeClicks = 3;
+        expect(tutorialEvents('tap', g.state)).toEqual([]);
+        expect(tutorialEvents('upgrade', g.state)).toEqual([]);
+        expect(tutorialEvents('done', g.state)).toEqual([{ name: 'tutorial_complete', params: {} }]);
+        // Nothing moved when the screen starts; a move ends one level and starts the next.
+        expect(stageEvents(null, 'shop', 1)).toEqual([]);
+        expect(stageEvents('shop', 'shop', 1)).toEqual([]);
+        expect(stageEvents('stall', 'shop', 1)).toEqual([
+            { name: 'level_end', params: { level_name: 'stall', success: 1, restarts: 1 } },
+            { name: 'level_start', params: { level_name: 'shop', restarts: 1 } },
+        ]);
+    });
+
+    it('never logs AdMob\'s ad_impression by hand (the AdMob link does, once)', () => {
+        const java = readFileSync(resolve(__dirname, '../../native/engine/android/app/src/com/cocos/game/GameAnalytics.java'), 'utf8');
+        expect(java).not.toMatch(/Event\.AD_IMPRESSION|"ad_impression"\s*,/);
+        expect(Object.values(EVENT)).not.toContain('ad_impression');
     });
 
     it('ships Google\'s test ad units until the real ones are set', () => {

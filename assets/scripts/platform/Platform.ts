@@ -1,6 +1,6 @@
 import { game, Game as CCGame, native, ResolutionPolicy, screen, sys, view } from 'cc';
 import { ADS } from '../config/ads';
-import { ADMOB, AdPlacement, ANALYTICS, TrackParams } from '../config/analytics';
+import { ADMOB, AdPlacement, ANALYTICS, RewardedResult, TrackParams } from '../config/analytics';
 import { IAP } from '../config/shop';
 import { Vibration, VIBRATION } from '../config/audio';
 import { MOCKUP, NATIVE_INSETS, SCREEN_FIT } from '../config/mainLayout';
@@ -61,23 +61,26 @@ function parse(arg: string): Record<string, unknown> {
     }
 }
 
-function nativeRewarded(placement: AdPlacement): Promise<boolean> {
+function nativeRewarded(placement: AdPlacement): Promise<RewardedResult> {
     return new Promise(resolve => {
         // One video at a time.
         if (rewardedWaiting) {
-            resolve(false);
+            resolve('failed');
             return;
         }
         let settled = false;
-        const finish = (ok: boolean) => {
+        const finish = (ok: RewardedResult) => {
             if (settled) return;
             settled = true;
             rewardedWaiting = null;
             clearTimeout(timer);
             resolve(ok);
         };
-        const timer = setTimeout(() => finish(false), ADMOB.timeoutSec * 1000);
-        rewardedWaiting = arg => finish(parse(arg).result === 'done');
+        const timer = setTimeout(() => finish('failed'), ADMOB.timeoutSec * 1000);
+        rewardedWaiting = arg => {
+            const r = parse(arg).result;
+            finish(r === 'done' ? 'earned' : r === 'skipped' ? 'cancelled' : 'failed');
+        };
         native.jsbBridgeWrapper.dispatchEventToNative(EV.rewarded, JSON.stringify({ placement }));
     });
 }
@@ -159,24 +162,24 @@ export const Platform = {
     },
 
     // Resolves true only when the player watched the ad to the end.
-    showRewardedAd(placement: AdPlacement): Promise<boolean> {
-        if (!Platform.rewardedAdAvailable()) return Promise.resolve(false);
+    showRewardedAd(placement: AdPlacement): Promise<RewardedResult> {
+        if (!Platform.rewardedAdAvailable()) return Promise.resolve('failed');
         if (isNative()) return nativeRewarded(placement);
-        if (!isWeChat()) return new Promise(resolve => setTimeout(() => resolve(true), ADS.simulatedAdMs));
+        if (!isWeChat()) return new Promise(resolve => setTimeout(() => resolve('earned'), ADS.simulatedAdMs));
         return new Promise(resolve => {
             try {
                 rewardedAd = rewardedAd ?? wx.createRewardedVideoAd({ adUnitId: ADS.rewardedUnitId });
                 const onClose = (res: { isEnded?: boolean } | undefined) => {
                     rewardedAd.offClose(onClose);
-                    resolve(!res || res.isEnded === true);
+                    resolve(!res || res.isEnded === true ? 'earned' : 'cancelled');
                 };
                 rewardedAd.onClose(onClose);
                 rewardedAd.show().catch(() => rewardedAd.load().then(() => rewardedAd.show()).catch(() => {
                     rewardedAd.offClose(onClose);
-                    resolve(false);
+                    resolve('failed');
                 }));
             } catch {
-                resolve(false);
+                resolve('failed');
             }
         });
     },

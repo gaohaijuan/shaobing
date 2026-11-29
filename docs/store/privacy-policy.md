@@ -25,7 +25,7 @@ AdMob 可能收集：设备的广告标识符、大致位置（由 IP 地址推�
 在广告年龄条件和同意条件满足之前，广告 SDK 不会启动。
 
 ### 4. 统计（Google Firebase Analytics）
-只有选择“18 岁及以上”的玩家才会启用统计。我们用它了解玩家如何玩（例如新手引导完成到哪一步、称号进度、打开了哪些页面、广告是否看完），以改进游戏。Firebase 会收集应用内的互动事件、设备型号和系统版本、应用版本、语言和大致所在国家（由 IP 地址推断）以及一个应用实例标识符。统计数据**不用于广告**：我们关闭了 Google 信号，不收集广告标识符，不与广告数据关联。统计数据保存 【待定】2 个月（在 Firebase 项目中设置）后自动删除。详见：https://firebase.google.com/support/privacy
+只有选择“18 岁及以上”的玩家才会启用统计。我们用它了解玩家如何玩（例如新手引导完成到哪一步、称号进度、打开了哪些页面、广告是否看完），以改进游戏。Firebase 会收集应用内的互动事件、设备型号和系统版本、应用版本、语言和大致所在国家（由 IP 地址推断）以及一个应用实例标识符。统计数据**不用于广告**：我们关闭了 Google 信号，不收集广告标识符，不用统计数据投放或个性化广告。统计里会记录激励视频的展示次数和收入（由 AdMob 汇入 Firebase），只用于了解游戏的收入情况。统计数据保存 【待定】2 个月（在 Firebase 项目中设置）后自动删除。详见：https://firebase.google.com/support/privacy
 
 ### 5. 内购（Google Play）【待定】（首版带内购时保留本节）
 本游戏可能提供可选的付费商品（如钻石、免广告、新手礼包、季票）。付款由 Google Play 处理，我们收不到你的银行卡或支付信息，只会收到 Google Play 告诉我们的购买结果，用于发放商品。
@@ -67,7 +67,7 @@ AdMob may collect your device's advertising ID, approximate location (inferred f
 The ads SDK does not start before the age and consent conditions are met.
 
 ### 4. Analytics (Google Firebase Analytics)
-Analytics is only turned on for players who chose "18 or over". We use it to understand how the Game is played (for example how far the tutorial gets, rank progress, which pages are opened, whether ads are watched to the end) so we can improve it. Firebase collects in-app interaction events, device model and OS version, app version, language, approximate country (inferred from your IP address) and an app instance identifier. Analytics data is **not used for advertising**: Google signals are off, the advertising ID is not collected and analytics is not linked with ad data. Analytics data is kept for 【待定】2 months (set in the Firebase project) and then deleted automatically. See https://firebase.google.com/support/privacy
+Analytics is only turned on for players who chose "18 or over". We use it to understand how the Game is played (for example how far the tutorial gets, rank progress, which pages are opened, whether ads are watched to the end) so we can improve it. Firebase collects in-app interaction events, device model and OS version, app version, language, approximate country (inferred from your IP address) and an app instance identifier. Analytics data is **not used for advertising**: Google signals are off, the advertising ID is not collected and analytics data is never used to target or personalise ads. Analytics records rewarded video impressions and their revenue (passed from AdMob to Firebase), only to understand the Game's income. Analytics data is kept for 【待定】2 months (set in the Firebase project) and then deleted automatically. See https://firebase.google.com/support/privacy
 
 ### 5. Purchases (Google Play) 【待定】 (keep if the first release sells items)
 The Game may offer optional paid items (such as gems, ad removal, a starter pack or a season pass). Payments are handled by Google Play; we never receive your card or payment details, only the purchase result Google Play reports to the Game so it can deliver the item.

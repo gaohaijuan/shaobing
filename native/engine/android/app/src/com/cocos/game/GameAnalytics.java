@@ -1,7 +1,10 @@
 // Firebase Analytics. Without app/google-services.json the build has no
 // Firebase app: every call here then does nothing (and logs nothing).
-// Event names and parameters come from the scripts (config/analytics.ts);
-// ad revenue is reported from GameAds as Firebase's own ad_impression event.
+// Event names and parameters come from the scripts (config/analytics.ts).
+// Ad revenue: once AdMob is linked to the Firebase project (impression-level
+// ad revenue on), the SDK logs ad_impression with its value by itself;
+// logging it here as well would count every impression twice (studio
+// 08-analytics-firebase), so paid events only go to logcat.
 package com.cocos.game;
 
 import android.app.Activity;
@@ -74,18 +77,9 @@ final class GameAnalytics {
         analytics.logEvent(name, b);
     }
 
-    /** One paid ad impression (AdMob's OnPaidEvent), value in currency units. */
+    /** One paid ad impression (AdMob's OnPaidEvent): logcat only, for checks
+     *  on debuggable builds; Firebase gets it from the AdMob link. */
     static void adPaid(double value, String currency, String unit, String source, String placement) {
         if (verbose) Log.d(TAG, "ad_impression " + value + " " + currency + " " + placement + " " + source);
-        if (analytics == null) return;
-        Bundle b = new Bundle();
-        b.putString(FirebaseAnalytics.Param.AD_PLATFORM, "admob");
-        b.putString(FirebaseAnalytics.Param.AD_FORMAT, "rewarded");
-        b.putString(FirebaseAnalytics.Param.AD_UNIT_NAME, unit);
-        b.putString(FirebaseAnalytics.Param.AD_SOURCE, source);
-        b.putString(FirebaseAnalytics.Param.CURRENCY, currency);
-        b.putDouble(FirebaseAnalytics.Param.VALUE, value);
-        b.putString("placement", placement);
-        analytics.logEvent(FirebaseAnalytics.Event.AD_IMPRESSION, b);
     }
 }

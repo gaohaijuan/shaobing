@@ -1,4 +1,8 @@
-// Analytics events (Firebase Analytics on native builds; docs/design/analytics.md).
+// Analytics events (Firebase Analytics / GA4 on native builds;
+// docs/design/analytics.md). GA4's recommended names where one fits (studio
+// rule 2026-11-29: tutorial_begin / tutorial_complete, level_start /
+// level_end, ad_rewarded; AdMob's ad_impression is logged by the SDK once
+// AdMob is linked, never by hand).
 // Names and parameter keys are a contract with the dashboards: add freely,
 // rename with care. Firebase allows letters, digits and underscores, names
 // up to 40 characters, 25 parameters an event.
@@ -8,9 +12,22 @@ export type AdPlacement = 'ad_box' | 'boost' | 'offline_double' | 'blaze_trial';
 
 export type TrackParams = Record<string, string | number>;
 
+// How a rewarded video ended: watched to the reward, closed early, or not
+// shown (none loaded, timed out, an error).
+export type RewardedResult = 'earned' | 'cancelled' | 'failed';
+
 export const EVENT = {
-    // First session funnel: step is tap, upgrade, hire or done.
+    // First session funnel: step is tap, upgrade, hire or done; begin with
+    // the first step of a new game, complete when it is done.
     tutorialStep: 'tutorial_step',
+    tutorialBegin: 'tutorial_begin',
+    tutorialComplete: 'tutorial_complete',
+    // A level is a stage of the business in a run (config/scene STAGES ids:
+    // stall, shop, ...): level_end (success 1) for the one left and
+    // level_start for the one reached; starting over ends the last stage
+    // and starts the stall again. A new game starts the stall.
+    levelStart: 'level_start',
+    levelEnd: 'level_end',
     // Story rank reached (index into balance RANKS).
     rankUp: 'rank_up',
     // A system's entry appeared: world, lab, pantry, pass.
@@ -30,11 +47,13 @@ export const EVENT = {
     dynastyFound: 'dynasty_found',
     choiceShown: 'choice_shown',
     achievement: 'achievement',
-    // Rewarded video: the offer was on screen, the player asked for it, and
-    // how it ended (done, skipped, unavailable, capped).
+    // Rewarded video: the offer was on screen, the player asked for it, how
+    // it ended (RewardedResult, or capped: none left today; vip: no video,
+    // the reward at once), and, separately, the reward actually credited.
     adOffer: 'ad_offer',
     adClick: 'ad_click',
-    adResult: 'ad_result',
+    adRewarded: 'ad_rewarded',
+    adRewardGranted: 'ad_reward_granted',
     // Store products: tapped, and whether the store confirmed.
     iapClick: 'iap_click',
     iapResult: 'iap_result',

@@ -1,4 +1,5 @@
 import { ANALYTICS, EVENT, TrackParams } from '../config/analytics';
+import { STAGES } from '../config/scene';
 import { GameEvent } from './game';
 import { GameState } from './state';
 import { TutorialStep } from './tutorial';
@@ -30,6 +31,27 @@ export function trackedEvent(e: GameEvent, state: GameState): Tracked | null {
         default:
             return null;
     }
+}
+
+// GA4's tutorial events for a funnel step just reported: a new game's first
+// step begins the tutorial (and its first level, the stall); done completes
+// it.
+export function tutorialEvents(progress: string | null, state: GameState): Tracked[] {
+    if (progress === 'tap' && state.perm.lifetimeClicks === 0 && state.perm.prestigeCount === 0) {
+        return [{ name: EVENT.tutorialBegin, params: {} }, { name: EVENT.levelStart, params: { level_name: STAGES[0].id, restarts: 0 } }];
+    }
+    if (progress === 'done') return [{ name: EVENT.tutorialComplete, params: {} }];
+    return [];
+}
+
+// The level events when the business moves from stage `before` to `after`
+// (null: the screen has just started, nothing moved).
+export function stageEvents(before: string | null, after: string, restarts: number): Tracked[] {
+    if (before === null || before === after) return [];
+    return [
+        { name: EVENT.levelEnd, params: { level_name: before, success: 1, restarts } },
+        { name: EVENT.levelStart, params: { level_name: after, restarts } },
+    ];
 }
 
 // The funnel step to report when the tutorial moves on: its kind, or 'done'
