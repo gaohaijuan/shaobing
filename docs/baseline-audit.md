@@ -69,7 +69,7 @@
 ### 统计
 | # | 结论 | 说明 |
 |---|---|---|
-| 33 | 部分达标 | 本提交补上：设置“隐私与帮助”里的“数据统计”开关（只对 18+ 显示，默认开，关掉立即停止并拒绝全部同意）；欧洲 18+ 统计随 UMP（GDPR 适用且 TCF 第 1 项未同意时不开）；等待同意表期间事件只在内存。资格判定在 core/consent 纯函数并有单测。仍缺：Crashlytics；保留 2 个月、Google 信号关（建项目时设）；原生改动未在 Windows 编译和真机验证。 |
+| 33 | 部分达标 | 按工作室 2026-11-29 统计同意新规则改完代码：非欧洲合格玩家自动开、设置“数据统计”默认开随时可关；未答 / ≤12 / 不回答不收集（13–17 本项目也关，更严）；欧洲经济区 / 英国 / 瑞士先初始化 Firebase 再调 UMP（3.2.0），由 UMP 同意模式写入四项，代码不自己授予 analytics_storage，只在同意表不需要问时授予；撤回 = 关收集 + 四项全拒；无奖励换同意。资格判定在 core/consent 纯函数并有单测。仍缺：AdMob 后台打开“同意模式”（后台未建）；Crashlytics；保留 2 个月、Google 信号关（建项目时设）；iOS 的一次性统计询问（无 iOS 版）；原生改动待 Windows 编译与真机验证。 |
 | 34 | 达标（1c908c8） | level_start / level_end（按店面阶段）、tutorial_begin / tutorial_complete、ad_offer、rewarded_ad_complete / rewarded_ad_skipped、reward_granted、ad_load_fail；ad_impression 不手动记。 |
 | 35 | 部分达标 | 维度参数基本是字符串（level_name、placement、reward、success '1'）；GA 自定义定义未登记（无项目）；脚本错误非致命上报未做（依赖 Crashlytics）。 |
 
@@ -100,7 +100,7 @@
 ## 2. 待办（合规 > 发布 > 测试 > 其余）
 **合规（上架前必须完成）**
 1. ~~第 25、26 条~~：已改（年龄题挪到新手引导结束后，删掉首启条款句和链接）。
-2. 第 33 条：~~设置开关、欧洲随 UMP~~ 已改；剩 Crashlytics 与原生真机验证。原计划：设置里加“数据统计”开关（对有资格的玩家默认开，关掉立即停止：setAnalyticsCollectionEnabled(false) + 同意全部拒绝；资格判定仍在 core/consent 纯函数里，开关作为输入并补测试）；欧洲 18+ 统计随 UMP（TCF 第 1 项未同意时 analytics_storage 拒绝、不开统计）；接 Crashlytics（与建 Firebase 项目一起）。
+2. 第 33 条：~~设置开关、欧洲随 UMP 同意模式~~ 已改；剩 AdMob 后台“同意模式”、Crashlytics、原生真机验证、iOS 一次性询问。原计划：设置里加“数据统计”开关（对有资格的玩家默认开，关掉立即停止：setAnalyticsCollectionEnabled(false) + 同意全部拒绝；资格判定仍在 core/consent 纯函数里，开关作为输入并补测试）；欧洲 18+ 统计随 UMP（TCF 第 1 项未同意时 analytics_storage 拒绝、不开统计）；接 Crashlytics（与建 Firebase 项目一起）。
 3. 第 29 条：上面两项改完后，隐私政策（删“首次启动同意”、写欧洲随同意选择、设置里的统计开关和删除凭据：联系邮箱 + 设置里可复制的应用实例 ID）、申报依据表、数据安全表同一次提交更新；正式包合并清单核实。
 4. 第 27 条：AdMob 应用建好后发布“欧洲法规”消息并 curl 验证 COLLECT_CONSENT（需要建后台授权）。
 

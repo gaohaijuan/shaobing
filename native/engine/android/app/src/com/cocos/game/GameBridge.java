@@ -26,13 +26,12 @@ public final class GameBridge {
         bridge.addScriptEventListener("game.init", arg -> ui(() -> GameAds.init(activity, parse(arg).optJSONObject("ads"))));
         bridge.addScriptEventListener("game.consent", arg -> ui(() -> {
             JSONObject o = parse(arg);
-            // Analytics waits for the consent form where one applies: in the
-            // EEA / UK it follows the answer (TCF purpose 1), so GameAds
-            // starts it once the form is settled (studio baseline item 33).
-            boolean analytics = o.optBoolean("analytics", false);
-            if (analytics) GameAnalytics.pending(activity);
-            else GameAnalytics.start(activity, false);
-            GameAds.consent(o.optBoolean("ads", false), o.optString("maxAdRating", ""), analytics);
+            // Firebase starts before the consent form (its four consent types
+            // denied until then); the form's answer reaches it through UMP's
+            // consent mode in the EEA / UK / Switzerland (studio rule
+            // 2026-11-29, baseline item 33).
+            GameAnalytics.start(activity, o.optBoolean("analytics", false));
+            GameAds.consent(o.optBoolean("ads", false), o.optString("maxAdRating", ""));
         }));
         bridge.addScriptEventListener("game.rewarded", arg -> ui(() -> GameAds.showRewarded(parse(arg).optString("placement", ""))));
         bridge.addScriptEventListener("game.privacy", arg -> ui(GameAds::openPrivacyOptions));

@@ -110,15 +110,25 @@ describe('nothing starts before the age answer (Android)', () => {
         expect(start.indexOf('configOk()')).toBeLessThan(start.indexOf('MobileAds.initialize'));
     });
 
-    it('lets the consent form decide analytics in Europe, holds events in memory only, and withdraws completely (baseline item 33)', () => {
-        const ads = read('src/com/cocos/game/GameAds.java');
-        const start = ads.slice(ads.indexOf('private static void startSdk'), ads.indexOf('private static boolean configOk'));
-        expect(start).toMatch(/GameAnalytics\.start\(activity, analyticsWanted && tcfAllows\(\)\)/);
-        const consent = ads.slice(ads.indexOf('static void consent('), ads.indexOf('static void openPrivacyOptions'));
-        expect(consent).toMatch(/GameAnalytics\.start\(activity, analyticsWanted && tcfAllows\(\)\)/);
+    it('starts Firebase before the consent form, leaves Europe to UMP\'s consent mode, and withdraws completely (baseline item 33)', () => {
+        const bridge = read('src/com/cocos/game/GameBridge.java');
+        const listener = bridge.slice(bridge.indexOf('"game.consent"'), bridge.indexOf('"game.rewarded"'));
+        expect(listener.indexOf('GameAnalytics.start')).toBeLessThan(listener.indexOf('GameAds.consent'));
         const fa = read('src/com/cocos/game/GameAnalytics.java');
+        // Starting never grants storage; only a settled form that was not
+        // needed (outside the EEA / UK / Switzerland) grants analytics storage.
+        const start = fa.slice(fa.indexOf('static void start('), fa.indexOf('static void log('));
+        expect(start).not.toContain('GRANTED');
+        const settled = fa.slice(fa.indexOf('static void consentSettled('), fa.indexOf('/** One paid ad impression'));
+        expect(settled).toMatch(/if \(analytics == null \|\| !formNotRequired\) return;/);
+        expect(settled.match(/GRANTED/g)?.length).toBe(1);
+        expect(settled).toMatch(/ANALYTICS_STORAGE, FirebaseAnalytics\.ConsentStatus\.GRANTED/);
+        const ads = read('src/com/cocos/game/GameAds.java');
+        expect(ads).toMatch(/consentSettled\(info\.getConsentStatus\(\) == ConsentInformation\.ConsentStatus\.NOT_REQUIRED\)/);
+        const ump = read('build.gradle').match(/user-messaging-platform:(\d+)\.(\d+)/)!;
+        expect(Number(ump[1]) * 100 + Number(ump[2])).toBeGreaterThanOrEqual(302);
         expect(fa).not.toMatch(/SharedPreferences|getSharedPreferences|FileOutputStream/);
-        const withdraw = fa.slice(fa.indexOf('if (!allowed) {'), fa.indexOf('analytics = null;\n            return;'));
+        const withdraw = start.slice(start.indexOf('if (!allowed) {'), start.indexOf('if (analytics != null) return;'));
         expect(withdraw).toContain('ConsentStatus.DENIED');
         expect(withdraw).toContain('setAnalyticsCollectionEnabled(false)');
     });

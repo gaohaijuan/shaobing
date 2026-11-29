@@ -120,7 +120,8 @@ dependencies {
     implementation project(':libcocos')
     // Rewarded video (AdMob) and the consent form (UMP): GameAds.java.
     implementation 'com.google.android.gms:play-services-ads:23.6.0'
-    implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
+    // 3.2 or later: writes the consent form's answer into Firebase's consent mode.
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
     // Analytics: GameAnalytics.java (docs/design/analytics.md).
     implementation platform('com.google.firebase:firebase-bom:33.7.0')
     implementation 'com.google.firebase:firebase-analytics'
