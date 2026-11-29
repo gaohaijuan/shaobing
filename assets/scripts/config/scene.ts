@@ -23,6 +23,13 @@ export interface SceneProp {
     // Room at the top of the frames for something thrown up (the dough): it
     // may pass behind the awning and the entry bar, the head may not.
     headroom?: number;
+    // Drawn facing right (the art faces left): the flow of goods runs from
+    // the machine on the left to the customer on the right
+    // (docs/design/scene-animation.md).
+    mirror?: boolean;
+    // The frame that hands a box over. It is left out of the loop and shown
+    // when a customer stands at the pick-up point.
+    hand?: number;
     // The frame that uses that room (the dough at its highest). Where the
     // entry bar covers it, the loop leaves this frame out, so the dough is
     // never thrown out of sight.
@@ -66,7 +73,7 @@ export const SCENE_LAYOUT = {
         // Four work frames each (approved K2): boxing a pizza; tossing the
         // dough, whose frames are 21.33 taller than the old ones for the
         // dough in the air (the bottom edge stays where it was).
-        { id: 'apprentice', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_apprentice_${i}`), rect: B(358.0291, 460.1467, 78, 90), frameSec: 0.42 },
+        { id: 'apprentice', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_apprentice_${i}`), rect: B(358.0291, 460.1467, 78, 90), frameSec: 0.42, mirror: true, hand: 3 },
         { id: 'master', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_${i}`), rect: B(264.6816, 432.6922, 107.3333, 115.3333), frameSec: 0.2, headroom: 21.3333, peak: 2 },
     ] as SceneProp[],
     // In front of the whole queue, and in front of the equipment at the stall.
@@ -84,11 +91,9 @@ export const SCENE_LAYOUT = {
     ],
     // Customers walk in from beyond the right edge.
     enter: { x: 759.79, y: 581.51 },
-    // The counter where the front customer pays.
-    counter: { x: 480.51, y: 581.51 },
-    // Served customers step back behind the stall, then walk off to the left
-    // getting smaller.
-    leave: [{ x: 456.03, y: 573.86, scale: 0.76 }, { x: 384.1, y: 563.91, scale: 0.58 }],
+    // The pick-up point: beside the cart's (the shop window's) right end,
+    // clear of the staff, where the front customer is handed a box.
+    counter: { x: 490, y: 581.51 },
     customers: [
         customer('office', 64.6667, 97.3333, 78, 99.3333),
         customer('student', 56.6667, 93.3333, 64.6667, 94),
@@ -114,9 +119,18 @@ export const QUEUE = {
     serveSecPerDecade: 0.4,
     // A golden frenzy or a livestream fills the queue and serves at full speed
     // (core/scene sceneBusy).
-    // Walking speed in design pixels per second, and the pause to pay.
+    // Walking speed in design pixels per second, and the pause at the
+    // pick-up point when nobody is there to hand the box over.
     walkSpeed: 110,
     paySec: 0.5,
+    // A box crosses from the staff's hands to the customer's in this long.
+    handSec: 0.28,
+    // Leaving (docs/design/scene-animation.md): the customer turns round and
+    // walks back out to the right, on a lane this much nearer the camera
+    // than the queue, outside the rope, to beyond the screen's edge.
+    exitLane: 22, exitStep: 26, exitX: 790,
+    // At a stage with a real door the customer is inside this long.
+    insideSec: 0.8,
     // A new customer joins at most this often.
     joinGapSec: 0.9,
     // Walking with two frames: each step bobs up stepHeight and leans
@@ -136,9 +150,14 @@ export const QUEUE = {
 // the counter (docs/work-log/v3c-slices/layout.json `shop`).
 // `frames` loop while the machine runs (approved E1, docs/work-log/
 // stage-motion-slices): fire flickering, the hook turning, the belt moving.
+// The box a customer leaves with, held at the chest in front of them (share
+// of the sprite's width and height). Placeholder: the open pizza box drawn
+// small, until a closed take-away box is drawn.
+export const TAKEAWAY = { sprite: 'stage-stall/pizza_box', w: 27, h: 10.4, holdX: 0.26, holdY: 0.4 };
+
 const run = (base: string): string[] => [1, 2, 3].map(i => `${base}_${i}`);
 export const TOOL_FRAME_SEC = 0.25;
-export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: LayoutRect }>> = {
+export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: LayoutRect; mirror?: boolean }>> = {
     // At the stall the oven stands against the cart's left side, behind the
     // left rope (producer 2026-11-29: W2's spot, half a metre away in front
     // of the cafe next door, read as not ours).
@@ -151,10 +170,12 @@ export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: Layou
     // their heads it overlapped the master and looked stuck on the glass).
     mixer: { frames: run('stage-shop/shop_mixer'), rect: B(248, 462, 70.6667, 56) },
     stoneOven: { frames: run('stage-shop/shop_stoneOven'), rect: B(248, 462, 70, 55.8) },
-    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(248, 462, 70, 55.8) },
+    // The conveyor ovens are drawn with the way out on the left; mirrored,
+    // the pizzas come out toward the staff.
+    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(248, 462, 70, 55.8), mirror: true },
     // The line's frames are 16 design pixels taller (room for the arm), the
     // machine itself where it was.
-    line: { frames: run('stage-shop/shop_line'), rect: B(248, 448.875, 70, 68.925) },
+    line: { frames: run('stage-shop/shop_line'), rect: B(248, 448.875, 70, 68.925), mirror: true },
 };
 
 // The business moves with its equipment (producer feedback 2026-11-22 and
@@ -175,7 +196,10 @@ export interface SceneStage {
     background: string;
     // The stall cart and its staff are only on the street.
     cart: boolean;
-    // Where paid customers walk to and fade out; null walks off behind the cart.
+    // A real door opening drawn on the background (registered in the
+    // stage's layout.json): the front customer walks in, shrinking to
+    // `scale`, and comes out with a box. null: served at the pick-up point.
+    // Nobody ever walks into a wall.
     door: { x: number; y: number; scale: number } | null;
     // Staff behind a counter drawn in front of them, or not shown.
     window: { staff: LayoutRect[]; sill: string; sillRect: LayoutRect } | null;
@@ -291,7 +315,8 @@ export const STAGES: readonly SceneStage[] = [
     { id: 'stall', fromTool: null, tools: ['oven', 'doubleOven'], bundle: null, background: 'stage-stall/bg_street', cart: true, door: null, window: null },
     {
         id: 'shop', fromTool: 'mixer', tools: ['mixer', 'stoneOven', 'tunnel', 'line'], bundle: 'stage-shop', background: 'bg_shop', cart: false,
-        door: { x: 460, y: 540, scale: 0.68 },
+        // Served through the window; this background has no registered door.
+        door: null,
         // Staff in SCENE_LAYOUT.staff order: apprentice, master.
         window: { staff: [B(401, 452, 63, 72.7), B(319, 428.4326, 83, 89.5674)], sill: 'shop_counter', sillRect: B(246, 500, 224, 44) },
     },
@@ -301,7 +326,7 @@ export const STAGES: readonly SceneStage[] = [
     // The flagship keeps its queue and sends out delivery scooters.
     {
         id: 'flagship', fromTool: 'fleet', tools: [], bundle: 'stage-factory', background: 'bg_flagship', cart: false,
-        door: { x: 468.7, y: G(738.7), scale: 0.48 }, window: null, groundY: FORECOURT, customerScale: 0.72,
+        door: { x: 468.7, y: G(738.7), scale: 0.44 }, window: null, groundY: FORECOURT, customerScale: 0.72,
         courier: { vehicle: 'scooter', startX: 372 },
     },
     // The factory and the solar bakery load lorries; nobody queues there.
@@ -319,7 +344,7 @@ export const STAGES: readonly SceneStage[] = [
     // The moon keeps its astronauts and aliens, and a rover hauls boxes off.
     {
         id: 'space', fromTool: 'orbital', tools: [], bundle: 'stage-global', background: 'bg_space', cart: false,
-        door: { x: 470.7, y: G(739.3), scale: 0.5 }, window: null, customers: MOON_CUSTOMERS, groundY: FORECOURT, customerScale: 0.72,
+        door: { x: 470.7, y: G(739.3), scale: 0.56 }, window: null, customers: MOON_CUSTOMERS, groundY: FORECOURT, customerScale: 0.72,
         courier: { vehicle: 'rover', startX: 300 },
     },
 ];
@@ -327,7 +352,7 @@ export const STAGES: readonly SceneStage[] = [
 // The scene's sprites besides the M1 ones, for preloading (config/slices).
 export const SCENE_FRAMES: readonly string[] = [
     'stage-stall/scene_rope',
-    'stage-stall/pizza_board',
+    'stage-stall/pizza_board', TAKEAWAY.sprite,
     ...run('stage-stall/oven_small'), ...run('stage-stall/tool_double_oven'),
     ...SCENE_LAYOUT.staff.flatMap(p => p.sprites),
     ...SCENE_LAYOUT.customers.flatMap(c => [c.stand, ...c.steps]),

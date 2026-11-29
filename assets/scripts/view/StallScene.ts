@@ -2,7 +2,7 @@ import { Node, Sprite, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { TEXTURE_SCALE } from '../config/slices';
 import { ItemId } from '../config/items';
 import { ToolId } from '../config/items';
-import { CustomerKind, QUEUE, SCENE_LAYOUT, SCENE_TOOLS, SceneProp, SceneStage, STAGES, TOOL_FRAME_SEC } from '../config/scene';
+import { CustomerKind, QUEUE, SCENE_LAYOUT, SCENE_TOOLS, SceneProp, SceneStage, STAGES, TAKEAWAY, TOOL_FRAME_SEC } from '../config/scene';
 import { LayoutRect } from '../config/mainLayout';
 import { resolveRect, ScreenMetrics } from '../core/layout';
 import { queueTarget, sceneBusy, sceneProps, sceneTool, serveInterval, stageSprite } from '../core/scene';
@@ -24,20 +24,28 @@ interface Customer {
     kind: CustomerKind;
     // Standing in its queue slot, ready to move up or be served.
     arrived: boolean;
+    // Where it stands or is walking to (scene coordinates), and which way
+    // it faces: 1 left (as drawn), -1 right.
+    at: Point;
+    face: 1 | -1;
 }
 
 const CART = 'stage-stall/stall_cart';
 
 // The street scene (config/scene, approved S3): stall in the middle,
 // equipment on the left, staff at the counter, and a queue on the right
-// behind the rope that grows with production. Customers walk in, pay at the
-// counter and walk off behind the stall, without end.
+// behind the rope that grows with production. Customers walk in, are handed
+// a box at the pick-up point (or fetch it through a real door) and walk back
+// out to the right outside the rope, without end
+// (docs/design/scene-animation.md).
 export class StallScene {
     // Layers, back to front: leaving customers, the stall, equipment, staff,
     // the stall's awning and counter (or the shop counter) again, the queue,
     // the ropes.
     private readonly back: Node;
     private readonly queueLayer: Node;
+    // Customers leaving, in front of the rope.
+    private readonly front: Node;
     // The cart and the bands of it drawn over the staff.
     private readonly cart: Node[] = [];
     // The rope in front of the equipment, at the stall only.
@@ -81,6 +89,7 @@ export class StallScene {
         this.queueLayer = makeNode('SceneQueue', parent, full);
         this.rope = makeNode('SceneRope', parent, resolveRect(L.rope, m));
         addSprite(this.rope, 'stage-stall/scene_rope');
+        this.front = makeNode('SceneFront', parent, full);
     }
 
     // Shows the equipment and staff the player owns; new ones pop in when
@@ -113,6 +122,7 @@ export class StallScene {
         // It runs: its frames loop.
         const sprite = this.tool.getComponentInChildren(Sprite)!;
         const img = sprite.node;
+        img.setScale((look.mirror ? -1 : 1) / TEXTURE_SCALE, 1 / TEXTURE_SCALE, 1);
         let i = 0;
         setSprite(sprite, look.frames[0]);
         Tween.stopAllByTarget(img);
@@ -133,7 +143,7 @@ export class StallScene {
         // A new crowd for a stage with its own customers: the old one goes
         // and the queue fills again from the right.
         if (this.customers(stage) !== this.customers(this.stage) || !!stage.trucks !== !!this.stage.trucks || stage.groundY !== this.stage.groundY || stage.customerScale !== this.stage.customerScale) {
-            for (const n of [...this.queueLayer.children, ...this.back.children]) {
+            for (const n of [...this.queueLayer.children, ...this.back.children, ...this.front.children]) {
                 for (const t of [n, ...n.children, n.getComponent(UIOpacity)]) if (t) Tween.stopAllByTarget(t);
                 n.destroy();
             }
@@ -188,7 +198,8 @@ export class StallScene {
 
     private addProp(layer: Node, p: SceneProp): void {
         const n = makeNode(p.id, layer, resolveRect(p.rect, this.m));
-        addSprite(n, p.sprites[0]);
+        const img = addSprite(n, p.sprites[0]).node;
+        if (p.mirror) img.setScale(-img.scale.x, img.scale.y, 1);
         n.active = false;
         this.props.set(p.id, { node: n, prop: p });
     }
@@ -204,12 +215,13 @@ export class StallScene {
     }
 
     // Staff loop their work frames, without the highest one where its top
-    // (the dough in the air) would be covered.
+    // (the dough in the air) would be covered, and without the hand-over
+    // frame, which shows when a customer is there to take the box.
     private work(n: Node, p: SceneProp): void {
         const sprite = n.getComponentInChildren(Sprite)!;
         const top = this.m.visibleHeight / 2 - n.position.y - n.getComponent(UITransform)!.height / 2;
         const hidden = p.peak !== undefined && top + (p.headroom ?? 0) / 2 < this.clipTop;
-        const frames = hidden ? p.sprites.filter((_, i) => i !== p.peak) : p.sprites;
+        const frames = p.sprites.filter((_, i) => i !== p.hand && !(hidden && i === p.peak));
         let i = 0;
         setSprite(sprite, frames[0]);
         Tween.stopAllByTarget(n);
@@ -225,7 +237,7 @@ export class StallScene {
         const kind = kinds[this.kindIndex++ % kinds.length];
         const node = makeNode('Customer', this.queueLayer, { x: 0, y: 0, w: kind.w, h: kind.h });
         const sprite = addSprite(node, kind.stand);
-        const c: Customer = { node, img: sprite.node, rest: new Vec3(), sprite, kind, arrived: false };
+        const c: Customer = { node, img: sprite.node, rest: new Vec3(), sprite, kind, arrived: false, at: L.enter, face: 1 };
         this.place(c, this.onGround(L.enter), this.people());
         this.queue.push(c);
         this.walkToSlot(c, this.queue.length - 1);
@@ -234,27 +246,88 @@ export class StallScene {
     private serve(): void {
         const c = this.queue.shift()!;
         c.arrived = false;
-        this.walk(c, this.inQueue(SCENE_LAYOUT.counter), this.people(), () => {
-            tween(c.node).delay(QUEUE.paySec).call(() => this.leave(c)).start();
-        });
+        const door = this.stage.door;
+        if (door) this.throughDoor(c, door);
+        else this.walk(c, this.inQueue(SCENE_LAYOUT.counter), this.people(), () => this.handOver(c, () => this.exit(c)));
         this.queue.forEach((q, i) => this.walkToSlot(q, i));
     }
 
-    // Steps back behind the stall and walks off to the left, or into the
-    // building's door, fading out.
-    private leave(c: Customer): void {
-        const [behind, away] = SCENE_LAYOUT.leave;
+    // At the pick-up point: the one who hands boxes over holds one out, it
+    // crosses to the customer, and the staff go back to work. With nobody
+    // there the customer waits a moment and takes one.
+    private handOver(c: Customer, done: () => void): void {
+        const hand = Array.from(this.props.values()).find(x => x.prop.hand !== undefined && x.node.active && this.staffLayer.active);
+        if (!hand) {
+            tween(c.node).delay(QUEUE.paySec).call(() => {
+                this.giveBox(c);
+                done();
+            }).start();
+            return;
+        }
+        const { node, prop } = hand;
+        Tween.stopAllByTarget(node);
+        node.setScale(ONE);
+        setSprite(node.getComponentInChildren(Sprite)!, prop.sprites[prop.hand!]);
+        // From the staff's outstretched hands to the customer's.
+        const t = node.getComponent(UITransform)!;
+        const from = new Vec3(node.position.x + t.width * 0.36, node.position.y - t.height * 0.12, 0);
+        const box = makeNode('Box', this.front, { x: 0, y: 0, w: TAKEAWAY.w, h: TAKEAWAY.h });
+        addSprite(box, TAKEAWAY.sprite);
+        box.setPosition(from);
+        tween(box).to(QUEUE.handSec, { position: this.hands(c) }, { easing: 'quadOut' }).call(() => {
+            box.destroy();
+            if (!c.node.isValid) return;
+            this.giveBox(c);
+            if (node.isValid && node.active) this.work(node, prop);
+            done();
+        }).start();
+    }
+
+    // Where the customer's hands are, in layer coordinates.
+    private hands(c: Customer): Vec3 {
+        const k = c.node.scale.y;
+        return new Vec3(c.node.position.x - c.face * c.kind.w * TAKEAWAY.holdX * k, c.node.position.y + c.kind.h * (TAKEAWAY.holdY - 0.5) * k, 0);
+    }
+
+    // The customer now carries a box, in front of them whichever way they face.
+    private giveBox(c: Customer): void {
+        if (c.node.getChildByName('Box')) return;
+        const box = new Node('Box');
+        c.node.addChild(box);
+        box.addComponent(UITransform).setContentSize(TAKEAWAY.w, TAKEAWAY.h);
+        box.setPosition(-c.kind.w * TAKEAWAY.holdX, c.kind.h * (TAKEAWAY.holdY - 0.5), 0);
+        addSprite(box, TAKEAWAY.sprite);
+    }
+
+    // A real door (config STAGES door): the customer walks in, growing small
+    // and fading inside the doorway, and comes out again with a box.
+    private throughDoor(c: Customer, door: { x: number; y: number; scale: number }): void {
+        const fade = c.node.getComponent(UIOpacity) ?? c.node.addComponent(UIOpacity);
+        // Behind those still queueing.
+        c.node.setSiblingIndex(0);
+        const sec = this.walk(c, door, door.scale, () => {
+            tween(c.node).delay(QUEUE.insideSec).call(() => {
+                this.giveBox(c);
+                tween(fade).to(0.25, { opacity: 255 }).start();
+                this.exit(c);
+            }).start();
+        });
+        tween(fade).delay(sec * 0.6).to(sec * 0.4, { opacity: 0 }).start();
+    }
+
+    // Turns round and walks back out to the right on the lane outside the
+    // rope, to beyond the screen's edge.
+    private exit(c: Customer): void {
         const at = c.node.position.clone();
-        c.node.parent = this.back;
+        c.node.parent = this.front;
         c.node.setPosition(at);
-        const fadeOut = (to: { x: number; y: number; scale: number }) => {
-            const fade = c.node.addComponent(UIOpacity);
-            const sec = this.walk(c, to, to.scale, () => c.node.destroy());
-            tween(fade).delay(sec * 0.6).to(sec * 0.4, { opacity: 0 }).start();
-        };
-        const door = this.stage.door;
-        if (door) fadeOut(door);
-        else this.walk(c, this.onGround(behind), behind.scale, () => fadeOut({ ...away, ...this.onGround(away) }));
+        c.face = -1;
+        c.node.setScale(-Math.abs(c.node.scale.x), c.node.scale.y, 1);
+        const k = this.people();
+        const lane = SCENE_LAYOUT.queue[0].y + this.groundShift() + QUEUE.exitLane * k;
+        this.walk(c, { x: c.at.x + QUEUE.exitStep * k, y: lane }, k, () => {
+            this.walk(c, { x: QUEUE.exitX, y: lane }, k, () => c.node.destroy());
+        });
     }
 
     // How far the stage's forecourt line is from the street's (design px).
@@ -305,6 +378,7 @@ export class StallScene {
     // lean so they read as a gait rather than a hop.
     private walk(c: Customer, to: Point, scale: number, done: () => void): number {
         const target = this.position(c, to, scale);
+        c.at = to;
         const from = c.node.position;
         const sec = Math.max(0.1, Vec3.distance(from, target) / QUEUE.walkSpeed);
         const k = c.kind;
@@ -330,7 +404,7 @@ export class StallScene {
                 .call(() => setSprite(c.sprite, k.steps[1] ?? k.stand)).to(QUEUE.stepSec, { position: c.rest.clone(), angle: -QUEUE.swayDeg }, smooth)
                 .union().repeatForever().start();
         }
-        tween(c.node).to(sec, { position: target, scale: new Vec3(scale, scale, 1) }).call(() => {
+        tween(c.node).to(sec, { position: target, scale: new Vec3(scale * c.face, scale, 1) }).call(() => {
             Tween.stopAllByTarget(c.img);
             c.img.angle = 0;
             this.setFrame(c, k.stand, false);
@@ -342,7 +416,8 @@ export class StallScene {
 
     private place(c: Customer, p: Point, scale: number): void {
         c.node.setPosition(this.position(c, p, scale));
-        c.node.setScale(scale, scale, 1);
+        c.node.setScale(scale * c.face, scale, 1);
+        c.at = p;
     }
 
     // Node position (centre) for a customer whose feet stand at `p`.

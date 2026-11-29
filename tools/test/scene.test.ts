@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ToolId } from '../../assets/scripts/config/items';
-import { QUEUE, SCENE_FRAMES, SCENE_LAYOUT, SCENE_TOOLS, STAGES, TRAFFIC, VEHICLES } from '../../assets/scripts/config/scene';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { QUEUE, SCENE_FRAMES, SCENE_LAYOUT, SCENE_TOOLS, STAGES, TAKEAWAY, TRAFFIC, VEHICLES } from '../../assets/scripts/config/scene';
 import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
 import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
 import { previewInsets } from '../../assets/scripts/core/safeArea';
@@ -169,6 +171,50 @@ describe('street scene', () => {
         for (const st of STAGES) for (const list of Object.values(stageFrames(st))) expect(new Set(list).size).toBe(list.length);
         // Every machine runs on three frames.
         for (const st of STAGES) for (const id of st.tools) expect(SCENE_TOOLS[id]!.frames.length, id).toBe(3);
+    });
+
+    // docs/design/scene-animation.md section 1: the rules every stage keeps.
+    it('lets people through a door only where the background has one registered, never into a wall', () => {
+        const pages = JSON.parse(readFileSync(join(__dirname, '../../docs/work-log/stage-motion-slices/layout.json'), 'utf8')).pages as Record<string, { doorBottomCenter: { x: number; y: number } }>;
+        const page: Record<string, string> = { flagship: 'flagship', space: 'space' };
+        for (const st of STAGES) {
+            if (!st.door) continue;
+            // A door needs a measured opening on that stage's background...
+            const measured = pages[page[st.id]]?.doorBottomCenter;
+            expect(measured, st.id).toBeDefined();
+            // ...and stands exactly there (background y to scene y: -210.4).
+            expect(st.door.x, st.id).toBeCloseTo(measured.x, 0);
+            expect(st.door.y, st.id).toBeCloseTo(measured.y - 210.4, 0);
+            // People shrink going in: the doorway is further away than the queue.
+            expect(st.door.scale, st.id).toBeLessThan(st.customerScale ?? 1);
+        }
+        // The street stages serve at the pick-up point.
+        expect(STAGES.find(st => st.id === 'stall')!.door).toBeNull();
+        expect(STAGES.find(st => st.id === 'shop')!.door).toBeNull();
+    });
+
+    it('runs the goods from left to right: machine, staff, pick-up point, customer', () => {
+        const L = SCENE_LAYOUT;
+        const shop = STAGES.find(st => st.id === 'shop')!;
+        // The pick-up point is right of the cart, the shop window and everyone in them.
+        const staffRight = Math.max(...L.staff.map(p => p.rect.x + p.rect.w), ...shop.window!.staff.map(r => r.x + r.w));
+        expect(L.counter.x).toBeGreaterThan(staffRight);
+        expect(L.counter.x).toBeGreaterThan(shop.window!.sillRect.x + shop.window!.sillRect.w);
+        expect(L.counter.x).toBeGreaterThan(L.stallCart.x + L.stallCart.w);
+        // The one who hands the box over is the staff member nearest it, facing right.
+        const hand = L.staff.filter(p => p.hand !== undefined);
+        expect(hand.length).toBe(1);
+        expect(hand[0].mirror).toBe(true);
+        expect(hand[0].hand!).toBeLessThan(hand[0].sprites.length);
+        expect(hand[0].rect.x).toBe(Math.max(...L.staff.map(p => p.rect.x)));
+        // The conveyor ovens' way out faces the staff.
+        expect(SCENE_TOOLS.tunnel!.mirror).toBe(true);
+        expect(SCENE_TOOLS.line!.mirror).toBe(true);
+        // Leaving: on a lane nearer the camera than the queue, to beyond the right edge.
+        expect(QUEUE.exitLane).toBeGreaterThan(0);
+        const widest = Math.max(...STAGES.flatMap(st => st.customers ?? L.customers).map(c => Math.max(c.w, c.stepW)));
+        expect(QUEUE.exitX - widest / 2).toBeGreaterThanOrEqual(720);
+        expect(SCENE_FRAMES).toContain(TAKEAWAY.sprite);
     });
 
     it('keeps a queue and a courier at the flagship and on the moon', () => {
