@@ -1,7 +1,7 @@
 import { EventTouch, Label, Mask, Node, RichText, Sprite, Tween, tween, TweenEasing, UIOpacity, UITransform, Vec2, Vec3 } from 'cc';
 import { ANIM, SPEND_STYLE } from '../config/anim';
 import { ADS, BOOST } from '../config/ads';
-import { AdPlacement, EVENT } from '../config/analytics';
+import { AD_RESULT_EVENT, AdPlacement, EVENT } from '../config/analytics';
 import { DRONE_FX } from '../config/drone';
 import { ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS } from '../config/achievements';
 import { CHOICE_BODY, POPUP_FX, POPUP_STYLE } from '../config/popups';
@@ -1460,7 +1460,7 @@ export class MainScreen {
     private watchAd(placement: AdPlacement, then: (ok: boolean) => void): void {
         if (this.game.adsLeft(Platform.now()) <= 0) {
             Platform.track(EVENT.adClick, { placement });
-            Platform.track(EVENT.adRewarded, { placement, result: 'capped' });
+            Platform.track(EVENT.adCapped, { placement });
             this.toast(DRONE_TEXT.noAds, 'now');
             then(false);
             return;
@@ -1477,11 +1477,10 @@ export class MainScreen {
     private playAd(placement: AdPlacement): Promise<boolean> {
         Platform.track(EVENT.adClick, { placement });
         if (this.game.state.perm.vip) {
-            Platform.track(EVENT.adRewarded, { placement, result: 'vip' });
             return Promise.resolve(true);
         }
         return Platform.showRewardedAd(placement).then(result => {
-            Platform.track(EVENT.adRewarded, { placement, result });
+            Platform.track(AD_RESULT_EVENT[result], { placement });
             return result === 'earned';
         });
     }
@@ -1489,7 +1488,7 @@ export class MainScreen {
     // The reward for a video has actually been credited (reported apart
     // from the video's end: a full boost or an expired box can still say no).
     private adGranted(placement: AdPlacement, reward: string): void {
-        Platform.track(EVENT.adRewardGranted, { placement, reward });
+        Platform.track(EVENT.rewardGranted, { placement, reward, vip: this.game.state.perm.vip ? '1' : '0' });
     }
 
     // A rewarded offer can be shown: a video is ready, or the player is VIP.

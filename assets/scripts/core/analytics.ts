@@ -49,7 +49,7 @@ export function tutorialEvents(progress: string | null, state: GameState): Track
 export function stageEvents(before: string | null, after: string, restarts: number): Tracked[] {
     if (before === null || before === after) return [];
     return [
-        { name: EVENT.levelEnd, params: { level_name: before, success: 1, restarts } },
+        { name: EVENT.levelEnd, params: { level_name: before, success: '1', restarts } },
         { name: EVENT.levelStart, params: { level_name: after, restarts } },
     ];
 }

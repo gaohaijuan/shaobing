@@ -68,7 +68,7 @@ describe('analytics', () => {
         expect(stageEvents(null, 'shop', 1)).toEqual([]);
         expect(stageEvents('shop', 'shop', 1)).toEqual([]);
         expect(stageEvents('stall', 'shop', 1)).toEqual([
-            { name: 'level_end', params: { level_name: 'stall', success: 1, restarts: 1 } },
+            { name: 'level_end', params: { level_name: 'stall', success: '1', restarts: 1 } },
             { name: 'level_start', params: { level_name: 'shop', restarts: 1 } },
         ]);
     });

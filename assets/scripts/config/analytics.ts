@@ -1,8 +1,10 @@
 // Analytics events (Firebase Analytics / GA4 on native builds;
 // docs/design/analytics.md). GA4's recommended names where one fits (studio
-// rule 2026-11-29: tutorial_begin / tutorial_complete, level_start /
-// level_end, ad_rewarded; AdMob's ad_impression is logged by the SDK once
-// AdMob is linked, never by hand).
+// baseline 2026-11-29, game-studio-pipeline 12 item 34: tutorial_begin /
+// tutorial_complete, level_start / level_end, rewarded_ad_complete /
+// rewarded_ad_skipped, reward_granted, ad_load_fail; AdMob's ad_impression
+// is logged by the SDK once AdMob is linked, never by hand). Parameters
+// meant as report dimensions are strings (item 35).
 // Names and parameter keys are a contract with the dashboards: add freely,
 // rename with care. Firebase allows letters, digits and underscores, names
 // up to 40 characters, 25 parameters an event.
@@ -48,16 +50,26 @@ export const EVENT = {
     choiceShown: 'choice_shown',
     achievement: 'achievement',
     // Rewarded video: the offer was on screen, the player asked for it, how
-    // it ended (RewardedResult, or capped: none left today; vip: no video,
-    // the reward at once), and, separately, the reward actually credited.
+    // it ended (watched, closed early, not shown, or none left today), and,
+    // separately, the reward actually credited (vip: no video needed).
     adOffer: 'ad_offer',
     adClick: 'ad_click',
-    adRewarded: 'ad_rewarded',
-    adRewardGranted: 'ad_reward_granted',
+    adComplete: 'rewarded_ad_complete',
+    adSkipped: 'rewarded_ad_skipped',
+    adLoadFail: 'ad_load_fail',
+    adCapped: 'ad_capped',
+    rewardGranted: 'reward_granted',
     // Store products: tapped, and whether the store confirmed.
     iapClick: 'iap_click',
     iapResult: 'iap_result',
 } as const;
+
+// The event for how a rewarded video ended.
+export const AD_RESULT_EVENT: Record<RewardedResult, string> = {
+    earned: EVENT.adComplete,
+    cancelled: EVENT.adSkipped,
+    failed: EVENT.adLoadFail,
+};
 
 export const ANALYTICS = {
     // Outside native builds nothing is sent; the latest events stay in

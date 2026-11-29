@@ -31,7 +31,7 @@
 |---|---|---|
 | tutorial_step | step: tap / upgrade / hire / done | 新手引导走到新的一步 |
 | tutorial_begin / tutorial_complete | — | 新游戏第一步出现 / 引导完成（GA4 推荐名，2026-11-29 工作室统一口径） |
-| level_start / level_end | level_name（店面阶段 id：stall、shop、shop2、diner、flagship、factory…）、restarts；level_end 另有 success（1） | 新游戏开始摊位；店面升到下一阶段：上一阶段 level_end、新阶段 level_start；重新开张：最后阶段 level_end、摊位 level_start。放置游戏没有失败的关，success 恒为 1 |
+| level_start / level_end | level_name（店面阶段 id：stall、shop、shop2、diner、flagship、factory…）、restarts；level_end 另有 success（字符串 '1'，基线第 35 条：做维度的参数发字符串） | 新游戏开始摊位；店面升到下一阶段：上一阶段 level_end、新阶段 level_start；重新开张：最后阶段 level_end、摊位 level_start。放置游戏没有失败的关，success 恒为 1 |
 | rank_up | rank, restarts | 称号升级（第 1 档起） |
 | system_unlock | system: world / lab / pantry / pass | 入口第一次出现 |
 | panel_open | panel | 从主界面点开全球、研发、配料、季票、美食节 |
@@ -46,8 +46,9 @@
 | achievement | id | 解锁成就 |
 | ad_offer | placement | 带“看广告”按钮的弹窗出现 |
 | ad_click | placement | 点了看广告 |
-| ad_rewarded | placement, result: earned / cancelled / failed / capped / vip | 广告结束（看完、中途关掉、没能播放或超时、当天次数用完、免广告 VIP 直接领）；2026-11-29 由 ad_result 改名 |
-| ad_reward_granted | placement, reward | 奖励实际到账（礼盒的奖励种类、营业加速、离线双倍、火力全开试用）；与 ad_rewarded 分开记，加速已满等情况看完也可能不到账 |
+| rewarded_ad_complete / rewarded_ad_skipped / ad_load_fail | placement | 激励视频看完 / 中途关掉 / 没能播放（无填充、超时、出错）（工作室基线第 34 条，2026-11-29 代替 ad_result） |
+| ad_capped | placement | 当天次数用完，没有播放（自定义） |
+| reward_granted | placement, reward, vip（'1'/'0'） | 奖励实际到账（礼盒奖励种类、营业加速、离线双倍、火力全开试用）；免广告 VIP 不看视频直接领也记 |
 | iap_click / iap_result | product / product, ok | 点了内购商品 / 商店返回 |
 | ad_impression（SDK 自动） | value, currency 等 | AdMob 关联 Firebase 并开“展示层级广告收入”后由 SDK 自动记；原生不再手动发（会重复），onPaidEvent 只写调试日志 |
 
