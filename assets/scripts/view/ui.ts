@@ -103,6 +103,25 @@ export function bandFrame(path: string, top: number, bottom: number): SpriteFram
     return band;
 }
 
+// A piece of a loaded sprite as a frame of its own, so part of a picture can
+// be drawn again in front of other nodes. `rect` is in the picture's design
+// pixels, `designW` wide, from its top-left corner.
+export function cropFrame(path: string, rect: Rect, designW: number): SpriteFrame | null {
+    const base = frame(path);
+    if (!base) return null;
+    const r = base.rect;
+    const k = r.width / designW;
+    const piece = new SpriteFrame();
+    piece.reset({
+        texture: base.texture,
+        rect: new TextureRect(r.x + rect.x * k, r.y + rect.y * k, rect.w * k, rect.h * k),
+        originalSize: new Size(rect.w * k, rect.h * k),
+        offset: new Vec2(0, 0),
+        isRotate: false,
+    });
+    return piece;
+}
+
 export function makeNode(name: string, parent: Node, rect: Rect): Node {
     const n = new Node(name);
     parent.addChild(n);

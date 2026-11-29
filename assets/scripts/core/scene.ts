@@ -40,6 +40,13 @@ export function queuePlace(stage: SceneStage, i: number): { x: number; y: number
     return { x: (stage.queueX ?? Q.x) + i * Q.pitch * (stage.customerScale ?? 1), y: stage.groundY ?? Q.y };
 }
 
+// Where the front customer is handed a box at a stage without a door: just
+// left of the queue's first place, beside the window's right end.
+export function pickupX(stage: SceneStage): number {
+    const L = SCENE_LAYOUT;
+    return stage.queueX === undefined ? L.counter.x : stage.queueX - (L.queue.x - L.counter.x);
+}
+
 // The rope in front of the queue, as many lengths end to end as the longest
 // queue needs (they share a post), drawn at the people's scale.
 export function queueRopes(stage: SceneStage): { x: number; y: number; w: number; h: number }[] {
@@ -104,7 +111,7 @@ export function stageFrames(stage: SceneStage): Record<string, string[]> {
     const keyed: string[] = [];
     if (stage.bundle) {
         keyed.push(`${stage.bundle}/${stage.background}`);
-        if (stage.window) keyed.push(`${stage.bundle}/${stage.window.sill}`);
+        if (stage.window?.sill) keyed.push(`${stage.bundle}/${stage.window.sill}`);
     }
     for (const t of stage.tools) keyed.push(...(SCENE_TOOLS[t]?.frames ?? []));
     for (const c of stage.customers ?? []) keyed.push(c.stand, ...c.steps);

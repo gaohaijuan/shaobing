@@ -3,13 +3,13 @@ import { TEXTURE_SCALE } from '../config/slices';
 import { ItemId } from '../config/items';
 import { ToolId } from '../config/items';
 import { CustomerKind, QUEUE, SALE, SCENE_LAYOUT, SCENE_TOOLS, SceneProp, SceneStage, STAGES, TAKEAWAY, TOOL_FRAME_SEC } from '../config/scene';
-import { LayoutRect } from '../config/mainLayout';
+import { BACKGROUND, LayoutRect } from '../config/mainLayout';
 import { resolveRect, ScreenMetrics } from '../core/layout';
-import { queuePlace, queueRopes, queueTarget, sceneBusy, sceneProps, sceneTool, serveInterval, stageSprite } from '../core/scene';
+import { pickupX, queuePlace, queueRopes, queueTarget, sceneBusy, sceneProps, sceneTool, serveInterval, stageSprite } from '../core/scene';
 import { GameState } from '../core/state';
 import { popCoins } from './saleCoin';
 import { StageTraffic } from './StageTraffic';
-import { addSprite, bandFrame, makeNode, ONE, placeNode, resizeSprite, setSprite } from './ui';
+import { addSprite, bandFrame, cropFrame, makeNode, ONE, placeNode, resizeSprite, setSprite } from './ui';
 
 interface Point {
     x: number;
@@ -194,7 +194,13 @@ export class StallScene {
         if (w) {
             placeNode(this.sill, resolveRect(w.sillRect, this.m));
             resizeSprite(this.sill, w.sillRect.w, w.sillRect.h);
-            setSprite(this.sill.getComponentInChildren(Sprite)!, stageSprite(stage, w.sill));
+            const sprite = this.sill.getComponentInChildren(Sprite)!;
+            if (w.sill) setSprite(sprite, stageSprite(stage, w.sill));
+            else if (w.sillFrom) {
+                // The background's own sill, over the staff's lower halves.
+                sprite.type = Sprite.Type.SIMPLE;
+                sprite.spriteFrame = cropFrame(stageSprite(stage, stage.background), w.sillFrom, BACKGROUND.w);
+            }
         }
     }
 
@@ -308,7 +314,7 @@ export class StallScene {
         c.arrived = false;
         const door = this.stage.door;
         if (door) this.throughDoor(c, door);
-        else this.walk(c, { x: SCENE_LAYOUT.counter.x, y: this.ground() }, this.people(), () => this.handOver(c, () => this.exit(c)));
+        else this.walk(c, { x: pickupX(this.stage), y: this.ground() }, this.people(), () => this.handOver(c, () => this.exit(c)));
         this.queue.forEach((q, i) => this.walkToSlot(q, i));
     }
 

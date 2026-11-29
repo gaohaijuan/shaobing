@@ -96,7 +96,7 @@ export const SCENE_LAYOUT = {
         // pixels, the head as large as in the tossing frames).
         {
             id: 'master', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_${i}`), rect: B(264.6816, 432.6922, 107.3333, 115.3333), frameSec: 0.2, headroom: 21.3333, peak: 2,
-            packing: { sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_pack${i}`), window: B(304, 431.7, 124.5, 109), frameSec: 0.3 },
+            packing: { sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_pack${i}`), window: B(234.75, 426.3, 124.5, 109), frameSec: 0.3 },
         },
     ] as SceneProp[],
     // In front of the whole queue, and in front of the equipment at the stall.
@@ -213,13 +213,15 @@ export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: Layou
     // their heads it overlapped the master and looked stuck on the glass).
     mixer: { frames: run('stage-shop/shop_mixer'), rect: B(248, 462, 70.6667, 56) },
     stoneOven: { frames: run('stage-shop/shop_stoneOven'), rect: B(248, 462, 70, 55.8) },
-    // The conveyor ovens are drawn with the way out on the left; mirrored,
-    // the pizzas come out toward the staff, baked: the one in the middle
-    // packs them rather than tossing dough.
-    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(248, 462, 70, 55.8), mirror: true, packing: true },
-    // The line's frames are 16 design pixels taller (room for the arm), the
-    // machine itself where it was.
-    line: { frames: run('stage-shop/shop_line'), rect: B(248, 448.875, 70, 68.925), mirror: true, packing: true },
+    // The conveyor ovens come with the second shop front (stage shop2): at
+    // the left end of its long window, a little larger than the first
+    // shop's machines, feet behind the sill. They are drawn with the way
+    // out on the left; mirrored, the pizzas come out toward the staff,
+    // baked: the one in the middle packs them rather than tossing dough.
+    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(154, 440.7, 89.6, 71.4), mirror: true, packing: true },
+    // The line's frames are taller (room for the arm), the machine itself
+    // where the tunnel oven was.
+    line: { frames: run('stage-shop/shop_line'), rect: B(154, 424.2, 89.6, 88.2), mirror: true, packing: true },
 };
 
 // The business moves with its equipment (producer feedback 2026-11-22 and
@@ -245,8 +247,11 @@ export interface SceneStage {
     // `scale`, and comes out with a box. null: served at the pick-up point.
     // Nobody ever walks into a wall.
     door: { x: number; y: number; scale: number } | null;
-    // Staff behind a counter drawn in front of them, or not shown.
-    window: { staff: LayoutRect[]; sill: string; sillRect: LayoutRect } | null;
+    // Staff behind a counter drawn in front of them, or not shown. The
+    // sill is a sprite of its own, or (`sill` null) the piece `sillFrom` of
+    // the stage's background drawn again over them, in the background's
+    // design pixels (720 wide, from its top-left corner).
+    window: { staff: LayoutRect[]; sill: string | null; sillRect: LayoutRect; sillFrom?: { x: number; y: number; w: number; h: number } } | null;
     // Who queues here, from the stage's subpackage; the street's customers
     // when left out.
     customers?: readonly CustomerKind[];
@@ -265,8 +270,9 @@ export interface SceneStage {
     // Lorries loading at the door instead of a queue of customers (producer
     // 2026-11-29: no customers at a factory).
     trucks?: TruckBay;
-    // A delivery vehicle setting off from the door now and then.
-    courier?: { vehicle: VehicleId; startX: number };
+    // A delivery vehicle setting off from the door now and then, drawn at
+    // `scale` where the vehicle's own does not suit the building.
+    courier?: { vehicle: VehicleId; startX: number; scale?: number };
     // Something flying past above the building.
     flyer?: { sprite: string; w: number; h: number; y: number };
 }
@@ -387,12 +393,36 @@ export const STAGES: readonly SceneStage[] = [
         crowd: { min: 1, max: 4, rush: 6, decades: 2.4 },
     },
     {
-        id: 'shop', fromTool: 'mixer', tools: ['mixer', 'stoneOven', 'tunnel', 'line'], bundle: 'stage-shop', background: 'bg_shop', cart: false,
+        id: 'shop', fromTool: 'mixer', tools: ['mixer', 'stoneOven'], bundle: 'stage-shop', background: 'bg_shop', cart: false,
         // Served through the window; this background has no registered door.
         door: null,
         // Staff in SCENE_LAYOUT.staff order: apprentice, master.
         window: { staff: [B(389.8, 439.7, 94.5, 109), B(319, 428.4326, 83, 89.5674)], sill: 'shop_counter', sillRect: B(246, 500, 224, 44) },
         crowd: { min: 3, max: 5, rush: 6, decades: 3 },
+    },
+    // Producer 2026-11-29: "直接从街边小店跳到了（独栋花园餐厅），中间应该少了
+    // 2 个场景过渡" — the shop takes the unit next door (approved S3A:
+    // two fronts under one sign, a long serving window with the conveyor
+    // oven in it), then a whole row is ours (approved S4B: a two-storey
+    // restaurant with its own front door), and only then the garden
+    // building. Measured in docs/work-log/stage-steps-slices/layout.json.
+    {
+        id: 'shop2', fromTool: 'tunnel', tools: ['tunnel', 'line'], bundle: 'stage-shop', background: 'bg_shop2', cart: false,
+        door: null,
+        window: {
+            staff: [B(344.75, 434.3, 94.5, 109), B(255.5, 423, 83, 89.5674)],
+            sill: null, sillRect: B(130, G(705), 316, 40), sillFrom: { x: 130, y: 705, w: 316, h: 40 },
+        },
+        groundY: G(756), queueX: 459,
+        crowd: { min: 4, max: 6, rush: 8, decades: 2 },
+    },
+    // The restaurant's door is 80 high: people are 70 in the queue and 58
+    // in the doorway; scooters leave from the glass left of the door.
+    {
+        id: 'diner', fromTool: 'fleet', tools: [], bundle: 'stage-shop', background: 'bg_diner', cart: false,
+        door: { x: 420, y: G(740), scale: 0.6 }, window: null, groundY: G(755), customerScale: 0.72, queueX: 468,
+        crowd: { min: 5, max: 7, rush: 10, decades: 2 },
+        courier: { vehicle: 'scooter', startX: 280, scale: 0.85 },
     },
     // From here on the backgrounds were redrawn for the short street band
     // (docs/work-log/stage-motion-slices): the whole building shows between
@@ -401,7 +431,7 @@ export const STAGES: readonly SceneStage[] = [
     // door is 43 high: people are 49 in the queue and 37 in the doorway, and
     // because they are small there are many of them.
     {
-        id: 'flagship', fromTool: 'fleet', tools: [], bundle: 'stage-factory', background: 'bg_flagship', cart: false,
+        id: 'flagship', fromTool: 'kitchen', tools: [], bundle: 'stage-factory', background: 'bg_flagship', cart: false,
         door: { x: 468.7, y: G(738.7), scale: 0.38 }, window: null, groundY: FORECOURT, customerScale: 0.5, queueX: 514,
         crowd: { min: 5, max: 8, rush: 11, decades: 2.5 },
         courier: { vehicle: 'scooter', startX: 374 },

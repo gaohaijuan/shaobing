@@ -76,7 +76,8 @@ export class StageTraffic {
             this.courierTimer -= dt;
             if (this.courierTimer <= 0) {
                 this.courierTimer = busy ? TRAFFIC.courierSecBusy : TRAFFIC.courierSec;
-                this.sendCourier(VEHICLES[stage.courier.vehicle], stage.courier.startX, stage.groundY!);
+                const def = VEHICLES[stage.courier.vehicle];
+                this.sendCourier(stage.courier.scale ? { ...def, scale: stage.courier.scale } : def, stage.courier.startX, stage.groundY!);
             }
         }
         if (stage.flyer) {
