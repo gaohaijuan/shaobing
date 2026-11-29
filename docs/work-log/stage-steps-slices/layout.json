@@ -1,0 +1,110 @@
+{
+  "designWidth": 720,
+  "designHeight": 1560,
+  "textureSize": [1080, 2340],
+  "coordinates": "全景左上原点，向右、向下。rect 与 sceneRect 都是 [x,y,w,h]，右、下不含；sceneRect 直接用于 scene.ts 的 B，sceneY = y − 210.4。设计 px × 1.5，纹理边四舍五入。",
+  "measurement": "建筑边界按成品约 ±2 设计 px。屋顶招牌含奶油色弧顶和金边；buildingVisibleX 是画幅内可见墙体。人物和设备为建议。脚点按可见轮廓；员工及机器取各自循环帧 Alpha≥16 的联合框中心、最下缘，原画只画至腰部。sprite 是 Cocos 完整画布，可在透明留白处重叠；visibleAfterSill 是全部帧共用的可见框，三站完全落在净开口内。员工下摆及机脚在挡板后。顾客缩放相对当前 SCENE_LAYOUT.customers，进门缩放也以街边摊为 1。",
+  "pages": {
+    "shop2": {
+      "background": "stage-shop/bg_shop2",
+      "window": {"rect": [142, 614, 292, 91], "sceneRect": [142, 403.6, 292, 91]},
+      "sillTop": {"y": 705, "sceneY": 494.6},
+      "greenFacadeBottom": {"y": 729, "sceneY": 518.6},
+      "foreground": {"rect": [128, 705, 316, 36], "sceneRect": [128, 494.6, 316, 36], "textureLTRB": [192, 1058, 666, 1112], "note": "整条绿挡板和本窗下的石质基座。最后画在设备和员工前，再画顾客。"},
+      "stations": {
+        "tunnel": {
+          "frames": ["shop_tunnel_1", "shop_tunnel_2", "shop_tunnel_3"],
+          "mirrorX": true,
+          "visibleAfterSill": {"rect": [148.531, 641.646, 95.703, 63.354], "sceneRect": [148.531, 431.246, 95.703, 63.354]},
+          "visibleBottomCenter": {"x": 196.383, "y": 705, "sceneY": 494.6},
+          "centerAndFeet": {"x": 196.383, "y": 718.234, "sceneY": 507.834},
+          "sprite": {"rect": [147, 640.88, 98, 78.12], "sceneRect": [147, 430.48, 98, 78.12]},
+          "scaleVsSmallShopToolRect": 1.4
+        },
+        "line": {
+          "frames": ["shop_line_1", "shop_line_2", "shop_line_3"],
+          "mirrorX": true,
+          "visibleAfterSill": {"rect": [147.766, 624.803, 96.469, 80.197], "sceneRect": [147.766, 414.403, 96.469, 80.197]},
+          "visibleBottomCenter": {"x": 196.0, "y": 705, "sceneY": 494.6},
+          "centerAndFeet": {"x": 196.0, "y": 718.234, "sceneY": 507.834},
+          "sprite": {"rect": [147, 622.505, 98, 96.495], "sceneRect": [147, 412.105, 98, 96.495]},
+          "scaleVsSmallShopToolRect": 1.4
+        },
+        "master": {
+          "frames": ["staff_master_pack1", "staff_master_pack2", "staff_master_pack3", "staff_master_pack4"],
+          "mirrorX": false,
+          "visibleAfterSill": {"rect": [247.5, 644.0, 97.0, 61.0], "sceneRect": [247.5, 433.6, 97.0, 61.0]},
+          "visibleBottomCenter": {"x": 296.0, "y": 705, "sceneY": 494.6},
+          "centerAndFeet": {"x": 296.0, "y": 719.5, "sceneY": 509.1},
+          "sprite": {"rect": [246, 632.5, 121, 106], "sceneRect": [246, 422.1, 121, 106]}
+        },
+        "apprentice": {
+          "frames": ["staff_apprentice_r1", "staff_apprentice_r2", "staff_apprentice_r3", "staff_apprentice_r4"],
+          "mirrorX": false,
+          "visibleAfterSill": {"rect": [352.53, 654.78, 79.56, 50.22], "sceneRect": [352.53, 444.38, 79.56, 50.22]},
+          "visibleBottomCenter": {"x": 392.31, "y": 705, "sceneY": 494.6},
+          "centerAndFeet": {"x": 392.31, "y": 714.45, "sceneY": 504.05},
+          "sprite": {"rect": [351, 640.5, 89.76, 103.53], "sceneRect": [351, 430.1, 89.76, 103.53]}
+        }
+      },
+      "relayBox": {"x": 418.14, "y": 691.54, "sceneY": 481.14},
+      "pickupCustomerFeet": {"x": 445, "y": 755, "sceneY": 544.6},
+      "queue": {
+        "first": {"x": 459, "y": 755, "sceneY": 544.6},
+        "pitch": 57,
+        "scaleVsStreet": 0.8,
+        "kinds": ["office", "auntie", "student", "rider", "granny"],
+        "centersX": [459, 516, 573, 630, 687]
+      },
+      "curbOuter": {"y": 741, "sceneY": 530.6},
+      "sky": {
+        "topTextureRows": [0, 1, 2],
+        "onlySky": false,
+        "foliageTextureXHalfOpenByRow": [[0, 141], [0, 141], [0, 142]],
+        "foliageDesignXHalfOpen": [0, 94.667],
+        "cloudDesignXRanges": [],
+        "safeSkyDesignX": [96, 720],
+        "extension": "整宽直接向上拉伸会在左端留下黄绿色竖纹。"
+      }
+    },
+    "diner": {
+      "background": "stage-shop/bg_diner",
+      "door": {"rect": [390, 660, 60, 80], "sceneRect": [390, 449.6, 60, 80]},
+      "threshold": {"y": 740, "sceneY": 529.6},
+      "doorCenterX": 420,
+      "queue": {
+        "first": {"x": 468, "y": 755, "sceneY": 544.6},
+        "pitch": 37.5,
+        "scaleVsStreet": 0.68,
+        "kinds": ["office", "student", "auntie", "kid", "granny", "rider", "office"],
+        "centersX": [468.0, 505.5, 543.0, 580.5, 618.0, 655.5, 693.0]
+      },
+      "inDoor": {
+        "feet": {"x": 420, "y": 737, "sceneY": 526.6},
+        "scaleVsStreet": 0.54,
+        "scaleVsQueue": 0.7941,
+        "previewFrame": "customer_office_walk2"
+      },
+      "scooter": {
+        "bundle": "stage-factory",
+        "body": {"rect": [280, 686.6, 75.6, 61.2], "sceneRect": [280, 476.2, 75.6, 61.2]},
+        "bodyX": [280, 355.6],
+        "scaleVsUnscaledVehicleDef": 0.9,
+        "wheelBottom": {"y": 755, "sceneY": 544.6},
+        "wheelRects": [{"rect": [281.5, 738.2, 16.8, 16.8], "sceneRect": [281.5, 527.8, 16.8, 16.8]}, {"rect": [330.1, 738.2, 16.8, 16.8], "sceneRect": [330.1, 527.8, 16.8, 16.8]}]
+      },
+      "curbOuter": {"y": 744, "sceneY": 533.6},
+      "buildingVisibleX": [0, 720],
+      "buildingEdgesClipped": true,
+      "roofSign": {"rect": [257, 471, 207, 58], "sceneRect": [257, 260.6, 207, 58]},
+      "pizzaEmblem": {"rect": [327, 478, 66, 43], "sceneRect": [327, 267.6, 66, 43]},
+      "sky": {
+        "topTextureRows": [0, 1, 2],
+        "onlySky": true,
+        "cloudDesignXRanges": [],
+        "foliageDesignXRanges": [],
+        "extension": "蓝色微渐变，无云或树叶进入顶部三行。"
+      }
+    }
+  }
+}

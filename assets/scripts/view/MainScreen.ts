@@ -1482,10 +1482,17 @@ export class MainScreen {
         };
         const watch = () => this.watchAd('ad_box', ok => claim(ok));
         const ad = this.adReady();
-        if (ad) this.adOffered('ad_box');
+        // The box's prize is for watching a video. With no video to show
+        // (none loaded, none left today, or a browser) it offered a prize
+        // that could not be had, over a lone "No thanks" (producer
+        // 2026-11-29): the box just pays its consolation instead.
+        if (!ad) {
+            claim(false);
+            return;
+        }
+        this.adOffered('ad_box');
         if (!this.popupsReady) {
-            const buttons = [{ text: T.decline, primary: !ad, onTap: () => claim(false) }];
-            if (ad) buttons.push({ text: T.watch, primary: true, onTap: watch });
+            const buttons = [{ text: T.decline, primary: false, onTap: () => claim(false) }, { text: T.watch, primary: true, onTap: watch }];
             this.dialogs.show({ title: T.title, body: `${T.reward[reward]}\n${T.consolation}`, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
             return;
         }
@@ -1493,7 +1500,6 @@ export class MainScreen {
         this.dialogs.show({
             elements: V3_PAGES.giftbox,
             texts: { title: T.title, reward: T.reward[reward], watchLabel: T.watch, declineLabel: T.decline, fallbackIncome: T.consolation },
-            hide: ad ? [] : ['watch', 'watchTV', 'watchLabel'],
             taps: { decline: () => claim(false), watch },
         });
     }
