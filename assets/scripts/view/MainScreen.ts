@@ -76,6 +76,7 @@ type FloatKind = 'plain' | 'double' | 'crit';
 // Holding an upgrade button repeats after this delay, then every interval.
 const REPEAT_AFTER_MS = 400;
 const REPEAT_EVERY_MS = 110;
+const ROWS_REFRESH_MS = 200;
 
 function loadBuyMode(): BuyMode {
     const saved = Platform.load(BUY_MODE_KEY) as BuyMode | null;
@@ -286,6 +287,8 @@ export class MainScreen {
     private welcomeOpen = false;
     // The age question is on screen.
     private askingAge = false;
+    // When the rows' figures were last worked out.
+    private rowsAt = 0;
     // Starting over is worth it: a dot on the Legacy tab, and news once.
     private legacyDot!: Node;
     private legacyToldAt = -1;
@@ -1160,6 +1163,7 @@ export class MainScreen {
         const before = currentLevel(this.game.state, target);
         const coins = this.game.state.run.coins;
         this.game.buyLevels(target, n);
+        this.rowsAt = 0;
         this.fx.on('buy');
         this.showBought(target, coins - this.game.state.run.coins);
         this.scene.sync(this.game.state, true);
@@ -2345,7 +2349,13 @@ export class MainScreen {
         this.refreshGoal();
         this.refreshLegacy();
         if (!this.askingAge && shouldAskAge(this.fx.settings.age)) this.askAge();
-        this.refreshRows();
+        // The rows' figures (each row previews its next levels against every
+        // modifier) a few times a second, not every frame (audit P2,
+        // performance); at once after a purchase.
+        if (now - this.rowsAt >= ROWS_REFRESH_MS) {
+            this.rowsAt = now;
+            this.refreshRows();
+        }
         this.refreshEntries();
         this.world.update();
         this.lab.update();
