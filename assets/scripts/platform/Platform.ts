@@ -1,9 +1,10 @@
-import { game, Game as CCGame, native, sys, view } from 'cc';
+import { game, Game as CCGame, native, ResolutionPolicy, screen, sys, view } from 'cc';
 import { ADS } from '../config/ads';
 import { ADMOB, AdPlacement, ANALYTICS, TrackParams } from '../config/analytics';
 import { IAP } from '../config/shop';
 import { Vibration, VIBRATION_MS } from '../config/audio';
-import { MOCKUP, NATIVE_INSETS } from '../config/mainLayout';
+import { MOCKUP, NATIVE_INSETS, SCREEN_FIT } from '../config/mainLayout';
+import { fitDesignHeight } from '../core/layout';
 import { computeSafeInsets, previewInsets, SafeInsets } from '../core/safeArea';
 
 // Thin adapter over the platforms: Android / iOS native builds, the browser
@@ -175,6 +176,27 @@ export const Platform = {
 
     onShow(cb: () => void): void {
         game.on(CCGame.EVENT_SHOW, cb);
+    },
+
+    // Sets the design resolution for the window as it is now: its own shape
+    // when that is a phone's, else the nearest phone shape shown whole with
+    // bars round it (config SCREEN_FIT). Call before reading safeInsets.
+    fitScreen(): void {
+        const F = SCREEN_FIT;
+        // In a browser the engine reports the game container, which is
+        // already fitted; the window itself is what matters.
+        const inBrowser = sys.isBrowser && typeof window !== 'undefined' && window.innerWidth > 0;
+        const w = inBrowser ? window.innerWidth : screen.windowSize.width;
+        const h = inBrowser ? window.innerHeight : screen.windowSize.height;
+        view.setDesignResolutionSize(F.width, fitDesignHeight(w, h, F.width, F.minHeight, F.maxHeight), ResolutionPolicy.SHOW_ALL);
+    },
+
+    // The window changed size or turned (desktop browsers, split screen,
+    // foldables).
+    onResize(cb: () => void): void {
+        screen.on('window-resize', cb);
+        screen.on('orientation-change', cb);
+        if (sys.isBrowser && typeof window !== 'undefined') window.addEventListener('resize', cb);
     },
 
     onHide(cb: () => void): void {

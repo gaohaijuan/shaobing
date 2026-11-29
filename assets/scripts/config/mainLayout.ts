@@ -29,6 +29,14 @@ export interface LocalRect {
 // HUD never touches the screen edge on phones without a cutout.
 export const NATIVE_INSETS = { minTop: 24, minBottom: 0 };
 
+// The game is laid out for phones held upright: 720 design pixels wide and
+// from 9:16 (1280 high) to 9:22 (1760 high). A window outside that range (a
+// desktop browser dragged wide or narrow, a tablet) shows the nearest phone
+// shape centred with bars beside or above and below it, instead of a layout
+// cut off or padded with empty street. After the window changes size the
+// screen is laid out again once it has been still for `settleSec`.
+export const SCREEN_FIT = { width: 720, minHeight: 1280, maxHeight: 1760, settleSec: 0.25 };
+
 export const MOCKUP = {
     height: 1349.6,
     // Bottom of the reserved notch/capsule band in M1.

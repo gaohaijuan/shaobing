@@ -1,4 +1,5 @@
 import { _decorator, Camera, Component, EventKeyboard, Input, input, KeyCode } from 'cc';
+import { SCREEN_FIT } from './config/mainLayout';
 import { FRAMES, SKY_COLOR } from './config/slices';
 import { Game } from './core/game';
 import { deserialize, serialize } from './core/save';
@@ -18,12 +19,16 @@ export class Boot extends Component {
     private game: Game | null = null;
     private screen: MainScreen | null = null;
     private sinceSave = 0;
+    // Seconds until the screen is laid out again after the window changed.
+    private refitIn = 0;
+    private builtFor = '';
 
     async start() {
         const camera = this.node.parent?.getComponentInChildren(Camera);
         if (camera) camera.clearColor = hex(SKY_COLOR);
 
         Platform.init();
+        Platform.fitScreen();
         const now = Platform.now();
         const saved = deserialize(Platform.load(SAVE_KEY), now);
         const game = new Game({ state: saved ?? undefined, now });
@@ -33,14 +38,12 @@ export class Boot extends Component {
         const missing = await loadFrames(FRAMES);
         if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
 
-        const insets = Platform.safeInsets();
-        this.screen = new MainScreen(this.node, game, {
-            visibleHeight: insets.visibleHeight,
-            safeTop: insets.top,
-            safeBottom: insets.bottom,
-        }, () => this.save());
-        if (offline) this.screen.showOfflineReport(offline);
+        this.buildScreen();
+        if (offline) this.screen!.showOfflineReport(offline);
         input.on(Input.EventType.KEY_DOWN, this.onKey, this);
+        Platform.onResize(() => {
+            this.refitIn = SCREEN_FIT.settleSec;
+        });
 
         Platform.onHide(() => this.save());
         Platform.onShow(() => {
@@ -50,8 +53,32 @@ export class Boot extends Component {
         console.log('BOOT_OK');
     }
 
+    // Lays the main screen out for the window as it is now; a screen already
+    // up is replaced when the window's shape or safe area changed.
+    private buildScreen(): void {
+        if (!this.game) return;
+        Platform.fitScreen();
+        const insets = Platform.safeInsets();
+        const key = `${insets.visibleHeight}|${insets.top}|${insets.bottom}`;
+        if (this.screen && key === this.builtFor) return;
+        this.builtFor = key;
+        if (this.screen) {
+            this.save();
+            this.screen.destroy();
+        }
+        this.screen = new MainScreen(this.node, this.game, {
+            visibleHeight: insets.visibleHeight,
+            safeTop: insets.top,
+            safeBottom: insets.bottom,
+        }, () => this.save());
+    }
+
     update(dt: number) {
         if (!this.screen) return;
+        if (this.refitIn > 0) {
+            this.refitIn -= dt;
+            if (this.refitIn <= 0) this.buildScreen();
+        }
         this.screen.update(dt);
         this.sinceSave += dt;
         if (this.sinceSave >= AUTOSAVE_SEC) this.save();

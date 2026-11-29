@@ -17,6 +17,14 @@ export interface ScreenMetrics {
     lift?: number;
 }
 
+// Design height for a window of the given size at `width` design pixels
+// across: the window's own shape, kept within the phone shapes the layout
+// is made for (config SCREEN_FIT).
+export function fitDesignHeight(frameW: number, frameH: number, width: number, minHeight: number, maxHeight: number): number {
+    if (!(frameW > 0) || !(frameH > 0)) return minHeight;
+    return Math.min(maxHeight, Math.max(minHeight, frameH / frameW * width));
+}
+
 // Moves a mock-up rectangle so its anchor band lines up with the device's:
 // top-anchored items keep their distance below the notch/capsule band,
 // bottom-anchored items keep their distance above the home-indicator band

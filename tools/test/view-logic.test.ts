@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
+import { fitDesignHeight, resolveRect, tallListLift } from '../../assets/scripts/core/layout';
 import { currentGoal } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
-import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCENE_LIFT, skillSlot } from '../../assets/scripts/config/mainLayout';
+import { BACKGROUND, ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, skillSlot } from '../../assets/scripts/config/mainLayout';
 import { SKILL_BAR } from '../../assets/scripts/config/tech';
 import { RANKS } from '../../assets/scripts/config/balance';
 import { rankProgress } from '../../assets/scripts/core/rules';
@@ -58,6 +58,24 @@ describe('layout', () => {
         expect(ROW_LAYOUT.button.x + ROW_LAYOUT.button.w).toBeLessThanOrEqual(rowW);
         expect(ROW_LAYOUT.button.y + ROW_LAYOUT.button.h).toBeLessThanOrEqual(MAIN_LAYOUT.rowHeight);
         expect(ROW_LAYOUT.icon.h).toBeLessThanOrEqual(MAIN_LAYOUT.rowHeight);
+    });
+
+    it('keeps the design height within phone shapes whatever the window', () => {
+        const F = SCREEN_FIT;
+        const fit = (w: number, h: number) => fitDesignHeight(w, h, F.width, F.minHeight, F.maxHeight);
+        // Phones keep their own shape: 16:9, 19.5:9, 21:9.
+        expect(fit(360, 640)).toBeCloseTo(1280);
+        expect(fit(390, 844)).toBeCloseTo(1558.2, 1);
+        expect(fit(1080, 2520)).toBeCloseTo(1680);
+        // A wide desktop window or a tablet shows the 16:9 layout whole.
+        expect(fit(1600, 900)).toBe(F.minHeight);
+        expect(fit(768, 1024)).toBe(F.minHeight);
+        // A very narrow window stops at the tallest phone.
+        expect(fit(300, 1000)).toBe(F.maxHeight);
+        expect(fit(0, 0)).toBe(F.minHeight);
+        // The layout fits the shortest shape and has a place for the extra of the tallest.
+        expect(F.minHeight).toBeGreaterThanOrEqual(L3_HEIGHT);
+        expect(F.maxHeight).toBeLessThanOrEqual(BACKGROUND.h + 300);
     });
 
     it('lifts bottom-anchored items by the given lift', () => {

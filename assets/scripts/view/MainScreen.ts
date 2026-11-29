@@ -296,6 +296,21 @@ export class MainScreen {
         }
     }
 
+    // Takes the whole screen down (the window changed shape and a new one is
+    // built for it): every tween on its nodes and their components stops
+    // first, so none runs on into destroyed objects.
+    destroy(): void {
+        this.listTween?.stop();
+        this.listTween = null;
+        const stop = (n: Node) => {
+            Tween.stopAllByTarget(n);
+            for (const c of n.components) Tween.stopAllByTarget(c);
+            for (const child of n.children) stop(child);
+        };
+        stop(this.root);
+        this.root.destroy();
+    }
+
     private at(r: (typeof MAIN_LAYOUT)['hudPanel']): Rect {
         return resolveRect(r, this.m);
     }
