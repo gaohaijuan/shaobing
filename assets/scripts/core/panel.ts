@@ -1,8 +1,8 @@
 import { BLAZE, SKILLS, SkillDef } from '../config/craft';
 import { BONDS, BOND_TIERS, ItemDef, ItemId, STAFF, TAP, TOOLS } from '../config/items';
 import { t } from '../config/locale';
-import { CardEffect, CARDS_SHOWN } from '../config/upgrades';
-import { availableCards } from './cards';
+import { CardDef, CardEffect, CardFamily, CARDS, FAMILIES } from '../config/upgrades';
+import { availableCards, cardOwned } from './cards';
 import { formatDuration, formatNumber } from './format';
 import {
     affordableLevels, blazeRate, blazeSeconds, bondTier, breakthroughCount, computeRates, holdTapsPerSec, isItemVisible, isSkillVisible, levelCost,
@@ -41,7 +41,7 @@ export interface LockedRow {
     hint: string;
 }
 
-// An upgrade card on offer (gameplay-v3 §5), shown above the rows.
+// An upgrade card on offer (gameplay-v3 §5), sold in its family's window.
 export interface PanelCard {
     id: string;
     icon: string;
@@ -56,12 +56,10 @@ export interface PanelCard {
     affordable: boolean;
 }
 
-// Newest first (producer feedback 2026-11-23: no scrolling down to the
-// latest machine): cards, then what is owned from the newest down, with the
-// next item to unlock under the newest one. Craft keeps its own row first,
-// then its skills from the newest.
+// In the order things are unlocked (producer feedback 2026-11-29: newest
+// first read as upside down), with the next item to unlock last. The upgrade
+// cards left the panels for the skill bar (techFamilies below).
 export interface Panel {
-    cards: PanelCard[];
     rows: PanelRow[];
     locked: LockedRow | null;
 }
@@ -181,30 +179,61 @@ function craftPanel(state: GameState, ctx: RateContext, click: number): Panel {
             cost: skillCost, affordable: !maxed && skillCost <= state.run.coins, maxed,
         });
     }
-    return { cards: cardRows(state, ctx, 'craft'), rows: [rows[0], ...rows.slice(1).reverse()], locked };
+    return { rows, locked };
 }
 
-// The cheapest cards on offer for the tab, with what each would add now.
-function cardRows(state: GameState, ctx: RateContext, tab: PanelTab): PanelCard[] {
+// A card with what it would add right now and how soon it pays back.
+function cardInfo(state: GameState, ctx: RateContext, before: { baseCps: number; click: number }, def: CardDef): PanelCard {
+    const after = previewCard(state, ctx, def.id);
+    const cps = after.baseCps - before.baseCps;
+    const click = after.click - before.click;
+    let gain = '';
+    let payback = '';
+    if (cps > 0) {
+        gain = t(`每秒 +${formatNumber(cps)}`, `+${formatNumber(cps)}/sec`);
+        const sec = def.price / cps;
+        payback = sec < 1 ? t('立即回本', 'pays back now') : t(`约${formatDuration(sec)}回本`, `${formatDuration(sec)} payback`);
+    } else if (click > 0) {
+        gain = t(`每次点击 +${formatNumber(click)}`, `Per tap +${formatNumber(click)}`);
+    }
+    return {
+        id: def.id, icon: def.icon, kind: def.effect.kind, name: def.name, desc: def.desc, gain, payback,
+        cost: def.price, affordable: def.price <= state.run.coins,
+    };
+}
+
+// A family of upgrade cards with something on offer: its cards cheapest
+// first, and how many of the family the player owns.
+export interface TechFamily {
+    id: CardFamily;
+    name: string;
+    icon: string;
+    cards: PanelCard[];
+    owned: number;
+    total: number;
+    // The cheapest card on offer and whether the coins cover it.
+    cost: number;
+    affordable: boolean;
+}
+
+// Families with cards on offer, for the skill bar: the ones the player can
+// buy from first, then the cheapest; ties keep the FAMILIES order.
+export function techFamilies(state: GameState, ctx: RateContext): TechFamily[] {
+    const offers = availableCards(state);
+    if (offers.length === 0) return [];
     const before = computeRates(state, ctx);
-    return availableCards(state, tab).slice(0, CARDS_SHOWN).map(def => {
-        const after = previewCard(state, ctx, def.id);
-        const cps = after.baseCps - before.baseCps;
-        const click = after.click - before.click;
-        let gain = '';
-        let payback = '';
-        if (cps > 0) {
-            gain = t(`每秒 +${formatNumber(cps)}`, `+${formatNumber(cps)}/sec`);
-            const sec = def.price / cps;
-            payback = sec < 1 ? t('立即回本', 'pays back now') : t(`约${formatDuration(sec)}回本`, `${formatDuration(sec)} payback`);
-        } else if (click > 0) {
-            gain = t(`每次点击 +${formatNumber(click)}`, `Per tap +${formatNumber(click)}`);
-        }
-        return {
-            id: def.id, icon: def.icon, kind: def.effect.kind, name: def.name, desc: def.desc, gain, payback,
-            cost: def.price, affordable: def.price <= state.run.coins,
-        };
-    });
+    const out: TechFamily[] = [];
+    for (const f of FAMILIES) {
+        const cards = offers.filter(c => c.family === f.id).map(def => cardInfo(state, ctx, before, def));
+        if (cards.length === 0) continue;
+        const all = CARDS.filter(c => c.family === f.id);
+        out.push({
+            id: f.id, name: f.name, icon: f.icon, cards,
+            owned: all.filter(c => cardOwned(state, c.id)).length, total: all.length,
+            cost: cards[0].cost, affordable: cards[0].affordable,
+        });
+    }
+    return out.sort((a, b) => Number(b.affordable) - Number(a.affordable) || a.cost - b.cost);
 }
 
 export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, now: { click: number; perItem: Record<ItemId, number> }): Panel {
@@ -232,7 +261,7 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
             extra, cost, affordable: affordableLevels(state, def.id, 1) > 0, maxed: false,
         });
     }
-    return { cards: cardRows(state, ctx, tab), rows: rows.reverse(), locked };
+    return { rows, locked };
 }
 
 // Breakthroughs passed when going from one level to another, for celebration.

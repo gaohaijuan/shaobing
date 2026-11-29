@@ -449,7 +449,6 @@ export const ROW_TEXT = t({
     maxed: '满级',
     notOwned: '未获得',
     notLearned: '未学会',
-    cards: '升级卡',
     buy: '购买',
 }, {
     upgrade: 'Upgrade',
@@ -458,7 +457,6 @@ export const ROW_TEXT = t({
     maxed: 'MAX',
     notOwned: 'Not owned',
     notLearned: 'Not learned',
-    cards: 'Upgrades',
     buy: 'Buy',
 });
 

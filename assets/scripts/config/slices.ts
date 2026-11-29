@@ -27,6 +27,8 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/entry_pill': b(42, 42, 45, 45),
     'ui/next_bar': b(36, 36, 43, 43),
     'ui/card_slot': b(38, 38, 41, 41),
+    // The upgrade list's header strip: the green pill stretched across.
+    'ui/list_handle': b(30, 30, 34, 34),
     'ui/shop_buy_pill': b(24, 24, 31, 31),
     // From slices.md (design px, left/top/right/bottom) x TEXTURE_SCALE.
     'ui/pill_coin': b(21, 21, 59, 53),

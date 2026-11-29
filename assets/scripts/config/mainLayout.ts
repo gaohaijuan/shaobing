@@ -60,9 +60,13 @@ export const SCENE_LIFT = 164;
 
 // The pizza, its box, steam and sparks were measured on M1 round the box; L3
 // draws the box flatter and smaller beside 火力全开, so they map from M1's box
-// onto L3's (layout.json pizzaBox / pizza spriteRect).
+// onto L3's (layout.json pizzaBox / pizza spriteRect: 179.3, 410.7, 488 x
+// 135.3). 2026-11-29: drawn at SKILL_BOX_SCALE of that and moved to the right
+// edge, its bottom where it was, to leave a column for the skill bar's tiles
+// (config/tech SKILL_BAR) between 火力全开 and the box.
 const BOX_M1 = { x: 75.9, y: 585, w: 550.6667, h: 211.3333 };
-const BOX_L3 = { x: 179.3, y: 410.7, w: 488, h: 135.3 };
+const SKILL_BOX_SCALE = 0.92;
+const BOX_L3 = { x: 717 - 488 * SKILL_BOX_SCALE, y: 410.7 + 135.3 * (1 - SKILL_BOX_SCALE), w: 488 * SKILL_BOX_SCALE, h: 135.3 * SKILL_BOX_SCALE };
 const P = (x: number, y: number, w: number, h: number): LayoutRect => {
     const kx = BOX_L3.w / BOX_M1.w;
     const ky = BOX_L3.h / BOX_M1.h;
@@ -72,6 +76,8 @@ const P = (x: number, y: number, w: number, h: number): LayoutRect => {
 // (main-redo-slices integration note).
 const BLAZE_DROP = 14;
 const BZ = (x: number, y: number, w: number, h: number): LayoutRect => HB(x, y + BLAZE_DROP, w, h);
+// A skill-bar tile (config/tech SKILL_BAR.slots) placed like 火力全开.
+export const skillSlot = (r: LocalRect): LayoutRect => BZ(r.x, r.y, r.w, r.h);
 
 export const MAIN_LAYOUT = {
     // HUD band: coins, production and the business boost on the left, the
@@ -139,8 +145,11 @@ export const MAIN_LAYOUT = {
     // below the entry bar, over the street and the "next" bar: L3's list
     // already starts at half the screen.
     listExpandedGap: 8,
-    listFrame: { outset: { l: 0, t: 0, r: 0, b: 0 }, inset: { t: 0, b: 0 } },
-    listHandle: { w: 96, h: 34, above: 14, chevron: { w: 26, h: 15, below: 1 } },
+    // The list's header is its top edge: a full-width strip that opens the
+    // list or folds it (2026-11-29: the old handle was a tab stuck on the
+    // frame). The rows start under it. Two chevrons flank the word.
+    listFrame: { outset: { l: 0, t: 0, r: 0, b: 0 }, inset: { t: 44, b: 0 } },
+    listHeader: { h: 42, text: { w: 104, h: 34 }, chevron: { w: 26, h: 15, gap: 8 } },
     // L3's rows sit 91.3 apart, edge to edge.
     rowHeight: 91,
     rowGap: 0.3,
@@ -195,43 +204,6 @@ export const ENTRY_LAYOUT = {
     lockedText: '#5E5650',
 };
 
-// Upgrade cards in one row at the top of the list (L3): a cream slot per
-// card, its picture and price; wide slots put the price beside the picture,
-// narrow ones under it. Tapping a card opens its bubble under the row with
-// the Buy button (bubble parts in U1's design pixels, drawn scaled).
-export const CARD_STRIP = {
-    h: 95.6,
-    slot: { top: 0, h: 95.6, gap: 3.4 },
-    // Slots at least this wide put the price beside the picture.
-    wideFrom: 190,
-    wide: { icon: { x: 18.4, y: 6.1, w: 100.2, h: 75 }, price: { x: 121.7, y: 20.6, h: 49.7, right: 8 } },
-    narrow: { icon: { x: 8, y: 6, h: 44 }, price: { x: 6, y: 54, h: 36 } },
-    // Inside the price pill: the coin's left inset and size (share of the pill height).
-    coin: { x: 6.9, size: 0.71 },
-    amountStyle: { size: 30, color: '#35150A', bold: true },
-    // A chosen card grows a little.
-    chosenScale: 1.04,
-    bubbleScale: 0.85,
-    bubble: { w: 580, h: 159 },
-    // Gap between the strip and the bubble, and the arrow bridging it.
-    bubbleGap: 24,
-    arrow: { w: 54, h: 41 },
-    bubbleIcon: { x: 32, y: 25, w: 122, h: 94 },
-    bubbleRule: { x: 168, y: 21, w: 3, h: 116 },
-    bubbleName: { x: 191, y: 8, w: 372, h: 36 },
-    bubbleNameStyle: { size: 30, color: '#49200D', bold: true },
-    bubbleText: { x: 192, y: 42, w: 372, h: 56 },
-    bubbleTextStyle: { size: 23, color: '#41200F', bold: true },
-    bubbleCost: { x: 229, y: 99, w: 154, h: 50 },
-    bubbleCoin: { x: 15, y: 7, w: 37, h: 35 },
-    bubbleAmount: { x: 54, y: 5, w: 94, h: 38 },
-    bubbleAmountStyle: { size: 28, color: '#47200D', bold: true },
-    bubbleBuy: { x: 394, y: 99, w: 156, h: 50 },
-    bubbleBuyStyle: { size: 30, color: '#FFFCF2', bold: true, outline: '#163E0C', outlineWidth: 1.5 },
-    // Space under the strip (or the bubble) before the first row.
-    after: 8.4,
-};
-
 // Text styles sampled from M1 (layout.json "texts"); the L3 HUD, entry bar
 // and "next" bar ones are PROVISIONAL (see MAIN_LAYOUT).
 export const TEXT_STYLE = {
@@ -245,6 +217,7 @@ export const TEXT_STYLE = {
     nextProgress: { size: 38, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2.3 },
     nextBuy: { size: 53, color: '#FFFFFF', bold: true, outline: '#22120A', outlineWidth: 2.5 },
     blazeName: { size: 27, color: '#35150A', bold: true },
+    listHeader: { size: 25, color: '#4A2410', bold: true },
     hud: { size: 29, color: '#522306', bold: true },
     rank: { size: 25, color: '#FCF9F9', bold: true, outline: '#8E2515', outlineWidth: 2 },
     news: { size: 27, color: '#532306', bold: true },

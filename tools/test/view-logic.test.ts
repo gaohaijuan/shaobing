@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
 import { currentGoal } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
-import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
+import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, SCENE_LIFT, skillSlot } from '../../assets/scripts/config/mainLayout';
+import { SKILL_BAR } from '../../assets/scripts/config/tech';
 import { RANKS } from '../../assets/scripts/config/balance';
 import { rankProgress } from '../../assets/scripts/core/rules';
 import { Game } from '../../assets/scripts/core/game';
@@ -19,6 +20,29 @@ describe('layout', () => {
         expect(hud.y).toBeCloseTo(0);
         expect(resolveRect(MAIN_LAYOUT.nextBar, l3).y).toBeCloseTo(541.7);
         expect(resolveRect(MAIN_LAYOUT.tabbar, mock).y).toBeCloseTo(MAIN_LAYOUT.tabbar.y);
+    });
+
+    it('fits the skill bar tiles between Full Blast and the pizza box, above the list', () => {
+        const blaze = resolveRect(MAIN_LAYOUT.blazeButton, l3);
+        const box = resolveRect(MAIN_LAYOUT.pizzaBox, l3);
+        const panel = resolveRect(MAIN_LAYOUT.lowerPanel, l3);
+        const slots = SKILL_BAR.slots.map(r => resolveRect(skillSlot(r), l3));
+        for (const s of slots) {
+            expect(s.x).toBeGreaterThanOrEqual(blaze.x + blaze.w);
+            expect(s.x + s.w).toBeLessThanOrEqual(box.x);
+            expect(s.y + s.h).toBeLessThanOrEqual(panel.y);
+        }
+        expect(slots[1].y).toBeGreaterThanOrEqual(slots[0].y + slots[0].h);
+        // The box still ends at the screen's right edge, on the list's top.
+        expect(box.x + box.w).toBeLessThanOrEqual(720);
+        expect(box.y + box.h).toBeGreaterThanOrEqual(panel.y);
+    });
+
+    it('starts the rows under the list header', () => {
+        expect(MAIN_LAYOUT.listFrame.inset.t).toBeGreaterThanOrEqual(MAIN_LAYOUT.listHeader.h);
+        const rowsH = MAIN_LAYOUT.list.h - MAIN_LAYOUT.listFrame.inset.t;
+        // Folded, a 16:9 screen shows four whole rows.
+        expect(rowsH / (MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap)).toBeGreaterThanOrEqual(4);
     });
 
     it('lifts bottom-anchored items by the given lift', () => {
@@ -116,9 +140,9 @@ describe('upgrade panels', () => {
         expect(p.locked?.hint).toBe('Appears after Countertop Oven Lv.1');
         g.state.run.levels.oven = 9;
         p = buildPanel(g.state, ctx, 'tools', g.rates(0));
-        // Newest first.
-        expect(p.rows.map(r => r.target)).toEqual(['doubleOven', 'oven']);
-        const oven = p.rows[1];
+        // In the order they were unlocked.
+        expect(p.rows.map(r => r.target)).toEqual(['oven', 'doubleOven']);
+        const oven = p.rows[0];
         expect(oven.now).toBe('1.8/s');
         expect(oven.next).toBe('4');
         expect(oven.extra).toBe('Bond: Trainee 25×2');

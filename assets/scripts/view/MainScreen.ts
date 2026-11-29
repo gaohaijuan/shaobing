@@ -11,7 +11,8 @@ import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { DIALOG_FRAME, HERITAGE_TEXT_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
-import { BACKGROUND, CARD_STRIP, DISABLED_TINT, ENTRY_LAYOUT, EFFECT_COLORS, L3_HEIGHT, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_COST, ROW_LAYOUT, SCENE_LIFT, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BACKGROUND, DISABLED_TINT, ENTRY_LAYOUT, EFFECT_COLORS, L3_HEIGHT, LOCKED_TINT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCENE_LIFT, skillSlot, TAB_ICONS, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { LIST_HEADER_TEXT, SKILL_BAR, TECH_TEXT } from '../config/tech';
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, NEXT_LINE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, NEWS_SHOW_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
     TUTORIAL_TEXT, TYCOON_TEXT,
@@ -27,7 +28,7 @@ import { trackedEvent, tutorialProgress } from '../core/analytics';
 import { currentGoal } from '../core/goal';
 import { sceneStage, stageSprite } from '../core/scene';
 import { resolveRect, ScreenMetrics, tallListLift } from '../core/layout';
-import { breakthroughsCrossed, buildPanel, Panel, PanelCard, PanelRow, PanelTab } from '../core/panel';
+import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
 import { tutorialStep, TutorialStep } from '../core/tutorial';
@@ -44,6 +45,8 @@ import { FestivalPanel, festivalEndsIn } from './FestivalPanel';
 import { DynastyPanel } from './DynastyPanel';
 import { DYNASTY_TEXT } from '../config/dynasty';
 import { HeritagePanel } from './HeritagePanel';
+import { placeCost } from './rowCost';
+import { TechPanel } from './TechPanel';
 import { StallScene } from './StallScene';
 import { addLabel, addRichText, addSprite, colored, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 import { Platform } from '../platform/Platform';
@@ -67,6 +70,8 @@ const FLOAT_W = 260;
 // Holding an upgrade button repeats after this delay, then every interval.
 const REPEAT_AFTER_MS = 400;
 const REPEAT_EVERY_MS = 110;
+// The skill bar works out its families again this often.
+const TECH_REFRESH_MS = 250;
 const PANEL_TABS: readonly PanelTab[] = ['craft', 'tools', 'staff'];
 // Floats name the combo once it is worth noticing.
 const COMBO_SHOWN_FROM = 3;
@@ -83,15 +88,6 @@ function iconRect(slot: Rect, sprite: string): Rect {
     const sx = slot.w / ICON_SLOT.w;
     const sy = slot.h / ICON_SLOT.h;
     return { x: slot.x + f.x * sx, y: slot.y + f.y * sy, w: f.w * sx, h: f.h * sy };
-}
-// A child filling `parent` whose own coordinates are `w` x `h` design pixels
-// drawn at `scale`, so parts measured on an approved page keep their layout.
-function scaledBox(parent: Node, w: number, h: number, scale: number): Node {
-    const t = parent.getComponent(UITransform)!;
-    const box = makeNode('Inner', parent, { x: 0, y: 0, w: t.width, h: t.height });
-    box.getComponent(UITransform)!.setContentSize(w, h);
-    box.setScale(scale, scale, 1);
-    return box;
 }
 
 const HERITAGE_TAB = 3;
@@ -111,7 +107,6 @@ interface Row {
     shown?: string;
 }
 
-// An upgrade card row (gameplay-v3 §5) above the item rows.
 // One button of the entry column: what it opens and when it shows.
 interface Entry {
     id: string;
@@ -129,20 +124,15 @@ interface Entry {
     text: Label;
 }
 
-// The chosen card's bubble under the strip.
-interface CardBubble {
-    id: string;
-    effect: RichText;
-    button: Sprite;
-    affordable?: boolean;
-    shown?: string;
-}
-
-interface CardView {
-    id: string;
+// A tile of the skill bar: a family of upgrade cards, or the rest of them.
+interface SkillSlot {
     node: Node;
-    pill: Sprite;
-    affordable?: boolean;
+    icon: Node;
+    price: Label;
+    dot: Node;
+    // What the tile shows now: a family, 'more', or nothing (hidden).
+    shown: string;
+    family: TechFamily | null;
 }
 
 export class MainScreen {
@@ -183,14 +173,15 @@ export class MainScreen {
     private listHeight = 0;
     private listViewport!: Node;
     private listFrame!: Node;
-    private listHandle!: Node;
-    private listChevron!: Node;
+    private listHeader!: Node;
+    private listHeaderText!: Label;
+    private listChevrons: Node[] = [];
     private listExpanded = false;
     private rows: Row[] = [];
-    private cardViews: CardView[] = [];
-    private cardBubble: CardBubble | null = null;
-    // The card whose bubble is open, if any.
-    private chosenCard: string | null = null;
+    private skillSlots: SkillSlot[] = [];
+    private tech!: TechPanel;
+    private techList: TechFamily[] = [];
+    private techAt = 0;
     private rowsKey = '';
     private tab = 0;
     private tabButtons: Sprite[] = [];
@@ -239,7 +230,6 @@ export class MainScreen {
     private listTween: Tween<{ top: number }> | null = null;
     // What the list showed last, so new cards and rows can pop in.
     private listShownTab = -1;
-    private shownCards = new Set<string>();
     private shownRows = new Set<string>();
     private fadeRows = false;
     private notice!: Node;
@@ -398,6 +388,17 @@ export class MainScreen {
             feedback: id => this.fx.on(id),
             save: this.save,
         });
+        this.tech = new TechPanel(this.root, this.game, this.m, {
+            toast: (text, mode) => this.toast(text, mode),
+            feedback: id => this.fx.on(id),
+            save: this.save,
+            families: () => {
+                // Just bought or not, the window shows what is on offer now.
+                this.techAt = 0;
+                return this.families(Platform.now());
+            },
+            addIcon: (parent, slot, icon) => this.addCardIcon(parent, slot, icon),
+        });
         this.buildEntries();
         // Added last so dialogs cover everything, the heritage panel included.
         this.dialogs = new Dialogs(this.root, this.m, id => this.fx.on(id));
@@ -514,11 +515,24 @@ export class MainScreen {
             this.scrollListTo(this.dragStartOffset + dy);
         });
 
-        this.listHandle = makeNode('ListHandle', this.root, { x: 0, y: 0, w: L.listHandle.w, h: L.listHandle.h });
-        addSprite(this.listHandle, 'ui/list_handle');
-        this.listChevron = makeNode('ListChevron', this.root, { x: 0, y: 0, w: L.listHandle.chevron.w, h: L.listHandle.chevron.h });
-        addSprite(this.listChevron, 'ui/list_chevron');
-        onTap(this.listHandle, () => this.toggleList());
+        // The header strip is the list's top edge: tapping it anywhere opens
+        // the list or folds it.
+        const H = L.listHeader;
+        this.listHeader = makeNode('ListHeader', this.root, { x: 0, y: 0, w: base.w, h: H.h });
+        addSprite(this.listHeader, 'ui/list_handle');
+        const textX = (base.w - H.text.w) / 2;
+        this.listHeaderText = addLabel(makeNode('Text', this.listHeader, { x: textX, y: (H.h - H.text.h) / 2, w: H.text.w, h: H.text.h }), '', TEXT_STYLE.listHeader);
+        this.listChevrons = [textX - H.chevron.gap - H.chevron.w, textX + H.text.w + H.chevron.gap].map((x, i) => {
+            const n = makeNode(`Chevron${i}`, this.listHeader, { x, y: (H.h - H.chevron.h) / 2, w: H.chevron.w, h: H.chevron.h });
+            addSprite(n, 'ui/list_chevron');
+            return n;
+        });
+        this.listHeader.on(Node.EventType.TOUCH_START, () => press(this.listHeader));
+        this.listHeader.on(Node.EventType.TOUCH_CANCEL, () => release(this.listHeader));
+        this.listHeader.on(Node.EventType.TOUCH_END, () => {
+            release(this.listHeader);
+            this.toggleList();
+        });
         this.placeListFrame(base);
 
         // Tab bar
@@ -646,6 +660,85 @@ export class MainScreen {
         part('BlazePlate', L.blazePlate, 'ui/entry_label');
         this.blazeLabel = addLabel(makeNode('BlazeLabel', group, this.up(L.blazeLabel)), '', TEXT_STYLE.blazeName);
         onTap(this.blazeButton, () => this.onBlazeTap());
+        this.buildSkillBar(group);
+    }
+
+    // The skill bar's tiles beside 火力全开 (config/tech): one per family of
+    // upgrade cards with something on offer; hidden until there is one.
+    private buildSkillBar(group: Node): void {
+        const B = SKILL_BAR;
+        this.skillSlots = B.slots.map((r, i) => {
+            const node = makeNode(`Skill${i}`, group, this.up(skillSlot(r)));
+            addSprite(node, B.tile);
+            const icon = makeNode('Icon', node, B.icon);
+            const price = addLabel(makeNode('Price', node, B.price), '', B.priceStyle);
+            const dot = makeNode('Dot', node, B.dot);
+            addSprite(dot, 'ui/dot_red');
+            const slot: SkillSlot = { node, icon, price, dot, shown: '', family: null };
+            node.active = false;
+            node.on(Node.EventType.TOUCH_START, () => press(node));
+            node.on(Node.EventType.TOUCH_CANCEL, () => release(node));
+            node.on(Node.EventType.TOUCH_END, () => {
+                release(node);
+                this.fx.on('button');
+                void this.popupsLoad.then(ok => {
+                    if (ok) this.tech.open(slot.family ? slot.family.id : null);
+                });
+            });
+            return slot;
+        });
+    }
+
+    // Families of upgrade cards with something on offer. Working out what
+    // each card would add is not free, so it is redone a few times a second.
+    private families(now: number): TechFamily[] {
+        if (now - this.techAt >= TECH_REFRESH_MS || now < this.techAt) {
+            const d = new Date(now);
+            this.techList = techFamilies(this.game.state, { now, hour: d.getHours() + d.getMinutes() / 60 });
+            this.techAt = now;
+        }
+        return this.techList;
+    }
+
+    // Draws a card's or a family's picture inside `slot`, keeping its shape.
+    private addCardIcon(parent: Node, slot: Rect, icon: string): void {
+        const sprite = CARD_ICON[icon] ?? iconOf(icon as Target);
+        addSprite(makeNode('Icon', parent, ICON_FIT[sprite] ? iconRect(slot, sprite) : fitRect(sprite, slot)), sprite);
+    }
+
+    // One tile per family; with more families than tiles, the last tile
+    // stands for all the rest and opens the whole list.
+    private refreshSkillBar(now: number): void {
+        const B = SKILL_BAR;
+        const families = this.families(now);
+        const n = this.skillSlots.length;
+        this.skillSlots.forEach((slot, i) => {
+            const more = i === n - 1 && families.length > n;
+            const family = more ? null : families[i] ?? null;
+            const rest = more ? families.slice(i) : [];
+            const shown = more ? `more:${rest.length}` : family ? family.id : '';
+            const affordable = more ? rest.some(f => f.affordable) : !!family?.affordable;
+            if (shown !== slot.shown) {
+                const was = slot.shown;
+                slot.shown = shown;
+                slot.family = family;
+                slot.node.active = shown !== '';
+                slot.icon.destroyAllChildren();
+                if (shown !== '') {
+                    const t = slot.icon.getComponent(UITransform)!;
+                    this.addCardIcon(slot.icon, { x: 0, y: 0, w: t.width, h: t.height }, more ? B.moreIcon : family!.icon);
+                    if (was === '') appear(slot.node);
+                }
+            }
+            if (shown === '') return;
+            const text = more ? TECH_TEXT.more(rest.length) : formatNumber(family!.cost);
+            if (slot.price.string !== text) slot.price.string = text;
+            slot.price.color = hex(more ? B.priceStyle.color : affordable ? B.priceReady : B.priceDim);
+            if (slot.dot.active !== affordable) {
+                slot.dot.active = affordable;
+                if (affordable) punch(slot.node, ANIM.punchSoft);
+            }
+        });
     }
 
     private refreshBlaze(now: number): void {
@@ -739,7 +832,6 @@ export class MainScreen {
         if (i === this.tab) return;
         this.punchTab(i);
         this.tab = i;
-        this.chosenCard = null;
         this.listOffset = 0;
         this.rowsKey = '';
         this.fadeRows = true;
@@ -1169,6 +1261,8 @@ export class MainScreen {
         }
         this.refresh(now);
         this.refreshBlaze(now);
+        this.refreshSkillBar(now);
+        this.tech.update();
     }
 
     // Android back: closes the top full-screen panel. Dialogs keep waiting
@@ -1176,7 +1270,7 @@ export class MainScreen {
     back(): void {
         if (this.dialogs.isOpen) return;
         // Created in this order, so a later one draws above an earlier one.
-        const panels = [this.heritage, this.dynasty, this.achievements, this.collection, this.world, this.lab, this.pass, this.festival, this.pantry];
+        const panels = [this.heritage, this.dynasty, this.achievements, this.collection, this.world, this.lab, this.pass, this.festival, this.pantry, this.tech];
         const top = panels.filter(p => p.isOpen).pop();
         if (!top) return;
         this.fx.on('button');
@@ -1930,28 +2024,8 @@ export class MainScreen {
 
     private refreshRows(): void {
         const panel = this.panel();
-        const key = `${this.tab}|${panel.cards.map(c => c.id).join(',')}|${this.chosenCard ?? ''}|${panel.rows.map(r => r.target).join(',')}|${panel.locked?.hint ?? ''}`;
+        const key = `${this.tab}|${panel.rows.map(r => r.target).join(',')}|${panel.locked?.hint ?? ''}`;
         if (key !== this.rowsKey) this.rebuildRows(panel, key);
-
-        panel.cards.forEach((c, i) => {
-            const view = this.cardViews[i];
-            if (c.affordable === view.affordable) return;
-            view.affordable = c.affordable;
-            view.pill.color = hex(c.affordable ? '#FFFFFF' : DISABLED_TINT);
-        });
-        const bubble = this.cardBubble;
-        const chosen = bubble && panel.cards.find(c => c.id === bubble.id);
-        if (bubble && chosen) {
-            const text = this.cardText(chosen);
-            if (text !== bubble.shown) {
-                bubble.shown = text;
-                bubble.effect.string = text;
-            }
-            if (chosen.affordable !== bubble.affordable) {
-                bubble.affordable = chosen.affordable;
-                setSprite(bubble.button, chosen.affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
-            }
-        }
 
         panel.rows.forEach((r, i) => {
             const row = this.rows[i];
@@ -1959,7 +2033,7 @@ export class MainScreen {
             row.title.string = r.maxed ? ROW_TEXT.maxed : r.level > 0 ? ROW_TEXT.upgrade : isSkillId(r.target) ? ROW_TEXT.learn : ROW_TEXT.acquire;
             row.coin.active = !r.maxed;
             placeNode(row.title.node, r.maxed ? ROW_LAYOUT.buttonTitleMaxed : ROW_LAYOUT.buttonTitle);
-            this.setCost(row.coin, row.cost, r.maxed ? '' : formatNumber(r.cost));
+            placeCost(row.coin, row.cost, r.maxed ? '' : formatNumber(r.cost));
             row.badge.active = r.breakthrough;
             const text = this.effectText(r);
             if (text !== row.shown) {
@@ -1971,19 +2045,6 @@ export class MainScreen {
                 setSprite(row.button, r.affordable ? 'ui/button_buy' : 'ui/button_buy_disabled');
             }
         });
-    }
-
-    // Price under the button title, the coin and the number centred together.
-    private setCost(coin: Node, cost: Label, text: string): void {
-        if (cost.string === text) return;
-        cost.string = text;
-        const R = ROW_LAYOUT;
-        const C = ROW_COST;
-        const em = text.split('').reduce((w, ch) => w + (ch === '.' || ch === ',' ? C.dot : /\d/.test(ch) ? C.digit : ch.charCodeAt(0) < 128 ? C.letter : C.cjk), 0);
-        const textW = Math.min(R.buttonCost.w, em * TEXT_STYLE.buttonCost.size);
-        const x = Math.max(4, (R.button.w - (R.buttonCoin.w + C.gap + textW)) / 2);
-        placeNode(coin, { ...R.buttonCoin, x });
-        placeNode(cost.node, { ...R.buttonCost, x: x + R.buttonCoin.w + C.gap, w: Math.min(R.buttonCost.w, R.button.w - (x + R.buttonCoin.w + C.gap) - 4) });
     }
 
     private levelText(r: PanelRow): string {
@@ -1999,46 +2060,24 @@ export class MainScreen {
         return `${r.now}${next}${extra}`;
     }
 
-    private cardText(c: PanelCard): string {
-        const payback = c.payback ? colored(` · ${c.payback}`, EFFECT_COLORS.extra) : '';
-        const gain = c.gain ? `\n${colored(c.gain, EFFECT_COLORS.next)}${payback}` : '';
-        return `${c.desc}${gain}`;
-    }
-
-    private buyCard(id: string): void {
-        if (!this.game.buyCard(id)) return;
-        Platform.track(EVENT.cardBuy, { id });
-        this.fx.on('buy');
-        this.rowsKey = '';
-    }
-
     private rebuildRows(panel: Panel, key: string): void {
         // The held button is about to go: its release would never arrive.
         this.repeatTarget = null;
         const grew = this.rowsKey.startsWith(`${this.tab}|`) && panel.rows.length > this.rows.length;
-        this.listContent.removeAllChildren();
+        this.listContent.destroyAllChildren();
         this.rows = [];
         this.rowsKey = key;
         const L = MAIN_LAYOUT;
-        const S = CARD_STRIP;
-        const chosen = panel.cards.findIndex(c => c.id === this.chosenCard);
-        const stripH = panel.cards.length > 0 ? S.h : 0;
-        const bubbleH = chosen >= 0 ? S.bubbleGap + S.bubble.h * S.bubbleScale : 0;
-        const top = panel.cards.length > 0 ? stripH + bubbleH + S.after : 0;
         const count = panel.rows.length + (panel.locked ? 1 : 0);
-        const contentH = Math.max(this.listHeight, top + count * (L.rowHeight + L.rowGap));
+        const pitch = L.rowHeight + L.rowGap;
+        const contentH = Math.max(this.listHeight, count * pitch);
         const listW = this.listContent.getComponent(UITransform)!.width;
         placeNode(this.listContent, { x: 0, y: 0, w: listW, h: contentH });
-        this.buildCardStrip(panel.cards, chosen, listW);
 
-        const rowRect = (i: number): Rect => ({ x: 0, y: top + i * (L.rowHeight + L.rowGap), w: listW, h: L.rowHeight });
-        // The next item to unlock sits under the newest one (in Craft, under
-        // the craft row itself), so the top row can always be bought even
-        // when the card strip leaves room for one row only.
-        const lockedAt = Math.min(1, panel.rows.length);
-        const slot = (i: number) => i + (panel.locked && i >= lockedAt ? 1 : 0);
+        // In the order things were unlocked; the next one to unlock is last.
+        const rowRect = (i: number): Rect => ({ x: 0, y: i * pitch, w: listW, h: L.rowHeight });
         panel.rows.forEach((r, i) => {
-            const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(slot(i)));
+            const node = makeNode(`Row_${r.target}`, this.listContent, rowRect(i));
             addSprite(node, 'ui/card_row');
             const icon = this.rowIcon(r.target);
             addSprite(makeNode('Icon', node, ICON_FIT[icon] ? iconRect(ROW_LAYOUT.icon, icon) : fitRect(icon, ROW_LAYOUT.icon)), icon);
@@ -2075,7 +2114,7 @@ export class MainScreen {
             this.rows.push({ target: r.target, node, level, badge, effect, cost, title, coin, button });
         });
         if (panel.locked) {
-            const node = makeNode('Row_locked', this.listContent, rowRect(lockedAt));
+            const node = makeNode('Row_locked', this.listContent, rowRect(panel.rows.length));
             addSprite(node, 'ui/card_row_locked');
             // The next item's own picture as a dark silhouette.
             const lockedIcon = iconOf(panel.locked.target);
@@ -2084,115 +2123,35 @@ export class MainScreen {
             addSprite(makeNode('Div1', node, ROW_LAYOUT.divider1), 'ui/divider');
             addLabel(makeNode('Hint', node, ROW_LAYOUT.lockedHint), panel.locked.hint, TEXT_STYLE.rowLocked, 'left');
         }
-        // A newly revealed item appears at the top: scroll there.
-        this.scrollListTo(grew ? 0 : this.listOffset);
-        // New cards and rows pop in; a new tab's list fades in instead.
+        // A newly revealed item appears at the end: scroll until it shows.
+        this.scrollListTo(grew ? Math.max(this.listOffset, panel.rows.length * pitch - this.listHeight) : this.listOffset);
+        // New rows pop in; a new tab's list fades in instead.
         if (this.listShownTab === this.tab) {
-            for (const v of this.cardViews) if (!this.shownCards.has(v.id)) appear(v.node);
             for (const r of this.rows) if (!this.shownRows.has(r.target)) appear(r.node);
         }
         this.listShownTab = this.tab;
-        this.shownCards = new Set(this.cardViews.map(v => v.id));
         this.shownRows = new Set(this.rows.map(r => r.target));
         if (this.fadeRows) fadeIn(this.listContent, ANIM.listFadeSec);
         this.fadeRows = false;
     }
 
-    // L3's row of cards on offer: a cream slot each with the picture and the
-    // price (beside it when the slot is wide, under it when narrow); the
-    // chosen card's bubble opens under the row with the Buy button.
-    private buildCardStrip(cards: readonly PanelCard[], chosen: number, listW: number): void {
-        const S = CARD_STRIP;
-        this.cardViews = [];
-        this.cardBubble = null;
-        if (cards.length === 0) return;
-        const strip = makeNode('CardStrip', this.listContent, { x: 0, y: 0, w: listW, h: S.h });
-        const slotW = (listW - (cards.length - 1) * S.slot.gap) / cards.length;
-        const wide = slotW >= S.wideFrom;
-        const cardX = (i: number) => i * (slotW + S.slot.gap);
-        cards.forEach((c, i) => {
-            const node = makeNode(`Card_${c.id}`, strip, { x: cardX(i), y: S.slot.top, w: slotW, h: S.slot.h });
-            addSprite(node, 'ui/card_slot');
-            const icon = CARD_ICON[c.icon] ?? iconOf(c.icon as Target);
-            const iconBox = wide ? S.wide.icon : { x: S.narrow.icon.x, y: S.narrow.icon.y, w: slotW - 2 * S.narrow.icon.x, h: S.narrow.icon.h };
-            addSprite(makeNode('Icon', node, fitRect(icon, iconBox)), icon);
-            const priceBox = wide
-                ? { x: S.wide.price.x, y: S.wide.price.y, w: slotW - S.wide.price.x - S.wide.price.right, h: S.wide.price.h }
-                : { x: S.narrow.price.x, y: S.narrow.price.y, w: slotW - 2 * S.narrow.price.x, h: S.narrow.price.h };
-            const price = makeNode('Price', node, priceBox);
-            const pill = addSprite(price, 'ui/card_price');
-            const coin = priceBox.h * S.coin.size;
-            addSprite(makeNode('Coin', price, { x: S.coin.x, y: (priceBox.h - coin) / 2, w: coin, h: coin }), 'ui/icon_coin');
-            addLabel(makeNode('Amount', price, { x: S.coin.x + coin + 2, y: 0, w: priceBox.w - S.coin.x - coin - 6, h: priceBox.h }), formatNumber(c.cost), S.amountStyle);
-            if (i === chosen) node.setScale(S.chosenScale, S.chosenScale, 1);
-            // Lifting the finger after dragging the list is not a tap.
-            onTap(node, () => {
-                if (!this.dragged) this.chooseCard(c.id);
-            });
-            this.cardViews.push({ id: c.id, node, pill });
-        });
-        if (chosen < 0) return;
-
-        const c = cards[chosen];
-        const kb = S.bubbleScale;
-        const bw = S.bubble.w * kb;
-        const bh = S.bubble.h * kb;
-        const by = S.h + S.bubbleGap;
-        const bubble = makeNode('CardBubble', this.listContent, { x: (listW - bw) / 2, y: by, w: bw, h: bh });
-        const b = scaledBox(bubble, S.bubble.w, S.bubble.h, kb);
-        addSprite(makeNode('Bg', b, { x: 0, y: 0, ...S.bubble }), 'ui/card_bubble');
-        const icon = CARD_ICON[c.icon] ?? iconOf(c.icon as Target);
-        addSprite(makeNode('Icon', b, iconRect(S.bubbleIcon, icon)), icon);
-        addSprite(makeNode('Rule', b, S.bubbleRule), 'ui/divider');
-        addLabel(makeNode('Name', b, S.bubbleName), c.name, S.bubbleNameStyle, 'left');
-        const effect = addRichText(makeNode('Text', b, S.bubbleText), S.bubbleTextStyle);
-        const cost = makeNode('Cost', b, S.bubbleCost);
-        addSprite(cost, 'ui/card_price');
-        addSprite(makeNode('Coin', cost, S.bubbleCoin), 'ui/icon_coin');
-        addLabel(makeNode('Amount', cost, S.bubbleAmount), formatNumber(c.cost), S.bubbleAmountStyle);
-        const buy = makeNode('Buy', b, S.bubbleBuy);
-        const button = addSprite(buy, 'ui/button_buy');
-        addLabel(makeNode('Title', buy, { x: 0, y: 0, w: S.bubbleBuy.w, h: S.bubbleBuy.h }), ROW_TEXT.buy, S.bubbleBuyStyle);
-        onTap(buy, () => {
-            if (!this.dragged) this.buyCard(c.id);
-        });
-        // The arrow points up at the chosen card, over the bubble's edge.
-        const aw = S.arrow.w * kb;
-        const ah = S.arrow.h * kb;
-        const ax = cardX(chosen) + slotW / 2 - aw / 2;
-        addSprite(makeNode('Arrow', this.listContent, { x: ax, y: by - ah + 4, w: aw, h: ah }), 'ui/card_bubble_arrow');
-        this.cardBubble = { id: c.id, effect, button };
-    }
-
-    // Opens a card's bubble, or closes it when tapped again.
-    private chooseCard(id: string): void {
-        this.fx.on('button');
-        this.chosenCard = this.chosenCard === id ? null : id;
-        this.refreshRows();
-        if (!this.chosenCard) return;
-        // Scroll so the whole bubble shows, Buy button included.
-        const S = CARD_STRIP;
-        const bottom = S.h + S.bubbleGap + S.bubble.h * S.bubbleScale + S.after;
-        if (bottom > this.listOffset + this.listHeight) this.scrollListTo(bottom - this.listHeight);
-    }
-
-    // Rows sit inside the frame's top band (with the handle) and bottom edge.
+    // Rows sit under the frame's header strip.
     private listRows(viewport: Rect): Rect {
         const I = MAIN_LAYOUT.listFrame.inset;
         return { ...viewport, y: viewport.y + I.t, h: viewport.h - I.t - I.b };
     }
 
-    // The frame round the list viewport, the handle on its top edge, and the
-    // chevron pointing the way the list will go (the texture points down).
+    // The frame round the list viewport with the header strip along its top
+    // edge: the word and the chevrons say which way the list will go (the
+    // chevron texture points down).
     private placeListFrame(viewport: Rect): void {
         const O = MAIN_LAYOUT.listFrame.outset;
-        const H = MAIN_LAYOUT.listHandle;
         const frame = { x: viewport.x - O.l, y: viewport.y - O.t, w: viewport.w + O.l + O.r, h: viewport.h + O.t + O.b };
         placeNode(this.listFrame, frame);
         resizeSprite(this.listFrame, frame.w, frame.h);
-        placeNode(this.listHandle, { x: 360 - H.w / 2, y: frame.y - H.h + H.above, w: H.w, h: H.h });
-        placeNode(this.listChevron, { x: 360 - H.chevron.w / 2, y: frame.y + H.chevron.below, w: H.chevron.w, h: H.chevron.h });
-        this.listChevron.setScale(1, this.listExpanded ? 1 : -1, 1);
+        placeNode(this.listHeader, { x: frame.x, y: frame.y, w: frame.w, h: MAIN_LAYOUT.listHeader.h });
+        this.listHeaderText.string = this.listExpanded ? LIST_HEADER_TEXT.collapse : LIST_HEADER_TEXT.expand;
+        for (const c of this.listChevrons) c.setScale(1, this.listExpanded ? 1 : -1, 1);
     }
 
     // Grows the upgrade list to half the screen, or back, sliding its top
@@ -2273,7 +2232,7 @@ export class MainScreen {
         // Toasts during start-up come before the dialogs (built last) exist.
         if (!this.dialogs || !this.notice) return false;
         if (this.dialogs.isOpen) return true;
-        return [this.heritage, this.dynasty, this.achievements, this.pantry, this.collection, this.world, this.lab, this.pass, this.festival].some(p => p.isOpen);
+        return [this.heritage, this.dynasty, this.achievements, this.pantry, this.collection, this.world, this.lab, this.pass, this.festival, this.tech].some(p => p.isOpen);
     }
 
     // The news pill under the entry bar (L3 has no news line): rises in, or

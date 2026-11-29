@@ -13,6 +13,10 @@ import { BONDS, ECONOMY, ItemId, STAFF, StaffId, ToolId, TOOLS } from './items';
 
 export type CardTab = 'craft' | 'tools' | 'staff';
 
+// A family ("big tech") groups the tiers of one kind of card: the main screen
+// shows one icon per family, and its window sells the tiers one by one.
+export type CardFamily = 'peel' | 'drone' | 'legacy' | 'mastery' | 'bond' | 'menu' | 'training' | 'reviews';
+
 export type CardUnlock =
     | { kind: 'level'; id: ItemId; at: number }
     // Sales made by tapping this run.
@@ -46,6 +50,7 @@ export type CardEffect =
 export interface CardDef {
     id: string;
     tab: CardTab;
+    family: CardFamily;
     name: string;
     // What it does, one short line for the row.
     desc: string;
@@ -104,7 +109,7 @@ function build(): CardDef[] {
     const out: CardDef[] = [];
     for (const d of TOOLS) {
         MASTERY.forEach((m, i) => out.push({
-            id: `mastery_${d.id}_${i + 1}`, tab: 'tools', icon: d.id,
+            id: `mastery_${d.id}_${i + 1}`, tab: 'tools', family: 'mastery', icon: d.id,
             name: t(`专精 ${ROMAN[i]}`, `Mastery ${ROMAN[i]}`),
             desc: t(`${d.name} ×2`, `${d.name} ×2`),
             price: Math.ceil(d.baseCost * Math.pow(g, m.at) * m.save),
@@ -114,7 +119,7 @@ function build(): CardDef[] {
     }
     for (const d of STAFF) {
         TRAINING.forEach((m, i) => out.push({
-            id: `training_${d.id}_${i + 1}`, tab: 'staff', icon: d.id,
+            id: `training_${d.id}_${i + 1}`, tab: 'staff', family: 'training', icon: d.id,
             name: t(`培训 ${ROMAN[i]}`, `Training ${ROMAN[i]}`),
             desc: t(`${d.shortName ?? d.name}加成 ×1.5`, `${d.shortName ?? d.name} bonus ×1.5`),
             price: Math.ceil(d.baseCost * Math.pow(g, m.at) * m.save),
@@ -126,7 +131,7 @@ function build(): CardDef[] {
         const tool = TOOLS.find(x => x.id === b.tool)!;
         const staff = STAFF.find(x => x.id === b.staff)!;
         out.push({
-            id: `bond_${b.tool}`, tab: 'tools', icon: 'recipe',
+            id: `bond_${b.tool}`, tab: 'tools', family: 'bond', icon: 'recipe',
             name: b.name,
             desc: t(`${tool.name}、${staff.shortName ?? staff.name} ×${BOND_RECIPE.mult}`, `${tool.name} & ${staff.shortName ?? staff.name} ×${BOND_RECIPE.mult}`),
             price: Math.ceil((tool.baseCost + staff.baseCost) * Math.pow(g, 25) * BOND_RECIPE.save),
@@ -137,7 +142,7 @@ function build(): CardDef[] {
     for (let k = 0; k < PEELS.count; k++) {
         const at = PEELS.first * Math.pow(PEELS.step, k);
         out.push({
-            id: `peel_${k + 1}`, tab: 'craft', icon: 'peel',
+            id: `peel_${k + 1}`, tab: 'craft', family: 'peel', icon: 'peel',
             name: t(`披萨铲 ${ROMAN[k]}`, `Peel ${ROMAN[k]}`),
             desc: t(`点击加秒产 ${PEELS.share * 100}%`, `Taps +${PEELS.share * 100}% cps`),
             price: at * PEELS.priceOfThreshold,
@@ -146,7 +151,7 @@ function build(): CardDef[] {
         });
     }
     REVIEWS.forEach((r, i) => out.push({
-        id: `reviews_${i + 1}`, tab: 'staff', icon: 'stars',
+        id: `reviews_${i + 1}`, tab: 'staff', family: 'reviews', icon: 'stars',
         name: t(`顾客好评 ${ROMAN[i]}`, `Reviews ${ROMAN[i]}`),
         desc: t(`每颗星 +${+(r.perStar * 100).toFixed(1)}%`, `+${+(r.perStar * 100).toFixed(1)}% per star`),
         price: r.price,
@@ -156,7 +161,7 @@ function build(): CardDef[] {
     MENU.forEach((m, i) => {
         const price = MENU_FIRST_PRICE * Math.pow(MENU_STEP, i);
         out.push({
-            id: `menu_${i + 1}`, tab: 'tools', icon: 'menu',
+            id: `menu_${i + 1}`, tab: 'tools', family: 'menu', icon: 'menu',
             name: t(m.zh, m.en),
             desc: t(`全部产量 +${m.pct}%`, `All production +${m.pct}%`),
             price,
@@ -165,7 +170,7 @@ function build(): CardDef[] {
         });
     });
     DRONE_CARDS.forEach((d, i) => out.push({
-        id: `drone_${i + 1}`, tab: 'craft', icon: 'drone',
+        id: `drone_${i + 1}`, tab: 'craft', family: 'drone', icon: 'drone',
         name: t(['航线优化', '快递加急', '超长续航'][i], ['Better Routes', 'Express Lane', 'Long Battery'][i]),
         desc: d.duration > 1
             ? t(`无人机效果 ×${d.duration}`, `Drone effects ×${d.duration}`)
@@ -175,7 +180,7 @@ function build(): CardDef[] {
         effect: { kind: 'drone', interval: d.interval, visible: d.visible, duration: d.duration },
     }));
     LEGACY.cards.forEach((c, i) => out.push({
-        id: `legacy_${i + 1}`, tab: 'craft', icon: 'legacy',
+        id: `legacy_${i + 1}`, tab: 'craft', family: 'legacy', icon: 'legacy',
         name: t(`祖传菜谱 ${ROMAN[i]}`, `Family Recipe ${ROMAN[i]}`),
         desc: t(`秘方加成 +${c.share * 100}%`, `Recipe bonus +${c.share * 100}%`),
         price: c.price,
@@ -191,6 +196,15 @@ export function cardDef(id: string): CardDef | undefined {
     return BY_ID.get(id);
 }
 
-// Cards shown in the strip at the top of each panel, cheapest first
-// (approved U1 shows five).
-export const CARDS_SHOWN = 5;
+// The families in the order their icons and sections are listed, with the
+// icon of each (config/slices CARD_ICON).
+export const FAMILIES: readonly { id: CardFamily; name: string; icon: string }[] = [
+    { id: 'peel', name: t('披萨铲', 'Peels'), icon: 'peel' },
+    { id: 'mastery', name: t('设备专精', 'Oven Mastery'), icon: 'research' },
+    { id: 'menu', name: t('招牌菜单', 'Signature Menu'), icon: 'menu' },
+    { id: 'bond', name: t('搭档菜谱', 'Team Recipes'), icon: 'recipe' },
+    { id: 'training', name: t('员工培训', 'Staff Training'), icon: 'training' },
+    { id: 'reviews', name: t('顾客好评', 'Reviews'), icon: 'stars' },
+    { id: 'drone', name: t('无人机改装', 'Drone Upgrades'), icon: 'drone' },
+    { id: 'legacy', name: t('祖传菜谱', 'Family Recipes'), icon: 'legacy' },
+];

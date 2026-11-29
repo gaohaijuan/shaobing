@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Game, Rng } from '../../assets/scripts/core/game';
 import { availableCards, reviewStars } from '../../assets/scripts/core/cards';
 import { computeRates, goldenIntervalMult, goldenVisibleMult, legacyShare } from '../../assets/scripts/core/rules';
-import { buildPanel } from '../../assets/scripts/core/panel';
-import { CARDS, cardDef, LEGACY, MASTERY, PEELS, REVIEWS } from '../../assets/scripts/config/upgrades';
+import { techFamilies } from '../../assets/scripts/core/panel';
+import { CARDS, cardDef, FAMILIES, LEGACY, MASTERY, PEELS, REVIEWS } from '../../assets/scripts/config/upgrades';
 import { GOLDEN, PRESTIGE, RUSH_HOURS } from '../../assets/scripts/config/balance';
 import { ECONOMY, itemDef } from '../../assets/scripts/config/items';
 
@@ -94,15 +94,37 @@ describe('upgrade cards', () => {
         expect(goldenVisibleMult(g.state)).toBeGreaterThan(1);
     });
 
-    it('shows the cheapest cards first, with the gain and payback', () => {
+    it('groups the cards on offer into families, cheapest first, with the gain and payback', () => {
         const g = game();
         g.state.run.levels.oven = 30;
         g.state.run.levels.doubleOven = 30;
-        const p = buildPanel(g.state, ctx, 'tools', g.rates(T0));
-        expect(p.cards.length).toBeGreaterThan(0);
-        expect(p.cards.map(c => c.cost)).toEqual([...p.cards.map(c => c.cost)].sort((a, b) => a - b));
-        expect(p.cards[0].gain).toMatch(/\/sec$/);
-        expect(p.cards[0].payback).toMatch(/payback$/);
+        const mastery = techFamilies(g.state, ctx).find(f => f.id === 'mastery')!;
+        expect(mastery.cards.length).toBeGreaterThan(1);
+        expect(mastery.cards.map(c => c.cost)).toEqual([...mastery.cards.map(c => c.cost)].sort((a, b) => a - b));
+        expect(mastery.cards[0].gain).toMatch(/\/sec$/);
+        expect(mastery.cards[0].payback).toMatch(/payback$/);
+        expect(mastery.cost).toBe(mastery.cards[0].cost);
+        expect(mastery.owned).toBe(0);
+        g.state.run.coins = mastery.cost;
+        expect(g.buyCard(mastery.cards[0].id)).toBe(true);
+        expect(techFamilies(g.state, ctx).find(f => f.id === 'mastery')!.owned).toBe(1);
+    });
+
+    it('lists one family per kind of card, the ones the coins cover first', () => {
+        const g = game();
+        expect(techFamilies(g.state, ctx)).toEqual([]);
+        // After a restart the three family recipes are all on offer: one icon.
+        g.state.perm.prestigeCount = 1;
+        let f = techFamilies(g.state, ctx);
+        expect(f.map(x => x.id)).toEqual(['legacy']);
+        expect(f[0].cards.map(c => c.id)).toEqual(['legacy_1', 'legacy_2', 'legacy_3']);
+        expect(f[0]).toMatchObject({ owned: 0, total: 3, cost: 100, affordable: false });
+        g.state.run.levels.oven = 5;
+        g.state.run.coins = 100;
+        f = techFamilies(g.state, ctx);
+        expect(f.map(x => x.id)).toEqual(['legacy', 'mastery']);
+        expect(f[0].affordable).toBe(true);
+        expect(new Set(CARDS.map(c => c.family))).toEqual(new Set(FAMILIES.map(x => x.id)));
     });
 
     it('gives every card a unique id', () => {
