@@ -673,16 +673,30 @@ export class MainScreen {
             });
         });
         for (const x of G.rulesAt) addSprite(makeNode('Rule', this.listHeader, { ...G.rule, x }), A.railRule);
-        // The arrow sits in a groove carved into the rail (producer
+        // The arrow sits on a tab rising out of the frame's edge (producer
         // 2026-11-29: the loose arrow looked odd, fuse it with the frame).
+        // It reaches above the rail, so it takes its own taps.
         const handle = makeNode('Chevron', this.listHeader, G.chevron);
-        addSprite(handle, A.handleSlot);
+        addSprite(handle, A.handleTab);
         const c = G.chevron;
         this.listChevron = makeNode('Arrow', handle, { x: c.arrow.x - c.x, y: c.arrow.y - c.y, w: c.arrow.w, h: c.arrow.h });
         addSprite(this.listChevron, A.handleArrow);
         this.listHeader.on(Node.EventType.TOUCH_START, () => press(handle));
         this.listHeader.on(Node.EventType.TOUCH_CANCEL, () => release(handle));
         this.listHeader.on(Node.EventType.TOUCH_END, () => {
+            release(handle);
+            this.toggleList();
+        });
+        handle.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
+            e.propagationStopped = true;
+            press(handle);
+        });
+        handle.on(Node.EventType.TOUCH_CANCEL, (e: EventTouch) => {
+            e.propagationStopped = true;
+            release(handle);
+        });
+        handle.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
             release(handle);
             this.toggleList();
         });
@@ -1410,7 +1424,7 @@ export class MainScreen {
             placeNode(this.segTab, this.segTabRect(this.tab));
             this.segLabels.forEach((l, k) => styleLabel(l, k === this.tab ? SEG_LAYOUT.on : SEG_LAYOUT.off));
             // A rule stands between two tabs that are both words on the rail.
-            this.segRules.forEach((n, k) => (n.active = k !== this.tab && k + 1 !== this.tab));
+            this.segRules.forEach((n, k) => (n.active = k + 1 < TABS.length && k !== this.tab && k + 1 !== this.tab));
         }
     }
 

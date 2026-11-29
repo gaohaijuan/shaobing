@@ -89,7 +89,7 @@ export const STALL_ART = {
     round: A('round'), timer: A('timer'), plus: A('plus'), iconTile: A('icon_tile'),
     blazeBase: A('blaze_base'), blazeTrack: A('blaze_track'), blazeRing: A('blaze_ring'),
     nameplate: A('nameplate'), menuButton: A('menu_button'), menuButtonOn: A('menu_button_on'), dot: A('dot'), track: A('track'), fill: A('fill'),
-    frame: A('frame'), tabOn: A('tab_on'), railRule: A('rail_rule'), batch: A('batch'), rowRule: A('row_rule'), handleSlot: A('handle_slot'), handleArrow: A('handle_arrow'),
+    frame: A('frame'), tabOn: A('tab_on'), railRule: A('rail_rule'), batch: A('batch'), rowRule: A('row_rule'), handleTab: A('handle_tab'), handleArrow: A('handle_arrow'),
     priceOn: A('price_on'), priceOff: A('price_off'), levelTrack: A('level_track'), levelFill: A('level_fill'),
     coin: A('icon_coin'), crown: A('icon_crown'), gem: A('icon_gem'), gear: A('icon_gear'), bolt: A('icon_bolt'),
     megaphone: A('icon_megaphone'), target: A('icon_target'), daily: A('icon_daily'), pass: A('icon_pass'), festival: A('icon_festival'),
@@ -298,17 +298,20 @@ export const MENU_STYLE = { off: A('menu_button'), on: A('menu_button_on'), lock
 // chevron's tap area (its texture points up), a rule, and the buying step
 // centred on the price column.
 export const SEG_LAYOUT = {
-    first: { x: 26, y: 7, w: 144, h: 57 },
+    first: { x: 21, y: 7, w: 144, h: 57 },
     gap: 0,
     // The cream tab, relative to the chosen tab's tap area: its foot sits
     // in the content face.
-    tab: { x: -4, y: 4, w: 152, h: 54 },
-    // A rule after each tab (hidden beside the chosen one).
+    tab: { x: -6, y: 4, w: 152, h: 54 },
+    // A rule after each tab but the last (hidden beside the chosen one).
     rule: { x: 0, y: 20, w: 3, h: 31 },
     rulesAt: [] as number[],
-    // The groove in the rail with the white arrow in it (list-handle A;
-    // the arrow's texture points up and turns over when fully open).
-    chevron: { x: 466, y: 18, w: 72, h: 36, arrow: { x: 484, y: 26, w: 38, h: 20 } },
+    // A small tab rising out of the frame's top edge with the white arrow
+    // on it (list-handle B), left of the buying step so the two are not
+    // mistaken for each other (producer 2026-11-29: "建议把那个凸起往左放，
+    // 和X1避开重叠，不然容易点错"); the arrow's texture points up and turns
+    // over when fully open.
+    chevron: { x: 453, y: -9, w: 90, h: 30, arrow: { x: 480, y: -2.5, w: 36, h: 19 } },
     on: { size: 35, color: STALL_COLOR.accent, bold: true, display: true },
     off: { size: 31, color: '#FFFFFF', bold: true, display: true, shadow: '#396858', shadowOffset: { x: 0, y: -2 } },
 };
