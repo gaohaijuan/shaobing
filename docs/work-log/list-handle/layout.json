@@ -1,0 +1,147 @@
+{
+  "canvas": {
+    "width": 720,
+    "height": 1280
+  },
+  "coordinateSystem": "V3 stall16 左上原点，x 向右，y 向下。rect 为含抗锯齿及合缝区的完整精灵摆放矩形。mockupFeatureRect 为效果图可见特征实测边界。右、下端点均不计入。",
+  "frameOrigin": {
+    "x": 5,
+    "y": 759
+  },
+  "reference": "../stall-polish/layout.json",
+  "frameVisibleTopY": 764,
+  "textureScale": 1.5,
+  "variants": {
+    "A": {
+      "mockup": "A_slot.png",
+      "layers": [
+        {
+          "asset": "ui/stall/handle_slot",
+          "rect": {
+            "x": 471,
+            "y": 777,
+            "width": 72,
+            "height": 36
+          },
+          "offsetFromFrame": {
+            "x": 466,
+            "y": 18
+          },
+          "texturePixels": [
+            108,
+            54
+          ],
+          "mockupFeatureRect": {
+            "x": 472,
+            "y": 777,
+            "width": 72,
+            "height": 39
+          },
+          "mockupFeatureOffsetFromFrame": {
+            "x": 467,
+            "y": 18
+          },
+          "measuredFeature": "槽口明暗边缘与底部亮边"
+        },
+        {
+          "asset": "ui/stall/handle_arrow",
+          "rect": {
+            "x": 489,
+            "y": 785,
+            "width": 38,
+            "height": 20
+          },
+          "offsetFromFrame": {
+            "x": 484,
+            "y": 26
+          },
+          "texturePixels": [
+            57,
+            30
+          ],
+          "mockupFeatureRect": {
+            "x": 490,
+            "y": 785,
+            "width": 35,
+            "height": 21
+          },
+          "mockupFeatureOffsetFromFrame": {
+            "x": 485,
+            "y": 26
+          },
+          "measuredFeature": "白色箭头主体，排除投影"
+        }
+      ]
+    },
+    "B": {
+      "mockup": "B_tab.png",
+      "layers": [
+        {
+          "asset": "ui/stall/handle_tab",
+          "rect": {
+            "x": 555,
+            "y": 748,
+            "width": 96,
+            "height": 32
+          },
+          "offsetFromFrame": {
+            "x": 550,
+            "y": -11
+          },
+          "texturePixels": [
+            144,
+            48
+          ],
+          "mockupFeatureRect": {
+            "x": 562,
+            "y": 749,
+            "width": 80,
+            "height": 19
+          },
+          "mockupFeatureOffsetFromFrame": {
+            "x": 557,
+            "y": -10
+          },
+          "measuredFeature": "高出顶带的暖金色弧沿及两端落脚处，排除藏在顶带内的接缝区"
+        },
+        {
+          "asset": "ui/stall/handle_arrow",
+          "rect": {
+            "x": 584,
+            "y": 755,
+            "width": 38,
+            "height": 20
+          },
+          "offsetFromFrame": {
+            "x": 579,
+            "y": -4
+          },
+          "texturePixels": [
+            57,
+            30
+          ],
+          "mockupFeatureRect": {
+            "x": 584,
+            "y": 757,
+            "width": 39,
+            "height": 15
+          },
+          "mockupFeatureOffsetFromFrame": {
+            "x": 579,
+            "y": -2
+          },
+          "measuredFeature": "白色箭头主体，排除投影"
+        }
+      ],
+      "drawOrder": "先画 frame、handle_tab、handle_arrow，保留 batch 在把手下部覆盖区前方。",
+      "visibleRiseFromFramePx": 16
+    }
+  },
+  "arrowDirection": {
+    "collapsed": "up",
+    "sixRows": "up",
+    "fullScreen": "down",
+    "flip": "围绕箭头中心上下翻转，底件不翻转。"
+  },
+  "oldChevron": "两种方案都替换原 ui/stall/chevron 图层。"
+}
