@@ -186,8 +186,8 @@ describe('street scene', () => {
     it('stands the shop machine left of the staff in the window, without overlapping them', () => {
         for (const shop of STAGES.filter(st => st.window)) {
         const w = shop.window!;
-        // Beside a conveyor oven the master packs, standing where `packing` says.
-        const staffLeft = Math.min(...w.staff.map(r => r.x), ...(shop.tools.some(id => SCENE_TOOLS[id]!.packing) ? SCENE_LAYOUT.staff.filter(p => p.packing).map(p => p.packing!.window.x) : []));
+        // (Beside a conveyor oven the packer reaches the machine: next test.)
+        const staffLeft = Math.min(...w.staff.map(r => r.x));
         for (const id of shop.tools) {
             const r = SCENE_TOOLS[id]!.rect;
             expect(r.x, id).toBeGreaterThanOrEqual(w.sillRect.x);
