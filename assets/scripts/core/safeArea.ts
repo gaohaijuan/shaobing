@@ -61,6 +61,14 @@ export const PREVIEW_DEVICES: Record<'notch' | 'classic', { win: WindowMetrics; 
     },
 };
 
+// Which reference phone a preview window of this shape stands for: screens
+// longer than about 9:17.5 are all-screen phones with a notch (or a punch
+// hole) and a home indicator; shorter ones have a plain status bar.
+export const PREVIEW_NOTCH_FROM = 1400;
+export function previewDeviceFor(visibleHeight: number): keyof typeof PREVIEW_DEVICES {
+    return visibleHeight >= PREVIEW_NOTCH_FROM ? 'notch' : 'classic';
+}
+
 // Applies a reference phone's insets to whatever viewport the preview actually
 // has, so a mismatched browser window does not shift the layout off screen.
 export function previewInsets(device: keyof typeof PREVIEW_DEVICES, visibleHeight: number, designWidth: number): SafeInsets {

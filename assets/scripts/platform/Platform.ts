@@ -5,7 +5,7 @@ import { IAP } from '../config/shop';
 import { Vibration, VIBRATION_MS } from '../config/audio';
 import { MOCKUP, NATIVE_INSETS, SCREEN_FIT } from '../config/mainLayout';
 import { fitDesignHeight } from '../core/layout';
-import { computeSafeInsets, previewInsets, SafeInsets } from '../core/safeArea';
+import { computeSafeInsets, previewDeviceFor, previewInsets, SafeInsets } from '../core/safeArea';
 
 // Thin adapter over the platforms: Android / iOS native builds, the browser
 // play package, and the retired WeChat path. cc's sys.localStorage and the
@@ -223,9 +223,12 @@ export const Platform = {
             const bottom = Math.max(NATIVE_INSETS.minBottom, safe.y);
             return { top: Math.round(top), bottom: Math.round(bottom), visibleHeight: Math.round(visible.height), menuLeft: null };
         }
-        // Browser: ?device=notch / ?device=classic emulate a notch phone or a
-        // 16:9 phone; ?device=mockup uses the mock-up's own reserved bands so
-        // screenshots overlay M1 exactly.
+        // Browser (the desktop play package): the window stands for a phone,
+        // so the row a phone keeps for its notch or status bar, and its home
+        // indicator, are reserved here too (producer 2026-11-29: the preview
+        // showed the HUD where a notch would be). ?device=notch / classic
+        // pick the phone, ?device=none reserves nothing, ?device=mockup uses
+        // the mock-up's own bands so screenshots overlay M1 exactly.
         const params = typeof location !== 'undefined' && typeof URLSearchParams !== 'undefined' ? new URLSearchParams(location.search) : null;
         const device = params?.get('device');
         if (device === 'notch' || device === 'classic') {
@@ -239,7 +242,8 @@ export const Platform = {
                 menuLeft: null,
             };
         }
-        return { top: 0, bottom: 0, visibleHeight: Math.round(visible.height), menuLeft: null };
+        if (device === 'none') return { top: 0, bottom: 0, visibleHeight: Math.round(visible.height), menuLeft: null };
+        return previewInsets(previewDeviceFor(visible.height), visible.height, designWidth);
     },
 
     vibrate(kind: Vibration): void {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeSafeInsets, PREVIEW_DEVICES, previewInsets } from '../../assets/scripts/core/safeArea';
+import { computeSafeInsets, PREVIEW_DEVICES, previewDeviceFor, previewInsets } from '../../assets/scripts/core/safeArea';
 import { resolveRect, tallListLift } from '../../assets/scripts/core/layout';
 import { ENTRY_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, SCENE_LIFT } from '../../assets/scripts/config/mainLayout';
 import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
@@ -33,6 +33,20 @@ describe('safe area', () => {
         const m = { visibleHeight: s.visibleHeight, safeTop: s.top, safeBottom: s.bottom };
         const tab = resolveRect(MAIN_LAYOUT.tabs[0].button, m);
         expect(tab.y + tab.h).toBeLessThanOrEqual(1280);
+    });
+
+    it('reserves the notch row in a preview window shaped like an all-screen phone', () => {
+        expect(previewDeviceFor(1280)).toBe('classic');
+        expect(previewDeviceFor(1423)).toBe('notch');
+        expect(previewDeviceFor(1760)).toBe('notch');
+        // The play package's window (420 x 830): the notch row and the home indicator.
+        const tall = previewInsets(previewDeviceFor(1423), 1423, 720);
+        expect(tall.top).toBe(87);
+        expect(tall.bottom).toBe(63);
+        // A 16:9 window: the status bar only.
+        const short = previewInsets(previewDeviceFor(1280), 1280, 720);
+        expect(short.top).toBe(48);
+        expect(short.bottom).toBe(0);
     });
 
     it('keeps the staff clear of the entry bar on a classic 16:9 phone', () => {
