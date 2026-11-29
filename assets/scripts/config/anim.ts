@@ -30,13 +30,42 @@ export const ANIM = {
     // Production per second rising by at least this factor punches its pill.
     rateJump: 1.5,
 
-    // Tap floats: pop at the tap point, rise easing out, fade over the end.
+    // Tap floats (producer feedback 2026-11-29: they all popped in one place
+    // and a lucky tap felt like any other). Each number pops at the finger
+    // and is thrown out like a fountain: up and to one side, each tap a
+    // different way round the fan, slowing down and dropping a little as it
+    // fades.
     float: {
-        popSec: 0.12, popFrom: 0.6, popPeak: 1.15, settleSec: 0.08,
-        riseSec: 0.8, rise: 120, easing: 'quadOut', fadeFrom: 0.6,
-        // Start spread round the finger, then drift sideways while rising,
-        // so fast taps on one spot fan out instead of stacking.
-        jitterX: 70, jitterY: 30, drift: 70, max: 8,
+        popSec: 0.1, popFrom: 0.5, popPeak: 1.2, settleSec: 0.08,
+        // How long it flies, how far (shortest and longest), the fan's half
+        // angle from straight up in degrees, and how far it drops by the end.
+        flySec: 0.8, dist: [130, 210], fanDeg: 62, fall: 46,
+        // Where it starts: just above the finger, a little to either side.
+        startUp: 34, startJitter: 14,
+        // Each one leans a few degrees and is a little bigger or smaller.
+        tiltDeg: 7, sizeJitter: 0.1,
+        fadeFrom: 0.62, max: 10,
+        // A double (x2) is this much bigger than a plain tap.
+        doubleScale: 1.15,
+    },
+    // A lucky tap (x10, x20, a finished combo): the number slams in big over
+    // the finger, holds long enough to read, then rises and fades.
+    floatCrit: {
+        popSec: 0.13, popFrom: 0.3, popPeak: 1.55, settleSec: 0.12,
+        holdSec: 0.3, riseSec: 0.65, rise: 130, easing: 'quadIn', fadeFrom: 0.5,
+        startUp: 70, tiltDeg: 6, max: 3,
+        // A second lucky number in the same tap sits this much higher.
+        stack: 120,
+    },
+    // What goes with it: a ring of light bursting from the finger, coins
+    // thrown out of the pizza, the pizza squashed hard and shaken.
+    critFx: {
+        ring: { size: 230, fromScale: 0.35, toScale: 1.7, sec: 0.42, opacity: 235, easing: 'quadOut' },
+        coins: { count: 8, size: 40, dist: [110, 200], sec: 0.62, fall: 150, fadeFrom: 0.55, spinDeg: 220 },
+        squash: { downSec: 0.05, x: 0.84, y: 0.78, upSec: 0.3, upEasing: 'elasticOut' },
+        shake: { amp: 10, stepSec: 0.035, steps: 6 },
+        // Automatic taps (holding, Full Blast) show it at most this often.
+        autoGapSec: 0.35,
     },
     // Spending: the price floats up from the button.
     spend: { riseSec: 0.6, rise: 70, easing: 'quadOut', fadeFrom: 0.5, gapSec: 0.25 },

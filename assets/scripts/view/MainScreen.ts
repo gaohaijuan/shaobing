@@ -67,6 +67,8 @@ const TOAST_SEC = 4;
 const MAX_QUEUED_TOASTS = 4;
 const OFFLINE_REPORT_MIN_SEC = 60;
 const FLOAT_W = 260;
+const FLOAT_CRIT_W = 440;
+type FloatKind = 'plain' | 'double' | 'crit';
 // Holding an upgrade button repeats after this delay, then every interval.
 const REPEAT_AFTER_MS = 400;
 const REPEAT_EVERY_MS = 110;
@@ -216,6 +218,10 @@ export class MainScreen {
     private sparks: Node[] = [];
     private floatLayer!: Node;
     private floats: Node[] = [];
+    private critFloats: Node[] = [];
+    private floatSeq = 0;
+    private critAt = 0;
+    private shaobingRest = new Vec3();
     // Where the player's finger last pressed the pizza (float layer space).
     private tapAt: Vec3 | null = null;
     private lastSpendAt = 0;
@@ -314,6 +320,7 @@ export class MainScreen {
         L.steams.forEach((r, i) => this.addSteam(this.up(r), i));
         addSprite(makeNode('PizzaBox', this.root, this.up(L.pizzaBox)), 'stage-stall/pizza_box');
         this.shaobing = makeNode('Shaobing', this.root, this.up(L.shaobing));
+        this.shaobingRest = this.shaobing.position.clone();
         this.shaobingSprite = addSprite(this.shaobing, 'stage-stall/shaobing_main');
         this.showKind();
         this.sparks = [L.sparkLeft, L.sparkRight].map((r, i) => {
@@ -589,13 +596,6 @@ export class MainScreen {
         this.tapAt = this.floatLayer.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(at.x, at.y, 0));
         this.doTap(now);
         this.tapAt = null;
-        const Q = ANIM.tapSquash;
-        Tween.stopAllByTarget(this.shaobing);
-        this.shaobing.setScale(ONE);
-        tween(this.shaobing)
-            .to(Q.downSec, { scale: new Vec3(Q.x, Q.y, 1) }, { easing: Q.downEasing as TweenEasing })
-            .to(Q.upSec, { scale: ONE }, { easing: Q.upEasing as TweenEasing })
-            .start();
     }
 
     private onRelease(): void {
@@ -608,27 +608,110 @@ export class MainScreen {
         this.showTap(this.game.tap(now), false);
     }
 
-    // Float, sound and squish for a tap; automatic taps (holding, 火力全开)
-    // squish the shaobing themselves.
+    // Where a tap's numbers come from: the finger, or for automatic taps
+    // (holding, 火力全开) somewhere over the pizza. Float-layer coordinates.
+    private tapOrigin(): Vec3 {
+        if (this.tapAt) return this.tapAt.clone();
+        const layer = this.floatLayer.getComponent(UITransform)!;
+        const pizza = this.up(MAIN_LAYOUT.shaobing);
+        return new Vec3(pizza.x + pizza.w * (0.2 + Math.random() * 0.6) - layer.width / 2, layer.height / 2 - (pizza.y + pizza.h * (0.25 + Math.random() * 0.4)), 0);
+    }
+
+    // Numbers, sound and squish for a tap. A ten-fold tap or a finished combo
+    // is a moment of its own: a ring of light, coins thrown out, the pizza
+    // shaken and the number slammed in big. Automatic taps stay quiet (no
+    // vibration several times a second) and show that moment now and then.
     private showTap(r: TapResult, auto: boolean): void {
-        const combo = r.combo >= COMBO_SHOWN_FROM ? ` ${NEWS_EVENTS.combo(r.combo)}` : '';
-        const lucky = r.crit ? ` ×${r.double ? 20 : 10}` : r.double ? ' ×2' : '';
-        this.spawnFloat(`+${formatNumber(r.gain - r.burst)}${lucky}${combo}`, r.double || r.crit);
-        if (r.burst > 0) this.spawnFloat(NEWS_EVENTS.burst(formatNumber(r.burst)), true);
-        // Automatic taps stay quiet: no vibration or sparks several times a second.
-        if (!auto && (r.double || r.crit || r.burst > 0)) {
+        const now = Platform.now();
+        const at = this.tapOrigin();
+        const lucky = r.crit || r.burst > 0;
+        const big = lucky && (!auto || now - this.critAt >= ANIM.critFx.autoGapSec * 1000);
+        if (big) {
+            this.critAt = now;
+            this.critFx(at);
+        }
+        const combo = r.combo >= COMBO_SHOWN_FROM ? NEWS_EVENTS.combo(r.combo) : '';
+        const tag = r.crit ? NEWS_EVENTS.critTag(r.double ? 20 : 10) : r.double ? NEWS_EVENTS.doubleTag : '';
+        const kind: FloatKind = r.crit && big ? 'crit' : r.crit || r.double ? 'double' : 'plain';
+        this.spawnFloat(at, `+${formatNumber(r.gain - r.burst)}`, kind, [tag, combo].filter(x => x).join('  '), 0);
+        // The finished combo's own number sits above the tap's.
+        if (r.burst > 0) this.spawnFloat(at, `+${formatNumber(r.burst)}`, big ? 'crit' : 'double', NEWS_EVENTS.burst, r.crit && big ? ANIM.floatCrit.stack : 0);
+        if (auto) this.fx.on('tap');
+        else if (lucky) {
+            this.fx.on('crit');
+            this.flashSparks();
+        } else if (r.double) {
             this.fx.on('double');
             this.flashSparks();
         } else this.fx.on('tap');
         if (r.calledGolden) this.toast(NEWS_EVENTS.goldenCalled, 'now');
-        if (auto) {
+        this.squash(big ? 'crit' : auto ? 'auto' : 'tap');
+    }
+
+    // The pizza gives under the tap and springs back; a lucky tap squashes it
+    // hard and shakes it.
+    private squash(kind: 'tap' | 'auto' | 'crit'): void {
+        const n = this.shaobing;
+        const rest = this.shaobingRest;
+        Tween.stopAllByTarget(n);
+        n.setScale(ONE);
+        n.setPosition(rest);
+        if (kind === 'auto') {
             const Q = ANIM.autoSquash;
-            Tween.stopAllByTarget(this.shaobing);
-            this.shaobing.setScale(ONE);
-            tween(this.shaobing)
-                .to(Q.downSec, { scale: new Vec3(Q.x, Q.y, 1) })
-                .to(Q.upSec, { scale: ONE }, { easing: Q.upEasing as TweenEasing })
-                .start();
+            tween(n).to(Q.downSec, { scale: new Vec3(Q.x, Q.y, 1) }).to(Q.upSec, { scale: ONE }, { easing: Q.upEasing as TweenEasing }).start();
+            return;
+        }
+        if (kind === 'tap') {
+            const Q = ANIM.tapSquash;
+            tween(n).to(Q.downSec, { scale: new Vec3(Q.x, Q.y, 1) }, { easing: Q.downEasing as TweenEasing }).to(Q.upSec, { scale: ONE }, { easing: Q.upEasing as TweenEasing }).start();
+            return;
+        }
+        const Q = ANIM.critFx.squash;
+        const K = ANIM.critFx.shake;
+        tween(n).to(Q.downSec, { scale: new Vec3(Q.x, Q.y, 1) }, { easing: 'quadOut' }).to(Q.upSec, { scale: ONE }, { easing: Q.upEasing as TweenEasing }).start();
+        // Side to side, less each time, then back where it belongs.
+        const shake = tween(n);
+        for (let i = 0; i < K.steps; i++) {
+            const amp = K.amp * (1 - i / K.steps);
+            shake.to(K.stepSec, { position: new Vec3(rest.x + (i % 2 ? -amp : amp), rest.y + (Math.random() - 0.5) * amp, rest.z) });
+        }
+        shake.to(K.stepSec, { position: rest.clone() }).start();
+    }
+
+    // A lucky tap's burst at the finger: a ring of light growing and fading,
+    // and coins thrown out all round that drop as they fade.
+    private critFx(at: Vec3): void {
+        const C = ANIM.critFx;
+        const ring = makeNode('CritRing', this.floatLayer, { x: 0, y: 0, w: C.ring.size, h: C.ring.size });
+        ring.setPosition(at);
+        addSprite(ring, 'fx/golden_halo');
+        ring.setScale(C.ring.fromScale, C.ring.fromScale, 1);
+        const ringOp = ring.addComponent(UIOpacity);
+        ringOp.opacity = C.ring.opacity;
+        tween(ring).to(C.ring.sec, { scale: new Vec3(C.ring.toScale, C.ring.toScale, 1) }, { easing: C.ring.easing as TweenEasing }).call(() => ring.destroy()).start();
+        tween(ringOp).to(C.ring.sec, { opacity: 0 }, { easing: 'quadIn' }).start();
+
+        const K = C.coins;
+        for (let i = 0; i < K.count; i++) {
+            const coin = makeNode('CritCoin', this.floatLayer, { x: 0, y: 0, w: K.size, h: K.size });
+            coin.setPosition(at);
+            addSprite(coin, 'ui/icon_coin');
+            const op = coin.addComponent(UIOpacity);
+            const rad = ((i + Math.random() * 0.7) / K.count) * Math.PI * 2;
+            const dist = K.dist[0] + Math.random() * (K.dist[1] - K.dist[0]);
+            const dx = Math.cos(rad) * dist;
+            const dy = Math.sin(rad) * dist;
+            const spin = (Math.random() < 0.5 ? -1 : 1) * K.spinDeg;
+            const p = { t: 0 };
+            tween(p).to(K.sec, { t: 1 }, {
+                onUpdate: () => {
+                    if (!coin.isValid) return;
+                    const e = 1 - (1 - p.t) * (1 - p.t);
+                    coin.setPosition(at.x + dx * e, at.y + dy * e - K.fall * p.t * p.t, 0);
+                    coin.angle = spin * p.t;
+                },
+            }).call(() => coin.destroy()).start();
+            tween(op).delay(K.sec * K.fadeFrom).to(K.sec * (1 - K.fadeFrom), { opacity: 0 }).start();
         }
     }
 
@@ -660,15 +743,16 @@ export class MainScreen {
         part('BlazePlate', L.blazePlate, 'ui/entry_label');
         this.blazeLabel = addLabel(makeNode('BlazeLabel', group, this.up(L.blazeLabel)), '', TEXT_STYLE.blazeName);
         onTap(this.blazeButton, () => this.onBlazeTap());
-        this.buildSkillBar(group);
+        this.buildSkillBar();
     }
 
     // The skill bar's tiles beside 火力全开 (config/tech): one per family of
-    // upgrade cards with something on offer; hidden until there is one.
-    private buildSkillBar(group: Node): void {
+    // upgrade cards with something on offer; hidden until there is one. They
+    // are not part of the 火力全开 group, which hides until that is learned.
+    private buildSkillBar(): void {
         const B = SKILL_BAR;
         this.skillSlots = B.slots.map((r, i) => {
-            const node = makeNode(`Skill${i}`, group, this.up(skillSlot(r)));
+            const node = makeNode(`Skill${i}`, this.root, this.up(skillSlot(r)));
             addSprite(node, B.tile);
             const icon = makeNode('Icon', node, B.icon);
             const price = addLabel(makeNode('Price', node, B.price), '', B.priceStyle);
@@ -2366,44 +2450,87 @@ export class MainScreen {
         }
     }
 
-    // Pops up where the finger pressed (automatic taps: somewhere over the
-    // pizza), rises easing out and fades. Older floats give way past the cap.
-    private spawnFloat(text: string, crit: boolean): void {
+    // A tap's number. Plain ones and doubles pop just above the finger and
+    // are thrown up and to one side, every tap a different way round the fan,
+    // dropping a little as they fade, so fast taps on one spot spread out. A
+    // lucky one slams in big over the finger, holds, then rises. `tag` is a
+    // small line above the number (the multiplier, the combo); `lift` raises
+    // a second lucky number above the first.
+    private spawnFloat(at: Vec3, text: string, kind: FloatKind, tag: string, lift: number): void {
         const F = ANIM.float;
+        const C = ANIM.floatCrit;
+        const crit = kind === 'crit';
+        const w = crit ? FLOAT_CRIT_W : FLOAT_W;
         const layer = this.floatLayer.getComponent(UITransform)!;
-        let at = this.tapAt;
-        if (!at) {
-            const pizza = this.at(MAIN_LAYOUT.shaobing);
-            at = new Vec3(pizza.x + pizza.w * (0.25 + Math.random() * 0.5) - layer.width / 2, layer.height / 2 - (pizza.y + pizza.h * (0.2 + Math.random() * 0.3)), 0);
-        }
-        // Keep the label (FLOAT_W wide, shrinking long text) on screen.
-        const half = layer.width / 2 - FLOAT_W / 2;
-        const x = Math.max(-half, Math.min(half, at.x + (Math.random() - 0.5) * 2 * F.jitterX));
-        const y = at.y + F.jitterY + Math.random() * F.jitterY;
-        while (this.floats.length >= F.max) {
-            const gone = this.floats.shift()!;
+        // Keep the label (shrinking long text) on screen.
+        const half = layer.width / 2 - w / 2;
+        const clampX = (x: number) => Math.max(-half, Math.min(half, x));
+        const list = crit ? this.critFloats : this.floats;
+        while (list.length >= (crit ? C.max : F.max)) {
+            const gone = list.shift()!;
             Tween.stopAllByTarget(gone);
             const o = gone.getComponent(UIOpacity);
             if (o) Tween.stopAllByTarget(o);
             gone.destroy();
         }
-        const node = makeNode('Float', this.floatLayer, { x: 0, y: 0, w: FLOAT_W, h: 90 });
-        node.setPosition(x, y);
-        addLabel(node, text, crit ? TEXT_STYLE.floatCrit : TEXT_STYLE.float);
-        if (crit) node.angle = (Math.random() < 0.5 ? -1 : 1) * 6;
+        const style = crit ? TEXT_STYLE.floatCrit : kind === 'double' ? TEXT_STYLE.floatDouble : TEXT_STYLE.float;
+        const h = Math.round(style.size * 1.3);
+        const node = makeNode('Float', this.floatLayer, { x: 0, y: 0, w, h });
+        addLabel(node, text, style);
+        if (tag) {
+            const tagStyle = crit ? TEXT_STYLE.floatCritTag : TEXT_STYLE.floatTag;
+            const th = Math.round(tagStyle.size * 1.3);
+            addLabel(makeNode('Tag', node, { x: 0, y: -th + 6, w, h: th }), tag, tagStyle);
+        }
         const op = node.addComponent(UIOpacity);
-        this.floats.push(node);
-        node.setScale(F.popFrom, F.popFrom, 1);
-        tween(node)
-            .to(F.popSec, { scale: new Vec3(F.popPeak, F.popPeak, 1) }, { easing: 'quadOut' })
-            .to(F.settleSec, { scale: ONE })
-            .start();
-        const drift = (Math.random() - 0.5) * 2 * F.drift;
-        tween(node).by(F.riseSec, { position: new Vec3(drift, F.rise, 0) }, { easing: F.easing as TweenEasing }).start();
-        tween(op).delay(F.riseSec * F.fadeFrom).to(F.riseSec * (1 - F.fadeFrom), { opacity: 0 }).call(() => {
-            const i = this.floats.indexOf(node);
-            if (i >= 0) this.floats.splice(i, 1);
+        list.push(node);
+        const done = () => {
+            const i = list.indexOf(node);
+            if (i >= 0) list.splice(i, 1);
             if (node.isValid) node.destroy();
+        };
+
+        if (crit) {
+            node.setPosition(clampX(at.x), at.y + C.startUp + lift);
+            node.angle = (Math.random() < 0.5 ? -1 : 1) * C.tiltDeg;
+            node.setScale(C.popFrom, C.popFrom, 1);
+            const wait = C.popSec + C.settleSec + C.holdSec;
+            tween(node)
+                .to(C.popSec, { scale: new Vec3(C.popPeak, C.popPeak, 1) }, { easing: 'quadOut' })
+                .to(C.settleSec, { scale: ONE }, { easing: 'quadIn' })
+                .delay(C.holdSec)
+                .by(C.riseSec, { position: new Vec3(0, C.rise, 0) }, { easing: C.easing as TweenEasing })
+                .start();
+            tween(op).delay(wait + C.riseSec * C.fadeFrom).to(C.riseSec * (1 - C.fadeFrom), { opacity: 0 }).call(done).start();
+            return;
+        }
+
+        // Golden-ratio steps round the fan: neighbours in time land far apart.
+        const turn = (this.floatSeq++ * 0.618034) % 1;
+        const deg = (turn * 2 - 1) * F.fanDeg;
+        const rad = (deg * Math.PI) / 180;
+        const dist = F.dist[0] + Math.random() * (F.dist[1] - F.dist[0]);
+        const x0 = clampX(at.x + (Math.random() - 0.5) * 2 * F.startJitter);
+        const y0 = at.y + F.startUp;
+        const dx = clampX(x0 + Math.sin(rad) * dist) - x0;
+        const dy = Math.cos(rad) * dist;
+        const size = (kind === 'double' ? F.doubleScale : 1) * (1 + (Math.random() - 0.5) * 2 * F.sizeJitter);
+        node.setPosition(x0, y0);
+        // Leaning the way it flies.
+        node.angle = (-deg / F.fanDeg) * F.tiltDeg;
+        node.setScale(size * F.popFrom, size * F.popFrom, 1);
+        tween(node)
+            .to(F.popSec, { scale: new Vec3(size * F.popPeak, size * F.popPeak, 1) }, { easing: 'quadOut' })
+            .to(F.settleSec, { scale: new Vec3(size, size, 1) })
+            .start();
+        const p = { t: 0 };
+        tween(p).to(F.flySec, { t: 1 }, {
+            onUpdate: () => {
+                if (!node.isValid) return;
+                const e = 1 - (1 - p.t) * (1 - p.t);
+                node.setPosition(x0 + dx * e, y0 + dy * e - F.fall * p.t * p.t, 0);
+            },
         }).start();
+        tween(op).delay(F.flySec * F.fadeFrom).to(F.flySec * (1 - F.fadeFrom), { opacity: 0 }).call(done).start();
     }
 }
