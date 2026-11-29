@@ -23,6 +23,10 @@ export interface SceneProp {
     // Room at the top of the frames for something thrown up (the dough): it
     // may pass behind the awning and the entry bar, the head may not.
     headroom?: number;
+    // The frame that uses that room (the dough at its highest). Where the
+    // entry bar covers it, the loop leaves this frame out, so the dough is
+    // never thrown out of sight.
+    peak?: number;
 }
 
 export interface CustomerKind {
@@ -63,7 +67,7 @@ export const SCENE_LAYOUT = {
         // dough, whose frames are 21.33 taller than the old ones for the
         // dough in the air (the bottom edge stays where it was).
         { id: 'apprentice', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_apprentice_${i}`), rect: B(358.0291, 460.1467, 78, 90), frameSec: 0.42 },
-        { id: 'master', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_${i}`), rect: B(264.6816, 432.6922, 107.3333, 115.3333), frameSec: 0.2, headroom: 21.3333 },
+        { id: 'master', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_${i}`), rect: B(264.6816, 432.6922, 107.3333, 115.3333), frameSec: 0.2, headroom: 21.3333, peak: 2 },
     ] as SceneProp[],
     // In front of the whole queue, and in front of the equipment at the stall.
     rope: B(459.8076, 540.6271, 247.9937, 60.3398),

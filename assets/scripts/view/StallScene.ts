@@ -53,7 +53,8 @@ export class StallScene {
     private joinTimer = 0;
     private kindIndex = 0;
 
-    constructor(parent: Node, private readonly m: ScreenMetrics) {
+    // `clipTop`: screen y above which the scene is covered (the entry bar).
+    constructor(parent: Node, private readonly m: ScreenMetrics, private readonly clipTop = 0) {
         const L = SCENE_LAYOUT;
         const full = { x: 0, y: 0, w: 720, h: m.visibleHeight };
         this.back = makeNode('SceneBack', parent, full);
@@ -133,6 +134,8 @@ export class StallScene {
             const r = stage.cart || !w ? p.rect : w.staff[i];
             placeNode(n, resolveRect(r, this.m));
             resizeSprite(n, r.w, r.h);
+            // Moved: which frames show may change with it.
+            if (n.active && p.sprites.length > 1) this.work(n, p);
         });
         this.sill.active = w !== null;
         if (w) {
@@ -173,14 +176,19 @@ export class StallScene {
         this.cart.push(s.node.parent!);
     }
 
-    // Staff loop their work frames.
+    // Staff loop their work frames, without the highest one where its top
+    // (the dough in the air) would be covered.
     private work(n: Node, p: SceneProp): void {
         const sprite = n.getComponentInChildren(Sprite)!;
+        const top = this.m.visibleHeight / 2 - n.position.y - n.getComponent(UITransform)!.height / 2;
+        const hidden = p.peak !== undefined && top + (p.headroom ?? 0) / 2 < this.clipTop;
+        const frames = hidden ? p.sprites.filter((_, i) => i !== p.peak) : p.sprites;
         let i = 0;
+        setSprite(sprite, frames[0]);
         Tween.stopAllByTarget(n);
         tween(n).delay(p.frameSec ?? QUEUE.staffFrameSec).call(() => {
-            i = (i + 1) % p.sprites.length;
-            setSprite(sprite, p.sprites[i]);
+            i = (i + 1) % frames.length;
+            setSprite(sprite, frames[i]);
         }).union().repeatForever().start();
     }
 

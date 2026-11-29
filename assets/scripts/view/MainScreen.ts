@@ -325,7 +325,8 @@ export class MainScreen {
             return this.popupsReady;
         });
 
-        this.scene = new StallScene(this.root, this.mScene);
+        const bar = this.at(ENTRY_LAYOUT.bar);
+        this.scene = new StallScene(this.root, this.mScene, bar.y + bar.h);
         this.scene.sync(this.game.state, false);
         this.applyStage();
 
