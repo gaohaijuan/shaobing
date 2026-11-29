@@ -630,12 +630,15 @@ export class MainScreen {
             this.critAt = now;
             this.critFx(at);
         }
-        const combo = r.combo >= COMBO_SHOWN_FROM ? NEWS_EVENTS.combo(r.combo) : '';
-        const tag = r.crit ? NEWS_EVENTS.critTag(r.double ? 20 : 10) : r.double ? NEWS_EVENTS.doubleTag : '';
-        const kind: FloatKind = r.crit && big ? 'crit' : r.crit || r.double ? 'double' : 'plain';
-        this.spawnFloat(at, `+${formatNumber(r.gain - r.burst)}`, kind, [tag, combo].filter(x => x).join('  '), 0);
-        // The finished combo's own number sits above the tap's.
-        if (r.burst > 0) this.spawnFloat(at, `+${formatNumber(r.burst)}`, big ? 'crit' : 'double', NEWS_EVENTS.burst, r.crit && big ? ANIM.floatCrit.stack : 0);
+        // One number for the whole tap; what made it special goes on the
+        // line above (the multiplier, the finished combo, the combo count).
+        const tags = [
+            r.crit ? NEWS_EVENTS.critTag(r.double ? 20 : 10) : r.double ? NEWS_EVENTS.doubleTag : '',
+            r.burst > 0 ? NEWS_EVENTS.burst : '',
+            r.combo >= COMBO_SHOWN_FROM ? NEWS_EVENTS.combo(r.combo) : '',
+        ].filter(x => x);
+        const kind: FloatKind = big ? 'crit' : lucky || r.double ? 'double' : 'plain';
+        this.spawnFloat(at, `+${formatNumber(r.gain)}`, kind, tags.join('  '));
         if (auto) this.fx.on('tap');
         else if (lucky) {
             this.fx.on('crit');
@@ -2454,9 +2457,8 @@ export class MainScreen {
     // are thrown up and to one side, every tap a different way round the fan,
     // dropping a little as they fade, so fast taps on one spot spread out. A
     // lucky one slams in big over the finger, holds, then rises. `tag` is a
-    // small line above the number (the multiplier, the combo); `lift` raises
-    // a second lucky number above the first.
-    private spawnFloat(at: Vec3, text: string, kind: FloatKind, tag: string, lift: number): void {
+    // small line above the number (the multiplier, the combo).
+    private spawnFloat(at: Vec3, text: string, kind: FloatKind, tag: string): void {
         const F = ANIM.float;
         const C = ANIM.floatCrit;
         const crit = kind === 'crit';
@@ -2491,7 +2493,7 @@ export class MainScreen {
         };
 
         if (crit) {
-            node.setPosition(clampX(at.x), at.y + C.startUp + lift);
+            node.setPosition(clampX(at.x), at.y + C.startUp);
             node.angle = (Math.random() < 0.5 ? -1 : 1) * C.tiltDeg;
             node.setScale(C.popFrom, C.popFrom, 1);
             const wait = C.popSec + C.settleSec + C.holdSec;
@@ -2515,7 +2517,8 @@ export class MainScreen {
         const dx = clampX(x0 + Math.sin(rad) * dist) - x0;
         const dy = Math.cos(rad) * dist;
         const size = (kind === 'double' ? F.doubleScale : 1) * (1 + (Math.random() - 0.5) * 2 * F.sizeJitter);
-        node.setPosition(x0, y0);
+        const lead = 1 - Math.pow(1 - F.lead, 3);
+        node.setPosition(x0 + dx * lead, y0 + dy * lead);
         // Leaning the way it flies.
         node.angle = (-deg / F.fanDeg) * F.tiltDeg;
         node.setScale(size * F.popFrom, size * F.popFrom, 1);
@@ -2527,7 +2530,8 @@ export class MainScreen {
         tween(p).to(F.flySec, { t: 1 }, {
             onUpdate: () => {
                 if (!node.isValid) return;
-                const e = 1 - (1 - p.t) * (1 - p.t);
+                const u = 1 - (F.lead + (1 - F.lead) * p.t);
+                const e = 1 - u * u * u;
                 node.setPosition(x0 + dx * e, y0 + dy * e - F.fall * p.t * p.t, 0);
             },
         }).start();

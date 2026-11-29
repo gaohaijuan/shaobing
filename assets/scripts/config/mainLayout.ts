@@ -235,7 +235,7 @@ export const TEXT_STYLE = {
     button: { size: 32, color: '#532104', bold: true },
     tab: { size: 40, color: '#35150A', bold: true },
     // Smaller than M1's lone "+10" so a run of taps stays readable (audit 3 D1).
-    float: { size: 46, color: '#FEE427', bold: true, outline: '#673000', outlineWidth: 4 },
+    float: { size: 44, color: '#FEE427', bold: true, outline: '#673000', outlineWidth: 4 },
     floatDouble: { size: 50, color: '#FFFFFF', bold: true, outline: '#C2410C', outlineWidth: 4 },
     // A lucky tap: red-orange on white, with its multiplier on a line above.
     floatCrit: { size: 84, color: '#FF3D12', bold: true, outline: '#FFFFFF', outlineWidth: 6 },

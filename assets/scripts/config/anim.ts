@@ -39,9 +39,12 @@ export const ANIM = {
         popSec: 0.1, popFrom: 0.5, popPeak: 1.2, settleSec: 0.08,
         // How long it flies, how far (shortest and longest), the fan's half
         // angle from straight up in degrees, and how far it drops by the end.
-        flySec: 0.8, dist: [130, 210], fanDeg: 62, fall: 46,
-        // Where it starts: just above the finger, a little to either side.
-        startUp: 34, startJitter: 14,
+        // It leaves fast and slows down (cubic), so two numbers a tenth of a
+        // second apart are already well clear of each other.
+        flySec: 0.8, dist: [150, 235], fanDeg: 72, fall: 50,
+        // Where it starts: just above the finger, a little to either side,
+        // already this share of the way along its path.
+        startUp: 30, startJitter: 14, lead: 0.2,
         // Each one leans a few degrees and is a little bigger or smaller.
         tiltDeg: 7, sizeJitter: 0.1,
         fadeFrom: 0.62, max: 10,
@@ -54,8 +57,6 @@ export const ANIM = {
         popSec: 0.13, popFrom: 0.3, popPeak: 1.55, settleSec: 0.12,
         holdSec: 0.3, riseSec: 0.65, rise: 130, easing: 'quadIn', fadeFrom: 0.5,
         startUp: 70, tiltDeg: 6, max: 3,
-        // A second lucky number in the same tap sits this much higher.
-        stack: 120,
     },
     // What goes with it: a ring of light bursting from the finger, coins
     // thrown out of the pizza, the pizza squashed hard and shaken.
