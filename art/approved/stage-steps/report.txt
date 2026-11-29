@@ -1,0 +1,77 @@
+过渡场景候选与弹窗外框交付
+制作日期 2026-11-29。批次 20261129-093213（目录后六位取 UTC）。
+推荐 S3A、S4B。场景仅供制作人选稿。视觉、手感、真机 NOT_RUN（待用户）。
+252 证据 /tmp/stage-steps-art_20261129-093213/
+本地证据 C:/work/evidence/stage-steps-art-20261129-093213/
+制作人桌面 C:/Users/Administrator/Desktop/披萨游戏参考图/2026-11-29 过渡场景（两间门脸 中型餐厅）/
+仓库基线 25d30e3131eb53760a5d82659fdf69701d4cb373。弹窗分支 popup-square-frames，提交 e0dc0fc04840310f27a16fa725e386dac4e94f1b。252 上的 refs/heads/popup-square-frames 已比对相同。分支只改两个 PNG。
+
+一、场景候选和坐标
+四张完整背景由内置 image_gen 生成。originals/ 保留选中结果逐字节的原生 PNG。根目录同名 JPG 是整幅缩放为 1080×2340 后以 JPEG 质量 95、4:4:4 导出的交付版，全画幅保留。没有在候选中拼贴精灵。调整轮次为 S3A 三轮、S3B 两轮、S4A 和 S4B 各四轮。中间对齐参考只用于回传 image_gen，最终取它新生成的整幅结果。提示词在 originals/prompts.txt。
+测量采用 720×1560、左上原点、y 向下。rect 顺序 x、y、w、h，表示可用净开口，避开窗框、门扇与门楣。下缘 y 为窗口台面或脚踩的门槛。坐标为读图得到的设计像素，容差约 2 px。游戏若要换到 scene.ts 的底锚坐标，y 减 210.4。
+
+文件        窗口或门 rect         窗台/门槛 y     路沿外缘 y / 占画高
+S3A.jpg     (142,614,292,91)      窗台 705        741 / 47.50%
+S3B.jpg     (152,621,277,87)      窗台 708        739 / 47.37%
+S4A.jpg     (406,649,57,88)       门槛 737        743 / 47.63%
+S4B.jpg     (390,660,60,80)       门槛 740        744 / 47.69%
+
+S3 推荐 A。两块不同色的楼面、通长绿招牌和雨棚把并店关系交代清楚。净窗口宽 292，比原小店 224 多 68，比 B 多 15。右端外侧还有 286 像素可排队。B 的木招牌、披萨切片和咖啡、花店邻居形成另一种街头读法，台面与原小店高度更近。
+S4 推荐 B。两层同用拱窗和深绿窗框，二楼也读成餐厅。单入口内有通畅的走道，门右约 270 像素，门左玻璃前无障碍。A 的瓦顶、百叶窗更接近既有街区，但楼上更像住宅。
+对齐基准：bg_shop 的店面基座约 y=752，面向广场的路沿外缘约 y=766。新图按任务的 46%～48% 目标排布，路沿比原图高 22～27 px（约 1.4%～1.7% 画高）。参考窗台是独立的 shop_counter，其上边 y=500+210.4=710.4。S3A、S3B 窗台分别高约 5.4、2.4 px。四图都保留原来的正立面、水平路沿和向前变大的石板透视。
+
+二、系列与摆放
+series.jpg 的上排是五张完整背景等比并列，下排按同一比例截取街面，前两幕补回项目的摊车和窗台精灵。经营范围依次为一辆车、一个窗口、相邻两间店面、临街整排两层、退后独立成栋的三层花园餐厅。楼层数按玩家持有的商业面积判断，街坊上层住宅不计入 S2 或 S3 的经营面积。
+place_S3.jpg 使用 S3A，shop_tunnel 水平翻转后出口朝右。按可见轮廓，炉、打包师傅、递盒学徒的中心 x 分别为 199、297、392，底部在前景窗口处做遮挡。师傅使用 staff_master_pack2，学徒使用 staff_apprentice_r3。顾客五人中心 x=459、515、567、625、684，脚底 y=754～756。取餐位置在窗口右端外侧。右侧小窗用于固定陈列，S3 没有进门动线。S3B 用相同精灵另做了本地试摆。
+place_S4.jpg 使用 S4B。队伍七人中心 x=468、505、543、580、619、657、695，脚底 y=754～756，可见身高 64～70。门高 80，是各人身高的 1.14～1.25 倍；门洞中线 x=420，进门和持盒出门都以 y=740 的门槛为基准。摩托用 scooter_body 加两张 scooter_wheel，轮位按 scene.ts，车身 x=280～355，向左停靠，门与人行道均留空。S4A 另做了七人试摆，门高 88，队列身高 70～77，比例 1.14～1.26。静态摆放验证了容纳空间；进出和取餐动画留待接入后试玩。
+两张摆放图的青色细框仅见于测量局部，A、B 对应坐标均在图下。根目录的四张候选背景没有标注。
+
+三、ART.md 第 4 节逐张自检
+各项顺序为 a 元素位置，b 字符，c 披萨质感，d 配色，e 清晰与边缘，f 系列一致，g 建筑与入口合理。以下 PASS 表示制图者自检。
+S3A  a–g PASS。左花店右书店；中央两间共用绿招牌，长窗、展示、灯和窗台齐；放大检查无字符；披萨徽章有金边、番茄籽和罗勒；配色、硬边和地砖与街景一致。出餐窗不作入口。
+S3B  a–g PASS。左咖啡右花店；中央两间用木招牌和同一雨棚；杯子和切片为图案，书写字符为零；切片饼边、芝士、罗勒清楚；两间宽度和店面人行空间已试摆。
+S4A  a–g PASS。两层通体、首层玻璃和同一餐厅座席；无邻店、无字；圆披萨徽章、瓦顶、温暖室内与旧街形成连续；没有背景人影。单门洞偏右，餐桌位于两侧，门后通路可见。
+S4B  a–g PASS。整排统一拱窗，底层透出灯和座位；无文字数字和邻店；披萨切片有饼边、番茄切面、芝士和罗勒；细门框及地面清楚。门与玻璃区分明确，等候和停车均有足够位置。
+四张均未发现猪肉、人物、车辆、红绳或可移动设备。S4A 店内砖砌烤炉属于固定陈设。无主披萨特写，食物质感检查针对徽章及橱窗内的小披萨。对比与示意图的中文说明位于排版层，不在素材内。
+
+四、弹窗外框
+基于旧框、制作人截图及现有 plate_news 的叠放方式重画。事件保留左上金夹、纸色与红色标题条，欢迎保留条纹雨棚及两角叶簇。两图采用透明 PNG，框体的侧边垂直，四角使用一致的圆角造型。框按派单给定的两个设计矩形拉伸。颜色索引压缩后，素材合计由 74,683 增至 229,039 字节，增加 154,356 字节。
+panel_news.png    814×312。左/上/右/下 82/228/82/72 → 82/228/82/72；UUID 1b3b1295-7610-4eee-9c0b-5bcd98b3a626。
+panel_welcome.png 838×416。左/上/右/下 84/337/84/67 → 84/337/84/67；UUID 73ac9eb9-ee1d-4bd9-8d60-0b050acfca4c。
+frames_compare.png 按 TEXTURE_SCALE=1.5 分九块拉伸，事件排版为 566.67×620，欢迎为 565.33×684.67，按游戏实际坐标叠回同一张标题条。PNG 画布按像素取整。标题、插画、文案、按钮的既有节点偏移均为 0。
+内容面变化按相同色阈值测量浅色区域：取框中线的连续内容段读上下界，在半高处读左右界，以下为设计像素近似值。
+news 左、右、上、下：旧 21.3、541.3、145.3、606.0，新 20.7、542.0、136.7、610.7，差值 -0.7、0.7、-8.7、4.7。
+welcome 左、右、上、下：旧 59.3、504.7、100.0、654.0，新 24.7、540.0、78.0、676.0，差值 -34.7、35.3、-22.0、22.0。
+事件纸面在中高位置几乎同宽。欢迎弹窗拉直拱顶、收细底边后，米色内容区扩大，可容下现有内容。两框分别沿高度 40%～85% 六个截面测量，主体左右外缘的位置各自恒定。
+同包外框核查：按 .meta 九宫边距拉伸后检查了另外六张完整外框。panel_achievements 两侧的金色扣件局部外凸，主体是直边；panel_giftbox 只有顶上棚帽弧收，主体直；panel_green_gold 四角较圆；tech_panel 四角有切角，直段约 1 源像素绘制误差。panel_boost、rank_panel 的纵向均等宽。六张均未发现整条侧边持续向下外扩。panel_clasp 是单独的扣饰。其他框保持仓库原样。
+
+五、验证与限制
+命令（实际使用 C:/Users/Administrator/.ssh/orca_claude_251；中心地址只用 252）：
+  git -c core.sshCommand="ssh -i C:/Users/Administrator/.ssh/orca_claude_251 -o BatchMode=yes" fetch ssh://dev@192.168.1.252:2222/home/dev/orca/projects/claude-work/shaobing master
+  git switch -c popup-square-frames FETCH_HEAD
+  git commit -m "Straighten news and welcome popup frames"
+  git -c core.sshCommand="ssh -i C:/Users/Administrator/.ssh/orca_claude_251 -o BatchMode=yes" push ssh://dev@192.168.1.252:2222/home/dev/orca/projects/claude-work/shaobing popup-square-frames:refs/heads/popup-square-frames
+  用 git archive 导出本提交的 assets、native、settings、package.json、tsconfig.json 至 E:/work/stage-steps-verify-20261129-093213，在全新 library 上完成导入。
+  C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe --project "E:/work/stage-steps-verify-20261129-093213" --build "configPath=E:/work/stage-steps-verify-20261129-093213/settings/web-mobile.json"
+结果：两张 PNG 均从 library 核对纹理缓存逐字节 SHA256、SpriteFrame 的原尺寸、capInsets 与 UUID。资源导入 2/2 通过，导入错误 0；web-mobile 构建退出 36，build/web-mobile/index.html 生成。verification/ 保留两个 SpriteFrame 与两个 Texture 导入记录及摘要。
+整个编辑器日志另有 1 条账号会话错误，“getData: sud status check failed: Error: 406: Session Does Not Exist Or Has Expired.”。还有插件配置无版本、压缩配置回退、lab.ts/rules.ts 循环依赖告警、libpng iCCP 色彩配置警告；两个新 PNG 的块表见验证摘要，均无 iCCP。调试日志另有计时器缺起点和 build-script 子进程 SIGTERM 记录，构建任务结束标记正常。
+未跑游戏单测，未做场景接入、运行时交互验收或真机安装。视觉、手感、真机 NOT_RUN（待用户）。
+
+六、逐图校验
+以下每行依次为路径、像素宽×高、字节数、SHA256。originals/ 的图片是生成器原件，frames/ 是与提交完全一致的入库版本。所有单图均低于 3,000,000 字节。
+frames/panel_news.png  814×312  68029  5baf9b96faed5089b570d8c0260537d09b0feced385d16593221a28e9bd1363b
+frames/panel_welcome.png  838×416  161010  b28b0e00612d3c7838801506dcc527ce7dde73d87c372d6698c6f6cef7e3a8fa
+frames_compare.png  2372×822  527208  ad82b4aa17ef49ad2f6074890a14dfd64de55f675db5638a915845cd81bfee88
+originals/panel_news.png  2025×776  1381513  7c901eeae4c9d5a0f828fb4b12e78a84f1a9cfebba64b894abf7b7561093a6de
+originals/panel_welcome.png  1780×884  1869910  d68ab91c0957eaa426659d123b81912e0a67377c1d971fcda95e5def2f58fb1c
+originals/S3A.png  852×1846  2292636  60afe0d51f4fbde1db3e83ed0f3d8ea314069ab2fd17d2f81d3bbad6e734d672
+originals/S3B.png  853×1844  2444253  a5d04526218e9308df37330bb5313a0ca79f628f5f920d25b7afd06bd85b7a02
+originals/S4A.png  852×1846  2106756  7d5eedeaf6710a32ef29d8e64520fb0a79414e21475754214be9034bfd23061f
+originals/S4B.png  852×1846  2151378  df930475364182edd225fa2860a82bc243259b392cd753f1d9a91dc4259fa913
+place_S3.jpg  1620×1240  618817  6989e6c53ace4e25505206b3e9d47cea168cbae1c7681600456fc19414f7c411
+place_S4.jpg  1620×1240  609368  a4cb294d40114ed5e2e6340792ba6f1b0302544fb848b25e888d6962847513ff
+S3A.jpg  1080×2340  1034621  7ae5a29b8a708e76943c2a9691455e2411cb41f72ab468d3e5619f9f47159d72
+S3B.jpg  1080×2340  1118280  29530b248241ddba6c3c13b5b5d71c0a7df2c7039c57be736643963cece13ee2
+S4A.jpg  1080×2340  878111  decc7be99e916d4db4d728f40cad49b52c5a1f0e500d4cc642f4efaee8771978
+S4B.jpg  1080×2340  864479  109aaabfb9f722c7395656b71cc176ebe34e41f78314046b2f02cbedcb1a9909
+series.jpg  1948×1160  943818  a866763e36d0573394e337dce66abea6f2075ed6e16a33accc032586b371b10d
