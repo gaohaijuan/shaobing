@@ -12,6 +12,17 @@ RES_PATH = RES_PATH.replace("\\", "/")
 COCOS_ENGINE_PATH = COCOS_ENGINE_PATH.replace("\\", "/")
 
 buildDir = "${RES_PATH}/proj/build/${project.name ==~ /^[_a-zA-Z0-9-]+$/ ? project.name : 'CocosGame'}"
+// 从 assets/scripts/config/app.ts 读版本号（app 目录 = native/engine/android/app，往上四级是仓库根）。
+def appIdentity = {
+    def f = file("${projectDir}/../../../../assets/scripts/config/app.ts")
+    if (!f.exists()) throw new GradleException("app.ts not found at ${f}: version must come from it")
+    def t = f.getText('UTF-8')
+    def v = (t =~ /version:\s*'([0-9.]+)'/)
+    def c = (t =~ /versionCode:\s*(\d+)/)
+    if (!v.find() || !c.find()) throw new GradleException('app.ts has no version / versionCode')
+    return [version: v.group(1), versionCode: c.group(1) as int]
+}()
+
 android {
     compileSdkVersion PROP_COMPILE_SDK_VERSION.toInteger()
     buildToolsVersion PROP_BUILD_TOOLS_VERSION
@@ -27,8 +38,9 @@ android {
         applicationId APPLICATION_ID
         minSdkVersion 24
         targetSdkVersion PROP_TARGET_SDK_VERSION
-        versionCode 1
-        versionName "1.0"
+        // 版本号只在 assets/scripts/config/app.ts 改（基线第 20 条）。
+        versionCode appIdentity.versionCode
+        versionName appIdentity.version
 
         externalNativeBuild {
             cmake {
@@ -78,13 +90,17 @@ android {
     }
 
     buildTypes {
+        // 正式包：真实广告位（AdMob 2026-11-30 建，大总管批）。QA 包（debug）：包名加 .qa、
+        // Google 公开测试广告位，两包同一份源码（基线第 21 条）。广告位由 GameAds 从 admob_rewarded 读。
         release {
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-9619339310682073~9743619804']
+            resValue 'string', 'admob_rewarded', 'ca-app-pub-9619339310682073/9723051466'
             debuggable false
             jniDebuggable false
             renderscriptDebuggable false
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (project.hasProperty("RELEASE_STORE_FILE")) {
                 signingConfig signingConfigs.release
             }
@@ -103,6 +119,9 @@ android {
         }
 
         debug {
+            applicationIdSuffix '.qa'
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
+            resValue 'string', 'admob_rewarded', 'ca-app-pub-3940256099942544/5224354917'
             debuggable true
             jniDebuggable true
             renderscriptDebuggable true
