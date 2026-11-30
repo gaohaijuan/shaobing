@@ -114,6 +114,8 @@ try {
         cmd /c "gradlew.bat uploadCrashlyticsSymbolFileRelease --console=plain > `"$out\symbols.log`" 2>&1"
         Check 'crashlytics native symbols uploaded' ($LASTEXITCODE -eq 0) 'symbols.log'
     }
+    # 不留常驻进程（制作人 2026-11-30）：打完就停掉 Gradle 守护进程。
+    cmd /c "gradlew.bat --stop > nul 2>&1"
     Pop-Location
     foreach ($n in 'ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD', 'ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD') { Remove-Item "Env:$n" -ErrorAction SilentlyContinue }
 
