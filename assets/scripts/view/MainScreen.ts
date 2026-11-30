@@ -21,7 +21,7 @@ import {
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
 import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
-import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
+import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { collectionCards, kindById, kindPrice } from '../core/collection';
@@ -1722,7 +1722,11 @@ export class MainScreen {
         };
         // Only the X closes the page (audit P1: a stray tap on the frame shut it).
         taps.close = () => undefined;
-        this.dialogs.show({ elements: V3_PAGES.shop, texts, tint, taps });
+        // 首版不带内购：付费区整块不显示，面板收到执照下方，页面自动居中。
+        const elements = IAP.enabled ? V3_PAGES.shop : V3_PAGES.shop
+            .filter(e => !SHOP_NO_IAP.hidden.some(h => e.id.startsWith(h)))
+            .map(e => e.id === SHOP_NO_IAP.panelId ? { ...e, rect: { ...e.rect, h: SHOP_NO_IAP.panelH } } : e);
+        this.dialogs.show({ elements, texts, tint, taps });
     }
 
     // Daily login and tasks (approved T1).

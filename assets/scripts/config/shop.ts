@@ -48,7 +48,19 @@ export const LOGIN_REWARDS: readonly DailyReward[] = [
 
 // Store purchases are simulated in the browser play package until the
 // native billing integration (monetization.md 4).
-export const IAP = { simulateInBrowser: true, simulatedMs: 800 };
+// 首版不带内购（大总管 2026-11-30 批，代主人）：enabled 为 false 时，商店里的付费包、VIP、新手礼包、
+// 恢复购买整块不显示，季票高级档只能用钻石解锁，任何购买请求一律失败——原生包里也不会走浏览器模拟。
+// 接好 Play 结算、商品在后台建好后再打开。
+export const IAP = { enabled: false, simulateInBrowser: true, simulatedMs: 800 };
+
+// With IAP off, the shop page drops these elements (ids by prefix) and its
+// panel ends just under the licences (G1 page: last licence card bottom
+// 686.67 + 40 margin - panel top 48.67).
+export const SHOP_NO_IAP = {
+    hidden: ['card_vip', 'icon_vip', 'vip', 'card_starter', 'icon_starter', 'starter', 'gemPack', 'button_restore', 'restoreLabel'],
+    panelId: 'panel_shop',
+    panelH: 678,
+};
 
 // Daily tasks, the same five each day; each pays `gems` once done.
 export type TaskKind = 'taps' | 'levels' | 'drones' | 'cards' | 'earned';

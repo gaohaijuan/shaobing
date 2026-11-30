@@ -194,3 +194,29 @@ describe('gem shop and purchases', () => {
         expect(g.applyPurchase('no.such.product')).toBe(false);
     });
 });
+
+// First release ships without in-app purchases (大总管 2026-11-30): nothing
+// paid may show, and the shop panel must still hold every gem item.
+describe('first release without in-app purchases', () => {
+    it('is switched off', async () => {
+        const { IAP } = await import('../../assets/scripts/config/shop');
+        expect(IAP.enabled).toBe(false);
+    });
+
+    it('hides every paid element of the shop and keeps the gem items inside the panel', async () => {
+        const { SHOP_NO_IAP } = await import('../../assets/scripts/config/shop');
+        const { V3_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const page = V3_PAGES.shop;
+        const hidden = (id: string) => SHOP_NO_IAP.hidden.some(h => id.startsWith(h));
+        for (const id of ['vipBuy', 'vipPrice', 'starterBuy', 'starterPrice', 'button_restore', 'restoreLabel'])
+            expect(hidden(id), id).toBe(true);
+        for (let i = 1; i <= PRODUCTS.gemPacks.length; i++) expect(hidden(`gemPack${i}Buy`)).toBe(true);
+        const panel = page.find(e => e.id === SHOP_NO_IAP.panelId)!;
+        const kept = page.filter(e => !hidden(e.id) && e.id !== panel.id && e.id !== 'close');
+        expect(kept.some(e => e.id === 'license3Buy')).toBe(true);
+        const bottom = Math.max(...kept.map(e => e.rect.y + e.rect.h));
+        expect(bottom).toBeLessThanOrEqual(panel.rect.y + SHOP_NO_IAP.panelH - 24);
+        // No paid text left among the shown elements.
+        expect(kept.some(e => /vip|starter|gemPack|restore/i.test(e.id))).toBe(false);
+    });
+});

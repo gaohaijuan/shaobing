@@ -5,7 +5,7 @@ import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
 import { ingredientDef, PANTRY_BUNDLE, PANTRY_FRAMES } from '../config/pantry';
 import { LOOKS, PASS, PASS_BUNDLE, PASS_FRAMES, PASS_PAGE, PASS_STYLE, PASS_TEXT, PassReward } from '../config/pass';
-import { PRODUCTS } from '../config/shop';
+import { IAP, PRODUCTS } from '../config/shop';
 import { formatNumber } from '../core/format';
 import { Game, PassGrant } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
@@ -182,7 +182,9 @@ export class PassPanel {
         this.price = label('Price', P.price, S.price);
         onTap(this.button.node.parent!, () => {
             this.host.feedback('button');
-            this.buy();
+            // 首版不带内购：主按钮直接用钻石解锁，下面那行“或 N 钻石”不显示。
+            if (IAP.enabled) this.buy();
+            else this.buyWithGems();
         });
         this.alternate = makeNode('Alternate', sheet, this.at(P.alternate));
         addLabel(this.alternate, T.orGems(PASS.premiumGems), S.alternate);
@@ -227,9 +229,9 @@ export class PassPanel {
         this.dots.forEach((d, i) => setSprite(d, `${PASS_BUNDLE}/${i === this.page ? 'dot_page_on' : 'dot_page_off'}`));
         this.left.active = this.page > 0;
         this.right.active = this.page < PAGES - 1;
-        this.price.string = pass.premium ? T.owned : T.unlock(PRODUCTS.displayPrice[PRODUCTS.pass.id]);
+        this.price.string = pass.premium ? T.owned : IAP.enabled ? T.unlock(PRODUCTS.displayPrice[PRODUCTS.pass.id]) : T.unlockGems(PASS.premiumGems);
         this.button.color = hex(pass.premium ? P.disabledTint : '#FFFFFF');
-        this.alternate.active = !pass.premium;
+        this.alternate.active = IAP.enabled && !pass.premium;
 
         const key = `${pass.season}|${level}|${pass.premium}|${pass.free.join(',')}|${pass.paid.join(',')}|${this.page}`;
         if (key !== this.key) {

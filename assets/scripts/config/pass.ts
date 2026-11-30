@@ -147,6 +147,7 @@ export const PASS_TEXT = {
     max: t('已满级', 'Max level'),
     unlock: (price: string) => t(`解锁高级档 ${price}`, `Unlock Premium ${price}`),
     orGems: (gems: number) => t(`或 ${gems} 钻石`, `or ${gems} gems`),
+    unlockGems: (gems: number) => t(`${gems} 钻石解锁高级档`, `Unlock Premium: ${gems} gems`),
     owned: t('高级档已解锁', 'Premium unlocked'),
     needLevel: (n: number) => t(`季票升到 ${n} 级可领`, `Reach Lv.${n} to claim`),
     needPremium: t('解锁高级档后可领', 'Unlock Premium to claim'),

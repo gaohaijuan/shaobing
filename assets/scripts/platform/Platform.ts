@@ -188,13 +188,15 @@ export const Platform = {
     // null when the store cannot be reached. Native billing comes with the
     // store release: until then nothing is owned.
     restorePurchases(): Promise<string[] | null> {
+        if (!IAP.enabled) return Promise.resolve([]);
         return new Promise(resolve => setTimeout(() => resolve([]), IAP.simulatedMs));
     },
 
     // Resolves true once the store confirms the purchase. Only the browser
     // simulation exists so far; native billing comes with the store release.
     purchase(productId: string): Promise<boolean> {
-        if (isWeChat() || !IAP.simulateInBrowser || !productId) return Promise.resolve(false);
+        // 只有浏览器试玩包能模拟；原生包在接好结算前一律失败，免得白送钻石。
+        if (isWeChat() || !IAP.enabled || !IAP.simulateInBrowser || isNative() || !productId) return Promise.resolve(false);
         return new Promise(resolve => setTimeout(() => resolve(true), IAP.simulatedMs));
     },
 
