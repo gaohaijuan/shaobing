@@ -1,0 +1,15 @@
+A single sprite sheet of four missing interface parts for a cozy casual mobile idle game about running a pizza business. They must belong to the same family as the attached reference sheet of approved interface parts (first image) and the attached cream dialog panel with a mint title bar (second image): warm cream porcelain faces #FDEBC8, a thin warm gold-brown rim #D9A35A, a soft slightly darker lower edge of the same hue for thickness, one small soft highlight along the top edge, flat calm faces with no texture.
+
+The four parts, laid out as a 2 x 2 grid, each centered in its own quarter, all the same visual weight, with wide empty magenta gaps so no two parts touch:
+1. Top-left — close button: a round cream button exactly like the round cream disc in the reference sheet (face #FDEBC8, rim #D9A35A, thicker darker bottom edge), with one bold rounded X cross in its center in warm dark brown #6B3E1F, the X arms thick with rounded ends, filling about 45% of the disc. Square, about 30% of the quarter's width.
+2. Top-right — section header strip: a long horizontal rounded pill ribbon in the same mint green as the title bar of the second reference image (#14C3A2 face, slightly darker #0E9E84 lower edge, thin lighter #7FE3CF highlight line along the top), completely flat and empty in the middle so text can be written on it later, aspect about 10 : 1, spanning about 85% of the quarter's width.
+3. Bottom-left — reward tile: a portrait rounded-square cream card (aspect 9 : 10) with the same rim and thick lower edge as the reference cards; in its upper 70% a slightly recessed lighter rounded well #FFF6E2 with a soft inner shadow where an item icon will sit; along the bottom edge a separate small rounded pill in warm caramel #C98A44 with a darker lower edge, empty, for a count number. Tile about 55% of the quarter's height.
+4. Bottom-right — lock badge: a small round badge in warm dark brown #6B3E1F with a thin gold rim #E8B04A, holding a chunky golden padlock #F2B83A with a dark keyhole, the padlock filling about 60% of the badge. About 30% of the quarter's width.
+
+Front view, flat on, no perspective tilt, each part centered in its quarter.
+
+Match the rendering of the attached reference images exactly: the same soft, clean, slightly glossy interface style, the same top lighting with one small soft highlight per part, the same warm cream, gold-brown and mint palette. Interface parts stay calm and flat-faced, not jelly-like.
+
+Background: one flat pure magenta #FF00FF everywhere around and between the parts, with no gradient, no vignette, no floor and no shadow on the background.
+
+No text, no letters, no numbers, no watermark, no logos, no cast shadows, do not reference or imitate any existing game. Wide 3:2 image.
