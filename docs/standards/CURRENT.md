@@ -326,3 +326,5 @@
 | 场景流水·月球顾客走路 4 帧·宇航员骑手 | art/approved/scene-flow/moon_astro_rider-sheet.png（2172×724） | 0f75aa0d3dbc4ac2e77640d8f8412bfa9867bbbf0954d3160378a6ef3cded16e | 2026-11-29（用户授权 Claude 选定） |
 | 场景流水·月球顾客走路 4 帧·紫色果冻外星人 | art/approved/scene-flow/moon_alien_purple-sheet.png（2172×724） | b04955632c924b249e683d361a727a9e3dcb3d342154a2b1c7f5327542d751f1 | 2026-11-29（用户授权 Claude 选定） |
 | 场景流水·月球顾客走路 4 帧·宇航员奶奶 | art/approved/scene-flow/moon_astro_granny-sheet.png（2172×724） | c0fa97390a826a991c8d41df5f009cc9a28098997fdf044f933843b7bfbfb298 | 2026-11-29（用户授权 Claude 选定） |
+| 店内顶档·顶档1（方向 C：整栋楼是店，绿色招牌带加桂冠徽，三座烤炉在后墙正中，后排压暗，柜台齐腰，二楼 4 个大拱窗） | art/approved/shop-depth/top1.png | 4fe4adea32bf17742dfe563548828c1d6433124fcab1a63a6b0135ce92ae33c1 | 2026-12-01（狗腿子代用户定稿；v1 送审后接进商铺顶档） |
+| 店内中档·中档A（开放厨房，柜台贴街，后排压暗，柜台齐腰） | art/approved/shop-depth/mid_a.png | 25add318c7bf9badf24bba4f5494d642137a381d21cda99dc93f540cbaeed952 | 2026-12-01（狗腿子代用户定稿；v1 送审后接进商铺中档；小店沿用现状） |
