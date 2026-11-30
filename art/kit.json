@@ -1,0 +1,54 @@
+{
+  "_说明": "界面部件库（game-studio-pipeline 03 第 2d 节）。尺寸、九宫（nine = 上、右、下、左，纹理像素）、可写区 face（x, y, w, h，纹理像素）都在出图前定好；纹理是设计稿的 1.5 倍（slices.ts TEXTURE_SCALE）。status: library = 已在游戏里、直接复用；to_draw = 待 Codex 出部件图。风格见 art/style/style.md。",
+  "parts": {
+    "dialog_frame": {
+      "status": "to_draw",
+      "file": "ui/kit/dialog_frame.png",
+      "size": [900, 690], "scale": 1.5,
+      "nine": [150, 54, 54, 54],
+      "face": [42, 150, 816, 498],
+      "title_face": [70, 18, 760, 102],
+      "states": ["normal"],
+      "content": "custom",
+      "note": "通用弹窗：奶油瓷卡 + 暖金棕细描边 + 柔和厚边落影；顶部薄荷绿横栏（纹理 y 12–120，四角圆、底边平直，接奶油面处一条浅高光），标题字写在 title_face 里。九宫上边 150 包住整条横栏，横向拉伸时横栏跟着拉。效果图：art/approved/dialog-family/A_*.png。"
+    },
+    "btn_primary": {
+      "status": "library", "file": "ui/stall/price_on.png",
+      "size": [264, 90], "nine": [21, 48, 21, 48], "face": [30, 10, 204, 58], "pressed_offset": [0, 4],
+      "states": ["normal", "pressed(按下缩放)"], "content": "text_only", "note": "亮绿主按钮，一屏只一个。"
+    },
+    "btn_disabled": {
+      "status": "library", "file": "ui/stall/price_off.png",
+      "size": [264, 90], "nine": [21, 48, 21, 48], "face": [30, 10, 204, 58], "content": "text_only"
+    },
+    "btn_danger": {
+      "status": "to_draw",
+      "file": "ui/kit/btn_danger.png",
+      "size": [264, 90], "scale": 1.5,
+      "nine": [21, 48, 21, 48],
+      "face": [30, 10, 204, 58],
+      "pressed_offset": [0, 4],
+      "states": ["normal"],
+      "content": "text_only",
+      "note": "橙红危险按钮（删除）：和 btn_primary 完全同形、同厚边、同高光位置，只换颜色（上 #FC8454 → 下 #FD5E2F，厚边深橙红）。正面平台在 face 内，厚边和投影只在 face 下方。"
+    },
+    "btn_secondary": {
+      "status": "library", "file": "ui/stall/batch.png",
+      "size": [144, 60], "nine": [15, 30, 15, 30], "content": "text_only", "note": "奶油次按钮（取消），深棕字。"
+    },
+    "row_card": {
+      "status": "library", "file": "ui/stall/plate.png",
+      "size": [336, 101], "nine": [30, 33, 30, 33], "content": "icon_left_pill", "note": "设置、隐私的每一行。"
+    },
+    "toggle": {
+      "status": "library", "files": ["ui/toggle_on.png", "ui/toggle_off.png"],
+      "size": [206, 86], "states": ["on", "off"], "content": "custom"
+    },
+    "row_arrow": { "status": "library", "file": "ui/arrow_right.png", "content": "icon_only" },
+    "row_icons": {
+      "status": "library",
+      "files": ["popups/setting_music", "popups/setting_sound", "popups/setting_vibration", "popups/setting_language", "popups/setting_privacy", "popups/legal_options", "popups/legal_policy", "popups/legal_terms", "popups/legal_contact", "popups/legal_restore", "popups/legal_delete", "popups/icon_gem"],
+      "content": "icon_only"
+    }
+  }
+}
