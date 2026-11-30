@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BOSS_AVATARS, BREAKTHROUGH_FX, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, PRODUCTS, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -1739,6 +1739,8 @@ export class MainScreen {
         const hide: string[] = [];
         const widths: Record<string, number> = {};
         const taps: Record<string, () => boolean | void> = {};
+        const shift: Record<string, { x: number; y: number }> = {};
+        const rect = (id: string) => V3_PAGES.daily.find(e => e.id === id)!.rect;
         for (let i = 1; i <= 7; i++) {
             texts[`day${i}Title`] = T.day(i);
             const slot = i - 1;
@@ -1761,6 +1763,14 @@ export class MainScreen {
             if (share <= 0) hide.push(`task${i}Fill`);
             widths[`task${i}Fill`] = share;
             const ready = share >= 1 && !task.claimed;
+            if (ready) {
+                const row = rect(`task${i}Row`);
+                const gem = rect(`task${i}Gem`);
+                const up = row.y + DAILY_CLAIM.rewardMid - (gem.y + gem.h / 2);
+                const down = row.y + DAILY_CLAIM.buttonTop - rect(`claim${i}`).y;
+                for (const id of [`task${i}Gem`, `task${i}Reward`]) shift[id] = { x: 0, y: up };
+                for (const id of [`claim${i}`, `claim${i}Label`]) shift[id] = { x: 0, y: down };
+            }
             if (!ready) hide.push(`claim${i}`, `claim${i}Label`);
             else taps[`claim${i}`] = () => {
                 const gems = g.claimTask(Platform.now(), task.kind);
@@ -1779,7 +1789,7 @@ export class MainScreen {
             if (gems > 0) again();
         };
         taps.close = () => undefined;
-        this.dialogs.show({ elements: V3_PAGES.daily, texts, hide, widths, taps });
+        this.dialogs.show({ elements: V3_PAGES.daily, texts, hide, widths, taps, shift });
     }
 
     // ---- Per frame ----

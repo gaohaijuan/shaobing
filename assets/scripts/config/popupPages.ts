@@ -252,6 +252,11 @@ export const ROUTE_CARD = { off: 'popups/card_reopen', on: 'popups/card_reopen_a
 // switch's centre when on (knob right), moved right when off (knob left).
 export const SETTINGS_SWITCH = { on: 'ui/toggle_on', off: 'ui/toggle_off', textFromCentre: -22, offShift: 54 };
 // Boss avatars to choose from (I3): the classic chef first.
+// A task ready to claim (producer 2026-11-30: "领取按钮和钻石重叠"): its
+// reward rides up to the row's top and the claim button sits under it.
+// Offsets from the task row's top.
+export const DAILY_CLAIM = { rewardMid: 30, buttonTop: 62 };
+
 export const BOSS_AVATARS: readonly string[] = ['icons/tap', 'icons/boss_1', 'icons/boss_2', 'icons/boss_3', 'icons/boss_4', 'icons/boss_5', 'icons/boss_6'];
 
 export const V3_PAGES: Record<string, PageElement[]> = {
@@ -373,6 +378,8 @@ export const V3_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'restoreLabel', rect: { x: 212.95, y: 1163.18, w: 293.33, h: 51.44 }, style: { size: 26, color: '#411C0C', bold: true }, align: 'center' },
     ],
     daily: [
+        // Task bar fills are the full track width (task1/3/4 were measured part-filled
+        // from the mock-up, so a finished task showed a part-full bar).
         { kind: 'sprite', id: 'pageFrame', sprite: 'popups/panel_achievements', rect: { x: 9.33, y: 124, w: 702, h: 1136.67 }, sliced: true },
         { kind: 'sprite', id: 'plate_daily', sprite: 'popups/plate_achievements', rect: { x: 128, y: 76, w: 464, h: 94.67 } },
         // Close, right of the title plate (content-v4 §0.2 #7).
@@ -417,7 +424,7 @@ export const V3_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'task1Title', rect: { x: 209.89, y: 370.07, w: 304.04, h: 51.44 }, style: { size: 24, color: '#411C0C', bold: true }, align: 'left' },
         { kind: 'text', id: 'task1Progress', rect: { x: 212.95, y: 406.05, w: 301.75, h: 46.09 }, style: { size: 21, color: '#411C0C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'task1Track', sprite: 'popups/bar_task_track', rect: { x: 220.67, y: 446, w: 277.33, h: 29.33 }, sliced: true },
-        { kind: 'sprite', id: 'task1Fill', sprite: 'popups/bar_task_fill', rect: { x: 221.33, y: 446.67, w: 189.33, h: 28 }, sliced: true },
+        { kind: 'sprite', id: 'task1Fill', sprite: 'popups/bar_task_fill', rect: { x: 221.33, y: 446.67, w: 276, h: 28.67 }, sliced: true },
         { kind: 'sprite', id: 'task1Gem', sprite: 'popups/icon_gem', rect: { x: 523.33, y: 404, w: 57.33, h: 46 } },
         { kind: 'text', id: 'task1Reward', rect: { x: 570.27, y: 392.73, w: 94.39, h: 64.31 }, style: { size: 32, color: '#411C0C', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'task2Row', sprite: 'popups/row_task', rect: { x: 50, y: 501.33, w: 620.67, h: 127.33 }, sliced: true },
@@ -437,7 +444,7 @@ export const V3_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'task3Title', rect: { x: 209.89, y: 637.24, w: 304.04, h: 51.44 }, style: { size: 24, color: '#411C0C', bold: true }, align: 'left' },
         { kind: 'text', id: 'task3Progress', rect: { x: 212.95, y: 673.23, w: 301.75, h: 46.09 }, style: { size: 21, color: '#411C0C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'task3Track', sprite: 'popups/bar_task_track', rect: { x: 220.67, y: 712.67, w: 277.33, h: 29.33 }, sliced: true },
-        { kind: 'sprite', id: 'task3Fill', sprite: 'popups/bar_task_fill', rect: { x: 221.33, y: 714, w: 96, h: 28 }, sliced: true },
+        { kind: 'sprite', id: 'task3Fill', sprite: 'popups/bar_task_fill', rect: { x: 221.33, y: 714, w: 276, h: 28.67 }, sliced: true },
         { kind: 'sprite', id: 'task3Gem', sprite: 'popups/icon_gem', rect: { x: 523.33, y: 674, w: 57.33, h: 46 } },
         { kind: 'text', id: 'task3Reward', rect: { x: 570.27, y: 662.97, w: 94.39, h: 64.31 }, style: { size: 32, color: '#411C0C', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'task4Row', sprite: 'popups/row_task', rect: { x: 50, y: 770.67, w: 620.67, h: 127.33 }, sliced: true },
@@ -477,7 +484,7 @@ export const V3_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'claim3', sprite: 'popups/button_gem', rect: { x: 517.33, y: 696, w: 146, h: 54 }, sliced: true },
         { kind: 'text', id: 'claim3Label', rect: { x: 531.25, y: 692.96, w: 121.17, h: 56.8 }, style: { size: 27, color: '#FFFFFF', bold: true, outline: '#41200F', outlineWidth: 2.3 }, align: 'center' },
         { kind: 'sprite', id: 'done3', sprite: 'popups/check_task', rect: { x: 618.67, y: 678, w: 44, h: 38.67 } },
-        { kind: 'sprite', id: 'task4Fill', sprite: 'popups/bar_task_fill', rect: { x: 221.33, y: 848, w: 189.33, h: 28 }, sliced: true },
+        { kind: 'sprite', id: 'task4Fill', sprite: 'popups/bar_task_fill', rect: { x: 221.33, y: 848, w: 276, h: 28.67 }, sliced: true },
         { kind: 'sprite', id: 'claim4', sprite: 'popups/button_gem', rect: { x: 517.33, y: 830, w: 146, h: 54 }, sliced: true },
         { kind: 'text', id: 'claim4Label', rect: { x: 531.25, y: 826.96, w: 121.17, h: 56.8 }, style: { size: 27, color: '#FFFFFF', bold: true, outline: '#41200F', outlineWidth: 2.3 }, align: 'center' },
         { kind: 'sprite', id: 'done4', sprite: 'popups/check_task', rect: { x: 618.67, y: 812, w: 44, h: 38.67 } },
