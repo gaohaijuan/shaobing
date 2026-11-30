@@ -90,10 +90,8 @@ if (-not $SkipApk) {
     $env:JAVA_HOME = $Jdk
     $env:ANDROID_HOME = $Sdk
     Push-Location (Join-Path $src 'build\android\proj')
-    cmd /c "gradlew.bat assembleDebug --console=plain > `"$out\gradle.log`" 2>&1"
+    cmd /c "gradlew.bat assembleDebug --no-daemon --console=plain > `"$out\gradle.log`" 2>&1"
     $ge = $LASTEXITCODE
-    # 不留常驻进程（制作人 2026-11-30）：打完就停掉 Gradle 守护进程。
-    cmd /c "gradlew.bat --stop > nul 2>&1"
     Pop-Location
     if ($ge -ne 0) { Fail 'gradle assembleDebug failed; see gradle.log' }
     $apk = Get-ChildItem (Join-Path $src 'build\android\proj\build') -Recurse -Filter *-debug.apk | Select-Object -First 1
