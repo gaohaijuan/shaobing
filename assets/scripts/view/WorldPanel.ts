@@ -14,7 +14,9 @@ import { cityBonus, cityStatus, nextStarCost, speedUpGems } from '../core/world'
 import { AdPlacement } from '../config/analytics';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
-import { mountSheet, rel } from './Dialog';
+import { addKitFrame, mountSheet, rel } from './Dialog';
+import { kitFrameRects } from '../core/kitFrame';
+import { KIT_SECTION } from '../config/popupPages';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
@@ -148,7 +150,10 @@ export class WorldPanel {
         const P = WORLD_PAGE;
         const S = WORLD_STYLE;
         const T = WORLD_TEXT;
-        this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
+        // Kit frame (公共组件批次 2): the rail is centred on the old plate.
+        const kit = kitFrameRects(P.panel, { plate: P.plate });
+        const top = Math.min(P.plate.y, kit.frame.y);
+        this.box = { x: 0, y: top, w: 720, h: P.panel.y + P.panel.h - top };
         const { sheet, scale } = mountSheet(this.root, this.m, this.box, this.host.page ?? null);
         this.sheet = sheet;
         const at = (r: LocalRect) => rel(r, this.box);
@@ -162,13 +167,9 @@ export class WorldPanel {
             f();
         });
 
-        sprite('Panel', P.panel, 'popups/panel_green_gold', true);
-        sprite('Plate', P.plate, 'popups/plate_heading', true);
-        addLabel(makeNode('Title', sheet, at(P.title)), T.title, S.title).overflow = Label.Overflow.SHRINK;
-        const close = sprite('Close', P.close, 'popups/button_close').node.parent!;
+        // One way out everywhere, page or popup (狗腿子 2026-12-01).
+        const { close } = addKitFrame(sheet, at, kit, T.title, true);
         tap(close, () => this.close());
-        // A page leaves by the bottom menu.
-        close.active = !this.host.page;
         sprite('Map', P.map, `${WORLD_BUNDLE}/map_world`);
         this.gate = sprite('Gate', P.gate, `${WORLD_BUNDLE}/pill_city`, true).node.parent!;
         this.gateText = addLabel(makeNode('GateText', this.gate, rel(P.gateText, P.gate)), '', S.gate);
@@ -192,11 +193,11 @@ export class WorldPanel {
         }
 
         sprite('Card', P.card, 'popups/row_settings', true);
-        sprite('CityPlate', P.cityPlate, `${WORLD_BUNDLE}/plate_city`, true);
+        // The city's name on the kit section strip (公共组件批次 2), in place of
+        // the dark green plate and its laurels.
+        sprite('CityPlate', P.cityPlate, KIT_SECTION.sprite, true);
         this.cityName = addLabel(makeNode('CityName', sheet, at(P.cityName)), '', S.cityName);
         this.cityName.overflow = Label.Overflow.SHRINK;
-        sprite('LaurelLeft', P.laurels[0], `${WORLD_BUNDLE}/laurel_left`);
-        sprite('LaurelRight', P.laurels[1], `${WORLD_BUNDLE}/laurel_right`);
         this.stars = P.stars.map((x, i) => sprite(`Star${i}`, { x, ...P.star }, `${WORLD_BUNDLE}/star_off`));
         sprite('Perks', P.perks, 'popups/row_settings', true);
         sprite('PizzaFrame', P.pizza, `${WORLD_BUNDLE}/frame_pizza`);

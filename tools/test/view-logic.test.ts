@@ -413,7 +413,7 @@ describe('kit frame for the first-30-minute pages', () => {
         const { KIT_FRAME, KIT_PAGES, POPUP_PAGES, V3_PAGES, V4_PAGES } = await import('../../assets/scripts/config/popupPages');
         const pages = { welcome: POPUP_PAGES.welcome, choice: POPUP_PAGES.news, shop: V3_PAGES.shop, daily: V3_PAGES.daily, giftbox: V3_PAGES.giftbox, boost: V3_PAGES.boost, blaze: V4_PAGES.blaze };
         for (const [name, els] of Object.entries(pages)) {
-            const ids = KIT_PAGES[name as keyof typeof KIT_PAGES] as { panel: string; plate?: string; title: string };
+            const ids = KIT_PAGES[name as keyof typeof KIT_PAGES] as { panel: string; plate?: string; title: string; close?: string };
             const out = kitFramePage(els, ids);
             const frame = out.find(e => e.id === ids.panel)!;
             expect(frame.kind === 'sprite' && frame.sprite, name).toBe(KIT_FRAME.sprite);
@@ -423,7 +423,7 @@ describe('kit frame for the first-30-minute pages', () => {
             // Nothing but the title, the close button and the gem balance on the rail.
             const railBottom = frame.rect.y + KIT_FRAME.railH;
             const onRail = out.filter(e => e !== frame && e !== title && e.rect.y < railBottom - 4 && e.rect.y + e.rect.h > frame.rect.y + 4).map(e => e.id);
-            expect(onRail.filter(id => !/close|balance/i.test(id)), name).toEqual([]);
+            expect(onRail.filter(id => id !== ids.close && !/close|balance/i.test(id)), name).toEqual([]);
         }
     });
 
@@ -454,6 +454,227 @@ describe('kit frame for the first-30-minute pages', () => {
         }
         // The tech close button is centred on the rail.
         const t = kitFrameRects({ x: 0, y: W.panelTop, w: W.w, h: 600 }, { plate: W.plate });
-        expect(t.onRailY(W.close.h) + W.close.h / 2).toBeCloseTo(t.frame.y + KIT_FRAME.railH / 2);
+        expect(t.close.y + t.close.h / 2).toBeCloseTo(t.frame.y + KIT_FRAME.railH / 2);
+    });
+});
+
+// 公共组件批次 1（狗腿子 2026-11-30）：关闭钮、余额、分区条、换件后的按钮位置。
+describe('kit parts on the batch-1 pages', () => {
+    type R = { x: number; y: number; w: number; h: number };
+    const overlap = (a: R, b: R) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
+    const inside = (a: R, b: R) => a.x >= b.x - 0.5 && a.y >= b.y - 0.5 && a.x + a.w <= b.x + b.w + 0.5 && a.y + a.h <= b.y + b.h + 0.5;
+
+    it('puts the kit close button at the rail\'s right end, the title clear of it (tech window)', async () => {
+        const { kitFrameRects } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_CLOSE, KIT_FRAME } = await import('../../assets/scripts/config/popupPages');
+        const { TECH_WINDOW: W } = await import('../../assets/scripts/config/tech');
+        const k = kitFrameRects({ x: 0, y: W.panelTop, w: W.w, h: 600 }, { plate: W.plate });
+        expect(k.close).toMatchObject({ w: KIT_CLOSE.w, h: KIT_CLOSE.h });
+        expect(k.close.x + k.close.w).toBeCloseTo(k.frame.x + k.frame.w - KIT_CLOSE.inset);
+        expect(inside(k.close, { ...k.frame, h: KIT_FRAME.railH })).toBe(true);
+        const title = k.titleClear(k.close.x);
+        expect(title.x + title.w).toBeLessThanOrEqual(k.close.x - KIT_CLOSE.gap + 0.01);
+        // Centred: equal margins.
+        expect(title.x - k.frame.x).toBeCloseTo(k.frame.x + k.frame.w - title.x - title.w);
+    });
+
+    it('heads each tech family with the section strip, its words on the strip', async () => {
+        const { TECH_WINDOW: W } = await import('../../assets/scripts/config/tech');
+        const { KIT_SECTION } = await import('../../assets/scripts/config/popupPages');
+        const s = W.section;
+        expect(s.strip.h).toBe(KIT_SECTION.h);
+        expect(s.strip.y + s.strip.h).toBeLessThanOrEqual(s.h);
+        const strip = { x: 0, y: s.strip.y, w: W.list.w, h: s.strip.h };
+        for (const r of [s.name, s.owned]) expect(inside(r, strip), JSON.stringify(r)).toBe(true);
+        // Clear of the strip's round ends.
+        expect(s.name.x).toBeGreaterThanOrEqual(KIT_SECTION.textInset);
+        expect(W.list.w - s.owned.x - s.owned.w).toBeGreaterThanOrEqual(KIT_SECTION.textInset);
+        expect(overlap(s.name, s.owned)).toBe(false);
+        // The full list starts just under the rail: no empty band.
+        const { kitFrameRects } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_FRAME } = await import('../../assets/scripts/config/popupPages');
+        const k = kitFrameRects({ x: 0, y: W.panelTop, w: W.w, h: 600 }, { plate: W.plate });
+        const railBottom = k.frame.y + KIT_FRAME.railH;
+        expect(W.list.yNoOwned).toBeGreaterThanOrEqual(railBottom);
+        expect(W.list.yNoOwned - railBottom).toBeLessThan(16);
+    });
+
+    it('shop: kit close and the gem balance on the rail, the title between them clear', async () => {
+        const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_CLOSE, KIT_FRAME, KIT_PAGES, KIT_RESTYLE, V3_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const out = kitFramePage(V3_PAGES.shop, { ...KIT_PAGES.shop, restyle: KIT_RESTYLE.shop });
+        const get = (id: string) => out.find(e => e.id === id)!;
+        const frame = get('panel_shop').rect;
+        const rail = { ...frame, h: KIT_FRAME.railH };
+        const close = get('close');
+        expect(close.kind === 'sprite' && close.sprite).toBe(KIT_CLOSE.sprite);
+        expect(close.rect.x + close.rect.w).toBeCloseTo(frame.x + frame.w - KIT_CLOSE.inset);
+        for (const id of ['close', 'balancePill', 'balanceGem', 'balance', 'title']) expect(inside(get(id).rect, rail), id).toBe(true);
+        const pill = get('balancePill').rect;
+        expect(pill.x + pill.w).toBeLessThanOrEqual(close.rect.x - KIT_CLOSE.gap + 0.01);
+        // The gem and the number moved with their pill.
+        for (const id of ['balanceGem', 'balance']) expect(inside(get(id).rect, pill), id).toBe(true);
+        expect(overlap(get('title').rect, pill)).toBe(false);
+        // Kit buttons, and the card names inside their cards.
+        for (const e of out) if (e.kind === 'sprite') expect(e.sprite, e.id).not.toBe('popups/button_gem');
+        for (const n of [1, 2, 3]) expect(inside(get(`consumable${n}Name`).rect, get(`consumable${n}Card`).rect), `card ${n}`).toBe(true);
+        // Every restyled id is in the page.
+        for (const id of Object.keys(KIT_RESTYLE.shop)) expect(V3_PAGES.shop.some(e => e.id === id), id).toBe(true);
+    });
+
+    it('gift box and welcome: kit buttons, nothing overlapping, all inside the frame', async () => {
+        const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, POPUP_PAGES, V3_PAGES, V4_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const cases = [
+            { name: 'giftbox', els: V3_PAGES.giftbox, ids: { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }, apart: ['icon_reward_coins', 'reward', 'watch', 'decline', 'fallbackIncome'], green: ['watch'], cream: ['decline'] },
+            { name: 'welcome+ad', els: POPUP_PAGES.welcome, ids: { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAd }, apart: ['welcomeCopyBacking', 'button_welcome_collect', 'button_welcome_ad'], green: ['button_welcome_ad'], cream: ['button_welcome_collect'] },
+            { name: 'welcome', els: POPUP_PAGES.welcome, ids: { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAlone }, apart: ['welcomeCopyBacking', 'button_welcome_collect'], green: ['button_welcome_collect'], cream: [] },
+            { name: 'boost', els: V3_PAGES.boost, ids: { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost }, apart: ['art_rocket', 'bar_boost_track', 'boostWatch'], green: ['boostWatch'], cream: [] },
+            { name: 'blaze', els: V4_PAGES.blaze, ids: { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }, apart: ['art', 'body', 'watch'], green: ['watch'], cream: [] },
+            { name: 'choice', els: POPUP_PAGES.news, ids: { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }, apart: ['art_influencer', 'rule_news', 'button_news_accept', 'button_news_decline'], green: ['button_news_accept'], cream: ['button_news_decline'] },
+        ];
+        for (const c of cases) {
+            const out = kitFramePage(c.els, c.ids);
+            const get = (id: string) => out.find(e => e.id === id)!;
+            const frame = get(c.ids.panel).rect;
+            for (const id of Object.keys(c.ids.restyle)) expect(c.els.some(e => e.id === id), `${c.name} ${id}`).toBe(true);
+            for (const id of c.apart) expect(inside(get(id).rect, frame), `${c.name} ${id}`).toBe(true);
+            for (let i = 0; i < c.apart.length; i++) for (let j = i + 1; j < c.apart.length; j++) {
+                expect(overlap(get(c.apart[i]).rect, get(c.apart[j]).rect), `${c.name} ${c.apart[i]} / ${c.apart[j]}`).toBe(false);
+            }
+            for (const id of c.green) { const e = get(id); expect(e.kind === 'sprite' && e.sprite, `${c.name} ${id}`).toBe(KIT_BUTTON.primary); }
+            for (const id of c.cream) { const e = get(id); expect(e.kind === 'sprite' && e.sprite, `${c.name} ${id}`).toBe(KIT_BUTTON.secondary); }
+        }
+        // The welcome's rail ends at the art: no empty band where the old plate was.
+        const { KIT_FRAME } = await import('../../assets/scripts/config/popupPages');
+        const w = kitFramePage(POPUP_PAGES.welcome, { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAd });
+        const wf = w.find(e => e.id === 'panel_welcome')!.rect;
+        const art = w.find(e => e.id === 'art_welcome')!.rect;
+        expect(wf.y + KIT_FRAME.railH).toBeCloseTo(art.y);
+        const old = POPUP_PAGES.welcome.find(e => e.id === 'panel_welcome')!.rect;
+        expect(wf.y + wf.h).toBeCloseTo(old.y + old.h);
+        // Button words on their buttons.
+        const g = kitFramePage(V3_PAGES.giftbox, { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox });
+        const at = (id: string) => g.find(e => e.id === id)!.rect;
+        expect(inside(at('watchLabel'), at('watch'))).toBe(true);
+        expect(inside(at('watchTV'), at('watch'))).toBe(true);
+        expect(inside(at('declineLabel'), at('decline'))).toBe(true);
+    });
+
+    // The rail ends where the page's picture starts: no empty band under it.
+    it('welcome, choice and boost: the rail ends at the art, the close on the rail', async () => {
+        const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_CLOSE, KIT_FRAME, KIT_PAGES, KIT_RESTYLE, POPUP_PAGES, V3_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const cases = [
+            { els: POPUP_PAGES.welcome, ids: KIT_PAGES.welcome, art: 'art_welcome' },
+            { els: POPUP_PAGES.news, ids: KIT_PAGES.choice, art: 'art_influencer' },
+            { els: V3_PAGES.boost, ids: KIT_PAGES.boost, art: 'art_rocket' },
+        ];
+        for (const c of cases) {
+            const out = kitFramePage(c.els, c.ids);
+            const frame = out.find(e => e.id === c.ids.panel)!.rect;
+            const art = out.find(e => e.id === c.art)!.rect;
+            expect(art.y - (frame.y + KIT_FRAME.railH), c.art).toBeGreaterThanOrEqual(-1);
+            expect(art.y - (frame.y + KIT_FRAME.railH), c.art).toBeLessThan(8);
+        }
+        const boost = kitFramePage(V3_PAGES.boost, KIT_PAGES.boost);
+        const close = boost.find(e => e.id === 'button_close')!;
+        expect(close.kind === 'sprite' && close.sprite).toBe(KIT_CLOSE.sprite);
+        // The fill spans the track when full (the page shortens it by the time left).
+        const kit = kitFramePage(V3_PAGES.boost, { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost });
+        const track = kit.find(e => e.id === 'bar_boost_track')!.rect;
+        const fill = kit.find(e => e.id === 'bar_boost_fill')!.rect;
+        expect(fill.w).toBeGreaterThan(track.w * 0.95);
+        expect(fill.x + fill.w).toBeLessThanOrEqual(track.x + track.w);
+        const f = boost.find(e => e.id === 'panel_boost')!.rect;
+        expect(close.rect.y + close.rect.h / 2).toBeCloseTo(f.y + KIT_FRAME.railH / 2);
+    });
+
+    it('a locked row\'s lock badge sits where its price icon was', async () => {
+        const { lockBadge } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_LOCK } = await import('../../assets/scripts/config/popupPages');
+        const at = { x: 532, y: 618.67, w: 40.67, h: 33.33 };
+        const b = lockBadge('license3Lock', at);
+        expect(b.kind === 'sprite' && b.sprite).toBe(KIT_LOCK.sprite);
+        expect(b.rect.w).toBe(KIT_LOCK.size);
+        expect(b.rect.x + b.rect.w / 2).toBeCloseTo(at.x + at.w / 2);
+        expect(b.rect.y + b.rect.h / 2).toBeCloseTo(at.y + at.h / 2);
+    });
+
+    // 批次 2：代码搭的整页（研发、配料、全球、季票、王朝、节日）换到部件框。
+    it('full pages on the kit frame: their first card starts under the rail', async () => {
+        const { kitFrameRects } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_FRAME } = await import('../../assets/scripts/config/popupPages');
+        const { LAB_PAGE } = await import('../../assets/scripts/config/lab');
+        const { PANTRY_PAGE } = await import('../../assets/scripts/config/pantry');
+        const { WORLD_PAGE } = await import('../../assets/scripts/config/world');
+        const { PASS_PAGE } = await import('../../assets/scripts/config/pass');
+        const { DYNASTY_PAGE } = await import('../../assets/scripts/config/dynasty');
+        const { FESTIVAL_PAGE } = await import('../../assets/scripts/config/festival');
+        const cases = [
+            { name: 'lab', P: LAB_PAGE, first: LAB_PAGE.current },
+            { name: 'pantry', P: PANTRY_PAGE, first: PANTRY_PAGE.cratePanel },
+            { name: 'world', P: WORLD_PAGE, first: WORLD_PAGE.map },
+            { name: 'pass', P: PASS_PAGE, first: PASS_PAGE.banner },
+            { name: 'dynasty', P: DYNASTY_PAGE, first: DYNASTY_PAGE.medalsCard },
+        ];
+        for (const c of cases) {
+            const k = kitFrameRects(c.P.panel, { plate: c.P.plate });
+            expect(c.first.y, c.name).toBeGreaterThanOrEqual(k.frame.y + KIT_FRAME.railH - 2);
+        }
+        // The festival's rail ends where its banner starts.
+        const f = kitFrameRects(FESTIVAL_PAGE.panel, { top: FESTIVAL_PAGE.banner.y - KIT_FRAME.railH });
+        expect(f.frame.y + KIT_FRAME.railH).toBeCloseTo(FESTIVAL_PAGE.banner.y);
+        expect(f.frame.y + f.frame.h).toBeCloseTo(FESTIVAL_PAGE.panel.y + FESTIVAL_PAGE.panel.h);
+    });
+
+    it('legacy tabs: like the stall\'s, on a mint strip, between the cards and the tree', async () => {
+        const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_FRAME, KIT_LEGACY, LEGACY_LIST, LEGACY_PAGE, LEGACY_TABS } = await import('../../assets/scripts/config/popupPages');
+        const { SEG_LAYOUT } = await import('../../assets/scripts/config/mainLayout');
+        const out = kitFramePage(LEGACY_PAGE, KIT_LEGACY.ids);
+        const get = (id: string) => out.find(e => e.id === id)!;
+        const strip = LEGACY_TABS.rail.rect;
+        const frame = get('pageFrame').rect;
+        expect(get('title').rect.y).toBe(frame.y + KIT_FRAME.title.top);
+        expect(get('restartCard').rect.y + get('restartCard').rect.h).toBeLessThanOrEqual(strip.y);
+        expect(strip.y + strip.h).toBeLessThanOrEqual(LEGACY_LIST.viewport.y);
+        for (let i = 0; i < 3; i++) {
+            const tab = get(`branch${i}`);
+            expect(inside(tab.rect, strip), `tab ${i}`).toBe(true);
+            expect(inside(get(`branchLabel${i}`).rect, tab.rect), `label ${i}`).toBe(true);
+            expect(tab.kind === 'sprite' && tab.sprite).toBe(i === 0 ? SEG_LAYOUT.onSprite : SEG_LAYOUT.offSprite);
+            if (i > 0) expect(overlap(get(`branch${i - 1}`).rect, tab.rect)).toBe(false);
+        }
+    });
+
+    it('daily: the kit close button on the rail\'s right end', async () => {
+        const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_CLOSE, KIT_FRAME, KIT_PAGES, V3_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const out = kitFramePage(V3_PAGES.daily, KIT_PAGES.daily);
+        const frame = out.find(e => e.id === 'pageFrame')!.rect;
+        const close = out.find(e => e.id === 'close')!;
+        expect(close.kind === 'sprite' && close.sprite).toBe(KIT_CLOSE.sprite);
+        expect(inside(close.rect, { ...frame, h: KIT_FRAME.railH })).toBe(true);
+        expect(overlap(close.rect, out.find(e => e.id === 'title')!.rect)).toBe(false);
+    });
+
+    // 公共组件第 2 轮小部件与王朝格（2026-12-01）。
+    it('round-2 kit parts: pantry strips per rarity, dynasty lock badge at the tile\'s top right', async () => {
+        const { PANTRY_PAGE, RARITIES } = await import('../../assets/scripts/config/pantry');
+        const { SLICED } = await import('../../assets/scripts/config/slices');
+        const { DYNASTY_PAGE } = await import('../../assets/scripts/config/dynasty');
+        const { KIT_LOCK } = await import('../../assets/scripts/config/popupPages');
+        for (const r of [...RARITIES, 'market']) {
+            const sprite = PANTRY_PAGE.ribbonSprite[r];
+            expect(sprite, r).toMatch(/^ui\/kit\//);
+            expect(SLICED[sprite], r).toBeTruthy();
+        }
+        const tile = { x: 0, y: 0, ...DYNASTY_PAGE.tile };
+        const lock = DYNASTY_PAGE.lock;
+        expect(lock.w).toBe(KIT_LOCK.size);
+        expect(inside(lock, tile)).toBe(true);
+        expect(lock.x + lock.w).toBeGreaterThan(tile.w - 16);
+        expect(lock.y).toBeLessThan(16);
     });
 });

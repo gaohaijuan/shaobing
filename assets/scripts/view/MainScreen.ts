@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_PAGES, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BLAZE_NO_TRIAL, BOOST_NO_AD, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -30,13 +30,13 @@ import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOut
 import { offlineReturnEvent, stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
-import { kitFramePage } from '../core/kitFrame';
+import { kitFramePage, lockBadge } from '../core/kitFrame';
 import { backgroundTop, listWindowH, mainLifts, menuShown, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
 import { tutorialDone, tutorialStep, TutorialStep } from '../core/tutorial';
-import { bold, Dialogs } from './Dialog';
+import { addRewardTile, bold, Dialogs } from './Dialog';
 import { appear, fadeIn, opacityOf, press, punch, release, sheen } from './anim';
 import { Feedback } from './Feedback';
 import { AchievementsPanel } from './AchievementsPanel';
@@ -1158,13 +1158,12 @@ export class MainScreen {
             lines.push(canTrial ? T.trialOffer(BLAZE.trialSec) : T.trialWait(formatHms(st.trialCooldownSec)));
         }
         if (this.popupsReady) {
-            // Approved R7; with no video to offer, OK moves to the middle.
-            const centre = { x: 104, y: 0 };
+            // Approved R7; with no video to offer, the panel ends under the words.
+            const page = canTrial ? V4_PAGES.blaze : V4_PAGES.blaze.map(e => (e.id === KIT_PAGES.blaze.panel ? { ...e, rect: { ...e.rect, h: BLAZE_NO_TRIAL.panelBottom - e.rect.y } } : e));
             this.dialogs.show({
-                elements: kitFramePage(V4_PAGES.blaze, KIT_PAGES.blaze),
-                texts: { title: T.title, body: lines.join('\n'), dismissText: T.ok, watchText: T.watch },
+                elements: kitFramePage(page, { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }),
+                texts: { title: T.title, body: lines.join('\n'), watchText: T.watch },
                 hide: canTrial ? [] : ['watch', 'adIcon', 'watchText'],
-                shift: canTrial ? undefined : { dismiss: centre, dismissText: centre },
                 taps: { dismiss: () => undefined, ...(canTrial ? { watch: () => this.watchBlazeTrial() } : {}) },
             });
             return;
@@ -1574,7 +1573,7 @@ export class MainScreen {
         }
         // Approved A1.
         this.dialogs.show({
-            elements: kitFramePage(V3_PAGES.giftbox, KIT_PAGES.giftbox),
+            elements: kitFramePage(V3_PAGES.giftbox, { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }),
             texts: { title: T.title, reward: T.reward[reward], watchLabel: T.watch, declineLabel: T.decline, fallbackIncome: T.consolation },
             taps: { decline: () => claim(false), watch },
         });
@@ -1603,8 +1602,9 @@ export class MainScreen {
             return;
         }
         const ad = this.adReady();
+        const page = ad ? V3_PAGES.boost : V3_PAGES.boost.map(e => (e.id === KIT_PAGES.boost.panel ? { ...e, rect: { ...e.rect, h: BOOST_NO_AD.panelBottom - e.rect.y } } : e));
         this.dialogs.show({
-            elements: kitFramePage(V3_PAGES.boost, KIT_PAGES.boost),
+            elements: kitFramePage(page, { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost }),
             texts: { boostTitle: T.title, boostEffect: T.effect, time: `${formatHms(left)} / ${formatHms(BOOST.maxSec)}`, boostWatchLabel: T.watch },
             hide: [...(left > 0 ? [] : ['bar_boost_fill']), ...(ad ? [] : ['boostWatch', 'boostTV', 'boostWatchLabel'])],
             widths: { bar_boost_fill: left / BOOST.maxSec },
@@ -1684,13 +1684,22 @@ export class MainScreen {
             again();
         };
         const roman = ['I', 'II', 'III'];
+        const locked: string[] = [];
+        const ownedGems: string[] = [];
         GEM_SHOP.licences.forEach((l, i) => {
             const id = `license${i + 1}`;
             texts[`${id}Name`] = T.licence(roman[i]);
             texts[`${id}Bonus`] = T.licenceBonus(Math.round((l.mult - 1) * 100));
             const owned = i < perm.licences;
             texts[`${id}Price`] = owned ? T.owned : formatNumber(l.gems);
-            if (owned || i > perm.licences) tint[`${id}Buy`] = DISABLED_TINT;
+            if (owned) {
+                tint[`${id}Buy`] = DISABLED_TINT;
+                // "Owned" takes the whole button; the gem ran into it.
+                ownedGems.push(`${id}Gem`);
+            }
+            // Not yet buyable (the one before it first): the row greys out
+            // and the lock badge takes the gem's place.
+            if (i > perm.licences) locked.push(id);
             if (i === perm.licences) taps[`${id}Buy`] = () => {
                 if (this.gemsOk(l.gems)) {
                     this.confirmSpend({ gems: l.gems, what: SPEND_CONFIRM_TEXT.what.licence(T.licence(roman[i])) }, () => {
@@ -1726,11 +1735,16 @@ export class MainScreen {
         // Only the X closes the page (audit P1: a stray tap on the frame shut it).
         taps.close = () => undefined;
         // 首版不带内购：付费区整块不显示，面板收到执照下方，页面自动居中。
-        const base = kitFramePage(V3_PAGES.shop, KIT_PAGES.shop);
-        const elements = IAP.enabled ? base : base
+        const base = kitFramePage(V3_PAGES.shop, { ...KIT_PAGES.shop, restyle: KIT_RESTYLE.shop });
+        const lockBadges = locked.map(id => lockBadge(`${id}Lock`, base.find(e => e.id === `${id}Gem`)!.rect));
+        // A locked row's button is the grey kit button, its badge where the gem was.
+        const lockedBuy = new Set(locked.map(id => `${id}Buy`));
+        const shown = [...base.map(e => (lockedBuy.has(e.id) && e.kind === 'sprite' ? { ...e, sprite: KIT_BUTTON.disabled } : e)), ...lockBadges];
+        const elements = IAP.enabled ? shown : shown
             .filter(e => !SHOP_NO_IAP.hidden.some(h => e.id.startsWith(h)))
             .map(e => e.id === SHOP_NO_IAP.panelId ? { ...e, rect: { ...e.rect, h: SHOP_NO_IAP.panelBottom - e.rect.y } } : e);
-        this.dialogs.show({ elements, texts, tint, taps });
+        const greyIds = locked.flatMap(id => ['Card', 'Icon', 'Divider', 'Name', 'Bonus'].map(part => id + part));
+        this.dialogs.show({ elements, texts, tint, taps, grey: greyIds, hide: [...locked.map(id => `${id}Gem`), ...ownedGems] });
     }
 
     // Daily login and tasks (approved T1).
@@ -1821,8 +1835,13 @@ export class MainScreen {
         for (const e of this.game.drainEvents()) this.onEvent(e);
         this.heritage.update();
         this.refreshMenu();
-        this.refreshGuide();
-        if (this.guidePoint) this.followGuideHand();
+        // Nothing of the guide over a popup or a page (狗腿子 2026-12-01): the
+        // hand was drawn above the full panels, which are made before it.
+        const covered = this.overlayOpen();
+        this.refreshGuide(covered);
+        if (covered) {
+            if (this.guideHand.active) this.guideHand.active = false;
+        } else if (this.guidePoint) this.followGuideHand();
 
         if (this.toastTimer > 0) this.toastTimer -= dt;
         this.newsTimer += dt;
@@ -1834,7 +1853,8 @@ export class MainScreen {
             const next = this.toastQueue.shift();
             if (next !== undefined) this.showToast(next);
             // The tutorial step stays up while it lasts; news lines now and then.
-            else if (this.guideText) this.showPill(this.guideText, Infinity, false);
+            else if (this.guideText && !covered) this.showPill(this.guideText, Infinity, false);
+            else if (this.guideText && covered && this.noticeLabel.string === this.guideText) this.hidePill();
             else if (this.pillLeft === Infinity) this.hidePill();
             else if (this.pillLeft <= 0 && this.newsTimer >= NEWS_ROTATE_SEC && !this.newsCovered()) {
                 // The next news line stays until something else comes.
@@ -1852,11 +1872,19 @@ export class MainScreen {
 
     // Android back: closes the top full-screen panel. Dialogs keep waiting
     // for their own buttons, since some must be answered (choices, gift box).
+    // Created in this order, so a later one draws above an earlier one.
+    private panels(): { readonly isOpen: boolean; close(): void }[] {
+        return [this.heritage, this.dynasty, this.achievements, this.collection, this.world, this.lab, this.pass, this.festival, this.pantry, this.tech];
+    }
+
+    // A popup, a full panel or a page over the stall.
+    private overlayOpen(): boolean {
+        return this.dialogs.isOpen || this.panels().some(p => p.isOpen);
+    }
+
     back(): void {
         if (this.dialogs.isOpen) return;
-        // Created in this order, so a later one draws above an earlier one.
-        const panels = [this.heritage, this.dynasty, this.achievements, this.collection, this.world, this.lab, this.pass, this.festival, this.pantry, this.tech];
-        const top = panels.filter(p => p.isOpen).pop();
+        const top = this.panels().filter(p => p.isOpen).pop();
         if (!top) return;
         this.fx.on('button');
         top.close();
@@ -1892,10 +1920,10 @@ export class MainScreen {
         const ad = this.adReady();
         if (ad) this.adOffered('offline_double');
         // Without an ad the one button moves to the middle.
-        const button = POPUP_PAGES.welcome.find(e => e.id === 'button_welcome_collect')!.rect;
+        const button = KIT_RESTYLE.welcomeAlone.button_welcome_collect.rect!;
         const centre = { x: 360 - (button.x + button.w / 2), y: 0 };
         this.dialogs.show({
-            elements: kitFramePage(POPUP_PAGES.welcome, KIT_PAGES.welcome),
+            elements: kitFramePage(POPUP_PAGES.welcome, { ...KIT_PAGES.welcome, restyle: ad ? KIT_RESTYLE.welcomeAd : KIT_RESTYLE.welcomeAlone }),
             texts: { title: T.title, offlineDuration: away, offlineSales: sold, collect: T.collect, adCopy: T.watchAd },
             hide: ad ? [] : ['button_welcome_ad', 'icon_ad', 'adCopy'],
             shift: ad ? {} : { button_welcome_collect: centre, collect: centre },
@@ -1926,7 +1954,17 @@ export class MainScreen {
                 },
             });
         }
-        this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
+        // What was earned, as a reward tile over the words (no empty card).
+        const F = DIALOG_FRAME;
+        const above = KIT_REWARD.h + KIT_REWARD.gap;
+        const tileAt = { x: F.body.x + (F.body.w - KIT_REWARD.w) / 2, y: F.body.y };
+        this.dialogs.show({
+            title: T.title, body, bodyHeight: above + F.bodyHeights.offline, bodyTop: above, buttons,
+            content: (sheet, at) => {
+                const box = at({ ...tileAt, w: KIT_REWARD.w, h: KIT_REWARD.h });
+                addRewardTile(sheet, 'Reward', box, STALL_ART.coin, formatNumber(r.coins));
+            },
+        });
     }
 
     // Back from offline: point at something worth buying now (gameplay.md 11.1).
@@ -2109,7 +2147,7 @@ export class MainScreen {
             // P2 holds two pictures; the newer events draw theirs in the first.
             const art = `popups/art_${choice}`;
             this.dialogs.show({
-                elements: kitFramePage(POPUP_PAGES.news, KIT_PAGES.choice),
+                elements: kitFramePage(POPUP_PAGES.news, { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }),
                 texts: { title: T.title, intro: '', accept: T.accept(price), decline: T.decline },
                 hide: [choice === 'poach' ? 'art_influencer' : 'art_poach', 'fee', 'consequence'],
                 taps: { button_news_accept: answer('accept'), button_news_decline: answer('decline') },
@@ -2315,7 +2353,7 @@ export class MainScreen {
             return false;
         };
         this.dialogs.show({
-            elements: V4_PAGES.settings,
+            elements: kitFramePage(V4_PAGES.settings.map(e => (e.id === KIT_PAGES.settings.panel ? { ...e, rect: { ...e.rect, h: SETTINGS_BOTTOM - e.rect.y } } : e)), KIT_PAGES.settings),
             texts: {
                 title: T.title, musicTitle: T.names.music, soundTitle: T.names.sfx, vibrationTitle: T.names.vibration,
                 languageTitle: T.languageTitle, locale: LOCALE_NAMES[LOCALE], avatarTitle: T.avatar, confirmText: T.done,
@@ -2616,7 +2654,7 @@ export class MainScreen {
 
     // Shows the step's hint once in the news bar (and instead of rotating
     // news while it lasts), and pulses what to tap next.
-    private refreshGuide(): void {
+    private refreshGuide(covered = false): void {
         const step = tutorialStep(this.game.state);
         const progress = tutorialProgress(this.trackedStep, step, this.game.state);
         if (progress) {
@@ -2624,6 +2662,8 @@ export class MainScreen {
             for (const e of tutorialEvents(progress, this.game.state)) Platform.track(e.name, e.params);
         }
         this.trackedStep = step;
+        // Under a popup the guide waits; it picks up again once it closes.
+        if (covered) return;
         const guide = step ? this.guideFor(step) : null;
         // Rows are rebuilt when the list changes, so key on the node itself.
         const key = step ? `${step.kind}|${guide!.node?.uuid ?? ''}` : '';

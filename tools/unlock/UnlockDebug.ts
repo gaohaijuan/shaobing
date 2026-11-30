@@ -34,6 +34,9 @@ function unlockedState(now: number): GameState {
     s.perm.lifetimeEarned = Math.max(top * 3, 1e6);
     s.perm.tycoonAt = now - DAY;
     s.perm.prestigeCount = 3;
+    // 新手引导已完成（狗腿子 2026-12-01）：引导步骤只看有没有点过和买过，
+    // 重启次数为 0 的档（比如面板里改回第一局）也不再出手指和“点大披萨”。
+    s.perm.lifetimeClicks = Math.max(s.perm.lifetimeClicks, 5000);
     s.perm.prestigePoints = 300;
     s.perm.prestigeClaimed = Math.max(0, prestigeOwed(s.perm.lifetimeEarned) - 100);
     s.perm.collection = SHAOBING_KINDS.map(k => k.id);

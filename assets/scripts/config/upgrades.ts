@@ -102,6 +102,8 @@ const MENU: { zh: string; en: string; pct: number }[] = [
     { zh: '无麸质饼底', en: 'Gluten-Free Crust', pct: 5 }, { zh: '植物芝士', en: 'Plant-Based Cheese', pct: 5 },
     { zh: '辣味蜂蜜', en: 'Hot Honey', pct: 5 }, { zh: '金箔饼边', en: 'Gold-Leaf Crust', pct: 5 },
 ];
+const MASTERY_MULT = 2;
+const TRAINING_MULT = 1.5;
 const MENU_FIRST_PRICE = 1e4;
 const MENU_STEP = 10;
 
@@ -110,21 +112,22 @@ function build(): CardDef[] {
     for (const d of TOOLS) {
         MASTERY.forEach((m, i) => out.push({
             id: `mastery_${d.id}_${i + 1}`, tab: 'tools', family: 'mastery', icon: d.id,
-            name: t(`专精 ${ROMAN[i]}`, `Mastery ${ROMAN[i]}`),
-            desc: t(`${d.name} ×2`, `${d.name} ×2`),
+            // 狗腿子 2026-12-01: the machine in the title, the multiplier under it.
+            name: t(`${d.name}专精 ${ROMAN[i]}`, `${d.name} Mastery ${ROMAN[i]}`),
+            desc: t(`产量 ×${MASTERY_MULT}`, `Output ×${MASTERY_MULT}`),
             price: Math.ceil(d.baseCost * Math.pow(g, m.at) * m.save),
             unlock: { kind: 'level', id: d.id, at: m.at },
-            effect: { kind: 'item', id: d.id, mult: 2 },
+            effect: { kind: 'item', id: d.id, mult: MASTERY_MULT },
         }));
     }
     for (const d of STAFF) {
         TRAINING.forEach((m, i) => out.push({
             id: `training_${d.id}_${i + 1}`, tab: 'staff', family: 'training', icon: d.id,
-            name: t(`培训 ${ROMAN[i]}`, `Training ${ROMAN[i]}`),
-            desc: t(`${d.shortName ?? d.name}加成 ×1.5`, `${d.shortName ?? d.name} bonus ×1.5`),
+            name: t(`${d.shortName ?? d.name}培训 ${ROMAN[i]}`, `${d.shortName ?? d.name} Training ${ROMAN[i]}`),
+            desc: t(`加成 ×${TRAINING_MULT}`, `Bonus ×${TRAINING_MULT}`),
             price: Math.ceil(d.baseCost * Math.pow(g, m.at) * m.save),
             unlock: { kind: 'level', id: d.id, at: m.at },
-            effect: { kind: 'training', id: d.id as StaffId, mult: 1.5 },
+            effect: { kind: 'training', id: d.id as StaffId, mult: TRAINING_MULT },
         }));
     }
     for (const b of BONDS) {

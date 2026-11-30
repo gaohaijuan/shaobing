@@ -1,8 +1,8 @@
 // 把旧的“绿框 + 桂叶标题牌”量版弹窗换成部件库的奶油框 + 薄荷绿标题条
 // （基线第 51 条 / 大总管 2026-11-30：新玩家前 30 分钟看到的弹窗不能新旧两套混着）。
 // 只换外框和标题，页里的卡片、插画、按钮位置不动，所以不用重新量版。
-import type { PageElement } from '../config/popupPages';
-import { KIT_FRAME } from '../config/popupPages';
+import type { PageElement, PageRestyle } from '../config/popupPages';
+import { KIT_CLOSE, KIT_FRAME, KIT_LOCK } from '../config/popupPages';
 
 export interface KitFrameIds {
     // The old panel sprite; its left, width and bottom are kept.
@@ -21,6 +21,13 @@ export interface KitFrameIds {
     onRail?: readonly string[];
     // An explicit top for the frame (the rank-up card: above its crown).
     top?: number;
+    // The old close sprite: becomes the kit close button at the rail's right end.
+    close?: string;
+    // Groups packed right to left on the rail, left of the close button
+    // (the gem balance); the first id is the group's box, the rest move with it.
+    railRight?: readonly (readonly string[])[];
+    // Per-element restyle onto kit parts (buttons, labels); applied last.
+    restyle?: PageRestyle;
 }
 
 export interface FrameRect { x: number; y: number; w: number; h: number }
@@ -32,6 +39,11 @@ export interface KitFrameRects {
     title: FrameRect;
     // An element of height h vertically centred on the rail.
     onRailY(h: number): number;
+    // The kit close button at the rail's right end.
+    close: FrameRect;
+    // The title narrowed to keep equal margins and end `gap` short of x
+    // (whatever stands at the rail's right end: the close button, a balance).
+    titleClear(x: number): FrameRect;
 }
 
 // The kit frame for an old panel rect, shared by the measured pages
@@ -42,13 +54,23 @@ export function kitFrameRects(panel: FrameRect, opts: { plate?: FrameRect; top?:
     const top = opts.top !== undefined ? opts.top
         : opts.railAbove ? panel.y - KIT_FRAME.railH
         : opts.plate ? opts.plate.y + opts.plate.h / 2 - KIT_FRAME.railH / 2 : panel.y;
-    const y = Math.min(top, panel.y);
+    // An explicit top may also start the frame below the old panel's top
+    // (the welcome: the old plate's room above the art goes).
+    const y = opts.top !== undefined ? opts.top : Math.min(top, panel.y);
     const frame = { x: panel.x, y, w: panel.w, h: panel.y + panel.h - y };
     const t = KIT_FRAME.title;
+    const title = { x: frame.x + t.side, y: frame.y + t.top, w: frame.w - 2 * t.side, h: t.h };
+    const onRailY = (h: number) => frame.y + (KIT_FRAME.railH - h) / 2;
+    const C = KIT_CLOSE;
     return {
         frame,
-        title: { x: frame.x + t.side, y: frame.y + t.top, w: frame.w - 2 * t.side, h: t.h },
-        onRailY: h => frame.y + (KIT_FRAME.railH - h) / 2,
+        title,
+        onRailY,
+        close: { x: frame.x + frame.w - C.inset - C.w, y: onRailY(C.h), w: C.w, h: C.h },
+        titleClear: x => {
+            const margin = Math.max(t.side, frame.x + frame.w - x + C.gap);
+            return { ...title, x: frame.x + margin, w: frame.w - 2 * margin };
+        },
     };
 }
 
@@ -58,6 +80,19 @@ export function kitFramePage(elements: readonly PageElement[], ids: KitFrameIds)
     const plate = ids.plate ? elements.find(e => e.id === ids.plate) : undefined;
     const k = kitFrameRects(panel.rect, { plate: plate?.rect, top: ids.top, railAbove: ids.railAbove });
     const drop = new Set([ids.plate, ...(ids.drop ?? [])].filter((x): x is string => !!x));
+    // Right end of the rail: the close button, then each group to its left.
+    const moved = new Map<string, { dx: number; dy: number }>();
+    const hasClose = !!ids.close && elements.some(e => e.id === ids.close);
+    let right = hasClose ? k.close.x : k.frame.x + k.frame.w;
+    for (const group of ids.railRight ?? []) {
+        const box = elements.find(e => e.id === group[0])?.rect;
+        if (!box) continue;
+        const d = { dx: right - KIT_CLOSE.gap - box.w - box.x, dy: k.onRailY(box.h) - box.y };
+        for (const id of group) moved.set(id, d);
+        right -= KIT_CLOSE.gap + box.w;
+    }
+    // The title keeps equal margins so it stays centred and clear of the right end.
+    const title = right < k.frame.x + k.frame.w ? k.titleClear(right) : k.title;
     const out: PageElement[] = [];
     for (const e of elements) {
         if (drop.has(e.id)) continue;
@@ -65,8 +100,17 @@ export function kitFramePage(elements: readonly PageElement[], ids: KitFrameIds)
             out.push({ kind: 'sprite', id: e.id, sprite: KIT_FRAME.sprite, rect: k.frame, sliced: true });
             continue;
         }
+        if (e.id === ids.close) {
+            out.push({ kind: 'sprite', id: e.id, sprite: KIT_CLOSE.sprite, rect: k.close });
+            continue;
+        }
+        const d = moved.get(e.id);
+        if (d) {
+            out.push({ ...e, rect: { ...e.rect, x: e.rect.x + d.dx, y: e.rect.y + d.dy } });
+            continue;
+        }
         if (e.id === ids.title && e.kind === 'text') {
-            out.push({ ...e, rect: k.title, style: KIT_FRAME.titleStyle, align: 'center' });
+            out.push({ ...e, rect: title, style: KIT_FRAME.titleStyle, align: 'center' });
             continue;
         }
         if (ids.onRail?.includes(e.id)) {
@@ -75,5 +119,13 @@ export function kitFramePage(elements: readonly PageElement[], ids: KitFrameIds)
         }
         out.push(e);
     }
-    return out;
+    const patch = ids.restyle;
+    return patch ? out.map(e => (patch[e.id] ? ({ ...e, ...patch[e.id] } as PageElement) : e)) : out;
+}
+
+// The lock badge for a row not yet open, centred where `at` was (the row's
+// price icon); the row itself is greyed in code (view/Dialog grey).
+export function lockBadge(id: string, at: FrameRect): PageElement {
+    const n = KIT_LOCK.size;
+    return { kind: 'sprite', id, sprite: KIT_LOCK.sprite, rect: { x: at.x + at.w / 2 - n / 2, y: at.y + at.h / 2 - n / 2, w: n, h: n } };
 }

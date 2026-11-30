@@ -78,7 +78,8 @@ export const PASS_PAGE = {
     remainingDays: { x: 318, y: 293.1, w: 120, h: 29.8 },
     track: { x: 224, y: 457.3, w: 426.7, h: 70.7 },
     fill: { x: 236.7, y: 467.3, w: 401.3, h: 50 },
-    levelBadge: { x: 68, y: 419.3, w: 166.7, h: 134.7 },
+    // The kit's mint level badge (2026-12-01), round, on the old badge's centre.
+    levelBadge: { x: 91.3, y: 426.7, w: 120, h: 120 },
     level: { x: 108.7, y: 459.9, w: 92.6, h: 52 },
     xp: { x: 300, y: 475.2, w: 274, h: 31.4 },
     rewardArea: { x: 32.7, y: 556, w: 656, h: 458.7 },

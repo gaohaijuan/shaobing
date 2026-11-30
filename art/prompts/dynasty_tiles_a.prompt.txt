@@ -1,0 +1,17 @@
+A single sprite sheet of three perk tiles for a cozy casual mobile idle game about running a pizza business, redrawn in the game's cream interface style. Each tile is a wide rounded-rectangle card (aspect exactly 1.73 : 1, corner radius about 18% of its height) holding one golden trophy-like object.
+
+The three tiles, stacked top to bottom in one column, each centered horizontally, each spanning about 86% of the image width, the same size, with wide empty magenta gaps between them so no two tiles touch:
+1. Top — the royal crown: the same red-velvet and gold crown with red and white jewels as the first tile of the first attached image, same shape, same colors, same angle.
+2. Middle — the castle: the same small cream-stone castle with red cone roofs and a glowing arched doorway as the second tile of the first attached image, same shape, same colors.
+3. Bottom — the globe: the same blue-and-green world globe on a golden ring stand as the third tile of the first attached image, same shape, same colors.
+Keep each object exactly as drawn in the first attached image (same object, same design, same palette, same front three-quarter view); only the card behind it changes.
+
+The card: no purple anywhere. It is the cream reward card of the second attached image stretched wide: a warm cream porcelain face #FDEBC8, a slightly recessed lighter rounded well #FFF6E2 with a soft inner shadow filling most of the face, a polished gold rim #E8B04A with a thin darker gold-brown outer line #D9A35A, and a slightly thicker darker cream lower edge for thickness. The object sits centered in the well, slightly above the middle, filling about 62% of the card height; the lowest quarter of the well stays calm and empty because a price badge will be placed there later.
+
+Front view, flat on, no perspective tilt on the cards.
+
+Match the rendering of the attached images exactly: the same soft, clean, slightly glossy casual-game style, top lighting with one small soft highlight on each card's top edge, the same warm cream and gold palette as the second attached image. The cards stay calm and flat-faced, not jelly-like.
+
+Background: one flat pure magenta #FF00FF everywhere around and between the tiles, with no gradient, no vignette, no floor and no shadow on the background.
+
+No text, no letters, no numbers, no watermark, no logos, no cast shadows, do not reference or imitate any existing game. Tall 2:3 image.

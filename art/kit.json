@@ -2,53 +2,383 @@
   "_说明": "界面部件库（game-studio-pipeline 03 第 2d 节）。尺寸、九宫（nine = 上、右、下、左，纹理像素）、可写区 face（x, y, w, h，纹理像素）都在出图前定好；纹理是设计稿的 1.5 倍（slices.ts TEXTURE_SCALE）。status: library = 已在游戏里、直接复用；to_draw = 待 Codex 出部件图。风格见 art/style/style.md。",
   "parts": {
     "dialog_frame": {
-      "status": "to_draw",
+      "status": "library",
       "file": "ui/kit/dialog_frame.png",
-      "size": [900, 690], "scale": 1.5,
-      "nine": [150, 54, 54, 54],
-      "face": [42, 150, 816, 498],
-      "title_face": [70, 18, 760, 102],
-      "states": ["normal"],
+      "size": [
+        900,
+        690
+      ],
+      "scale": 1.5,
+      "nine": [
+        150,
+        54,
+        54,
+        54
+      ],
+      "face": [
+        42,
+        150,
+        816,
+        498
+      ],
+      "title_face": [
+        70,
+        18,
+        760,
+        102
+      ],
+      "states": [
+        "normal"
+      ],
       "content": "custom",
       "note": "通用弹窗：奶油瓷卡 + 暖金棕细描边 + 柔和厚边落影；顶部薄荷绿横栏（纹理 y 12–120，四角圆、底边平直，接奶油面处一条浅高光），标题字写在 title_face 里。九宫上边 150 包住整条横栏，横向拉伸时横栏跟着拉。效果图：art/approved/dialog-family/A_*.png。"
     },
     "btn_primary": {
-      "status": "library", "file": "ui/stall/price_on.png",
-      "size": [264, 90], "nine": [21, 48, 21, 48], "face": [30, 10, 204, 58], "pressed_offset": [0, 4],
-      "states": ["normal", "pressed(按下缩放)"], "content": "text_only", "note": "亮绿主按钮，一屏只一个。"
+      "status": "library",
+      "file": "ui/stall/price_on.png",
+      "size": [
+        264,
+        90
+      ],
+      "nine": [
+        21,
+        48,
+        21,
+        48
+      ],
+      "face": [
+        30,
+        10,
+        204,
+        58
+      ],
+      "pressed_offset": [
+        0,
+        4
+      ],
+      "states": [
+        "normal",
+        "pressed(按下缩放)"
+      ],
+      "content": "text_only",
+      "note": "亮绿主按钮，一屏只一个。"
     },
     "btn_disabled": {
-      "status": "library", "file": "ui/stall/price_off.png",
-      "size": [264, 90], "nine": [21, 48, 21, 48], "face": [30, 10, 204, 58], "content": "text_only"
+      "status": "library",
+      "file": "ui/stall/price_off.png",
+      "size": [
+        264,
+        90
+      ],
+      "nine": [
+        21,
+        48,
+        21,
+        48
+      ],
+      "face": [
+        30,
+        10,
+        204,
+        58
+      ],
+      "content": "text_only"
     },
     "btn_danger": {
-      "status": "to_draw",
+      "status": "library",
       "file": "ui/kit/btn_danger.png",
-      "size": [264, 90], "scale": 1.5,
-      "nine": [21, 48, 21, 48],
-      "face": [30, 10, 204, 58],
-      "pressed_offset": [0, 4],
-      "states": ["normal"],
+      "size": [
+        264,
+        90
+      ],
+      "scale": 1.5,
+      "nine": [
+        21,
+        48,
+        21,
+        48
+      ],
+      "face": [
+        30,
+        10,
+        204,
+        58
+      ],
+      "pressed_offset": [
+        0,
+        4
+      ],
+      "states": [
+        "normal"
+      ],
       "content": "text_only",
       "note": "橙红危险按钮（删除）：和 btn_primary 完全同形、同厚边、同高光位置，只换颜色（上 #FC8454 → 下 #FD5E2F，厚边深橙红）。正面平台在 face 内，厚边和投影只在 face 下方。"
     },
     "btn_secondary": {
-      "status": "library", "file": "ui/stall/batch.png",
-      "size": [144, 60], "nine": [15, 30, 15, 30], "content": "text_only", "note": "奶油次按钮（取消），深棕字。"
+      "status": "library",
+      "file": "ui/stall/batch.png",
+      "size": [
+        144,
+        60
+      ],
+      "nine": [
+        15,
+        30,
+        15,
+        30
+      ],
+      "content": "text_only",
+      "note": "奶油次按钮（取消），深棕字。"
     },
     "row_card": {
-      "status": "library", "file": "ui/stall/plate.png",
-      "size": [336, 101], "nine": [30, 33, 30, 33], "content": "icon_left_pill", "note": "设置、隐私的每一行。"
+      "status": "library",
+      "file": "ui/stall/plate.png",
+      "size": [
+        336,
+        101
+      ],
+      "nine": [
+        30,
+        33,
+        30,
+        33
+      ],
+      "content": "icon_left_pill",
+      "note": "设置、隐私的每一行。"
     },
     "toggle": {
-      "status": "library", "files": ["ui/toggle_on.png", "ui/toggle_off.png"],
-      "size": [206, 86], "states": ["on", "off"], "content": "custom"
+      "status": "library",
+      "files": [
+        "ui/toggle_on.png",
+        "ui/toggle_off.png"
+      ],
+      "size": [
+        206,
+        86
+      ],
+      "states": [
+        "on",
+        "off"
+      ],
+      "content": "custom"
     },
-    "row_arrow": { "status": "library", "file": "ui/arrow_right.png", "content": "icon_only" },
+    "row_arrow": {
+      "status": "library",
+      "file": "ui/arrow_right.png",
+      "content": "icon_only"
+    },
     "row_icons": {
       "status": "library",
-      "files": ["popups/setting_music", "popups/setting_sound", "popups/setting_vibration", "popups/setting_language", "popups/setting_privacy", "popups/legal_options", "popups/legal_policy", "popups/legal_terms", "popups/legal_contact", "popups/legal_restore", "popups/legal_delete", "popups/icon_gem"],
+      "files": [
+        "popups/setting_music",
+        "popups/setting_sound",
+        "popups/setting_vibration",
+        "popups/setting_language",
+        "popups/setting_privacy",
+        "popups/legal_options",
+        "popups/legal_policy",
+        "popups/legal_terms",
+        "popups/legal_contact",
+        "popups/legal_restore",
+        "popups/legal_delete",
+        "popups/icon_gem"
+      ],
       "content": "icon_only"
+    },
+    "close_btn": {
+      "status": "library",
+      "file": "ui/kit/close_btn.png",
+      "size": [
+        144,
+        147
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "states": [
+        "normal",
+        "pressed(按下缩放)"
+      ],
+      "content": "icon_only",
+      "note": "奶油圆钮 + 深棕粗 X，放在 dialog_frame / frame 的薄荷绿横栏右端（垂直居中），替换旧的红色圆 X。设计稿 96×98（常用 76×78）。2026-11-30 公共组件第 1 轮，狗腿子批（d5aa72f）；原图 art/prompts/kit2_parts.prompt.txt，候选 art/candidates/kit2/。"
+    },
+    "section_strip": {
+      "status": "library",
+      "file": "ui/kit/section_strip.png",
+      "size": [
+        600,
+        105
+      ],
+      "scale": 1.5,
+      "nine": [
+        36,
+        52,
+        36,
+        52
+      ],
+      "face": [
+        52,
+        10,
+        496,
+        78
+      ],
+      "states": [
+        "normal"
+      ],
+      "content": "text_only",
+      "note": "薄荷绿分区标题条（与横栏同色），白字带深绿影写在 face 里；左右圆头 52 不拉伸，横向拉到列表宽。2026-11-30 公共组件第 1 轮，狗腿子批（d5aa72f）；原图 art/prompts/kit2_parts.prompt.txt，候选 art/candidates/kit2/。"
+    },
+    "reward_tile": {
+      "status": "library",
+      "file": "ui/kit/reward_tile.png",
+      "size": [
+        180,
+        212
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "well": [
+        18,
+        28,
+        144,
+        121
+      ],
+      "pill": [
+        26,
+        160,
+        128,
+        32
+      ],
+      "states": [
+        "normal"
+      ],
+      "content": "icon_and_count",
+      "note": "奖励格：图标放在浅色凹井 well 里，数量写在底部焦糖色胶囊 pill 里（白字深棕描边）。不拉伸，设计稿 120×141。2026-11-30 公共组件第 1 轮，狗腿子批（d5aa72f）；原图 art/prompts/kit2_parts.prompt.txt，候选 art/candidates/kit2/。"
+    },
+    "lock_badge": {
+      "status": "library",
+      "file": "ui/kit/lock_badge.png",
+      "size": [
+        72,
+        72
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "states": [
+        "normal"
+      ],
+      "content": "icon_only",
+      "note": "锁定徽章：贴在锁定行/格的右侧；锁定行本身由代码去色压暗（不另画遮罩）。设计稿 48×48。2026-11-30 公共组件第 1 轮，狗腿子批（d5aa72f）；原图 art/prompts/kit2_parts.prompt.txt，候选 art/candidates/kit2/。"
+    },
+    "tabs": {
+      "status": "library",
+      "files": [
+        "ui/stall/frame.png",
+        "ui/stall/tab_on.png"
+      ],
+      "content": "text_only",
+      "note": "页签 = 面板横栏上的选中页签 tab_on（九宫 18,42,15,42），未选中项是横栏上的白字，与主页手艺/设备/员工一致；不另画。"
+    },
+    "progress": {
+      "status": "library",
+      "files": [
+        "ui/stall/level_track.png",
+        "ui/stall/level_fill.png",
+        "ui/stall/track.png",
+        "ui/stall/fill.png"
+      ],
+      "content": "custom",
+      "note": "细进度条 level_track/fill，粗进度条 track/fill。"
+    },
+    "currency_chip": {
+      "status": "library",
+      "files": [
+        "ui/stall/nameplate.png",
+        "ui/stall/icon_coin.png",
+        "ui/stall/icon_gem.png"
+      ],
+      "content": "icon_left_pill",
+      "note": "货币条 = nameplate 九宫 + 左端压一个金币/钻石图标。"
+    },
+    "page_frame": {
+      "status": "library",
+      "file": "ui/stall/frame.png",
+      "size": [
+        1080,
+        570
+      ],
+      "nine": [
+        111,
+        51,
+        66,
+        51
+      ],
+      "content": "custom",
+      "note": "整页框：主页面板 frame.png 九宫拉高（研发/配料/全球/传承/季票/王朝统一用它，替换旧桂冠框和紫色王朝风格）。"
+    },
+    "strip_blue": {
+      "file": "ui/kit/strip_blue.png",
+      "size": [
+        656,
+        107
+      ],
+      "scale": 1.5,
+      "nine": [
+        36,
+        54,
+        36,
+        54
+      ],
+      "note": "蓝色分区条（与 section_strip 同形）：配料“稀有”。2026-12-01 公共组件第 2 轮，狗腿子批；原图 art/prompts/kit3_parts.prompt.txt，定稿 art/approved/kit3/。"
+    },
+    "strip_gold": {
+      "file": "ui/kit/strip_gold.png",
+      "size": [
+        656,
+        107
+      ],
+      "scale": 1.5,
+      "nine": [
+        36,
+        54,
+        36,
+        54
+      ],
+      "note": "金色分区条（与 section_strip 同形）：配料“传说”。2026-12-01 公共组件第 2 轮，狗腿子批；原图 art/prompts/kit3_parts.prompt.txt，定稿 art/approved/kit3/。"
+    },
+    "level_badge": {
+      "file": "ui/kit/level_badge.png",
+      "size": [
+        302,
+        304
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "note": "薄荷绿圆形等级徽章 + 金边，中间写等级数字（季票）。不拉伸，设计稿常用 120×120。2026-12-01 公共组件第 2 轮，狗腿子批；原图 art/prompts/kit3_parts.prompt.txt，定稿 art/approved/kit3/。"
+    },
+    "pill_gold": {
+      "file": "ui/kit/pill_gold.png",
+      "size": [
+        385,
+        144
+      ],
+      "scale": 1.5,
+      "nine": [
+        30,
+        60,
+        36,
+        60
+      ],
+      "note": "金色标签（与 btn_secondary 同形）：季票 Premium；Free 用 btn_secondary。2026-12-01 公共组件第 2 轮，狗腿子批；原图 art/prompts/kit3_parts.prompt.txt，定稿 art/approved/kit3/。"
+    },
+    "dynasty_tiles": {
+      "file": "dynasty/dynasty_<id>.png",
+      "size": [
+        382,
+        221
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "note": "王朝 8 个加成格：奶油格 + 金边、图标居中偏上、底部留给勋章价签；锁定由代码去色压暗 + 右上 lock_badge。原图 art/prompts/dynasty_tiles_b / dynasty_tiles_a2.prompt.txt（a 为第 1 版，图标偏小已重画），定稿 art/approved/kit3/。2026-12-01 狗腿子批。"
     }
   }
 }

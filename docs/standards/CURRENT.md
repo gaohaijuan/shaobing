@@ -329,3 +329,16 @@
 | 场景流水·月球顾客走路 4 帧·宇航员骑手 | art/approved/scene-flow/moon_astro_rider-sheet.png（2172×724） | 0f75aa0d3dbc4ac2e77640d8f8412bfa9867bbbf0954d3160378a6ef3cded16e | 2026-11-29（用户授权 Claude 选定） |
 | 场景流水·月球顾客走路 4 帧·紫色果冻外星人 | art/approved/scene-flow/moon_alien_purple-sheet.png（2172×724） | b04955632c924b249e683d361a727a9e3dcb3d342154a2b1c7f5327542d751f1 | 2026-11-29（用户授权 Claude 选定） |
 | 场景流水·月球顾客走路 4 帧·宇航员奶奶 | art/approved/scene-flow/moon_astro_granny-sheet.png（2172×724） | c0fa97390a826a991c8d41df5f009cc9a28098997fdf044f933843b7bfbfb298 | 2026-11-29（用户授权 Claude 选定） |
+| 王朝加成格·王冠 | art/approved/kit3/dynasty_crown.png（382×221） | 490c188c72e3a6c4b2fb0924718db672f0c59ca9df249c422f7a375895129328 | 2026-12-01（狗腿子批，等同制作人） |
+| 王朝加成格·城堡 | art/approved/kit3/dynasty_castle.png（382×221） | eb64f6c5605b85acc4c3167789b90b193677dfedc25ae0ab3e05db0799917e69 | 2026-12-01（狗腿子批，等同制作人） |
+| 王朝加成格·地球仪 | art/approved/kit3/dynasty_globe.png（382×221） | fb5e5c52038c70ac43c9eecb87804dc5b2b43ec0425f9dacd2f03336127cad68 | 2026-12-01（狗腿子批，等同制作人） |
+| 王朝加成格·金钥匙 | art/approved/kit3/dynasty_golden_key.png（382×221） | cf31ac1b568c78dcc3cebbf183d6f6200add468bba432e1f8baac0c35120f6d1 | 2026-12-01（狗腿子批，等同制作人） |
+| 王朝加成格·披萨铲 | art/approved/kit3/dynasty_golden_peel.png（382×221） | b1bd530888610473725e7ede8ff36c5b3685c138887fe4e96f30fb43bef938a7 | 2026-12-01（狗腿子批，等同制作人） |
+| 王朝加成格·餐车 | art/approved/kit3/dynasty_golden_truck.png（382×221） | 6422d93a8ec0bf17be38557cef32cb22953609d4e5502ef13cc791acba24c499 | 2026-12-01（狗腿子批，等同制作人） |
+| 王朝加成格·厨师帽 | art/approved/kit3/dynasty_golden_toque.png（382×221） | 08ac5143ce473f47a4141ce16031bf9edb788aa9f4573ca52ca392b73ad28e18 | 2026-12-01（狗腿子批，等同制作人） |
+| 王朝加成格·烤炉 | art/approved/kit3/dynasty_golden_oven.png（382×221） | c60f838db7f34e4a69809f3c9ab650c61d6c4552da15a63be7ecd7244d9e052a | 2026-12-01（狗腿子批，等同制作人） |
+| 王朝加成格 8 张总览（对比排版，不进游戏） | art/approved/kit3/dynasty_overview.png（854×1004） | 236151508f31fcebcd8d6b106877c58aeb83f93742f15ae9bc7309568c31f8da | 2026-12-01（狗腿子批，等同制作人） |
+| 公共组件第 2 轮·蓝色分区条（配料稀有） | art/approved/kit3/strip_blue.png（656×107） | a8243019c67d8f30e9f07a39ba127855a7dfa898b971eba48f2692a1a16a215f | 2026-12-01（狗腿子批，等同制作人） |
+| 公共组件第 2 轮·金色分区条（配料传说） | art/approved/kit3/strip_gold.png（656×107） | 2b1e12431c3abf95008397171677109d17d1b589b0f92e739665370f2d8959eb | 2026-12-01（狗腿子批，等同制作人） |
+| 公共组件第 2 轮·薄荷绿等级徽章（季票） | art/approved/kit3/level_badge.png（302×304） | ef5150846eae4a38687b62a8b06f40a1f0969cd4c36c05c8d366c9701169de66 | 2026-12-01（狗腿子批，等同制作人） |
+| 公共组件第 2 轮·金色标签（季票 Premium） | art/approved/kit3/pill_gold.png（385×144） | ef348eef0cf68ff880a4849d98e94141f0e3836f3546cb4c0da2bc3d00f70d14 | 2026-12-01（狗腿子批，等同制作人） |

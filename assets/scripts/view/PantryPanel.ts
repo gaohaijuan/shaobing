@@ -8,7 +8,8 @@ import { Game } from '../core/game';
 import { levelUpCost, PantryDrop } from '../core/pantry';
 import { ScreenMetrics } from '../core/layout';
 import { Platform } from '../platform/Platform';
-import { mountSheet, rel } from './Dialog';
+import { addKitFrame, mountSheet, rel } from './Dialog';
+import { kitFrameRects } from '../core/kitFrame';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite } from './ui';
 
@@ -92,7 +93,10 @@ export class PantryPanel {
         const P = PANTRY_PAGE;
         const S = PANTRY_STYLE;
         const T = PANTRY_TEXT;
-        this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
+        // Kit frame (公共组件批次 2): the rail is centred on the old plate.
+        const kit = kitFrameRects(P.panel, { plate: P.plate });
+        const top = Math.min(P.plate.y, kit.frame.y);
+        this.box = { x: 0, y: top, w: 720, h: P.panel.y + P.panel.h - top };
         const mounted = mountSheet(this.root, this.m, this.box, this.host.page ?? null);
         this.scale = mounted.scale;
         const sheet = mounted.sheet;
@@ -104,14 +108,8 @@ export class PantryPanel {
             return s;
         };
 
-        sprite('Panel', P.panel, 'popups/panel_green_gold', true);
-        P.clasps.forEach((r, i) => sprite(`Clasp${i}`, r, 'popups/panel_clasp'));
-        sprite('Plate', P.plate, 'popups/plate_heading', true);
-        addLabel(makeNode('Title', sheet, at(P.title)), T.title, S.title);
-        const close = makeNode('Close', sheet, at(P.close));
-        addSprite(close, 'popups/button_close');
-        // A page leaves by the bottom menu.
-        close.active = !this.host.page;
+        // One way out everywhere, page or popup (狗腿子 2026-12-01).
+        const { close } = addKitFrame(sheet, at, kit, T.title, true);
         onTap(close, () => {
             this.host.feedback('button');
             this.close();
@@ -154,7 +152,7 @@ export class PantryPanel {
         });
 
         sprite('MarketPanel', P.marketPanel, 'popups/row_settings', true);
-        sprite('MarketRibbon', P.marketRibbon, `${PANTRY_BUNDLE}/ribbon_market`, true);
+        sprite('MarketRibbon', P.marketRibbon, P.ribbonSprite.market, true);
         addLabel(makeNode('MarketTitle', sheet, at(P.marketTitle)), T.market, S.ribbon);
     }
 
@@ -191,7 +189,7 @@ export class PantryPanel {
             parts.push(() => {
                 const band = addSprite(makeNode(`Band_${rarity}`, this.content, { x: P.bandX, y: bandY, w: P.bandW, h: bandH }), 'popups/row_settings');
                 band.type = Sprite.Type.SLICED;
-                const ribbon = addSprite(makeNode(`Ribbon_${rarity}`, this.content, { x: P.ribbon.x, y: top, w: P.ribbon.w, h: P.ribbon.h }), `${PANTRY_BUNDLE}/ribbon_${rarity}`);
+                const ribbon = addSprite(makeNode(`Ribbon_${rarity}`, this.content, { x: P.ribbon.x, y: top, w: P.ribbon.w, h: P.ribbon.h }), P.ribbonSprite[rarity]);
                 ribbon.type = Sprite.Type.SLICED;
                 addLabel(makeNode(`RibbonText_${rarity}`, this.content, { x: P.ribbon.x, y: top, w: P.ribbon.w, h: P.ribbon.h - 4 }), RARITY_NAME[rarity], S.ribbon);
                 defs.forEach((def, i) => {
