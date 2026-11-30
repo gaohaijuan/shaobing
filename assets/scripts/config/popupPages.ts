@@ -23,6 +23,29 @@ export type PageElement =
 
 export const POPUP_BUNDLE = 'popups';
 
+// The kit dialog frame (art/kit.json dialog_frame) as used by core/kitFrame:
+// the mint title rail is the frame's top 92 px (its top slice is 100 px at
+// TEXTURE_SCALE 1.5); the title sits on it like KIT_DIALOG's.
+export const KIT_FRAME = {
+    sprite: 'ui/kit/dialog_frame',
+    railH: 92,
+    title: { side: 40, top: 14, h: 64 },
+    titleStyle: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } } as PageTextStyle,
+};
+
+// Pages moved to the kit frame (core/kitFrame), the ones a new player opens
+// in the first 30 minutes (大总管 2026-11-30); later pages keep the old frame
+// until an update.
+export const KIT_PAGES = {
+    welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title' },
+    choice: { panel: 'panel_news', plate: 'plate_news', title: 'title' },
+    shop: { panel: 'panel_shop', plate: 'plate_shop', title: 'title' },
+    daily: { panel: 'pageFrame', plate: 'plate_daily', title: 'title' },
+    giftbox: { panel: 'panel_giftbox', plate: 'plate_giftbox', title: 'title', railAbove: true },
+    boost: { panel: 'panel_boost', title: 'boostTitle', railAbove: true, onRail: ['button_close'] },
+    blaze: { panel: 'panel', plate: 'plate', title: 'title', railAbove: true },
+};
+
 export const POPUP_PAGES: Record<string, PageElement[]> = {
     welcome: [
         { kind: 'sprite', id: 'panel_welcome', sprite: 'popups/panel_welcome', rect: { x: 72, y: 266.67, w: 565.33, h: 684.67 }, sliced: true },

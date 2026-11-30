@@ -215,7 +215,7 @@ describe('first release without in-app purchases', () => {
         const kept = page.filter(e => !hidden(e.id) && e.id !== panel.id && e.id !== 'close');
         expect(kept.some(e => e.id === 'license3Buy')).toBe(true);
         const bottom = Math.max(...kept.map(e => e.rect.y + e.rect.h));
-        expect(bottom).toBeLessThanOrEqual(panel.rect.y + SHOP_NO_IAP.panelH - 24);
+        expect(bottom).toBeLessThanOrEqual(SHOP_NO_IAP.panelBottom - 24);
         // No paid text left among the shown elements.
         expect(kept.some(e => /vip|starter|gemPack|restore/i.test(e.id))).toBe(false);
     });

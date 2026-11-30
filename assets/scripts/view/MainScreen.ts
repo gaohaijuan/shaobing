@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_PAGES, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -30,6 +30,7 @@ import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOut
 import { stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
+import { kitFramePage } from '../core/kitFrame';
 import { backgroundTop, listWindowH, mainLifts, menuShown, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
@@ -1152,13 +1153,13 @@ export class MainScreen {
         const canTrial = this.adReady() && st.trialCooldownSec === 0;
         if (canTrial) this.adOffered('blaze_trial');
         if (this.adReady()) {
-            lines.push(canTrial ? T.trialOffer(BLAZE.trialSec / 60) : T.trialWait(formatClock(st.trialCooldownSec)));
+            lines.push(canTrial ? T.trialOffer(BLAZE.trialSec) : T.trialWait(formatClock(st.trialCooldownSec)));
         }
         if (this.popupsReady) {
             // Approved R7; with no video to offer, OK moves to the middle.
             const centre = { x: 104, y: 0 };
             this.dialogs.show({
-                elements: V4_PAGES.blaze,
+                elements: kitFramePage(V4_PAGES.blaze, KIT_PAGES.blaze),
                 texts: { title: T.title, body: lines.join('\n'), dismissText: T.ok, watchText: T.watch },
                 hide: canTrial ? [] : ['watch', 'adIcon', 'watchText'],
                 shift: canTrial ? undefined : { dismiss: centre, dismissText: centre },
@@ -1179,7 +1180,7 @@ export class MainScreen {
             }
             if (this.game.startBlazeTrial(Platform.now())) {
                 this.adGranted('blaze_trial', 'blaze');
-                this.toast(BLAZE_TEXT.trialStarted(BLAZE.trialSec / 60), 'now');
+                this.toast(BLAZE_TEXT.trialStarted(BLAZE.trialSec), 'now');
                 this.fx.on('rush');
                 this.save();
             }
@@ -1571,7 +1572,7 @@ export class MainScreen {
         }
         // Approved A1.
         this.dialogs.show({
-            elements: V3_PAGES.giftbox,
+            elements: kitFramePage(V3_PAGES.giftbox, KIT_PAGES.giftbox),
             texts: { title: T.title, reward: T.reward[reward], watchLabel: T.watch, declineLabel: T.decline, fallbackIncome: T.consolation },
             taps: { decline: () => claim(false), watch },
         });
@@ -1601,7 +1602,7 @@ export class MainScreen {
         }
         const ad = this.adReady();
         this.dialogs.show({
-            elements: V3_PAGES.boost,
+            elements: kitFramePage(V3_PAGES.boost, KIT_PAGES.boost),
             texts: { boostTitle: T.title, boostEffect: T.effect, time: `${formatHms(left)} / ${formatHms(BOOST.maxSec)}`, boostWatchLabel: T.watch },
             hide: [...(left > 0 ? [] : ['bar_boost_fill']), ...(ad ? [] : ['boostWatch', 'boostTV', 'boostWatchLabel'])],
             widths: { bar_boost_fill: left / BOOST.maxSec },
@@ -1723,9 +1724,10 @@ export class MainScreen {
         // Only the X closes the page (audit P1: a stray tap on the frame shut it).
         taps.close = () => undefined;
         // 首版不带内购：付费区整块不显示，面板收到执照下方，页面自动居中。
-        const elements = IAP.enabled ? V3_PAGES.shop : V3_PAGES.shop
+        const base = kitFramePage(V3_PAGES.shop, KIT_PAGES.shop);
+        const elements = IAP.enabled ? base : base
             .filter(e => !SHOP_NO_IAP.hidden.some(h => e.id.startsWith(h)))
-            .map(e => e.id === SHOP_NO_IAP.panelId ? { ...e, rect: { ...e.rect, h: SHOP_NO_IAP.panelH } } : e);
+            .map(e => e.id === SHOP_NO_IAP.panelId ? { ...e, rect: { ...e.rect, h: SHOP_NO_IAP.panelBottom - e.rect.y } } : e);
         this.dialogs.show({ elements, texts, tint, taps });
     }
 
@@ -1797,7 +1799,7 @@ export class MainScreen {
             return gems > 0 ? again() : false;
         };
         taps.close = () => undefined;
-        const page = { elements: V3_PAGES.daily, texts, hide, widths, taps, shift };
+        const page = { elements: kitFramePage(V3_PAGES.daily, KIT_PAGES.daily), texts, hide, widths, taps, shift };
         if (inPlace) this.dialogs.replace(page);
         else this.dialogs.show(page);
     }
@@ -1889,7 +1891,7 @@ export class MainScreen {
         const button = POPUP_PAGES.welcome.find(e => e.id === 'button_welcome_collect')!.rect;
         const centre = { x: 360 - (button.x + button.w / 2), y: 0 };
         this.dialogs.show({
-            elements: POPUP_PAGES.welcome,
+            elements: kitFramePage(POPUP_PAGES.welcome, KIT_PAGES.welcome),
             texts: { title: T.title, offlineDuration: away, offlineSales: sold, collect: T.collect, adCopy: T.watchAd },
             hide: ad ? [] : ['button_welcome_ad', 'icon_ad', 'adCopy'],
             shift: ad ? {} : { button_welcome_collect: centre, collect: centre },
@@ -2101,7 +2103,7 @@ export class MainScreen {
             // P2 holds two pictures; the newer events draw theirs in the first.
             const art = `popups/art_${choice}`;
             this.dialogs.show({
-                elements: POPUP_PAGES.news,
+                elements: kitFramePage(POPUP_PAGES.news, KIT_PAGES.choice),
                 texts: { title: T.title, intro: '', accept: T.accept(price), decline: T.decline },
                 hide: [choice === 'poach' ? 'art_influencer' : 'art_poach', 'fee', 'consequence'],
                 taps: { button_news_accept: answer('accept'), button_news_decline: answer('decline') },

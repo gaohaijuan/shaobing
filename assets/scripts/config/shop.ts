@@ -55,11 +55,11 @@ export const IAP = { enabled: false, simulateInBrowser: true, simulatedMs: 800 }
 
 // With IAP off, the shop page drops these elements (ids by prefix) and its
 // panel ends just under the licences (G1 page: last licence card bottom
-// 686.67 + 40 margin - panel top 48.67).
+// 686.67 + 40 margin); a bottom edge, so it holds whatever frame is used.
 export const SHOP_NO_IAP = {
     hidden: ['card_vip', 'icon_vip', 'vip', 'card_starter', 'icon_starter', 'starter', 'gemPack', 'button_restore', 'restoreLabel'],
     panelId: 'panel_shop',
-    panelH: 678,
+    panelBottom: 726.67,
 };
 
 // Daily tasks, the same five each day; each pays `gems` once done.

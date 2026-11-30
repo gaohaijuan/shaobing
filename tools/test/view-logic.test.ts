@@ -405,3 +405,25 @@ describe('new game (producer 2026-11-30)', () => {
         expect(spawned).toBe(1);
     });
 });
+
+// Old-frame pages moved to the kit frame (core/kitFrame, 大总管 2026-11-30).
+describe('kit frame for the first-30-minute pages', () => {
+    it('swaps the panel for the kit frame, drops the plate and puts the title on the rail', async () => {
+        const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_FRAME, KIT_PAGES, POPUP_PAGES, V3_PAGES, V4_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const pages = { welcome: POPUP_PAGES.welcome, choice: POPUP_PAGES.news, shop: V3_PAGES.shop, daily: V3_PAGES.daily, giftbox: V3_PAGES.giftbox, boost: V3_PAGES.boost, blaze: V4_PAGES.blaze };
+        for (const [name, els] of Object.entries(pages)) {
+            const ids = KIT_PAGES[name as keyof typeof KIT_PAGES] as { panel: string; plate?: string; title: string };
+            const out = kitFramePage(els, ids);
+            const frame = out.find(e => e.id === ids.panel)!;
+            expect(frame.kind === 'sprite' && frame.sprite, name).toBe(KIT_FRAME.sprite);
+            if (ids.plate) expect(out.some(e => e.id === ids.plate), name).toBe(false);
+            const title = out.find(e => e.id === ids.title)!;
+            expect(title.rect.y, name).toBe(frame.rect.y + KIT_FRAME.title.top);
+            // Nothing but the title, the close button and the gem balance on the rail.
+            const railBottom = frame.rect.y + KIT_FRAME.railH;
+            const onRail = out.filter(e => e !== frame && e !== title && e.rect.y < railBottom - 4 && e.rect.y + e.rect.h > frame.rect.y + 4).map(e => e.id);
+            expect(onRail.filter(id => !/close|balance/i.test(id)), name).toEqual([]);
+        }
+    });
+});
