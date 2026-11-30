@@ -1,11 +1,12 @@
-import { Label, Node, Sprite } from 'cc';
+import { Label, Node, Sprite, tween, UIOpacity, Vec3 } from 'cc';
+import { ANIM } from '../config/anim';
 import { SPEND_CONFIRM_TEXT } from '../config/news';
 import { ConfirmSpend } from './confirm';
 import { FeedbackId } from '../config/audio';
 import { kindById } from '../core/collection';
 import { LocalRect } from '../config/mainLayout';
 import { INGREDIENT_KIND_NAME, IngredientKind } from '../config/pantry';
-import { CITIES, CITY_MAP, CityDef, WORLD, WORLD_BUNDLE, WORLD_FRAMES, WORLD_PAGE, WORLD_STYLE, WORLD_TEXT } from '../config/world';
+import { CITIES, CITY_MAP, CityDef, WORLD, WORLD_BUNDLE, WORLD_FRAMES, WORLD_PAGE, WORLD_SPEED_UI, WORLD_STYLE, WORLD_TEXT } from '../config/world';
 import { formatDuration, formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
@@ -81,6 +82,13 @@ export class WorldPanel {
     private gateText!: Label;
     private buildCoin!: Node;
     private buildCost!: Label;
+    // Coin speed-up buttons in the build button's place while it builds.
+    private coinBtns: { root: Node; sprite: Sprite; line: Label; cost: Label }[] = [];
+    private holding = false;
+    private holdNext = 0;
+    // The time left counts down from tickFrom to its new value after a purchase.
+    private tickFrom = 0;
+    private tickStart = -Infinity;
 
     constructor(parent: Node, private readonly game: Game, private readonly m: ScreenMetrics, private readonly host: WorldHost) {
         this.root = makeNode('World', parent, { x: 0, y: 0, w: 720, h: m.visibleHeight });
@@ -127,7 +135,13 @@ export class WorldPanel {
 
     // Each frame while open: the build countdown and order progress.
     update(): void {
-        if (this.root.active) this.refresh();
+        if (!this.root.active) return;
+        // A held single step repeats (WORLD_SPEED_UI).
+        if (this.holding && Date.now() >= this.holdNext) {
+            this.holdNext += WORLD_SPEED_UI.holdRepeatSec * 1000;
+            if (!this.coinBuy(false)) this.holding = false;
+        }
+        this.refresh();
     }
 
     private buildPage(): void {
@@ -227,7 +241,29 @@ export class WorldPanel {
         this.buildCoin = sprite('BuildCoin', P.buildCoin, 'ui/icon_coin').node.parent!;
         this.buildCost = addLabel(makeNode('BuildCost', sheet, at(P.buildCost)), '', S.button);
         this.buildCost.overflow = Label.Overflow.SHRINK;
-        tap(this.build.node.parent!, () => (cityStatus(this.game.state, CITIES.find(c => c.id === this.chosen)!) === 'building' ? this.coinSpeed() : this.startBuild()));
+        tap(this.build.node.parent!, () => this.startBuild());
+
+        this.coinBtns = [P.coinStep, P.coinMax].map((r, i) => {
+            const root = makeNode(i === 0 ? 'CoinStep' : 'CoinMax', sheet, at(r));
+            const sp = addSprite(root, 'popups/button_confirm');
+            sp.type = Sprite.Type.SLICED;
+            const line = addLabel(makeNode('Line', root, P.coinLine), '', S.button);
+            line.overflow = Label.Overflow.SHRINK;
+            addSprite(makeNode('Coin', root, P.coinIcon), 'ui/icon_coin');
+            const cost = addLabel(makeNode('Cost', root, P.coinCost), '', S.button, 'left');
+            cost.overflow = Label.Overflow.SHRINK;
+            return { root, sprite: sp, line, cost };
+        });
+        // One step on press, repeating while held; up to done on tap.
+        const step = this.coinBtns[0].root;
+        step.on(Node.EventType.TOUCH_START, () => {
+            this.host.feedback('button');
+            this.holding = this.coinBuy(true);
+            this.holdNext = Date.now() + WORLD_SPEED_UI.holdDelaySec * 1000;
+        });
+        step.on(Node.EventType.TOUCH_END, () => (this.holding = false));
+        step.on(Node.EventType.TOUCH_CANCEL, () => (this.holding = false));
+        tap(this.coinBtns[1].root, () => this.coinMax());
     }
 
     private refresh(): void {
@@ -249,7 +285,9 @@ export class WorldPanel {
         }
 
         this.gate.active = WORLD.tycoonBranches > 0 && s.perm.tycoonAt === null;
-        this.gateText.string = T.gate(Object.keys(s.perm.world.built).length, WORLD.tycoonBranches);
+        const open = Object.keys(s.perm.world.built).length;
+        const b = s.perm.world.building;
+        this.gateText.string = b ? T.gateBuilding(open, WORLD.tycoonBranches, formatDuration(this.shownLeft(now) / 1000)) : T.gate(open, WORLD.tycoonBranches);
 
         const city = CITIES.find(c => c.id === this.chosen)!;
         const status = cityStatus(s, city);
@@ -283,18 +321,39 @@ export class WorldPanel {
         this.speedAd.active = this.speedByAd;
         this.speed.color = hex(gems !== null || this.speedByAd ? '#FFFFFF' : P.disabledTint);
         this.speedCost.string = this.speedByAd ? T.adSpeed(Math.round(WORLD.adSpeedShare * 100)) : gems !== null ? String(gems) : '-';
-        const coin = status === 'building' ? this.game.coinSpeedOffer(now) : null;
+        // While the chosen branch builds, two coin buttons take the build
+        // button's place (branch-speedup.md 4).
+        const speeding = status === 'building';
+        for (const n of [this.build.node.parent!, this.buildText.node, this.buildCost.node]) n.active = !speeding;
+        this.coinBtns.forEach(c => (c.root.active = speeding));
+        if (speeding) {
+            const one = this.game.coinSpeedOffer(now);
+            const all = this.game.coinSpeedBatch(now, Infinity);
+            const can = this.game.coinSpeedBatch(now);
+            const [stepBtn, maxBtn] = this.coinBtns;
+            if (one) {
+                stepBtn.line.string = T.coinStep(formatDuration(one.cutMs / 1000));
+                stepBtn.cost.string = formatNumber(one.cost);
+                stepBtn.sprite.color = hex(one.cost <= s.run.coins ? '#FFFFFF' : P.disabledTint);
+            }
+            if (all && can) {
+                // Not all affordable: as many steps as the coins pay for.
+                const some = !can.done && can.steps > 0;
+                maxBtn.line.string = some ? T.coinSome(formatDuration(can.cutMs / 1000)) : T.coinAll(formatDuration(all.cutMs / 1000));
+                maxBtn.cost.string = formatNumber(some ? can.cost : all.cost);
+                maxBtn.sprite.color = hex(can.steps > 0 ? '#FFFFFF' : P.disabledTint);
+            }
+        }
         const buildable = status === 'available' && !building;
-        this.build.color = hex(buildable || (coin && coin.cost <= s.run.coins) ? '#FFFFFF' : P.disabledTint);
-        this.buildCoin.active = status === 'available' || !!coin;
+        this.build.color = hex(buildable ? '#FFFFFF' : P.disabledTint);
+        this.buildCoin.active = status === 'available';
         if (status === 'open') this.buildText.string = T.open;
         else if (status === 'building') this.buildText.string = T.building(formatDuration((building!.endsAt - now) / 1000));
         else if (status === 'locked') this.buildText.string = T.lockedAt(formatNumber(city.at));
         else this.buildText.string = T.build;
-        // While building, the price is a coin speed-up step (branch-speedup.md 1).
-        this.buildCost.string = status === 'available' ? formatNumber(this.game.branchCost(now)) : coin ? formatNumber(coin.cost) : '';
+        this.buildCost.string = status === 'available' ? formatNumber(this.game.branchCost(now)) : '';
         // Long texts take the whole button when there is no price.
-        placeNode(this.buildText.node, rel(status === 'available' || coin ? P.buildText : { ...P.build, x: P.build.x + 16, w: P.build.w - 32 }, this.box));
+        placeNode(this.buildText.node, rel(status === 'available' ? P.buildText : { ...P.build, x: P.build.x + 16, w: P.build.w - 32 }, this.box));
     }
 
     private startBuild(): void {
@@ -338,18 +397,66 @@ export class WorldPanel {
         return best;
     }
 
-    private coinSpeed(): void {
-        const T = WORLD_TEXT;
+    // Time left on the build as shown: counting down to the new value for
+    // WORLD_SPEED_UI.tickSec after a purchase.
+    private shownLeft(now: number): number {
+        const b = this.game.state.perm.world.building;
+        if (!b) return 0;
+        const left = Math.max(0, b.endsAt - now);
+        const k = (Date.now() - this.tickStart) / (WORLD_SPEED_UI.tickSec * 1000);
+        return k >= 1 ? left : this.tickFrom + (left - this.tickFrom) * k;
+    }
+
+    // One coin step; `say` toasts when the coins are short (not on repeats).
+    private coinBuy(say: boolean): boolean {
         const now = Platform.now();
         const offer = this.game.coinSpeedOffer(now);
-        if (!offer) return;
+        if (!offer) return false;
+        const before = this.shownLeft(now);
         if (!this.game.speedUpBuildCoins(now)) {
-            this.host.toast(T.noCoinsSpeed(formatNumber(offer.cost)), 'now');
+            if (say) this.host.toast(WORLD_TEXT.noCoinsSpeed(formatNumber(offer.cost)), 'now');
+            return false;
+        }
+        this.bought(before, this.coinBtns[0].root);
+        return true;
+    }
+
+    private coinMax(): void {
+        const now = Platform.now();
+        const one = this.game.coinSpeedOffer(now);
+        const before = this.shownLeft(now);
+        if (!this.game.speedUpBuildCoinsBatch(now)) {
+            if (one) this.host.toast(WORLD_TEXT.noCoinsSpeed(formatNumber(one.cost)), 'now');
             return;
         }
+        this.bought(before, this.coinBtns[1].root);
+    }
+
+    // After a coin speed-up: coins fly out of the button, the time left
+    // counts down, and the purchase is saved.
+    private bought(leftBefore: number, from: Node): void {
+        this.tickFrom = leftBefore;
+        this.tickStart = Date.now();
+        this.flyCoins(from);
         this.host.feedback('buy');
         this.host.save();
         this.refresh();
+    }
+
+    private flyCoins(from: Node): void {
+        const F = ANIM.coinFly;
+        const start = from.position.clone();
+        for (let i = 0; i < F.count; i++) {
+            const coin = makeNode('FlyCoin', this.sheet, { x: 0, y: 0, w: F.size, h: F.size });
+            addSprite(coin, 'ui/icon_coin');
+            coin.setPosition(start);
+            const fade = coin.addComponent(UIOpacity);
+            const a = Math.PI * (0.15 + 0.7 * Math.random());
+            const r = F.spread * (0.6 + Math.random() * 0.6);
+            const to = new Vec3(start.x + Math.cos(a) * r, start.y + Math.sin(a) * r, 0);
+            tween(coin).delay(i * F.stagger).to(F.burstSec + F.flySec, { position: to }, { easing: 'quadOut' }).call(() => coin.destroy()).start();
+            tween(fade).delay(i * F.stagger + F.burstSec).to(F.flySec, { opacity: 0 }).start();
+        }
     }
 
     private adSpeed(): void {

@@ -89,7 +89,8 @@ interface Result {
     branchDays: number[]; // 每家全球分店开张在第几天
     gemSpeed: { gems: number; hours: number }; // 钻石加速分店：花了多少钻石、省了多少小时
     gemsMode: string;
-    coinSpeed: { n: number; hours: number }; // 金币加速分店：次数、省下的小时
+    // 金币加速分店：步数、省下的小时、按几次（两次别的购买之间连续加速算一次：按住或“加速 X 分钟”一下）
+    coinSpeed: { n: number; hours: number; presses: number };
     adSpeedHours: number; // 视频加速分店省下的小时
     stageArrive: Record<string, { day: number; onlineMin: number }>;
     stageDwellMin: Record<string, number>; // 第一轮在各阶段停留的在线分钟
@@ -151,7 +152,7 @@ export function run(kindId: string, policy: 'payback' | 'afford', seed: number, 
     const firstStart = START + k.hours[0] * HOUR;
     const g = new Game({ now: firstStart, rng, hourOf });
     const res: Result = {
-        kind: k.name, policy, seed, patch, tycoonDay: null, moneyReadyDay: null, branchDays: [], gemSpeed: { gems: 0, hours: 0 }, gemsMode: GEM_MODE, coinSpeed: { n: 0, hours: 0 }, adSpeedHours: 0, stageArrive: {}, stageDwellMin: {}, day1Stages: 0,
+        kind: k.name, policy, seed, patch, tycoonDay: null, moneyReadyDay: null, branchDays: [], gemSpeed: { gems: 0, hours: 0 }, gemsMode: GEM_MODE, coinSpeed: { n: 0, hours: 0, presses: 0 }, adSpeedHours: 0, stageArrive: {}, stageDwellMin: {}, day1Stages: 0,
         firstPrestigeMin: null, firstPrestigeDay: null, prestiges: 0, gaps: [], maxGapEarly: 0, maxGapLate: 0, sessions: [], day1Moments: 0, day1OnlineMin: 0,
         offline8h: [], returnBuys: [], dailyLogEarn: [], plateaus: [], adDaily: [], iap: [], elapsedSec: 0,
     };
@@ -257,6 +258,7 @@ export function run(kindId: string, policy: 'payback' | 'afford', seed: number, 
             let gapPick = '';
             let gapCost = 0;
             let buysAtStart = 0;
+            let speedRun = false;
             let pick: ReturnType<typeof pickTarget> = null;
             let blazeTrialEnds = 0;
             const lifeAtOnlineStart = g.state.perm.lifetimeEarned;
@@ -368,6 +370,7 @@ export function run(kindId: string, policy: 'payback' | 'afford', seed: number, 
                 }
                 // v1.1 金币加速分店（branch-speedup.md 1）：没别的东西 5 分钟内买得到时才买，
                 // 只在 g 有这个方法时（旧代码上跑也不报错）。
+                if (bought > 0) speedRun = false;
                 if (bought === 0 && typeof g.coinSpeedOffer === 'function') {
                     const offer = g.coinSpeedOffer(now);
                     const nextWait = pick ? Math.max(0, pick.cost - g.state.run.coins) / incNow : Infinity;
@@ -376,6 +379,8 @@ export function run(kindId: string, policy: 'payback' | 'afford', seed: number, 
                     if (offer && nothingSoon && offer.cost <= g.state.run.coins && g.speedUpBuildCoins(now)) {
                         bought++;
                         res.coinSpeed.n++;
+                        if (!speedRun) res.coinSpeed.presses++;
+                        speedRun = true;
                         res.coinSpeed.hours += offer.cutMs / HOUR;
                     }
                 }

@@ -58,6 +58,48 @@ describe('coin speed-up', () => {
     });
 });
 
+describe('coin speed-up to done', () => {
+    it('prices the rest of the build as the sum of the single steps', () => {
+        const g = building();
+        const all = g.coinSpeedBatch(T0, Infinity)!;
+        const stepMs = WORLD.coinSpeed.stepHours * HOUR;
+        expect(all.steps).toBe(Math.ceil(full / stepMs));
+        expect(all.cutMs).toBe(full);
+        expect(all.done).toBe(true);
+        // The same total as buying the steps one by one.
+        const h = building();
+        let sum = 0;
+        while (h.state.perm.world.building) {
+            sum += h.coinSpeedOffer(T0)!.cost;
+            expect(h.speedUpBuildCoins(T0)).toBe(true);
+        }
+        expect(all.cost).toBe(sum);
+    });
+
+    it('buys as many steps as the coins pay for', () => {
+        const g = building();
+        const one = g.coinSpeedOffer(T0)!.cost;
+        g.state.run.coins = one * 3.5;
+        const can = g.coinSpeedBatch(T0)!;
+        expect(can.steps).toBe(3);
+        expect(can.done).toBe(false);
+        const before = g.state.perm.world.building!.endsAt;
+        expect(g.speedUpBuildCoinsBatch(T0)).toBe(true);
+        expect(g.state.perm.world.building!.endsAt).toBe(before - can.cutMs);
+        expect(g.state.run.coins).toBeCloseTo(one * 3.5 - can.cost, 0);
+        g.state.run.coins = 0;
+        expect(g.speedUpBuildCoinsBatch(T0)).toBe(false);
+    });
+
+    it('finishes the build when everything is affordable', () => {
+        const g = building();
+        expect(g.speedUpBuildCoinsBatch(T0)).toBe(true);
+        expect(g.state.perm.world.building).toBeNull();
+        expect(g.state.perm.world.built.naples).toBeDefined();
+        expect(g.coinSpeedBatch(T0)).toBeNull();
+    });
+});
+
 describe('video speed-up', () => {
     it('cuts adSpeedShare of the time left, and finishes under a minute left', () => {
         const g = building();

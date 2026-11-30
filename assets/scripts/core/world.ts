@@ -49,6 +49,33 @@ export function coinSpeedOffer(state: GameState, now: number, baseCps: number): 
     return { cost: Math.ceil(baseCps * 60 * minutes), cutMs: Math.min(left, S.stepHours * 3_600_000) };
 }
 
+// Several coin steps bought at once, each priced at the time left when it is
+// bought (the sum of the single-step prices), as many as `coins` pays for;
+// Infinity prices the whole rest of the build. null when nothing is building.
+export function coinSpeedBatch(state: GameState, now: number, baseCps: number, coins: number): { steps: number; cost: number; cutMs: number; done: boolean } | null {
+    const b = state.perm.world.building;
+    if (!b || b.endsAt <= now) return null;
+    const c = CITIES.find(x => x.id === b.city);
+    const full = (c ? c.hours : 1) * WORLD.buildHoursMult * 3_600_000;
+    const S = WORLD.coinSpeed;
+    const stepMs = S.stepHours * 3_600_000;
+    let left = b.endsAt - now;
+    let steps = 0;
+    let cost = 0;
+    let cutMs = 0;
+    while (left > 0) {
+        const share = Math.min(1, left / full);
+        const price = Math.ceil(baseCps * 60 * (S.minMin + (S.maxMin - S.minMin) * share));
+        if (cost + price > coins) break;
+        cost += price;
+        const cut = Math.min(left, stepMs);
+        left -= cut;
+        cutMs += cut;
+        steps++;
+    }
+    return { steps, cost, cutMs, done: left <= 0 };
+}
+
 // Gems to finish the build now, or null while more than half is left
 // (longterm.md A: gems save at most half the wait).
 export function speedUpGems(state: GameState, now: number): number | null {

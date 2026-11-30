@@ -15,7 +15,7 @@ import { dynastyPerkDef } from '../config/dynasty';
 import { AD_BOX, ADS, BOOST } from '../config/ads';
 import { DAILY_TASKS, DailyReward, EARN_TASK_MIN, GEM_SHOP, LOGIN_REWARDS, PRODUCTS, TaskKind, WEEKLY } from '../config/shop';
 import { cardOwned, cardUnlocked } from './cards';
-import { cityStatus, coinSpeedOffer, nextStarCost, speedUpGems, worldUnlocked } from './world';
+import { cityStatus, coinSpeedBatch, coinSpeedOffer, nextStarCost, speedUpGems, worldUnlocked } from './world';
 import { labUnlocked, studyCost, studyGems, studyMs, studyStatus } from './lab';
 import { canClaimPass, PASS_MAX_XP, passLevel, passReward, PassTrack, passUnlocked, seasonOf } from './pass';
 import { festivalDef, festivalOf, festivalOn, festivalRate, festivalUnlocked, stallCost } from './festival';
@@ -765,6 +765,22 @@ export class Game {
         if (!offer || offer.cost > this.state.run.coins) return false;
         this.state.run.coins -= offer.cost;
         this.state.perm.world.building!.endsAt -= offer.cutMs;
+        this.finishBuild(now);
+        return true;
+    }
+
+    // The most coin steps affordable now (coins: the run's), or the whole
+    // rest of the build with coins = Infinity.
+    coinSpeedBatch(now: number, coins = this.state.run.coins): { steps: number; cost: number; cutMs: number; done: boolean } | null {
+        return coinSpeedBatch(this.state, now, this.rates(now).baseCps, coins);
+    }
+
+    // Buys every step the coins pay for ("speed up to done"); false when not even one.
+    speedUpBuildCoinsBatch(now: number): boolean {
+        const batch = this.coinSpeedBatch(now);
+        if (!batch || batch.steps === 0) return false;
+        this.state.run.coins -= batch.cost;
+        this.state.perm.world.building!.endsAt -= batch.cutMs;
         this.finishBuild(now);
         return true;
     }

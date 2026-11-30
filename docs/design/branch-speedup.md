@@ -22,7 +22,13 @@
 | 没在建 | 钻石加速（灰） | 开店 + 金币价格（现状） |
 | 在建，前一半，或钻石不够 | 视频加速：`popups/icon_ad` + “-10%”（没有视频或今天用完则变回钻石加速） | 金币加速：文字“加速”+ 金币图标 + 价格；钱不够时灰 |
 | 在建，后一半且钻石够 | 钻石加速（现状） | 金币加速 |
-文字全部来自 WORLD_TEXT（新增 coinSpeed、adSpeed、noCoinsSpeed）。
+v1.1 定稿（狗腿子 2026-12-01 批）：在建时右边“开店”按钮的位置换成两个金币按钮（WORLD_PAGE coinStep / coinMax，沿用 popups/button_confirm 与金币图标，不加新图）：
+- **加速一步**：两行，上“加速 3分”，下金币 + 一步的价格；按下买一步，按住 0.4 秒后每 0.15 秒再买一步（WORLD_SPEED_UI.holdDelaySec / holdRepeatSec）。
+- **加速到完工**：买得起全部时显示“完工 2小时13分”+ 总价；买不起时显示“加速 X 分钟”+ 能买的那几步的价格，点一下买尽可能多的步数。总价 = 每一步单价之和（core/world.ts coinSpeedBatch）。
+- 买完金币从按钮飞出，地图上的“建造中，还剩 …”在 0.4 秒内倒数到新时间（WORLD_SPEED_UI.tickSec）。
+- 视频 / 钻石按钮不变。
+
+文字全部来自 WORLD_TEXT（coinStep、coinAll、coinSome、gateBuilding、adSpeed、noCoinsSpeed），中英两种。
 
 ## 5. 统计（同批加入，基线命名）
 - `tycoon_waiting`：钱够首富但还差分店（branches_left、restarts）。
