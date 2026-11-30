@@ -49,9 +49,12 @@ export function computeSafeInsets(win: WindowMetrics, menu: MenuButtonRect | nul
 // against the same reserved bands as real devices.
 // Native apps have no WeChat capsule (overseas only since 2026-11-22).
 export const PREVIEW_DEVICES: Record<'notch' | 'classic', { win: WindowMetrics; menu: MenuButtonRect | null }> = {
-    // iPhone 14 class: notch and home indicator.
+    // An all-screen Android phone (Google Play first; producer 2026-11-30:
+    // the iPhone notch and home bar left too much empty space at the top and
+    // bottom of the desktop preview): a punch-hole status bar and a gesture
+    // bar. Real phones report their own insets.
     notch: {
-        win: { windowWidth: 390, windowHeight: 844, statusBarHeight: 47, safeArea: { top: 47, bottom: 810 } },
+        win: { windowWidth: 412, windowHeight: 915, statusBarHeight: 32, safeArea: { top: 32, bottom: 899 } },
         menu: null,
     },
     // 16:9 Android: plain status bar, no home indicator.

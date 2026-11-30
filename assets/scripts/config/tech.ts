@@ -94,5 +94,5 @@ export const BUY_MODE_TEXT = t(
 );
 // A cream pill on the frame's rail, centred on the price column (x from the
 // frame's left edge; V3).
-export const BUY_MODE_BUTTON = { sprite: 'ui/stall/batch', w: 104, h: 44, x: 543, y: 15 };
+export const BUY_MODE_BUTTON = { sprite: 'ui/stall/batch', w: 104, h: 44, x: 543, y: 20 };
 export const BUY_MODE_KEY = 'pizza.buyMode';

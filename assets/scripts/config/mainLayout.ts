@@ -119,23 +119,26 @@ export const MAIN_LAYOUT = {
     // and the business boost badge at their right; the crown, the title and
     // its progress (opens the collection); the gems with a plus (open the
     // shop); the settings. The coin and the gem stand out of their plates.
-    coinPill: QT(22, 93, 222, 54),
+    // The coin and gem plates are 22 wider and 6 taller (downward) than V3's (producer
+    // 2026-11-30: "金钱的数字框有点小，里边数字贴边了"); the title badge
+    // gives up the width.
+    coinPill: QT(22, 93, 244, 60),
     iconCoinHud: QT(5, 79, 77, 77),
-    coinText: QT(85, 89, 90, 36),
-    rateText: QT(91, 121, 82, 22),
-    boostPill: QT(177, 103, 59, 35),
-    boostIcon: QT(183, 108, 16, 22.5),
-    boostText: QT(199, 106, 34, 28),
-    badgeRank: QT(246, 82, 211, 70),
-    rankIcon: QT(256.75, 89.7, 50.5, 49.6),
-    rankText: QT(311, 89, 136, 32),
-    rankTrack: QT(310, 121, 132, 17),
-    rankFill: QT(312, 123, 128, 13),
-    gemPill: QT(469, 93, 161, 54),
+    coinText: QT(86, 96, 110, 33),
+    rateText: QT(92, 127, 104, 21),
+    boostPill: QT(199, 105.5, 59, 35),
+    boostIcon: QT(205, 110.5, 16, 22.5),
+    boostText: QT(221, 108.5, 34, 28),
+    badgeRank: QT(268, 82, 189, 70),
+    rankIcon: QT(278.75, 89.7, 50.5, 49.6),
+    rankText: QT(333, 89, 114, 32),
+    rankTrack: QT(332, 121, 110, 17),
+    rankFill: QT(334, 123, 106, 13),
+    gemPill: QT(469, 93, 161, 60),
     // The gem about the coin's size, inside its plate's height.
-    gemIcon: QT(474, 90, 50, 58),
-    gemText: QT(528, 96, 56, 40),
-    gemPlus: QT(586, 101, 34, 34),
+    gemIcon: QT(474, 94, 50, 58),
+    gemText: QT(528, 103, 56, 40),
+    gemPlus: QT(586, 106, 34, 34),
     settingsFace: QT(633, 85, 77, 67),
     settingsIcon: QT(646.7, 92.7, 49.5, 49.6),
     // A progress fill is never drawn narrower than its rounded ends.
@@ -154,7 +157,6 @@ export const MAIN_LAYOUT = {
     goalTrack: QT(555, 331, 139, 24),
     goalFill: QT(557, 333.5, 135, 19),
     goalLabel: QT(557, 331, 135, 24),
-    goalArrow: QT(685, 357, 12, 18),
     // On a menu button: its top right corner.
     legacyDot: QB(0, 1153, 25, 25),
 
@@ -293,7 +295,8 @@ export const NEWS_LAYOUT = {
 // lower edge). Top-anchored, under the news bar. Parts are relative to a
 // button.
 export const ROUND_LAYOUT = {
-    x: 16, y: 241, size: 96, gap: 9,
+    // The gap leaves room for the name plates under the buttons.
+    x: 16, y: 241, size: 96, gap: 24,
     icon: { x: 10, y: 12, w: 76, h: 64 },
     dot: { x: 65, y: -2, w: 25, h: 25 },
     // The festival's time left sits over its button's lower edge (producer
@@ -301,6 +304,9 @@ export const ROUND_LAYOUT = {
     timer: { x: 1, y: 78, w: 96, h: 35 },
     time: { x: 5, y: 79, w: 86, h: 32 },
     timeStyle: { size: 20, color: STALL_COLOR.ink, bold: true, display: true },
+    // The daily and pass buttons say what they are on the same plate
+    // (producer 2026-11-30: the daily icon alone was not clear).
+    nameStyle: { size: 20, color: STALL_COLOR.ink, bold: true, display: true },
 };
 
 // The bottom menu, left to right. The stall (the main screen) is always in
@@ -326,11 +332,12 @@ export const MENU_STYLE = { off: A('menu_button'), on: A('menu_button_on'), lock
 // centred on the price column.
 export const SEG_LAYOUT = {
     // Tap areas; the button drawn inside each, level with the buying step.
-    // Grown with the taller rail (producer 2026-11-30: "按钮没有同比放大…
-    // 贴底"): the buttons fill its teal band (8..61) down to its lower edge.
-    first: { x: 21, y: 7, w: 136, h: 56 },
+    // Grown with the taller rail and standing on its lower edge (producer
+    // 2026-11-30: "按钮没有同比放大…贴底", then "下边还有空隙"): the
+    // buttons reach down to the cream face, the chosen one joining it.
+    first: { x: 21, y: 7, w: 136, h: 58 },
     gap: 8,
-    button: { x: 0, y: 6, w: 136, h: 46 },
+    button: { x: 0, y: 11, w: 136, h: 47 },
     onSprite: A('batch'),
     offSprite: A('handle_slot'),
     // A small tab rising out of the frame's top edge with the white arrow

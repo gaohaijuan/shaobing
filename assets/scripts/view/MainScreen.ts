@@ -615,7 +615,6 @@ export class MainScreen {
         this.goalFill = under('GoalFill', L.goalFill);
         addSprite(this.goalFill, A.fill);
         this.goalProgressLabel = addLabel(under('GoalLabel', L.goalLabel), '', TEXT_STYLE.progress);
-        addSprite(under('GoalArrow', L.goalArrow), A.taskArrow);
         onTap(card, () => this.onGoalTap());
     }
 
@@ -2816,6 +2815,12 @@ export class MainScreen {
         const festival = this.round[2].node;
         addSprite(makeNode('Timer', festival, R.timer), A.timer);
         this.festivalTime = addLabel(makeNode('Time', festival, R.time), '', R.timeStyle);
+        // The daily and pass buttons carry their names on the same plate.
+        for (const [i, name] of [[0, DAILY_TEXT.button], [1, PASS_TEXT.entry]] as const) {
+            const node = this.round[i].node;
+            addSprite(makeNode('NamePlate', node, R.timer), A.timer);
+            addLabel(makeNode('Name', node, R.time), name, R.nameStyle);
+        }
     }
 
     // Locked systems are dimmed in the menu; a newly opened one says so and

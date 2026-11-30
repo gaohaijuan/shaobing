@@ -145,6 +145,8 @@ export const SHOP_TEXT = t({
 
 export const DAILY_TEXT = t({
     title: '每日任务',
+    // The round button's name plate.
+    button: '每日',
     day: (n: number) => `第 ${n} 天`,
     task: {
         taps: (n: string) => `点大披萨 ${n} 次`,
@@ -161,6 +163,7 @@ export const DAILY_TEXT = t({
     ready: '今天的登录奖励可以领了！',
 }, {
     title: 'Daily Tasks',
+    button: 'Daily',
     day: (n: number) => `Day ${n}`,
     task: {
         taps: (n: string) => `Tap the pizza ${n} times`,

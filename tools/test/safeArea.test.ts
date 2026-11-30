@@ -7,18 +7,18 @@ import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 const PREVIEW_NOTCH_PHONE = PREVIEW_DEVICES.notch;
 
 describe('safe area', () => {
-    it('reserves the notch and the home indicator (no capsule in native apps)', () => {
+    it('reserves the status bar and the gesture bar (no capsule in native apps)', () => {
         const s = computeSafeInsets(PREVIEW_NOTCH_PHONE.win, PREVIEW_NOTCH_PHONE.menu, 720);
-        const scale = 720 / 390;
-        expect(s.top).toBe(Math.round(47 * scale));
-        expect(s.bottom).toBe(Math.round(34 * scale));
-        expect(s.visibleHeight).toBe(Math.round(844 * scale));
+        const scale = 720 / 412;
+        expect(s.top).toBe(Math.round(32 * scale));
+        expect(s.bottom).toBe(Math.round(16 * scale));
+        expect(s.visibleHeight).toBe(Math.round(915 * scale));
         expect(s.menuLeft).toBeNull();
     });
 
     it('still keeps clear of a capsule when one is reported', () => {
         const s = computeSafeInsets(PREVIEW_NOTCH_PHONE.win, { top: 51, bottom: 83, left: 296 }, 720);
-        expect(s.top).toBe(Math.round((83 + 6) * 720 / 390));
+        expect(s.top).toBe(Math.round((83 + 6) * 720 / 412));
     });
 
     it('works without capsule or safe area info', () => {
@@ -39,10 +39,11 @@ describe('safe area', () => {
         expect(previewDeviceFor(1280)).toBe('classic');
         expect(previewDeviceFor(1423)).toBe('notch');
         expect(previewDeviceFor(1760)).toBe('notch');
-        // The play package's window (420 x 830): the notch row and the home indicator.
+        // The play package's window (420 x 830): an Android status bar and
+        // gesture bar (producer 2026-11-30: less empty space than the iPhone's).
         const tall = previewInsets(previewDeviceFor(1423), 1423, 720);
-        expect(tall.top).toBe(87);
-        expect(tall.bottom).toBe(63);
+        expect(tall.top).toBe(56);
+        expect(tall.bottom).toBe(28);
         // A 16:9 window: the status bar only.
         const short = previewInsets(previewDeviceFor(1280), 1280, 720);
         expect(short.top).toBe(48);
