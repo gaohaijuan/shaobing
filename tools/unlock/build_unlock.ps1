@@ -97,7 +97,7 @@ if (-not $SkipApk) {
     $env:JAVA_HOME = $Jdk
     $env:ANDROID_HOME = $Sdk
     Push-Location (Join-Path $src 'build\android\proj')
-    cmd /c "gradlew.bat assembleDebug --no-daemon --max-workers=4 --console=plain > `"$out\gradle.log`" 2>&1"
+    cmd /c "gradlew.bat assembleDebug --no-daemon --console=plain > `"$out\gradle.log`" 2>&1"
     $ge = $LASTEXITCODE
     Pop-Location
     if ($ge -ne 0) { Fail 'gradle assembleDebug failed; see gradle.log' }
