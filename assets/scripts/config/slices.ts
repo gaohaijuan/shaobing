@@ -202,10 +202,23 @@ export const CARD_ICON: Record<string, string> = {
 };
 
 // Pictures whose texture was squeezed when it was cut: drawn at their true
-// width / height instead of the texture's. The card icons were square
-// drawings saved as 150 x 120 (producer 2026-11-29 saw the Tech button's
-// flask squashed: "这个图标里的图案有一点变形").
-export const ICON_ASPECT: Record<string, number> = Object.fromEntries(Object.values(CARD_ICON).map(p => [p, 1]));
+// width / height instead of the texture's. Every row, staff, boss and card
+// icon was cut from I1 / I2 / I3 at its own shape and stretched to fill
+// 140 x 110 inside a 150 x 120 texture (producer 2026-11-29: the Tech
+// button's picture "有一点变形"; 2026-11-30: "员工的头像都不对", the
+// title-up portrait "被拉伸了"). Each value is the source box's w / h
+// (docs/work-log/v3-slices, growth-slices) x (110 / 120) / (140 / 150), the
+// texture shape that shows the drawing as it was drawn.
+export const ICON_ASPECT: Record<string, number> = {
+    'cards/drone': 1.779, 'cards/peel': 1.473, 'cards/recipe': 1.273, 'cards/research': 0.961, 'cards/stars': 1.141,
+    'cards/training': 0.965, 'icons/airship': 1.122, 'icons/apprentice': 0.756, 'icons/astronaut': 0.806, 'icons/boss_1': 0.87,
+    'icons/boss_2': 0.923, 'icons/boss_3': 0.978, 'icons/boss_4': 0.867, 'icons/boss_5': 0.895, 'icons/boss_6': 0.92,
+    'icons/cashier': 0.824, 'icons/doubleOven': 0.804, 'icons/factory': 0.916, 'icons/farm': 1.042, 'icons/fleet': 1.151,
+    'icons/kitchen': 0.946, 'icons/line': 1.131, 'icons/manager': 0.804, 'icons/marketing': 0.982, 'icons/mars': 1.137,
+    'icons/master': 0.909, 'icons/mixer': 0.795, 'icons/moon': 0.978, 'icons/orbital': 1.337, 'icons/pastry': 0.8,
+    'icons/portal': 0.973, 'icons/regional': 0.86, 'icons/rider': 0.918, 'icons/scientist': 0.967, 'icons/solar': 1.167,
+    'icons/stoneOven': 0.995, 'icons/tap': 1.056, 'icons/tunnel': 1.053,
+};
 
 
 export const LOCKED_ICON = 'ui/silhouette_master';

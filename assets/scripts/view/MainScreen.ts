@@ -52,7 +52,7 @@ import { placeCost } from './rowCost';
 import { TechPanel } from './TechPanel';
 import { StallScene } from './StallScene';
 import { SpendAsk } from './confirm';
-import { addLabel, addRichText, addSprite, colored, cropFrame, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, styleLabel } from './ui';
+import { addLabel, addRichText, addSprite, colored, cropFrame, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, setSpriteFitted, styleLabel } from './ui';
 import { Platform } from '../platform/Platform';
 import { INGREDIENTS, PANTRY, PANTRY_TEXT } from '../config/pantry';
 import { levelUpCost, pantryUnlocked } from '../core/pantry';
@@ -2257,7 +2257,7 @@ export class MainScreen {
                 state.setPosition(home + (on ? 0 : SETTINGS_SWITCH.offShift), state.position.y);
             }
             const avatar = this.game.state.perm.avatar % BOSS_AVATARS.length;
-            setSprite(nodes.get('portrait')!.getComponentInChildren(Sprite)!, BOSS_AVATARS[avatar]);
+            setSpriteFitted(nodes.get('portrait')!, BOSS_AVATARS[avatar]);
         };
         const toggle = (key: 'music' | 'sfx' | 'vibration') => () => {
             this.fx.toggle(key);

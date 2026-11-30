@@ -345,10 +345,20 @@ describe('stall art', () => {
     });
 });
 
-describe('card icons', () => {
-    it('are drawn square, the shape they were drawn in, not the 150 x 120 they were saved at', async () => {
-        const { CARD_ICON, ICON_ASPECT } = await import('../../assets/scripts/config/slices');
-        for (const p of Object.values(CARD_ICON)) expect(ICON_ASPECT[p]).toBe(1);
+describe('icons', () => {
+    it('are drawn at the shape they were drawn in, not the 150 x 120 they were saved at', async () => {
+        const { BOSS_AVATARS } = await import('../../assets/scripts/config/popupPages');
+        const { CARD_ICON, ICON_ASPECT, ITEM_ICON } = await import('../../assets/scripts/config/slices');
+        // Every card, row, staff and boss icon from I1 / I2 / I3 has its own shape on record.
+        for (const p of [...Object.values(CARD_ICON), ...BOSS_AVATARS, ...Object.values(ITEM_ICON).filter(p => p.startsWith('icons/'))]) {
+            expect(ICON_ASPECT[p], p).toBeGreaterThan(0.6);
+            expect(ICON_ASPECT[p], p).toBeLessThan(2);
+        }
+        // Portraits are taller than wide, not the squashed 1.25 of the texture.
+        expect(ICON_ASPECT['icons/apprentice']).toBeCloseTo(0.756, 2);
+        expect(ICON_ASPECT['icons/boss_1']).toBeLessThan(1);
+        // The recipe book is wider than tall (the Tech button showed it squeezed square).
+        expect(ICON_ASPECT['cards/recipe']).toBeGreaterThan(1.2);
     });
 });
 

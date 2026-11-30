@@ -264,7 +264,7 @@ export const GUIDE_HAND = {
     // 2026-11-30); the press is a small squash toward the fingertip.
     up: 'ui/guide/hand_up',
     ring: 'ui/guide/tap_ring',
-    upRect: { w: 112, h: 123.3, tip: { x: 5.3, y: 4.7 } },
+    upRect: { w: 112, h: 128, tip: { x: 5.3, y: 4.7 } },
     pressScale: 0.9,
     ringSize: { w: 88, h: 90 },
     // Where it waits before each press: down and to the right of the point

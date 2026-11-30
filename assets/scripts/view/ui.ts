@@ -190,6 +190,17 @@ export function setSprite(s: Sprite, path: string): void {
     s.spriteFrame = frame(path);
 }
 
+// Shows `path` on a node's sprite at the picture's own shape, as large as
+// fits the node and centred in it (a fixed slot whose picture changes).
+export function setSpriteFitted(n: Node, path: string): void {
+    const sprite = n.getComponentInChildren(Sprite);
+    const t = n.getComponent(UITransform);
+    if (!sprite || !t) return;
+    setSprite(sprite, path);
+    const r = fitRect(path, { x: 0, y: 0, w: t.width, h: t.height });
+    sprite.node.getComponent(UITransform)?.setContentSize(r.w * TEXTURE_SCALE, r.h * TEXTURE_SCALE);
+}
+
 // Resizes a node and its sprite child together.
 export function resizeSprite(n: Node, w: number, h: number): void {
     n.getComponent(UITransform)?.setContentSize(w, h);
