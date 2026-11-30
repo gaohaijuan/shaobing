@@ -2025,8 +2025,10 @@ export class MainScreen {
         crown.setPosition(crownAt.x, crownAt.y + R.crownDrop, 0);
         tween(crownOp).delay(R.crownDelay).to(0.1, { opacity: 255 }).start();
         tween(crown).delay(R.crownDelay).to(R.crownSec, { position: crownAt }, { easing: 'bounceOut' }).start();
-        // The ribbon unrolls from its middle; its line comes with it.
-        popIn(get('ribbon'), R.ribbonDelay, R.ribbonSec, new Vec3(R.ribbonFrom, 1, 1));
+        // The title on the rail unrolls from its middle (the old ribbon is
+        // gone with the kit frame; kept optional in case a page still has it).
+        const ribbon = nodes.get('ribbon');
+        if (ribbon) popIn(ribbon, R.ribbonDelay, R.ribbonSec, new Vec3(R.ribbonFrom, 1, 1));
         popIn(get('title'), R.ribbonDelay, R.ribbonSec, new Vec3(R.ribbonFrom, 1, 1));
         // Confetti bursts from the portrait to where it lies, then sways.
         for (const [id, turn] of Object.entries(RANK_UP_CONFETTI_TURN)) {
