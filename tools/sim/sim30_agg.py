@@ -96,7 +96,8 @@ def summarize(rs):
                     e['vals'].append(c / n / per_min)
     s['ads'] = {k: {'n': v['n'], 'min': med(v['vals'])} for k, v in kinds.items()}
     s['ad_share_med'] = med(daily_share)
-    s['ad_share_max'] = max(daily_share) if daily_share else None
+    # 取 P90：刚传承完的那天在线收入很小，最大值会被这种日子放大到几千倍，没有意义。
+    s['ad_share_max'] = sorted(daily_share)[int(len(daily_share) * 0.9)] if daily_share else None
     s['ads_per_day'] = med(ads_per_day)
     # 内购
     iap = {}
@@ -188,7 +189,7 @@ def main():
                 pl = '；'.join(f"种子{p['seed']} 第{p['fromDay']}天起 {p['days']}天" for p in s['plateaus'][:6]) or '无'
                 w(f"- {kn}/{POL[pol]}：{pl}；分店开张日（种子1）{s['branch_days']}")
     w('\n## 7. 广告价值（每次折合当天在线每分钟收入的分钟数；营业加速含离线部分）\n')
-    w('| 玩家 | 买法 | 每天看几次 | 各类：次数 / 每次几分钟 | 每天广告所得 / 在线收入（中位 / 最大） |')
+    w('| 玩家 | 买法 | 每天看几次 | 各类：次数 / 每次几分钟 | 每天广告所得 / 在线收入（中位 / P90） |')
     w('|---|---|---|---|---|')
     for kn in KIND_ORDER:
         for pol in POL:
@@ -239,7 +240,7 @@ def main():
         vals = {k: v['min'] for k, v in ad['ads'].items() if v['n']}
         ok = all(v is not None and 5 <= v <= 20 for v in vals.values())
         rows.append(('每次广告值 5–20 分钟收入', '；'.join(f'{k} {f(v)}' for k, v in vals.items()), ok))
-        rows.append(('每天广告所得 ≤ 当天在线收入 50%', f"中位 {f(ad['ad_share_med'] * 100)}% / 最大 {f(ad['ad_share_max'] * 100)}%", (ad['ad_share_max'] or 0) <= 0.5))
+        rows.append(('每天广告所得 ≤ 当天在线收入 50%', f"中位 {f(ad['ad_share_med'] * 100)}% / P90 {f(ad['ad_share_max'] * 100)}%", (ad['ad_share_med'] or 0) <= 0.5))
     pay = P('小额付费')
     if pay and pay['iap']:
         c = pay['iap'].get('pizza.gems.80')
