@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Store screenshot v2 template: a real game frame under a title band.
+     compose.py fills TITLE and SHOT and renders it at exactly 1080x1920. -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  body { position: relative; background: linear-gradient(180deg, #FFB347 0%, #FF8A3D 45%, #E8603C 100%); font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif; }
+  .blur { position: absolute; inset: -60px; background: url('SHOT') center / cover; filter: blur(38px) brightness(0.62) saturate(1.2); }
+  .band { position: absolute; left: 0; right: 0; top: 0; height: 346px; display: flex; align-items: center; justify-content: center; }
+  .band::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,190,90,0.95), rgba(255,150,60,0.0)); }
+  h1 { position: relative; margin: 0 56px; text-align: center; color: #fff; font-size: 104px; line-height: 1.04; letter-spacing: 1px;
+       -webkit-text-stroke: 14px #08735F; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(0,0,0,0.25); }
+  .frame { position: absolute; left: 106px; top: 352px; width: 868px; height: 1544px; border-radius: 40px; overflow: hidden;
+           box-shadow: 0 0 0 7px #FFF6E5, 0 0 0 11px #08735F, 0 24px 60px rgba(0,0,0,0.45); }
+  .frame img { width: 100%; height: 100%; display: block; }
+</style></head>
+<body><div class="blur"></div><div class="band"><h1>TITLE</h1></div><div class="frame"><img src="SHOT"></div></body></html>
