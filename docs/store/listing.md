@@ -40,7 +40,7 @@ KEEP GOING FOREVER
 
 PLAY YOUR WAY
 • Earns while you are offline
-• Free to play, no purchases; optional rewarded videos
+• No in-app purchases; optional rewarded videos you choose to watch
 • English and Simplified Chinese
 
 ## 中文（简体）
