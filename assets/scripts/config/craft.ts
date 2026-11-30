@@ -59,7 +59,10 @@ export const BLAZE = {
         { level: 15, tapsPerSec: 9 },
         { level: 20, tapsPerSec: 10 },
     ],
-    trialSec: 300,
+    // 30 s, about a Lv.10 cast (producer 2026-11-30: a 5-minute trial at the
+    // top rate cleared the whole street stall in under 3 minutes, and the
+    // shop that follows felt stuck by comparison).
+    trialSec: 30,
     trialCooldownSec: 1800,
 };
 
