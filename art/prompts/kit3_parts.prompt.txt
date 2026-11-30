@@ -1,0 +1,15 @@
+A single sprite sheet of four interface parts for a cozy casual mobile idle game about running a pizza business. They must belong to the same family as the attached reference sheet of approved interface parts: a mint green section strip, a small cream pill button, a round cream button and a round dark badge, all with soft clean slightly glossy faces, one small soft highlight along the top edge and a slightly darker lower edge of the same hue for thickness.
+
+The four parts, laid out as a 2 x 2 grid, each centered in its own quarter, the same visual weight, with wide empty magenta gaps so no two parts touch:
+1. Top-left — blue section strip: exactly the shape, size, rounded ends, top highlight line and thicker lower edge of the mint strip in the reference sheet (first part), but in a calm royal blue (#2F7FD8 face, #1E5FAE lower edge, #8CC4F5 highlight line). Completely flat and empty in the middle so text can be written on it later. Aspect about 6 : 1, spanning about 85% of the quarter's width.
+2. Top-right — gold section strip: the same strip again in warm gold (#F2B83A face, #C98A1C lower edge, #FFE39A highlight line), empty in the middle. Aspect about 6 : 1, about 85% of the quarter's width.
+3. Bottom-left — level badge: a round disc in the mint green of the reference strip (#14C3A2 face, #0E9E84 lower edge) with a polished gold rim #E8B04A and a thin darker gold-brown outer line #D9A35A, empty in the middle so a level number can be written on it later. No laurels, no leaves, no wings, no ribbons. About 40% of the quarter's width.
+4. Bottom-right — gold pill tag: a small rounded pill in the exact shape of the cream pill button in the reference sheet (second part), but in warm gold (#F2B83A face, #C98A1C thicker lower edge, one soft highlight), empty in the middle for a word. Aspect about 2.4 : 1, about 55% of the quarter's width.
+
+Front view, flat on, no perspective tilt, each part centered in its quarter.
+
+Match the rendering of the attached reference sheet exactly: the same soft, clean, slightly glossy interface style, the same top lighting with one small soft highlight per part. Interface parts stay calm and flat-faced, not jelly-like.
+
+Background: one flat pure magenta #FF00FF everywhere around and between the parts, with no gradient, no vignette, no floor and no shadow on the background.
+
+No text, no letters, no numbers, no watermark, no logos, no cast shadows, do not reference or imitate any existing game. Wide 3:2 image.
