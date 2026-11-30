@@ -17,6 +17,8 @@
          Analytics data is never used for ads. -->
     <provider android:name="com.google.android.gms.ads.MobileAdsInitProvider" android:authorities="${applicationId}.mobileadsinitprovider" tools:node="remove"/>
     <meta-data android:name="firebase_analytics_collection_enabled" android:value="false"/>
+    <!-- Crash reports also wait for the age answer: GameAnalytics turns them on with analytics. -->
+    <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false"/>
     <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false"/>
     <meta-data android:name="google_analytics_default_allow_ad_storage" android:value="false"/>
     <meta-data android:name="google_analytics_default_allow_ad_user_data" android:value="false"/>

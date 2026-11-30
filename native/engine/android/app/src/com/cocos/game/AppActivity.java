@@ -40,6 +40,19 @@ public class AppActivity extends CocosActivity {
         SDKWrapper.shared().init(this);
         // Ads, analytics and the script bridge (GameBridge.java).
         GameBridge.setup(this);
+        qaCrashTest();
+    }
+
+    /** 崩溃统计首次验证（工作室 08 第 8 条）：只有可调试的 QA 包认这个启动参数，
+     *  正式包没有入口。adb shell am start -n <包名>/com.cocos.game.AppActivity --ez qa_crash true
+     *  启动 8 秒后崩溃（留时间答完年龄题打开采集），重开后几分钟内控制台出现。 */
+    private void qaCrashTest() {
+        boolean debuggable = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        Intent it = getIntent();
+        if (!debuggable || it == null || !it.getBooleanExtra("qa_crash", false)) return;
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            throw new RuntimeException("QA crash test (Crashlytics first check)");
+        }, 8000);
     }
 
     @Override
