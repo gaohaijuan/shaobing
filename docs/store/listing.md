@@ -8,7 +8,7 @@
 | 类别 | 游戏 → 模拟（待定，备选：休闲） |
 | 标签 | 放置、点击、经营、模拟 |
 | 联系邮箱 | tengdagames@gmail.com |
-| 网站 | https://tengda-games-studio.pages.dev/ |
+| 网站 | https://www.tengdagames.com/ （公司官网；隐私政策和用户协议仍在法律页面站）|
 | 隐私政策网址 | https://tengda-games-studio.pages.dev/games/pizza-baron/privacy/en/ |
 | 含广告 | 是（仅自愿观看的激励视频） |
 | 应用内购买 | 待定：取决于首版是否带内购 |
