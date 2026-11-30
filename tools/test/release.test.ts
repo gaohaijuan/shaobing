@@ -65,3 +65,14 @@ describe('crash reports (baseline 33)', () => {
         expect(act).toMatch(/if \(!debuggable \|\|/);
     });
 });
+
+describe('unlock test build stays out of release (producer 2026-11-30)', () => {
+    it('keeps UnlockDebug outside assets/ so only build_unlock.ps1 copies it in', async () => {
+        const { existsSync, readdirSync } = await import('node:fs');
+        const walk = (dir: string): string[] => readdirSync(new URL(dir, root), { withFileTypes: true })
+            .flatMap(e => e.isDirectory() ? walk(`${dir}${e.name}/`) : [`${dir}${e.name}`]);
+        expect(walk('assets/scripts/').filter(f => /unlock/i.test(f))).toEqual([]);
+        expect(existsSync(new URL('tools/unlock/UnlockDebug.ts', root))).toBe(true);
+        expect(read('assets/scripts/Boot.ts')).toContain('__pizzaDebug');
+    });
+});

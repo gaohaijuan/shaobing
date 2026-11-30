@@ -1,4 +1,4 @@
-import { _decorator, Camera, Component, EventKeyboard, Input, input, KeyCode } from 'cc';
+import { _decorator, Camera, Component, EventKeyboard, Input, input, KeyCode, Node } from 'cc';
 import { LOCALE } from './config/locale';
 import { SCREEN_FIT } from './config/mainLayout';
 import { DISPLAY_FONT, FRAMES, LETTERBOX_COLOR } from './config/slices';
@@ -13,6 +13,14 @@ import { hex, loadDisplayFont, loadFrames } from './view/ui';
 const { ccclass } = _decorator;
 
 const AUTOSAVE_SEC = 5;
+
+// 全解锁测试包的钩子（tools/unlock/UnlockDebug.ts，只有 build_unlock.ps1 打的包里有）：
+// 正式包和 QA 包里没人注册，这里取到的是 undefined，什么也不做。
+interface DebugHook {
+    seed(now: number): void;
+    attach(ctx: { root: Node; game: Game; save: () => void }): void;
+}
+const debugHook = (): DebugHook | undefined => (globalThis as unknown as { __pizzaDebug?: DebugHook }).__pizzaDebug;
 
 // The only component placed in the scene. Everything else is built from code,
 // so the scene file stays trivial and all UI changes happen in scripts.
@@ -36,6 +44,7 @@ export class Boot extends Component {
         if (settings.age !== null) Platform.applyEligibility(eligibility(settings.age, settings.analytics));
         Platform.fitScreen();
         const now = Platform.now();
+        debugHook()?.seed(now);
         const saved = recoverSave(Platform, now);
         const game = new Game({ state: saved ?? undefined, now });
         const offline = saved ? game.settleOffline(now) : null;
@@ -46,6 +55,7 @@ export class Boot extends Component {
         if (DISPLAY_FONT.locales.includes(LOCALE) && !(await loadDisplayFont(DISPLAY_FONT.path))) console.warn(`MISSING_FONT ${DISPLAY_FONT.path}`);
 
         this.buildScreen();
+        debugHook()?.attach({ root: this.node, game, save: () => this.save() });
         if (offline) this.screen!.showOfflineReport(offline);
         input.on(Input.EventType.KEY_DOWN, this.onKey, this);
         Platform.onResize(() => {
