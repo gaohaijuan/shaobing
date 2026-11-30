@@ -1,0 +1,2 @@
+The monochrome layer of an Android adaptive app icon for the first attached reference image (the approved icon): one simple solid flat white silhouette, no inner details, no outlines, no shading: the Baron's round head with his small three-point crown on top, and below it one big round pizza disc, the two shapes touching, together centered and fitting inside a centered circle whose diameter is 60 percent of the square.
+Background: one flat pure magenta #FF00FF everywhere else. Square 1:1, 1024x1024. No text, no letters, no numbers, no watermark.

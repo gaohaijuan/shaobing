@@ -77,7 +77,11 @@ final class GameAds {
     static void init(Activity act, JSONObject ads) {
         activity = act;
         verbose = (act.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-        if (ads != null) rewardedUnit = ads.optString("rewarded", "");
+        // 广告位按包来：正式包真实、QA 包测试，由 build.gradle 的 admob_rewarded 给；
+        // 没有这个资源时才用脚本传来的（旧包兼容）。
+        int res = act.getResources().getIdentifier("admob_rewarded", "string", act.getPackageName());
+        if (res != 0) rewardedUnit = act.getString(res);
+        else if (ads != null) rewardedUnit = ads.optString("rewarded", "");
     }
 
     /** game.consent: the age answer. Ads off: drop anything loaded and never

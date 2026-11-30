@@ -1,6 +1,6 @@
 {
   "platform": "android",
-  "name": "Pizza Billionaire",
+  "name": "Pizza Baron",
   "outputName": "android",
   "buildPath": "project://build",
   "debug": true,
@@ -13,7 +13,7 @@
   ],
   "packages": {
     "android": {
-      "packageName": "com.example.pizzabillionaire",
+      "packageName": "com.tengdagames.pizza",
       "orientation": {
         "portrait": true,
         "upsideDown": false,
