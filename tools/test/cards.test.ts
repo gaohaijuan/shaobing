@@ -148,6 +148,7 @@ describe('rush hours and drone timing', () => {
         const waits: number[] = [];
         for (const u of [0, 0.25, 0.5, 0.75, 0.999999]) {
             const g = game({ next: () => u });
+            g.state.perm.prestigeCount = 1; // drones fly from the middle game or after a restart
             const spawnAt = T0 + GOLDEN.firstSpawnSec * 1000;
             g.tick(spawnAt);
             g.clickGolden(spawnAt);
@@ -163,6 +164,7 @@ describe('rush hours and drone timing', () => {
 
     it('counts drones caught', () => {
         const g = game();
+        g.state.perm.prestigeCount = 1; // drones fly from the middle game or after a restart
         const spawnAt = T0 + GOLDEN.firstSpawnSec * 1000;
         g.tick(spawnAt);
         g.clickGolden(spawnAt);

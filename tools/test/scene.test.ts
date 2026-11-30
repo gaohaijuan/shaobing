@@ -81,7 +81,7 @@ describe('street scene', () => {
     it('starts every stage with a short queue that fills as production grows', () => {
         for (const st of STAGES.filter(x => x.crowd)) {
             const c = st.crowd!;
-            expect(queueTarget(st, 0, false), st.id).toBe(c.min);
+            expect(queueTarget(st, 1e-6, false), st.id).toBe(c.min);
             expect(queueTarget(st, 1e30, false), st.id).toBe(c.max);
             expect(c.max, st.id).toBeGreaterThan(c.min);
             // Never fewer for more production.
@@ -92,6 +92,8 @@ describe('street scene', () => {
                 last = n;
             }
         }
+        // Nothing selling on its own yet (a new game, nobody at the stall): no queue.
+        expect(queueTarget(STALL, 0, false)).toBe(0);
         // The stall's first sales already bring a second customer.
         expect(queueTarget(STALL, 1, false)).toBe(2);
         expect(stageProgress(STALL, 0, 2)).toBe(0);

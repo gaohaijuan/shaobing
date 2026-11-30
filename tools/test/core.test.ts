@@ -209,6 +209,7 @@ describe('craft skills', () => {
 
     it('lucky taps call the golden shaobing early', () => {
         const g = game({ rng: fixedRng([0.99, 0]) });
+        g.state.perm.prestigeCount = 1; // drones fly from the middle game or after a restart
         g.state.run.skills.lucky = 1;
         expect(g.tap(T0).calledGolden).toBe(true);
         g.tick(T0 + 10);
@@ -227,6 +228,7 @@ describe('craft skills', () => {
 describe('golden shaobing', () => {
     it('spawns after the first delay and can be missed', () => {
         const g = game({ rng: fixedRng([0]) });
+        g.state.perm.prestigeCount = 1; // drones fly from the middle game or after a restart
         g.tick(T0 + 1000);
         expect(g.goldenVisible()).toBeNull();
         const spawnAt = T0 + GOLDEN.firstSpawnSec * 1000;
@@ -243,6 +245,7 @@ describe('golden shaobing', () => {
         // Each drone: plain box (0.9), its next time (0), then the effect roll:
         // 0 -> frenzy, then 0.5 -> livestream (45..60 of 100).
         const g = game({ rng: fixedRng([0.9, 0, 0, 0.9, 0, 0.5]) });
+        g.state.perm.prestigeCount = 1; // drones fly from the middle game or after a restart
         g.state.run.levels.oven = 10;
         const spawnAt = T0 + GOLDEN.firstSpawnSec * 1000;
         g.state.lastActiveAt = spawnAt;
@@ -260,6 +263,7 @@ describe('golden shaobing', () => {
 
     it('bulk order pays in proportion to the business', () => {
         const g = game({ rng: fixedRng([0.9, 0, 0.99]) });
+        g.state.perm.prestigeCount = 1; // drones fly from the middle game or after a restart
         g.state.run.coins = 1e6;
         g.state.run.levels.master = 100;
         g.state.goldenNextAt = T0;

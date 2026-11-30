@@ -47,7 +47,7 @@
       "userData": {
         "trimType": "none",
         "borderLeft": 51,
-        "borderTop": 96,
+        "borderTop": 111,
         "borderRight": 51,
         "borderBottom": 66,
         "trimThreshold": 1,
@@ -57,9 +57,9 @@
         "trimX": 0,
         "trimY": 0,
         "width": 1080,
-        "height": 555,
+        "height": 570,
         "rawWidth": 1080,
-        "rawHeight": 555,
+        "rawHeight": 570,
         "packable": true,
         "pixelsToUnit": 100,
         "pivotX": 0.5,
@@ -68,16 +68,16 @@
         "vertices": {
           "rawPosition": [
             -540.0,
-            -277.5,
+            -285.0,
             0,
             540.0,
-            -277.5,
+            -285.0,
             0,
             -540.0,
-            277.5,
+            285.0,
             0,
             540.0,
-            277.5,
+            285.0,
             0
           ],
           "indexes": [
@@ -90,9 +90,9 @@
           ],
           "uv": [
             0,
-            555,
+            570,
             1080,
-            555,
+            570,
             0,
             0,
             1080,
@@ -110,12 +110,12 @@
           ],
           "minPos": [
             -540.0,
-            -277.5,
+            -285.0,
             0
           ],
           "maxPos": [
             540.0,
-            277.5,
+            285.0,
             0
           ]
         },

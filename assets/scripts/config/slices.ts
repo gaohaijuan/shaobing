@@ -41,7 +41,8 @@ export const SLICED: Record<string, SliceBorder> = {
     // The buying step on the list's header strip (release-ui-art S3A).
     'ui/buy_mode_pill': b(9, 9, 34, 34),
     // Stall page redo B (stall-page-slices slices.md, texture px).
-    'ui/stall/frame': b(96, 66, 51, 51),
+    // 制作人 2026-11-30“手艺那一栏太挤”：横栏图纵向拉长 15 像素（设计稿 10）。
+    'ui/stall/frame': b(111, 66, 51, 51),
     'ui/stall/tab_on': b(18, 15, 42, 42),
     'ui/stall/batch': b(15, 15, 30, 30),
     'ui/stall/handle_slot': b(18, 18, 27, 27),

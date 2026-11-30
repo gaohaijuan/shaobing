@@ -17,6 +17,11 @@ export const HOLD = {
 // maxIntervalSec: the share x of the window waited follows
 // P(x) = 1 - exp(-bunching x^6), so most drones come early in the window.
 export const GOLDEN = {
+    // Drones start in the middle game: once a tool of this tier is owned (or
+    // after a restart), the first comes firstSpawnSec later (producer
+    // 2026-11-30: a big drone payout at a new game's first minutes broke the
+    // balance).
+    unlockTier: 'mid' as const,
     firstSpawnSec: 180,
     minIntervalSec: 240,
     maxIntervalSec: 600,

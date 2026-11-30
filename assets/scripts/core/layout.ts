@@ -37,6 +37,19 @@ export function resolveRect(r: LayoutRect, m: ScreenMetrics): ScreenRect {
 }
 
 // The upgrade list window's height when it shows `rows` rows.
+// The bottom menu shows only what is open (producer 2026-11-30: a new game
+// should not see the menu; a button comes when its system unlocks). The
+// stall's own button only matters next to another, so alone it hides too.
+export function menuShown<T extends string>(ids: readonly T[], open: (id: T) => boolean, home: T): T[] {
+    const up = ids.filter(id => id === home || open(id));
+    return up.length > 1 ? up : [];
+}
+
+// Centre x of the j-th of n menu buttons that are up.
+export function menuSlotX(j: number, n: number): number {
+    return MAIN_LAYOUT.menuCentre + (j - (n - 1) / 2) * MAIN_LAYOUT.menuPitch;
+}
+
 export function listWindowH(rows: number): number {
     const L = MAIN_LAYOUT;
     return rows * (L.rowHeight + L.rowGap) + L.listFrame.inset.t + L.listFrame.inset.b;

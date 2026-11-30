@@ -25,7 +25,7 @@ import { newlyReached } from './achievements';
 import { kindPrice, kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
-    blazeRate, blazeSeconds, computeRates, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
+    blazeRate, blazeSeconds, computeRates, dronesUnlocked, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
     offlineTerms, tapTraits, perkEffectsOf, perkLevel, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, recipeEarned, storyRank, Target,
 } from './rules';
 import { Buff, emptyCounts, FestivalState, GameState, newFestival, newGame, newPass, newRun } from './state';
@@ -306,6 +306,10 @@ export class Game {
             this.goldenVisibleUntil = null;
             this.scheduleGolden(now);
             this.events.push({ type: 'goldenMissed' });
+        }
+        // Before the middle game no drone comes; the first waits until then.
+        if (this.goldenVisibleUntil === null && !dronesUnlocked(this.state)) {
+            this.state.goldenNextAt = Math.max(this.state.goldenNextAt, now + GOLDEN.firstSpawnSec * 1000);
         }
         if (this.goldenVisibleUntil === null && now >= this.state.goldenNextAt) {
             this.goldenVisibleUntil = now + GOLDEN.visibleSec * goldenVisibleMult(this.state) * 1000;

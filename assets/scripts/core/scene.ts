@@ -22,6 +22,9 @@ export function queueTarget(stage: SceneStage, cps: number, busy: boolean): numb
     const c = stage.crowd;
     if (!c) return 0;
     if (busy) return c.rush;
+    // Nobody at the stall and nothing selling on its own yet: no customers
+    // (producer 2026-11-30: an empty cart at 0/sec drew a queue).
+    if (cps <= 0) return 0;
     return Math.min(c.max, c.min + Math.floor((c.max - c.min + 1) * stageProgress(stage, cps, c.decades)));
 }
 

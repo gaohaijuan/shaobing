@@ -1,5 +1,5 @@
 import { BOND_MULT, BOND_TIERS, BONDS, BondDef, BREAKTHROUGH, ECONOMY, ITEMS, ItemDef, ItemId, itemDef, STAFF, TAP, TOOLS } from '../config/items';
-import { HOLD, OFFLINE, PRESTIGE, RANKS, RUSH_HOURS, TYCOON_REWARD } from '../config/balance';
+import { GOLDEN, HOLD, OFFLINE, PRESTIGE, RANKS, RUSH_HOURS, TYCOON_REWARD } from '../config/balance';
 import { BLAZE, COMBO, CRIT, isSkillId, SkillDef, skillDef, SkillId } from '../config/craft';
 import { perkDef, PerkEffect } from '../config/perks';
 import { dynastyPerkDef } from '../config/dynasty';
@@ -39,6 +39,13 @@ export interface Rates {
 }
 
 // ---- Breakthroughs ----
+
+// Gift drones fly from the middle game on: a tool of GOLDEN.unlockTier
+// owned in this run, or any restart done (its perks act on drones).
+export function dronesUnlocked(state: GameState): boolean {
+    if (state.perm.prestigeCount > 0) return true;
+    return TOOLS.some(t => t.tier === GOLDEN.unlockTier && state.run.levels[t.id] > 0);
+}
 
 export function breakthroughMult(level: number): number {
     if (level <= 0) return 0;

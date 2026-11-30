@@ -184,9 +184,13 @@ export const MAIN_LAYOUT = {
     list: QB(5, 759, 711, 364),
     // Fully open, the frame reaches this far below the news bar (Q2_full).
     listExpandedGap: 12,
-    listFrame: { inset: { t: 63, b: 22, l: 13, r: 15 } },
+    // The rail is 10 taller than V3's (producer 2026-11-30: the tab row felt
+    // cramped): resting with three rows, the frame is 10 taller than `list`,
+    // so the street and everything on it sits 10 higher (core/layout
+    // mainLifts), the pizza's board staying clear of the frame.
+    listFrame: { inset: { t: 73, b: 22, l: 13, r: 15 } },
     // The rail's tap strip.
-    listHeader: { h: 63 },
+    listHeader: { h: 73 },
     // Rows are 93 high (V3), edge to edge, a rule between them; the same
     // height resting and opened.
     rowHeight: 93,
@@ -207,6 +211,10 @@ export const MAIN_LAYOUT = {
     // and its icon rides `lift` higher.
     tabbar: QB(0, 1138, 720, 121),
     menuLift: 6,
+    // Buttons that are up stand centred on menuCentre, menuPitch apart
+    // (core/layout menuSlotX); all five fill the row as V3 draws it.
+    menuCentre: 84.5 + 2 * 138.6,
+    menuPitch: 138.6,
     tabs: [0, 1, 2, 3, 4].map(i => {
         const cx = 84.5 + i * 138.6;
         return {
@@ -300,9 +308,10 @@ export const MENU_STYLE = { off: A('menu_button'), on: A('menu_button_on'), lock
 // centred on the price column.
 export const SEG_LAYOUT = {
     // Tap areas; the button drawn inside each, level with the buying step.
-    first: { x: 21, y: 7, w: 130, h: 57 },
+    // Centred on the taller rail's teal band (8..63), 4 taller than V3's.
+    first: { x: 21, y: 7, w: 130, h: 64 },
     gap: 8,
-    button: { x: 0, y: 9, w: 130, h: 38 },
+    button: { x: 0, y: 7.5, w: 130, h: 42 },
     onSprite: A('batch'),
     offSprite: A('handle_slot'),
     // A small tab rising out of the frame's top edge with the white arrow

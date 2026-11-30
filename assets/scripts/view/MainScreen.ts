@@ -30,7 +30,7 @@ import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOut
 import { stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
-import { backgroundTop, listWindowH, mainLifts, resolveRect, ScreenMetrics } from '../core/layout';
+import { backgroundTop, listWindowH, mainLifts, menuShown, menuSlotX, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
@@ -222,7 +222,7 @@ export class MainScreen {
     private shownTab = -1;
     // The bottom menu and which of its buttons shows as picked.
     private menu: MenuButton[] = [];
-    private shownMenu: MenuId | '' = '';
+    private shownMenu = '';
     private round: RoundButton[] = [];
     private roundShown = '';
     private heritage!: HeritagePanel;
@@ -1367,6 +1367,13 @@ export class MainScreen {
         this.fx.on('button');
         punch(this.goalCard, ANIM.tabPunch);
         for (const p of this.pages()) if (p.panel.isOpen) p.panel.close();
+        // Saving up for the first level: nothing to buy yet, so it says to
+        // tap the pizza and nudges it once.
+        if (task.earn) {
+            this.toast(TUTORIAL_TEXT.tap, 'now');
+            punch(this.shaobing, ANIM.tabPunch);
+            return;
+        }
         const tab = this.tabOf(task.target);
         this.focusTarget = task.target;
         if (tab !== this.tab) {
@@ -1391,22 +1398,48 @@ export class MainScreen {
     // The heritage panel covers the list tabs, so its tab shows selected
     // while it is open and the list tab comes back when it closes.
     // The picked look follows whichever page is open, and the list's page.
+    // Which bottom menu buttons are up: Lab, Pantry and World once they
+    // unlock, Legacy once a restart pays or one is done, the stall's button
+    // with them.
+    private menuIds(): MenuId[] {
+        const s = this.game.state;
+        const open = (id: MenuId) => id === 'legacy'
+            ? s.perm.prestigeCount > 0 || this.game.prestigePreview().worthwhile
+            : this.entries.find(e => e.id === id)?.unlocked() ?? false;
+        return menuShown(MENU.map(m => m.id), open, 'stall');
+    }
+
     private refreshMenu(): void {
         const shown = this.openPage();
-        if (shown !== this.shownMenu) {
-            this.shownMenu = shown;
-            // The open page's button is lit and larger, its icon higher.
+        const up = this.menuIds();
+        const key = `${shown}|${up.join(',')}`;
+        if (key !== this.shownMenu) {
+            this.shownMenu = key;
+            // The open page's button is lit and larger, its icon higher;
+            // the buttons that are up stand centred in the row.
             this.menu.forEach((b, i) => {
+                const j = up.indexOf(b.id);
+                const visible = j >= 0;
+                b.node.active = visible;
+                b.icon.node.parent!.active = visible;
+                if (!visible) {
+                    b.dot.active = false;
+                    return;
+                }
                 const on = b.id === shown;
                 const t = MAIN_LAYOUT.tabs[i];
-                const r = this.at(on ? t.buttonOn : t.button);
+                const dx = menuSlotX(j, up.length) - menuSlotX(i, MENU.length);
+                const move = (r: Rect): Rect => ({ ...r, x: r.x + dx });
+                const r = move(this.at(on ? t.buttonOn : t.button));
                 setSprite(b.back, on ? MENU_STYLE.on : MENU_STYLE.off);
                 placeNode(b.node, r);
                 resizeSprite(b.node, r.w, r.h);
-                const slot = this.at(t.icon);
+                const slot = move(this.at(t.icon));
                 // The sprite sits on a child of the node that is placed.
                 const icon = fitRect(MENU[i].icon, { ...slot, y: slot.y - (on ? MAIN_LAYOUT.menuLift : 0) });
                 placeNode(b.icon.node.parent!, icon);
+                const plain = move(this.at(t.button));
+                placeNode(b.dot, { ...this.at(MAIN_LAYOUT.legacyDot), x: plain.x + plain.w - 24 });
             });
         }
         if (this.shownTab !== this.tab) {
@@ -2463,7 +2496,9 @@ export class MainScreen {
     // ---- First-session guide ----
 
     private guideFor(step: TutorialStep): { text: string; node: Node | null } {
-        if (step.kind === 'tap') return { text: TUTORIAL_TEXT.tap, node: this.shaobing };
+        // The pizza itself does not pulse (producer 2026-11-30: it moves only
+        // when tapped); the news bar says to tap it.
+        if (step.kind === 'tap') return { text: TUTORIAL_TEXT.tap, node: null };
         const target = step.target;
         const item = target === 'tap' || isSkillId(target) ? null : itemDef(target);
         const text = item ? TUTORIAL_TEXT.hire(item.name) : TUTORIAL_TEXT.upgrade;
@@ -2764,7 +2799,7 @@ export class MainScreen {
         }
         placeNode(this.goalText.node, this.at(L.goalText));
         this.goalText.string = task.name;
-        this.goalLevel.string = `Lv.${task.atLevel}`;
+        this.goalLevel.string = task.heading;
         this.goalProgressLabel.string = task.label;
         // The fill cannot be narrower than its rounded ends.
         const w = Math.round(track.w * task.progress);

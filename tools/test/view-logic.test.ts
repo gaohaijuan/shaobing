@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { backgroundTop, fitDesignHeight, listWindowH, mainLifts, resolveRect } from '../../assets/scripts/core/layout';
+import { backgroundTop, fitDesignHeight, listWindowH, mainLifts, menuShown, menuSlotX, resolveRect } from '../../assets/scripts/core/layout';
 import { currentGoal, currentTask } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
 import { BACKGROUND, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, SEG_LAYOUT, skillSlot, STALL_ART, TABS } from '../../assets/scripts/config/mainLayout';
 import { BUY_MODE_BUTTON, SKILL_BAR } from '../../assets/scripts/config/tech';
 import { RANKS } from '../../assets/scripts/config/balance';
-import { breakthroughProgress, rankProgress } from '../../assets/scripts/core/rules';
+import { breakthroughProgress, dronesUnlocked, rankProgress } from '../../assets/scripts/core/rules';
 import { Game } from '../../assets/scripts/core/game';
 import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 
@@ -59,8 +59,10 @@ describe('layout', () => {
     it('shows three whole rows in the resting upgrade frame, its rail holding the tabs, the chevron and the buying step', () => {
         const I = MAIN_LAYOUT.listFrame.inset;
         expect(I.t).toBeGreaterThanOrEqual(MAIN_LAYOUT.listHeader.h);
-        const rowsH = MAIN_LAYOUT.list.h - I.t - I.b;
+        const rowsH = listWindowH(MAIN_LAYOUT.listRows.rest) - I.t - I.b;
         expect(rowsH / (MAIN_LAYOUT.rowHeight + MAIN_LAYOUT.rowGap)).toBeGreaterThanOrEqual(3);
+        // The taller rail (producer 2026-11-30) adds at most 10 to V3's frame.
+        expect(listWindowH(MAIN_LAYOUT.listRows.rest) - MAIN_LAYOUT.list.h).toBeLessThanOrEqual(10);
         // The tabs, then the chevron, then the buying step, none overlapping.
         const G = SEG_LAYOUT;
         const tabsEnd = G.first.x + TABS.length * (G.first.w + G.gap);
@@ -126,7 +128,8 @@ describe('layout', () => {
         // The frame rests at three 88 px rows, a little shorter than the mock-up drew it: what is above moves down by the difference.
         const short = mainLifts(l3);
         expect(short.upper).toBeCloseTo(listWindowH(L.listRows.rest) - L.list.h, 5);
-        expect(short.upper).toBeLessThanOrEqual(0);
+        // At most the taller rail's 10 (producer 2026-11-30) above V3's place.
+        expect(short.upper).toBeLessThanOrEqual(10);
         expect(Math.abs(short.upper)).toBeLessThan(pitch);
         expect(short.scene).toBeCloseTo(short.upper + SCENE_LIFT, 5);
         // The extra never goes to the list: the same `upper` on any height.
@@ -302,12 +305,15 @@ describe('task block', () => {
 
     it('shows the guide\'s step while it has something to buy, then the cheapest breakthrough', () => {
         const g = new Game({ now: T0, hourOf: () => 10 });
-        // Nothing sold yet: the guide says to tap, and the block shows the first goal.
-        expect(currentTask(g.state)?.target).toBe(currentGoal(g.state)?.target);
+        // A new game: the first task is tapping for the first craft level's coins.
+        expect(currentTask(g.state)).toMatchObject({ target: 'tap', earn: true, progress: 0, label: '0/10' });
         g.state.perm.lifetimeClicks = 5;
+        g.state.run.coins = 4;
+        expect(currentTask(g.state)).toMatchObject({ earn: true, label: '4/10' });
         g.state.run.coins = 1e6;
         // The first craft level is affordable: that is the task.
-        expect(currentTask(g.state)).toMatchObject({ target: 'tap', atLevel: 2, label: 'Lv.1/2' });
+        expect(currentTask(g.state)).toMatchObject({ target: 'tap', atLevel: 2, heading: 'Lv.2', label: 'Lv.1/2' });
+        expect(currentTask(g.state)?.earn).toBeUndefined();
         g.state.run.tapLevel = 2;
         // Enough to hire and nobody hired: the first staff member, a row on another page of the list.
         const task = currentTask(g.state)!;
@@ -342,5 +348,41 @@ describe('card icons', () => {
     it('are drawn square, the shape they were drawn in, not the 150 x 120 they were saved at', async () => {
         const { CARD_ICON, ICON_ASPECT } = await import('../../assets/scripts/config/slices');
         for (const p of Object.values(CARD_ICON)) expect(ICON_ASPECT[p]).toBe(1);
+    });
+});
+
+describe('new game (producer 2026-11-30)', () => {
+    const T0 = 1_700_000_000_000;
+
+    it('shows no bottom menu until a system opens, then the open ones centred with the stall', () => {
+        const ids = ['stall', 'lab', 'pantry', 'world', 'legacy'] as const;
+        expect(menuShown(ids, () => false, 'stall')).toEqual([]);
+        expect(menuShown(ids, id => id === 'lab', 'stall')).toEqual(['stall', 'lab']);
+        expect(menuShown(ids, () => true, 'stall')).toEqual([...ids]);
+        // All five stand where V3 draws them; two stand round the row's centre.
+        expect(menuSlotX(0, 5)).toBeCloseTo(84.5);
+        expect(menuSlotX(4, 5)).toBeCloseTo(84.5 + 4 * 138.6);
+        expect((menuSlotX(0, 2) + menuSlotX(1, 2)) / 2).toBeCloseTo(MAIN_LAYOUT.menuCentre);
+    });
+
+    it('sends no gift drone before the middle game', () => {
+        const g = new Game({ now: T0, hourOf: () => 10 });
+        expect(dronesUnlocked(g.state)).toBe(false);
+        let spawned = 0;
+        const run = (from: number, to: number) => {
+            for (let t = from; t <= to; t += 5) {
+                g.tick(T0 + t * 1000);
+                spawned += g.drainEvents().filter(e => e.type === 'goldenSpawn').length;
+            }
+        };
+        run(0, 30 * 60);
+        expect(spawned).toBe(0);
+        // The first Dough Mixer opens the middle game: the first drone a few minutes on.
+        g.state.run.levels.mixer = 1;
+        expect(dronesUnlocked(g.state)).toBe(true);
+        run(30 * 60 + 5, 30 * 60 + 5 + 170);
+        expect(spawned).toBe(0);
+        run(30 * 60 + 5 + 175, 30 * 60 + 5 + 200);
+        expect(spawned).toBe(1);
     });
 });

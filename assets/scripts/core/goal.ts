@@ -1,5 +1,7 @@
 import { ITEMS, TAP } from '../config/items';
 import { t } from '../config/locale';
+import { TASK_TEXT } from '../config/news';
+import { formatNumber } from './format';
 import { isItemVisible, levelCost, nextBreakthrough, Target } from './rules';
 import { GameState } from './state';
 import { tutorialStep } from './tutorial';
@@ -50,6 +52,10 @@ export function currentGoal(state: GameState): Goal | null {
 export interface Task {
     target: Target;
     name: string;
+    // The line under the name: the level to reach, or the coins to save up.
+    heading: string;
+    // Not a row to buy yet: tap the pizza for coins (the block points there).
+    earn?: boolean;
     // The level to reach, and how far along.
     atLevel: number;
     progress: number;
@@ -57,13 +63,27 @@ export interface Task {
 }
 
 export function currentTask(state: GameState): Task | null {
+    // A new game's first task is tapping for the coins the first craft
+    // level costs (producer 2026-11-30: "应该是先点击获取金币，才是给老板手艺
+    // 升级"); the upgrade becomes the task once it is affordable.
+    const { run, perm } = state;
+    if (perm.prestigeCount === 0 && run.tapLevel === 1 && Object.values(run.levels).every(l => l === 0)) {
+        const cost = levelCost(state, 'tap');
+        if (run.coins < cost) {
+            const have = Math.floor(run.coins);
+            return {
+                target: 'tap', earn: true, name: TASK_TEXT.earn, heading: TASK_TEXT.earnGoal(formatNumber(cost)),
+                atLevel: 1, progress: have / cost, label: `${formatNumber(have)}/${formatNumber(cost)}`,
+            };
+        }
+    }
     const step = tutorialStep(state);
     if (step && step.kind !== 'tap') {
         const target = step.target;
         const level = target === 'tap' ? state.run.tapLevel : state.run.levels[target as keyof typeof state.run.levels] ?? 0;
         const name = target === 'tap' ? TAP.name : ITEMS.find(d => d.id === target)?.name ?? '';
-        return { target, name, atLevel: level + 1, progress: level / (level + 1), label: `Lv.${level}/${level + 1}` };
+        return { target, name, heading: `Lv.${level + 1}`, atLevel: level + 1, progress: level / (level + 1), label: `Lv.${level}/${level + 1}` };
     }
     const g = currentGoal(state);
-    return g && { target: g.target, name: g.name, atLevel: g.atLevel, progress: g.progress, label: g.label };
+    return g && { target: g.target, name: g.name, heading: `Lv.${g.atLevel}`, atLevel: g.atLevel, progress: g.progress, label: g.label };
 }

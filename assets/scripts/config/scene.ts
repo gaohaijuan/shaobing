@@ -136,8 +136,9 @@ export const QUEUE = {
     // How long the queue is comes from the stage's `crowd` (core/scene
     // queueTarget). Seconds between two customers being served: slow when
     // the stage is new, fast once it is running at full stretch.
-    serveSecMax: 4,
-    serveSecMin: 1.4,
+    // Producer 2026-11-30: customers came too often (was 4 and 1.4).
+    serveSecMax: 7,
+    serveSecMin: 2.5,
     // A rush (golden frenzy, livestream, 火力全开; core/scene sceneBusy)
     // fills every place to the screen's edge, serves this fast, and people
     // walk and work quicker by these factors.
@@ -169,7 +170,7 @@ export const QUEUE = {
     // At a stage with a real door the customer is inside this long.
     insideSec: 0.8,
     // A new customer joins at most this often (in a rush: this often).
-    joinGapSec: 0.9,
+    joinGapSec: 1.6,
     joinGapRush: 0.35,
     // Walking with two frames: each step bobs up stepHeight and leans
     // swayDeg (alternating sides) while the step / stand frames swap.

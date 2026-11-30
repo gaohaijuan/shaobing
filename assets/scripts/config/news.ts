@@ -476,6 +476,14 @@ export const GOAL_DONE = t('生意越做越大，继续加油！', 'Business is 
 // The goal block is narrow: its heading, then the item's name with the
 // level to reach on its own line.
 export const GOAL_TITLE = t('下一步', 'Next');
+// A new game's first task, before the first craft level is affordable.
+export const TASK_TEXT = t({
+    earn: '点披萨赚金币',
+    earnGoal: (n: string) => `攒够 ${n} 金币`,
+}, {
+    earn: 'Tap for Coins',
+    earnGoal: (n: string) => `Earn ${n} coins`,
+});
 
 export const SETTINGS_TEXT = t({
     title: '设置',

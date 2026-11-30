@@ -18,6 +18,7 @@ const game = (rng?: Rng) => new Game({ now: T0, rng, hourOf: () => 10 });
 // Spawns a drone with an ad box and taps it; the rng then picks the reward.
 function catchAdBox(g: Game): ReturnType<Game['clickGolden']> {
     const at = T0 + GOLDEN.firstSpawnSec * 1000;
+    g.state.perm.prestigeCount = 1; // drones fly from the middle game or after a restart
     g.tick(at);
     return g.clickGolden(at);
 }
