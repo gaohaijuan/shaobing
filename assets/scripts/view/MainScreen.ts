@@ -53,7 +53,7 @@ import { placeCost } from './rowCost';
 import { TechPanel } from './TechPanel';
 import { StallScene } from './StallScene';
 import { SpendAsk } from './confirm';
-import { addLabel, addRichText, addSprite, colored, cropFrame, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, setSpriteFitted, styleLabel } from './ui';
+import { addLabel, addRichText, addSprite, bundleFramesLoaded, colored, cropFrame, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, setSpriteFitted, styleLabel } from './ui';
 import { Platform } from '../platform/Platform';
 import { INGREDIENTS, PANTRY, PANTRY_TEXT } from '../config/pantry';
 import { levelUpCost, pantryUnlocked } from '../core/pantry';
@@ -2182,6 +2182,12 @@ export class MainScreen {
         }
         // Everything the stage shows, from each subpackage it draws on.
         const frames = stageFrames(stage);
+        // 启动时 Boot 已把存档所在阶段的图预载好：直接同步换上，第一帧就是该阶段，
+        // 不会先画路边摊再跳过去（制作人 2026-11-30：全解锁版先显示商铺再跳月球）。
+        if (Object.keys(frames).every(b => bundleFramesLoaded(b, frames[b]))) {
+            show();
+            return;
+        }
         void Promise.all(Object.keys(frames).map(b => loadBundleFrames(b, frames[b]))).then(lists => {
             const missing = lists.reduce((all, l) => all.concat(l), [] as string[]);
             if (missing.length === 0) {

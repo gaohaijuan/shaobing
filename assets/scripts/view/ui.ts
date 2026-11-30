@@ -76,6 +76,12 @@ export function loadFrames(paths: readonly string[]): Promise<string[]> {
     }))).then(r => r.filter((p): p is string => p !== null));
 }
 
+// Whether every one of a bundle's sprites is already loaded, so a stage can be
+// shown in the same frame instead of after the bundle callback.
+export function bundleFramesLoaded(name: string, paths: readonly string[]): boolean {
+    return paths.every(p => frames.has(`${name}/${p}`));
+}
+
 // Sprites in an Asset Bundle (a WeChat subpackage), loaded on first use and
 // then looked up as `<bundle>/<path>`. Resolves with the ones that failed.
 export function loadBundleFrames(name: string, paths: readonly string[]): Promise<string[]> {

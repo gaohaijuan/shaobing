@@ -96,3 +96,11 @@ describe('no placeholder purchase entry in v1', () => {
         expect(read('assets/scripts/view/MainScreen.ts')).toContain("...(IAP.enabled ? [{ text: T.restore, icon: 'legal_restore'");
     });
 });
+
+describe('no stage flash on start (producer 2026-11-30)', () => {
+    it('preloads the saved stage before building the main screen and switches synchronously when loaded', () => {
+        const boot = read('assets/scripts/Boot.ts');
+        expect(boot.indexOf('loadBundleFrames(b, sf[b])')).toBeLessThan(boot.indexOf('this.buildScreen();'));
+        expect(read('assets/scripts/view/MainScreen.ts')).toContain('bundleFramesLoaded(b, frames[b])');
+    });
+});

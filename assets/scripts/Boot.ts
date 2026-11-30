@@ -8,7 +8,8 @@ import { recoverSave, SAVE_KEYS, serialize } from './core/save';
 import { Platform } from './platform/Platform';
 import { loadSettings } from './platform/Settings';
 import { MainScreen } from './view/MainScreen';
-import { hex, loadDisplayFont, loadFrames } from './view/ui';
+import { hex, loadBundleFrames, loadDisplayFont, loadFrames } from './view/ui';
+import { sceneStage, stageFrames } from './core/scene';
 
 const { ccclass } = _decorator;
 
@@ -51,6 +52,12 @@ export class Boot extends Component {
         this.game = game;
 
         const missing = await loadFrames(FRAMES);
+        // 存档所在阶段的图在建主界面之前载好（老存档直接进它的阶段，不先闪路边摊）。
+        const stage = sceneStage(game.state);
+        if (stage.bundle) {
+            const sf = stageFrames(stage);
+            await Promise.all(Object.keys(sf).map(b => loadBundleFrames(b, sf[b])));
+        }
         if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
         if (DISPLAY_FONT.locales.includes(LOCALE) && !(await loadDisplayFont(DISPLAY_FONT.path))) console.warn(`MISSING_FONT ${DISPLAY_FONT.path}`);
 
