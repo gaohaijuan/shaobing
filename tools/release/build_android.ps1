@@ -131,6 +131,14 @@ try {
     Check 'no cleartext' ($m -match 'usesCleartextTraffic="false"') ''
     Check 'no BILLING permission' ($m -notmatch 'com\.android\.vending\.BILLING') ''
     $perm = ([regex]::Matches($m, 'uses-permission[^>]*android:name="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }) -join ', '
+    # 10b 第 13 节其余几条：targetSdk、权限白名单、带 intent-filter 的组件显式 exported、没有旧 play:core。
+    $tsdk = [int]([regex]::Match($m, 'android:targetSdkVersion="(\d+)"').Groups[1].Value)
+    Check 'targetSdk >= 36' ($tsdk -ge 36) "targetSdk $tsdk"
+    $allowed = '^(android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE|VIBRATE|WAKE_LOCK|FOREGROUND_SERVICE|RECEIVE_BOOT_COMPLETED|POST_NOTIFICATIONS)|com\.google\.android\.gms\.permission\.AD_ID|android\.permission\.ACCESS_ADSERVICES_[A-Z_]+|com\.google\.android\.c2dm\.permission\.RECEIVE|com\.google\.android\.finsky\.permission\.BIND_GET_INSTALL_REFERRER_SERVICE|[a-z.]+\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)$'
+    $extra = @(($perm -split ', ') | Where-Object { $_ -and $_ -notmatch $allowed })
+    Check 'permissions within allowlist' ($extra.Count -eq 0) $(if ($extra.Count) { $extra -join ', ' } else { 'ok' })
+    $noExported = @([regex]::Matches($m, '<(activity|service|receiver|provider)\b[^>]*>(?:(?!</\1>).)*?<intent-filter', 'Singleline') | Where-Object { $_.Value -notmatch 'android:exported=' })
+    Check 'intent-filter components declare exported' ($noExported.Count -eq 0) "$($noExported.Count) missing"
     Write-Host "PERMISSIONS $perm"
     & $java -jar $Bundletool dump resources --bundle $aab --resource string/admob_rewarded --values > (Join-Path $out 'release-ad-unit.txt') 2>&1
     $unit = Get-Content (Join-Path $out 'release-ad-unit.txt') -Raw
@@ -139,6 +147,7 @@ try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::OpenRead($aab)
     $entries = $zip.Entries | ForEach-Object { $_.FullName }
+    Check 'no legacy play:core' (-not ($entries | Where-Object { $_ -match 'com/google/android/play/core/' })) ''
     Check 'no keystore / key files in AAB' (-not ($entries | Where-Object { $_ -match '\.(p12|jks|keystore|pem|pk8)$' })) ''
     Check 'both ABIs present' ((($entries -match '^base/lib/arm64-v8a/').Count -gt 0) -and (($entries -match '^base/lib/armeabi-v7a/').Count -gt 0)) ''
     $soDir = Join-Path $out 'so-arm64'
