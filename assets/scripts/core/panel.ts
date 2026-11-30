@@ -261,7 +261,7 @@ export function buildPanel(state: GameState, ctx: RateContext, tab: PanelTab, no
         if (!isItemVisible(state, def)) {
             if (!locked && !(def.afterTycoon && state.perm.tycoonAt === null)) {
                 const prev = line[line.indexOf(def) - 1];
-                locked = { target: def.id, name: t('？？？', '???'), hint: prev ? t(`${prev.name}升到Lv.1后出现`, `Appears after ${prev.name} Lv.1`) : t('即将出现', 'Coming soon') };
+                locked = { target: def.id, name: t('？？？', '???'), hint: prev ? t(`${prev.name}升到Lv.1后出现`, `Appears after ${prev.name} Lv.1`) : t('继续经营即可解锁', 'Keep growing to unlock') };
             }
             continue;
         }
