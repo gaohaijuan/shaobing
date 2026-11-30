@@ -219,10 +219,12 @@ export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: Layou
     // shop's machines, feet behind the sill. They are drawn with the way
     // out on the left; mirrored, the pizzas come out toward the staff,
     // baked: the one in the middle packs them rather than tossing dough.
-    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(147, 430.48, 98, 78.12), mirror: true, packing: true },
+    // 制作人 2026-11-30“流水线是悬空的”：后排的脚原来停在窗台上方十几像素，
+    // 整台往下放到后脚落在窗台后面（像站在店里地上），和第一家店的机器一样。
+    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(147, 442.48, 98, 78.12), mirror: true, packing: true },
     // The line's frames are taller (room for the arm), the machine itself
-    // where the tunnel oven was.
-    line: { frames: run('stage-shop/shop_line'), rect: B(147, 412.105, 98, 96.495), mirror: true, packing: true },
+    // where the tunnel oven was; lowered 20 so its back feet sit behind the sill.
+    line: { frames: run('stage-shop/shop_line'), rect: B(147, 432.105, 98, 96.495), mirror: true, packing: true },
 };
 
 // The business moves with its equipment (producer feedback 2026-11-22 and

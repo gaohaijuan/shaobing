@@ -87,7 +87,7 @@ class KeepOnTop extends Component {
 }
 
 function openPanel(ctx: Ctx, host: Node): void {
-    const size = ctx.root.getComponent(UITransform)!;
+    const size = host.getComponent(UITransform)!;
     const W = size.width, H = size.height;
     const panel = makeNode('UnlockPanel', host, { x: 0, y: 0, w: W, h: H });
     addDim(panel, { x: 0, y: 0, w: W, h: H });
@@ -126,11 +126,14 @@ const hook = {
         Platform.save(SEEDED_KEY, '1');
     },
     attach(ctx: Ctx): void {
-        const size = ctx.root.getComponent(UITransform)!;
-        const btn = makeNode('UnlockDebugButton', ctx.root, { x: 8, y: Math.round(size.height * 0.42), w: 96, h: 56 });
+        // Boot 节点没有尺寸：和 MainScreen 一样建一层 720 × 可见高度的根，按钮和面板都放在里面。
+        const H = Platform.safeInsets().visibleHeight;
+        const layer = makeNode('UnlockDebugLayer', ctx.root, { x: 0, y: 0, w: 720, h: H });
+        layer.setPosition(0, 0);
+        layer.addComponent(KeepOnTop);
+        const btn = makeNode('UnlockDebugButton', layer, { x: 8, y: Math.round(H * 0.42), w: 96, h: 56 });
         addLabel(btn, '调试', { size: 30, color: '#FFFFFF', bold: true, outline: '#C62828', outlineWidth: 4 });
-        btn.addComponent(KeepOnTop);
-        onTap(btn, () => openPanel(ctx, ctx.root));
+        onTap(btn, () => openPanel(ctx, layer));
     },
 };
 (globalThis as unknown as { __pizzaDebug?: typeof hook }).__pizzaDebug = hook;
