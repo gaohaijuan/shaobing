@@ -1,5 +1,11 @@
 # 美术与效果图规范
 
+> **2026-11-30 起按工作室开发基准第 2 版**（game-studio-pipeline 03、12 第 41、50、54、55 条），下面第 2、3、5 节里“整页效果图 → 切图 / 部件图”的做法作废，以本段为准：
+> - 界面：已有界面图（经营页 V3 一族、art/kit.json 部件）继续用、不重做、不出整页效果图和逐页部件图；新页面先写一页规格给制作人确认，再用现有部件拼；缺件照已有部件的尺寸、九宫、可写区补画，附已有部件当参考，同类一次画整套（03 第 7 节）。
+> - 出图：Claude 自己按 03 第 1 节六块写英文提示词，存 `art/prompts/<名字>.prompt.txt`；在 Windows 仓库根目录跑 `powershell -ExecutionPolicy Bypass -File tools\art_gen.ps1 -Name <名字> -Ref art\style\anchor.png`，原图落在 `art/raw/`（不进仓库）；不再给 Codex 代理写出图任务单。
+> - 每轮最多 3 张给制作人，交前按 03 第 5 节 7 项自查；定稿进 `art/approved/`，提示词留在 `art/prompts/`；要改图就改提示词重画。
+> - 第 1 节工具红线、第 4 节自检里的 g 条（场景合常理）照旧有效。
+
 ## 1. 工具
 - 只用 Codex 内置作图接口（image_gen）生成效果图与素材。
 - 严禁代码画图：不得用 Pillow ImageDraw、SVG、HTML/CSS、Cocos 渲染或拼贴来“做”效果图或素材。

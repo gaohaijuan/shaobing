@@ -21,3 +21,5 @@ Thumbs.db
 tools/cc-types/
 __pycache__/
 .playwright-mcp/
+# Codex 出图原图（tools/art_gen.ps1），定稿才进 art/approved/
+art/raw/
