@@ -90,3 +90,9 @@ describe('no purchases in v1', () => {
         expect(read('native/engine/android/app/AndroidManifest.xml')).toContain('<uses-permission android:name="com.android.vending.BILLING" tools:node="remove"/>');
     });
 });
+
+describe('no placeholder purchase entry in v1', () => {
+    it('shows Restore purchases only when IAP is on', () => {
+        expect(read('assets/scripts/view/MainScreen.ts')).toContain("...(IAP.enabled ? [{ text: T.restore, icon: 'legal_restore'");
+    });
+});

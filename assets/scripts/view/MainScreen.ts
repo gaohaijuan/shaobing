@@ -1122,7 +1122,7 @@ export class MainScreen {
             : st.level > 0 ? 1 - st.cooldownSec / BLAZE.cooldownSec : 0;
         this.blazeRing.fillRange = -Math.max(0, Math.min(1, fill));
         const label = st.runningSec > 0 ? BLAZE_TEXT.running(Math.ceil(st.runningSec))
-            : st.level > 0 && st.cooldownSec > 0 ? formatClock(st.cooldownSec) : BLAZE_TEXT.name;
+            : st.level > 0 && st.cooldownSec > 0 ? formatHms(st.cooldownSec) : BLAZE_TEXT.name;
         const key = `${st.visible}|${ready}|${st.runningSec > 0}|${label}`;
         if (key === this.blazeShown) return;
         this.blazeShown = key;
@@ -1149,11 +1149,11 @@ export class MainScreen {
             return;
         }
         const T = BLAZE_TEXT;
-        const lines = [st.level > 0 ? T.cooling(formatClock(st.cooldownSec)) : T.learn];
+        const lines = [st.level > 0 ? T.cooling(formatHms(st.cooldownSec)) : T.learn];
         const canTrial = this.adReady() && st.trialCooldownSec === 0;
         if (canTrial) this.adOffered('blaze_trial');
         if (this.adReady()) {
-            lines.push(canTrial ? T.trialOffer(BLAZE.trialSec) : T.trialWait(formatClock(st.trialCooldownSec)));
+            lines.push(canTrial ? T.trialOffer(BLAZE.trialSec) : T.trialWait(formatHms(st.trialCooldownSec)));
         }
         if (this.popupsReady) {
             // Approved R7; with no video to offer, OK moves to the middle.
@@ -2408,7 +2408,8 @@ export class MainScreen {
             { text: T.privacy, icon: 'legal_policy', tap: () => Platform.openURL(legalUrl('privacy')) },
             { text: T.terms, icon: 'legal_terms', tap: () => Platform.openURL(legalUrl('terms')) },
             { text: T.contact, icon: 'legal_contact', tap: () => Platform.openURL(supportMail()) },
-            { text: T.restore, icon: 'legal_restore', tap: () => this.restorePurchases() },
+            // 没有内购时不放“恢复购买”（首版 IAP 关闭；审核看到一个点了没用的入口会算占位按钮）。
+            ...(IAP.enabled ? [{ text: T.restore, icon: 'legal_restore', tap: () => this.restorePurchases() }] : []),
             {
                 text: T.delete, icon: 'legal_delete', danger: true,
                 tap: () => {
