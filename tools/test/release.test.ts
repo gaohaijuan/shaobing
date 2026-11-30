@@ -111,3 +111,14 @@ describe('rewarded video timeout (emulator 2026-11-30)', () => {
         expect(read('assets/scripts/platform/Platform.ts')).toMatch(/if \(r === 'showing'\) \{\s*clearTimeout\(timer\);/);
     });
 });
+
+describe('build queue lock (win-orca 2026-11-30)', () => {
+    it('aborts the build unless the shared lock was really acquired', () => {
+        for (const p of ['tools/release/build_android.ps1', 'tools/unlock/build_unlock.ps1']) {
+            const s = read(p);
+            const gate = s.indexOf("-notmatch 'ACQUIRED by pizza'");
+            expect(gate, p).toBeGreaterThan(0);
+            expect(gate, p).toBeLessThan(s.indexOf('try {'));
+        }
+    });
+});

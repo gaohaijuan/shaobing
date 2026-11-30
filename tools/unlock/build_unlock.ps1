@@ -19,7 +19,9 @@ param(
 # win-orca 上的重活排队（制作人 2026-11-30）：同一时间只许一个项目打包；本进程降为 BelowNormal。
 $lockTool = 'E:\work\_tools\buildlock.ps1'
 (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
-powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool acquire pizza
+# 等锁的子进程可能被别的会话误杀；没真拿到锁就退出，不能接着打包（2026-11-30 曾因此在 candy-house 持锁时开打）。
+$lockOut = powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool acquire pizza | Out-String
+if ($lockOut -notmatch 'ACQUIRED by pizza') { Write-Output $lockOut; Write-Output 'BUILD_ERROR lock not acquired'; exit 2 }
 try {
 $ErrorActionPreference = 'Continue'
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
