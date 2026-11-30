@@ -1,5 +1,5 @@
-﻿# 全解锁测试包（制作人 2026-11-30）：安卓 APK（包名 .unlock、测试广告位、没有 Firebase）+ 网页试玩版，
-# 放到桌面。UnlockDebug.ts 只拷进这份导出，正式包和 QA 包的源码里没有它。
+﻿# 全解锁测试包（制作人 2026-11-30）：网页试玩版 + 桌面一个双击即玩的快捷方式（图标是定版 logo A），
+# 安卓 APK（包名 .unlock、测试广告位、没有 Firebase）只放交接目录，不放桌面（制作人：“不要给我 apk 包”）。UnlockDebug.ts 只拷进这份导出，正式包和 QA 包的源码里没有它。
 #   powershell -ExecutionPolicy Bypass -File tools\unlock\build_unlock.ps1 -Ref master
 param(
     [string]$Ref = 'master',
@@ -12,6 +12,7 @@ param(
     [string]$Jdk = 'E:\work\android\jdk\jdk-17.0.21+9',
     [string]$PlayRoot = 'E:\work\shaobing-play',
     [string]$GameName = '披萨首富',
+    [string]$ApkDir = 'E:\work\pizza-store\release\unlock',
     [switch]$SkipApk,
     [switch]$SkipWeb
 )
@@ -54,15 +55,21 @@ if (-not $SkipWeb) {
     # 全解锁网页版用自己的端口（8766），存档和普通试玩版（8765）互不影响。
     $launch = (Get-Content (Join-Path $PlayRoot 'launch.ps1') -Raw -Encoding UTF8) -replace "Join-Path \`$root 'web'", "Join-Path `$root 'web_unlock'" -replace '8765', '8766'
     [IO.File]::WriteAllText((Join-Path $PlayRoot 'launch_unlock.ps1'), $launch, (New-Object Text.UTF8Encoding $true))
-    $bat = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0launch_unlock.ps1`"`r`n"
-    [IO.File]::WriteAllText((Join-Path $PlayRoot 'start_unlock.bat'), $bat, (New-Object Text.ASCIIEncoding))
-    Get-ChildItem $desktop -Filter "$GameName*全解锁*试玩.lnk" | ForEach-Object { New-Item -ItemType Directory -Force $trash | Out-Null; Move-Item $_.FullName $trash -Force }
+    # 双击不弹命令行：快捷方式指向 wscript，VBS 以隐藏窗口跑启动脚本（起服务 + 开浏览器）。
+    $vbs = "Set sh = CreateObject(`"WScript.Shell`")`r`nsh.Run `"powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"`"$PlayRoot\launch_unlock.ps1`"`"`", 0, False`r`n"
+    [IO.File]::WriteAllText((Join-Path $PlayRoot 'start_unlock.vbs'), $vbs, (New-Object Text.UnicodeEncoding $false, $true))
+    $ico = Join-Path $PlayRoot 'pizza_baron.ico'
+    Copy-Item (Join-Path $src 'store\icon\pizza_baron.ico') $ico -Force
+    # 桌面上披萨只留这一个快捷方式：旧的全解锁、旧的“卖烧饼”试玩都挪到待删除。
+    Get-ChildItem $desktop -Filter '*.lnk' | Where-Object { $_.Name -like "$GameName*" -or $_.Name -like '卖烧饼*' } | ForEach-Object { New-Item -ItemType Directory -Force $trash | Out-Null; Move-Item $_.FullName $trash -Force }
     $ws = New-Object -ComObject WScript.Shell
-    $lnk = $ws.CreateShortcut((Join-Path $desktop "$GameName $version 全解锁 试玩.lnk"))
-    $lnk.TargetPath = Join-Path $PlayRoot 'start_unlock.bat'
+    $lnk = $ws.CreateShortcut((Join-Path $desktop "$GameName $version 全解锁.lnk"))
+    $lnk.TargetPath = Join-Path $env:WINDIR 'System32\wscript.exe'
+    $lnk.Arguments = "`"$PlayRoot\start_unlock.vbs`""
     $lnk.WorkingDirectory = $PlayRoot
-    $lnk.IconLocation = Join-Path $PlayRoot 'shaobing.ico'
+    $lnk.IconLocation = "$ico,0"
     $lnk.Save()
+    ie4uinit.exe -show
     Write-Host "WEB_OK $webDir"
 }
 
@@ -93,12 +100,12 @@ if (-not $SkipApk) {
     $badge = & $aapt.FullName dump badging $apk.FullName | Out-String
     if ($badge -notmatch "package: name='com\.tengdagames\.pizza\.unlock'") { Fail 'package is not .unlock' }
     if ($badge -match '9619339310682073') { Fail 'unlock APK carries the real AdMob id' }
-    # 桌面只留披萨最新一个包，旧的挪到 E:\_待删除\<日期>\。
-    Get-ChildItem $desktop -Filter "$GameName*.apk" | ForEach-Object { New-Item -ItemType Directory -Force $trash | Out-Null; Move-Item $_.FullName $trash -Force }
+    # 交接目录只留最新一个全解锁包，旧的挪到 E:\_待删除\<日期>\。
+    New-Item -ItemType Directory -Force $ApkDir | Out-Null
+    Get-ChildItem $ApkDir -Filter '*.apk' | ForEach-Object { New-Item -ItemType Directory -Force $trash | Out-Null; Move-Item $_.FullName $trash -Force }
     $name = "$GameName $version 全解锁.apk"
-    Copy-Item $apk.FullName (Join-Path $desktop $name)
-    Copy-Item $apk.FullName (Join-Path $out $name)
-    $hash = (Get-FileHash (Join-Path $desktop $name) -Algorithm SHA256).Hash.ToLower()
-    Write-Host "APK_OK $desktop\$name $((Get-Item (Join-Path $desktop $name)).Length) bytes sha256 $hash"
+    Copy-Item $apk.FullName (Join-Path $ApkDir $name)
+    $hash = (Get-FileHash (Join-Path $ApkDir $name) -Algorithm SHA256).Hash.ToLower()
+    Write-Host "APK_OK $ApkDir\$name $((Get-Item (Join-Path $ApkDir $name)).Length) bytes sha256 $hash"
 }
 Write-Host "UNLOCK_DONE commit $commit out $out"
