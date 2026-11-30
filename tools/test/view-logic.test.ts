@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { backgroundTop, fitDesignHeight, listWindowH, mainLifts, menuShown, menuSlotX, resolveRect } from '../../assets/scripts/core/layout';
 import { currentGoal, currentTask } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
-import { BACKGROUND, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, SEG_LAYOUT, skillSlot, STALL_ART, TABS } from '../../assets/scripts/config/mainLayout';
+import { BACKGROUND, GUIDE_HAND, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, SEG_LAYOUT, skillSlot, STALL_ART, TABS } from '../../assets/scripts/config/mainLayout';
 import { BUY_MODE_BUTTON, SKILL_BAR } from '../../assets/scripts/config/tech';
 import { RANKS } from '../../assets/scripts/config/balance';
 import { breakthroughProgress, dronesUnlocked, rankProgress } from '../../assets/scripts/core/rules';
 import { Game } from '../../assets/scripts/core/game';
+import { FRAMES } from '../../assets/scripts/config/slices';
 import { SCENE_LAYOUT } from '../../assets/scripts/config/scene';
 
 const mock = { visibleHeight: MOCKUP.height, safeTop: MOCKUP.topBandBottom, safeBottom: MOCKUP.height - MOCKUP.bottomBandTop };
@@ -363,6 +364,15 @@ describe('new game (producer 2026-11-30)', () => {
         expect(menuSlotX(0, 5)).toBeCloseTo(84.5);
         expect(menuSlotX(4, 5)).toBeCloseTo(84.5 + 4 * 138.6);
         expect((menuSlotX(0, 2) + menuSlotX(1, 2)) / 2).toBeCloseTo(MAIN_LAYOUT.menuCentre);
+    });
+
+    it('loads the guide hand with the first screen', () => {
+        for (const p of [GUIDE_HAND.up, GUIDE_HAND.press, GUIDE_HAND.ring]) expect(FRAMES).toContain(p);
+        // The fingertip lies inside each picture.
+        for (const r of [GUIDE_HAND.upRect, GUIDE_HAND.pressRect]) {
+            expect(r.tip.x).toBeLessThan(r.w);
+            expect(r.tip.y).toBeLessThan(r.h);
+        }
     });
 
     it('sends no gift drone before the middle game', () => {

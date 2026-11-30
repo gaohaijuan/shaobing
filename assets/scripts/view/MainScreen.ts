@@ -11,7 +11,7 @@ import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
 import { AGE_LAYOUT, DIALOG_FRAME, HERITAGE_TEXT_STYLE, LEGAL_LAYOUT, LEGAL_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
-import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, LayoutRect, LOCKED_TINT, MAIN_LAYOUT, MENU, MENU_STYLE, MenuId, NEWS_LAYOUT, ROUND_LAYOUT, ROW_LAYOUT, SEG_LAYOUT, skillSlot, STALL_ART, stallTop, TABS, TEXT_STYLE } from '../config/mainLayout';
+import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, GUIDE_HAND, LayoutRect, LOCKED_TINT, MAIN_LAYOUT, MENU, MENU_STYLE, MenuId, NEWS_LAYOUT, ROUND_LAYOUT, ROW_LAYOUT, SEG_LAYOUT, skillSlot, STALL_ART, stallTop, TABS, TEXT_STYLE } from '../config/mainLayout';
 import { BUY_MODE_BUTTON, BUY_MODE_KEY, BUY_MODE_TEXT, SKILL_BAR, TECH_TEXT } from '../config/tech';
 import {
     ACHIEVEMENT_TEXT, BLAZE_TEXT, BOOST_TEXT, CHOICE_TEXT, DAILY_TEXT, DRONE_TEXT, SHOP_TEXT, ENTRY_LOCKED, GOAL_DONE, GOAL_TITLE, NEWS_BY_RANK, NEWS_EVENTS, NEWS_ROTATE_SEC, OFFLINE_TEXT, ROW_TEXT, SETTINGS_TEXT,
@@ -325,6 +325,14 @@ export class MainScreen {
     private guideKey = '';
     private guideText: string | null = null;
     private guideNode: Node | null = null;
+    // The guide hand: placed on the point it presses every frame; `guideMover`
+    // runs the approach and press inside it.
+    private guideHand!: Node;
+    private guideMover!: Node;
+    private guideUp!: Node;
+    private guidePress!: Node;
+    private guideRing!: Node;
+    private guidePoint: Node | null = null;
 
     constructor(parent: Node, private readonly game: Game, metrics: ScreenMetrics, private readonly save: () => void) {
         this.m = metrics;
@@ -520,6 +528,7 @@ export class MainScreen {
         });
         this.buildEntries();
         // Added last so dialogs cover everything, the heritage panel included.
+        this.buildGuideHand();
         this.dialogs = new Dialogs(this.root, this.m, id => this.fx.on(id));
         // The news bar under the HUD (M1's, restored): always up; over the
         // dialogs while a toast shows on them.
@@ -1793,6 +1802,7 @@ export class MainScreen {
         this.heritage.update();
         this.refreshMenu();
         this.refreshGuide();
+        if (this.guidePoint) this.followGuideHand();
 
         if (this.toastTimer > 0) this.toastTimer -= dt;
         this.newsTimer += dt;
@@ -2495,10 +2505,76 @@ export class MainScreen {
 
     // ---- First-session guide ----
 
+    private buildGuideHand(): void {
+        const G = GUIDE_HAND;
+        this.guideHand = makeNode('GuideHand', this.root, { x: 0, y: 0, w: 0, h: 0 });
+        this.guideMover = makeNode('Mover', this.guideHand, { x: 0, y: 0, w: 0, h: 0 });
+        // Children of a 0-size node: rects are relative to the fingertip.
+        this.guideRing = makeNode('Ring', this.guideMover, { x: -G.ringSize.w / 2, y: -G.ringSize.h / 2, w: G.ringSize.w, h: G.ringSize.h });
+        addSprite(this.guideRing, G.ring);
+        this.guideRing.addComponent(UIOpacity).opacity = 0;
+        const hand = (name: string, path: string, r: { w: number; h: number; tip: { x: number; y: number } }) => {
+            const n = makeNode(name, this.guideMover, { x: -r.tip.x, y: -r.tip.y, w: r.w, h: r.h });
+            addSprite(n, path);
+            return n;
+        };
+        this.guideUp = hand('Up', G.up, G.upRect);
+        this.guidePress = hand('Press', G.press, G.pressRect);
+        this.guidePress.active = false;
+        this.guideHand.active = false;
+    }
+
+    // Shows the hand pressing `target` (its centre), or puts it away.
+    private pointGuideHand(target: Node | null): void {
+        const G = GUIDE_HAND;
+        Tween.stopAllByTarget(this.guideMover);
+        Tween.stopAllByTarget(this.guideRing);
+        this.guidePoint = target;
+        this.guideHand.active = !!target;
+        if (!target) return;
+        this.followGuideHand();
+        const mirror = this.guideHand.position.x + 360 > G.mirrorFromX;
+        this.guideHand.setScale(mirror ? -1 : 1, 1, 1);
+        const away = new Vec3(G.away.x, -G.away.y, 0);
+        const ringOp = this.guideRing.getComponent(UIOpacity)!;
+        const lift = (up: boolean) => {
+            this.guideUp.active = up;
+            this.guidePress.active = !up;
+        };
+        this.guideMover.setPosition(away);
+        lift(true);
+        tween(this.guideMover)
+            .to(G.moveSec, { position: Vec3.ZERO }, { easing: 'sineOut' })
+            .call(() => {
+                lift(false);
+                this.guideRing.setScale(G.ringFrom, G.ringFrom, 1);
+                ringOp.opacity = 255;
+                tween(this.guideRing).to(G.ringSec, { scale: new Vec3(G.ringTo, G.ringTo, 1) }, { easing: 'quadOut' }).start();
+                tween(ringOp).to(G.ringSec, { opacity: 0 }).start();
+            })
+            .delay(G.holdSec)
+            .call(() => lift(true))
+            .to(G.moveSec, { position: away }, { easing: 'sineIn' })
+            .delay(G.pauseSec)
+            .union().repeatForever().start();
+    }
+
+    // Keeps the hand on its point while the list scrolls or the screen moves.
+    private followGuideHand(): void {
+        const t = this.guidePoint;
+        if (!t?.isValid || !t.activeInHierarchy) {
+            if (this.guideHand.active && t) this.guideHand.active = false;
+            return;
+        }
+        this.guideHand.active = true;
+        const p = this.root.getComponent(UITransform)!.convertToNodeSpaceAR(t.worldPosition);
+        this.guideHand.setPosition(p.x, p.y, 0);
+    }
+
     private guideFor(step: TutorialStep): { text: string; node: Node | null } {
         // The pizza itself does not pulse (producer 2026-11-30: it moves only
-        // when tapped); the news bar says to tap it.
-        if (step.kind === 'tap') return { text: TUTORIAL_TEXT.tap, node: null };
+        // when tapped): the guide hand presses it.
+        if (step.kind === 'tap') return { text: TUTORIAL_TEXT.tap, node: this.shaobing };
         const target = step.target;
         const item = target === 'tap' || isSkillId(target) ? null : itemDef(target);
         const text = item ? TUTORIAL_TEXT.hire(item.name) : TUTORIAL_TEXT.upgrade;
@@ -2524,19 +2600,12 @@ export class MainScreen {
         const key = step ? `${step.kind}|${guide!.node?.uuid ?? ''}` : '';
         if (key === this.guideKey) return;
         this.guideKey = key;
-        if (this.guideNode?.isValid) {
-            Tween.stopAllByTarget(this.guideNode);
-            this.guideNode.setScale(ONE);
-        }
         this.guideNode = guide?.node ?? null;
         const changedText = (guide?.text ?? null) !== this.guideText;
         this.guideText = guide?.text ?? null;
         if (guide && changedText && step!.kind !== 'tap') this.toast(guide.text, 'now');
-        if (this.guideNode) {
-            const up = new Vec3(1.06, 1.06, 1);
-            tween(this.guideNode).to(0.45, { scale: up }, { easing: 'sineInOut' }).to(0.45, { scale: ONE }, { easing: 'sineInOut' })
-                .union().repeatForever().start();
-        }
+        // Nothing pulses any more: the guide hand presses what to tap.
+        this.pointGuideHand(this.guideNode);
     }
 
     // Flies across the street from one side to the other while catchable.

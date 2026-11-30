@@ -258,6 +258,25 @@ export const ROW_LAYOUT = {
 
 // Under the HUD: the news bar. It always shows a line: a toast or the
 // tutorial step while they last, else the news. The street starts under it.
+// The new-player guide (producer 2026-11-30: "进来没有游戏指引"): a cartoon
+// hand moves onto what to tap, presses it with a ring of light, lifts and
+// does it again. Sizes in design px, measured from the keyed parts
+// (tools/art/key_parts.py); `tip` is the fingertip inside each picture.
+export const GUIDE_HAND = {
+    up: 'ui/guide/hand_up',
+    press: 'ui/guide/hand_press',
+    ring: 'ui/guide/tap_ring',
+    upRect: { w: 112, h: 123.3, tip: { x: 5.3, y: 4.7 } },
+    pressRect: { w: 111.3, h: 117.3, tip: { x: 10.7, y: 4.7 } },
+    ringSize: { w: 88, h: 90 },
+    // Where it waits before each press: down and to the right of the point
+    // (to the left when the point is near the right edge, the hand mirrored).
+    away: { x: 26, y: 30 },
+    mirrorFromX: 560,
+    moveSec: 0.35, holdSec: 0.2, pauseSec: 0.45,
+    ringSec: 0.5, ringFrom: 0.45, ringTo: 1.2,
+};
+
 export const NEWS_LAYOUT = {
     // A see-through bar (its alpha is in the picture).
     bar: QT(31, 165, 677, 51),
