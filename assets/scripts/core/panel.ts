@@ -3,7 +3,7 @@ import { BONDS, BOND_TIERS, ItemDef, ItemId, STAFF, TAP, TOOLS } from '../config
 import { t } from '../config/locale';
 import { CardDef, CardEffect, CardFamily, CARDS, FAMILIES } from '../config/upgrades';
 import { availableCards, cardOwned } from './cards';
-import { formatDuration, formatNumber } from './format';
+import { formatDuration, formatGain, formatNumber } from './format';
 import {
     blazeRate, blazeSeconds, bondTier, breakthroughCount, BuyMode, buyQty, computeRates, holdTapsPerSec, isItemVisible, isSkillVisible, levelCost,
     breakthroughProgress, nextBreakthrough, previewCard, previewRates, RateContext, skillEffect, staffSteps, Target,
@@ -199,11 +199,11 @@ function cardInfo(state: GameState, ctx: RateContext, before: { baseCps: number;
     let gain = '';
     let payback = '';
     if (cps > 0) {
-        gain = t(`每秒 +${formatNumber(cps)}`, `+${formatNumber(cps)}/sec`);
+        gain = t(`每秒 +${formatGain(cps)}`, `+${formatGain(cps)}/sec`);
         const sec = def.price / cps;
         payback = sec < 1 ? t('立即回本', 'pays back now') : t(`约${formatDuration(sec)}回本`, `${formatDuration(sec)} payback`);
     } else if (click > 0) {
-        gain = t(`每次点击 +${formatNumber(click)}`, `Per tap +${formatNumber(click)}`);
+        gain = t(`每次点击 +${formatGain(click)}`, `Per tap +${formatGain(click)}`);
     }
     return {
         id: def.id, icon: def.icon, kind: def.effect.kind, name: def.name, desc: def.desc, gain, payback,

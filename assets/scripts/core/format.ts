@@ -54,6 +54,17 @@ export function formatNumber(n: number): string {
     return String(Math.floor(n));
 }
 
+// A per-second or per-tap gain: below 1 the normal format floors to one
+// decimal and early tech cards showed "+0/sec" (play test 2026-11-30), so
+// keep two significant digits for small positive gains.
+export function formatGain(n: number): string {
+    if (n > 0 && n < 1) {
+        const digits = Math.min(6, 1 - Math.floor(Math.log10(n)));
+        return trimDecimals(floorTo(n, digits), digits);
+    }
+    return formatNumber(n);
+}
+
 // What a unit is worth in the one below it, for the news that announces
 // it: 1aa = 1,000T, 1京 = 1万万亿.
 export function unitMeaning(unit: string): string {

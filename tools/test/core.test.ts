@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumber, formatDuration, unitOf } from '../../assets/scripts/core/format';
+import { formatGain, formatNumber, formatDuration, unitOf } from '../../assets/scripts/core/format';
 import { Game, Rng } from '../../assets/scripts/core/game';
 import { breakthroughMult, computeRates, isSkillVisible, levelCost, nextBreakthrough, prestigeOwed, previewRates } from '../../assets/scripts/core/rules';
 import { deserialize, serialize } from '../../assets/scripts/core/save';
@@ -452,5 +452,16 @@ describe('audit fixes 2026-11-29', () => {
         expect(cards.length).toBeGreaterThan(0);
         g.state.run.cards.push(cards[0].id);
         expect(offlineTerms(g.state).rate).toBeGreaterThan(before);
+    });
+});
+
+describe('small gains on tech cards (play test 2026-11-30)', () => {
+    it('keeps two significant digits below 1 instead of showing 0', () => {
+        expect(formatGain(0.05)).toBe('0.05');
+        expect(formatGain(0.5)).toBe('0.5');
+        expect(formatGain(0.1234)).toBe('0.12');
+        expect(formatGain(0.0071)).toBe('0.0071');
+        expect(formatGain(3.4)).toBe(formatNumber(3.4));
+        expect(formatGain(0)).toBe('0');
     });
 });
