@@ -839,6 +839,8 @@ const BLAZE_RESTYLE: PageRestyle = {
 // A choice event: accept is the green button, decline the cream one.
 const CHOICE_BUTTONS = { y: 760, h: 72 };
 const CHOICE_RESTYLE: PageRestyle = {
+    // The stall rows' thin rule in place of the old divider.
+    rule_news: { sprite: 'ui/stall/row_rule', rect: { x: 100.67, y: 748, w: 500.67, h: 3 } },
     button_news_accept: { sprite: P.primary, sliced: true, rect: { x: 97.33, y: CHOICE_BUTTONS.y, w: 326, h: CHOICE_BUTTONS.h } },
     accept: { rect: { x: 115, y: CHOICE_BUTTONS.y + 4, w: 290, h: CHOICE_BUTTONS.h - 16 }, style: P.text.primary },
     button_news_decline: { sprite: P.secondary, sliced: true, rect: { x: 434.67, y: CHOICE_BUTTONS.y, w: 172.67, h: CHOICE_BUTTONS.h } },

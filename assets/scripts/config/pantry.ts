@@ -119,7 +119,10 @@ export const PANTRY_PAGE = {
     // The scrolling list of ingredients, and inside it each rarity's
     // ribbon over its band of cards.
     viewport: { x: 40, y: 378, w: 640, h: 634 },
-    ribbon: { x: 200, w: 240, h: 47.3 },
+    ribbon: { x: 200, w: 240, h: 48 },
+    // Rarity strips from the kit (2026-12-01): mint for common and the market,
+    // blue for rare, gold for legendary.
+    ribbonSprite: { common: 'ui/kit/section_strip', rare: 'ui/kit/strip_blue', legendary: 'ui/kit/strip_gold', market: 'ui/kit/section_strip' } as Record<string, string>,
     bandX: 6,
     bandW: 628.7,
     // Ribbon top to band top, band top to the first card, last card to

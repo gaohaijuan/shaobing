@@ -658,4 +658,23 @@ describe('kit parts on the batch-1 pages', () => {
         expect(inside(close.rect, { ...frame, h: KIT_FRAME.railH })).toBe(true);
         expect(overlap(close.rect, out.find(e => e.id === 'title')!.rect)).toBe(false);
     });
+
+    // 公共组件第 2 轮小部件与王朝格（2026-12-01）。
+    it('round-2 kit parts: pantry strips per rarity, dynasty lock badge at the tile\'s top right', async () => {
+        const { PANTRY_PAGE, RARITIES } = await import('../../assets/scripts/config/pantry');
+        const { SLICED } = await import('../../assets/scripts/config/slices');
+        const { DYNASTY_PAGE } = await import('../../assets/scripts/config/dynasty');
+        const { KIT_LOCK } = await import('../../assets/scripts/config/popupPages');
+        for (const r of [...RARITIES, 'market']) {
+            const sprite = PANTRY_PAGE.ribbonSprite[r];
+            expect(sprite, r).toMatch(/^ui\/kit\//);
+            expect(SLICED[sprite], r).toBeTruthy();
+        }
+        const tile = { x: 0, y: 0, ...DYNASTY_PAGE.tile };
+        const lock = DYNASTY_PAGE.lock;
+        expect(lock.w).toBe(KIT_LOCK.size);
+        expect(inside(lock, tile)).toBe(true);
+        expect(lock.x + lock.w).toBeGreaterThan(tile.w - 16);
+        expect(lock.y).toBeLessThan(16);
+    });
 });

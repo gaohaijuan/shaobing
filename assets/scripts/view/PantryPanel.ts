@@ -152,7 +152,7 @@ export class PantryPanel {
         });
 
         sprite('MarketPanel', P.marketPanel, 'popups/row_settings', true);
-        sprite('MarketRibbon', P.marketRibbon, `${PANTRY_BUNDLE}/ribbon_market`, true);
+        sprite('MarketRibbon', P.marketRibbon, P.ribbonSprite.market, true);
         addLabel(makeNode('MarketTitle', sheet, at(P.marketTitle)), T.market, S.ribbon);
     }
 
@@ -189,7 +189,7 @@ export class PantryPanel {
             parts.push(() => {
                 const band = addSprite(makeNode(`Band_${rarity}`, this.content, { x: P.bandX, y: bandY, w: P.bandW, h: bandH }), 'popups/row_settings');
                 band.type = Sprite.Type.SLICED;
-                const ribbon = addSprite(makeNode(`Ribbon_${rarity}`, this.content, { x: P.ribbon.x, y: top, w: P.ribbon.w, h: P.ribbon.h }), `${PANTRY_BUNDLE}/ribbon_${rarity}`);
+                const ribbon = addSprite(makeNode(`Ribbon_${rarity}`, this.content, { x: P.ribbon.x, y: top, w: P.ribbon.w, h: P.ribbon.h }), P.ribbonSprite[rarity]);
                 ribbon.type = Sprite.Type.SLICED;
                 addLabel(makeNode(`RibbonText_${rarity}`, this.content, { x: P.ribbon.x, y: top, w: P.ribbon.w, h: P.ribbon.h - 4 }), RARITY_NAME[rarity], S.ribbon);
                 defs.forEach((def, i) => {

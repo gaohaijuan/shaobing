@@ -1,0 +1,19 @@
+A single sprite sheet of five perk tiles for a cozy casual mobile idle game about running a pizza business, in exactly the same style as the three approved cream tiles in the second attached image. Each tile is a wide rounded-rectangle card, clearly wider than tall: its width is exactly 1.73 times its height, the same proportions as the cards in the second attached image. Each card holds one object that stays completely inside the card.
+
+Layout: a grid of 2 columns and 3 rows; the five tiles fill the first five cells (left to right, top to bottom) and the sixth cell (bottom right) stays empty magenta. Each tile is centered in its cell, all the same size, spanning about 80% of the cell width (the cells are much wider than tall), with wide empty magenta gaps so no two tiles touch:
+1. The golden key: the same ornate golden key as the first tile of the first attached image, same design, same angle.
+2. The pizza peel: the same wooden pizza peel holding a pizza as the second tile of the first attached image.
+3. The food truck: the same small red and cream food truck with white wings as the third tile of the first attached image, drawn a little smaller so the wings stay inside the card.
+4. The chef hat: the same golden chef's toque as the fourth tile of the first attached image.
+5. The oven: the same domed brick pizza oven with a fire inside as the fifth tile of the first attached image.
+Keep each object exactly as drawn in the first attached image (same object, same design, same palette, same view); only the card behind it changes.
+
+The card: copy the cards of the second attached image exactly: no purple anywhere, a warm cream porcelain face #FDEBC8, a slightly recessed lighter rounded well #FFF6E2 with a soft inner shadow, a polished gold rim #E8B04A with a thin darker gold-brown outer line #D9A35A, a slightly thicker darker cream lower edge. Each object is large: it sits centered in the well, slightly above the middle, and fills about 70% of the card's height; the lowest fifth of the well stays calm and empty because a price badge will be placed there later.
+
+Front view, flat on, no perspective tilt on the cards.
+
+Match the rendering of the attached images exactly: the same soft, clean, slightly glossy casual-game style, top lighting with one small soft highlight on each card's top edge.
+
+Background: one flat pure magenta #FF00FF everywhere around and between the tiles and in the empty sixth cell, with no gradient, no vignette, no floor and no shadow on the background.
+
+No text, no letters, no numbers, no watermark, no logos, no cast shadows, do not reference or imitate any existing game. Wide 3:2 image.

@@ -314,6 +314,71 @@
       ],
       "content": "custom",
       "note": "整页框：主页面板 frame.png 九宫拉高（研发/配料/全球/传承/季票/王朝统一用它，替换旧桂冠框和紫色王朝风格）。"
+    },
+    "strip_blue": {
+      "file": "ui/kit/strip_blue.png",
+      "size": [
+        656,
+        107
+      ],
+      "scale": 1.5,
+      "nine": [
+        36,
+        54,
+        36,
+        54
+      ],
+      "note": "蓝色分区条（与 section_strip 同形）：配料“稀有”。2026-12-01 公共组件第 2 轮，狗腿子批；原图 art/prompts/kit3_parts.prompt.txt，定稿 art/approved/kit3/。"
+    },
+    "strip_gold": {
+      "file": "ui/kit/strip_gold.png",
+      "size": [
+        656,
+        107
+      ],
+      "scale": 1.5,
+      "nine": [
+        36,
+        54,
+        36,
+        54
+      ],
+      "note": "金色分区条（与 section_strip 同形）：配料“传说”。2026-12-01 公共组件第 2 轮，狗腿子批；原图 art/prompts/kit3_parts.prompt.txt，定稿 art/approved/kit3/。"
+    },
+    "level_badge": {
+      "file": "ui/kit/level_badge.png",
+      "size": [
+        302,
+        304
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "note": "薄荷绿圆形等级徽章 + 金边，中间写等级数字（季票）。不拉伸，设计稿常用 120×120。2026-12-01 公共组件第 2 轮，狗腿子批；原图 art/prompts/kit3_parts.prompt.txt，定稿 art/approved/kit3/。"
+    },
+    "pill_gold": {
+      "file": "ui/kit/pill_gold.png",
+      "size": [
+        385,
+        144
+      ],
+      "scale": 1.5,
+      "nine": [
+        30,
+        60,
+        36,
+        60
+      ],
+      "note": "金色标签（与 btn_secondary 同形）：季票 Premium；Free 用 btn_secondary。2026-12-01 公共组件第 2 轮，狗腿子批；原图 art/prompts/kit3_parts.prompt.txt，定稿 art/approved/kit3/。"
+    },
+    "dynasty_tiles": {
+      "file": "dynasty/dynasty_<id>.png",
+      "size": [
+        382,
+        221
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "note": "王朝 8 个加成格：奶油格 + 金边、图标居中偏上、底部留给勋章价签；锁定由代码去色压暗 + 右上 lock_badge。原图 art/prompts/dynasty_tiles_b / dynasty_tiles_a2.prompt.txt（a 为第 1 版，图标偏小已重画），定稿 art/approved/kit3/。2026-12-01 狗腿子批。"
     }
   }
 }

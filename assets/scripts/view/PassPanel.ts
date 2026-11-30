@@ -138,15 +138,16 @@ export class PassPanel {
 
         sprite('Track', P.track, `${PASS_BUNDLE}/bar_xp_track`, true);
         this.fill = sprite('Fill', P.fill, `${PASS_BUNDLE}/bar_xp_fill`, true).node.parent!;
-        sprite('LevelBadge', P.levelBadge, `${PASS_BUNDLE}/badge_level`);
+        sprite('LevelBadge', P.levelBadge, 'ui/kit/level_badge');
         this.level = label('Level', P.level, S.level);
         this.xp = label('Xp', P.xp, S.xp);
 
         sprite('RewardArea', P.rewardArea, 'popups/card_collection', true);
         sprite('RewardRail', P.rewardRail, 'popups/card_collection', true);
         sprite('LevelLine', P.levelLine, `${PASS_BUNDLE}/link_level`);
-        sprite('FreeTag', P.freeTag, `${PASS_BUNDLE}/tag_free`, true);
-        sprite('PremiumTag', P.premiumTag, `${PASS_BUNDLE}/tag_premium`, true);
+        // Kit tags (2026-12-01): the cream pill for free, the gold one for premium.
+        sprite('FreeTag', P.freeTag, 'ui/stall/batch', true);
+        sprite('PremiumTag', P.premiumTag, 'ui/kit/pill_gold', true);
         label('FreeTitle', P.freeTitle, S.track).string = T.free;
         label('PremiumTitle', P.premiumTitle, { ...S.track, size: 26 }).string = T.premium;
         // Swiping anywhere on the rewards turns the page; the level columns

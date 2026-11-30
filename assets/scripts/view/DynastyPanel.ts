@@ -14,7 +14,7 @@ import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addDim, addKitFrame, addSheet, Dialogs, rel } from './Dialog';
 import { kitFrameRects } from '../core/kitFrame';
-import { KIT_BUTTON } from '../config/popupPages';
+import { KIT_BUTTON, KIT_LOCK } from '../config/popupPages';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap } from './ui';
 
@@ -159,7 +159,7 @@ export class DynastyPanel {
             const check = makeNode('Check', sheet, at(inner(P.check)));
             addSprite(check, 'ui/badge_check');
             const lock = makeNode('Lock', sheet, at(inner(P.lock)));
-            addSprite(lock, 'ui/badge_lock');
+            addSprite(lock, KIT_LOCK.sprite);
             tap(tile.node.parent!, () => this.onTile(def));
             this.tiles.set(def.id, { tile, badge, check, lock });
         });
@@ -177,6 +177,7 @@ export class DynastyPanel {
         for (const def of DYNASTY_PERKS) {
             const v = this.tiles.get(def.id)!;
             const state = dynastyNodeState(s, def);
+            v.tile.grayscale = state === 'locked';
             v.tile.color = hex(state === 'locked' ? P.lockedTint : '#FFFFFF');
             v.badge.active = state !== 'owned';
             v.check.active = state === 'owned';

@@ -82,8 +82,10 @@ export const DYNASTY_PAGE = {
     // An owned bonus: a tick instead of the price; a row not open yet: a
     // lock in the tile's top-right corner and the tile darkened.
     check: { x: 103, y: 96, w: 50, h: 50 },
-    lock: { x: 200, y: 8, w: 44, h: 50 },
-    lockedTint: '#6E6A66',
+    // The kit lock badge at the tile's top right (2026-12-01, like the other locked rows).
+    lock: { x: 198, y: 8, w: 48, h: 48 },
+    // Locked tiles lose their colour and darken on the cream card (KIT_LOCK).
+    lockedTint: '#9C958E',
     disabledTint: '#A9A39C',
 };
 
