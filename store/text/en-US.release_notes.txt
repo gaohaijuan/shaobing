@@ -1,1 +1,3 @@
-First release: grow a street pizza stall into a pizza empire.
+New: speed up world branch builds with coins or a short video.
+Fresh look for menus and windows, with one close button everywhere.
+Smoother pacing in the late game, plus bug fixes.
