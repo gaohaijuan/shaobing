@@ -47,6 +47,9 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/stall/batch': b(15, 15, 30, 30),
     'ui/stall/handle_slot': b(18, 18, 27, 27),
     'ui/stall/price_on': b(21, 21, 48, 48),
+    // Kit dialog parts (art/kit.json): the frame's top border holds the whole mint rail.
+    'ui/kit/dialog_frame': b(150, 54, 54, 54),
+    'ui/kit/btn_danger': b(21, 21, 48, 48),
     'ui/stall/price_off': b(21, 21, 48, 48),
     'ui/stall/level_track': b(6, 6, 12, 12),
     'ui/stall/level_fill': b(3, 3, 6, 6),
@@ -162,6 +165,8 @@ export const FRAMES: readonly string[] = [
     'craft/blaze_ready', 'craft/blaze_running', 'craft/blaze_cooldown', 'craft/button_settings',
     // New-player guide hand (guide-hand-parts, 2026-11-30).
     'ui/guide/hand_up', 'ui/guide/tap_ring',
+    // Kit dialog parts (dialog-family A).
+    'ui/kit/dialog_frame', 'ui/kit/btn_danger',
     // Street scene (approved S3).
     ...SCENE_FRAMES,
 ];

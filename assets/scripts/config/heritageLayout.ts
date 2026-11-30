@@ -108,24 +108,42 @@ export const DIALOG_LAYOUT = {
     confirm: { x: 421.1, y: 896.6, w: 192.2, h: 60.2 },
 };
 
-// Every dialog shares R2's frame: plate, title and the panel's top edge stay
-// where R2 has them, the body area takes the height its content needs, and
-// the buttons and panel bottom follow. R2 itself has a body of 419.3.
+// Every text dialog shares the kit frame (art/kit.json dialog_frame, the
+// approved dialog-family A: cream card, mint title rail; producer
+// 2026-11-30 chose it over the old green-gold R2 frame). The body keeps R2's
+// top (445.8) so content placed in absolute coordinates stays put; it is
+// 528 wide now (the frame is 600). The body area takes the height its
+// content needs; the buttons and the frame's bottom follow.
 export const DIALOG_FRAME = {
-    left: 14.9,
-    top: 330.1,
-    width: 690.1,
-    body: { x: 45, y: 445.8, w: 630 },
-    routeBodyHeight: 419.3,
-    bodyToButtons: 20,
-    buttonHeight: 93.5,
-    bottomMargin: 47.9,
-    // One button sits centred, at the confirm button's width.
-    singleButton: { x: 212.2, w: 295.6 },
-    // R2's centre is this far below the mock-up's centre.
+    left: 60,
+    top: 335.8,
+    width: 600,
+    body: { x: 96, y: 445.8, w: 528 },
+    bodyToButtons: 24,
+    buttonHeight: 72,
+    bottomMargin: 34,
+    // One button centred; two side by side (secondary, primary).
+    singleButton: { x: 220, w: 280 },
+    pair: [{ x: 114, w: 228 }, { x: 378, w: 228 }],
     centreOffset: 3.5,
-    // Body heights of the text-only dialogs, sized for their copy.
-    bodyHeights: { offline: 170, influencer: 190, poach: 270, tycoon: 420, settings: 440, perk: 360, help: 360, blaze: 200, age: 320, legal: 570 },
+    // Body heights of the text-only dialogs, sized for their copy at 528 wide.
+    bodyHeights: { offline: 200, influencer: 230, poach: 320, tycoon: 480, settings: 440, perk: 400, help: 420, blaze: 240, age: 320, legal: 570 },
+};
+
+// The kit frame's parts and words (art/kit.json). The title sits in the
+// mint rail (texture rows 19-124 of 705, the frame's top 83 design px).
+export const KIT_DIALOG = {
+    frame: 'ui/kit/dialog_frame',
+    primary: 'ui/stall/price_on',
+    secondary: 'ui/stall/batch',
+    danger: 'ui/kit/btn_danger',
+    title: { x: 40, y: 14, w: 520, h: 64 },
+    titleStyle: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } },
+    text: {
+        primary: { size: 32, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 },
+        secondary: { size: 30, color: '#29180F', bold: true, display: true },
+        danger: { size: 32, color: '#FFFFFF', bold: true, display: true, outline: '#8A2A0A', outlineWidth: 1.5 },
+    },
 };
 
 // Settings dialog: one toggle button per row in the body area.
@@ -156,14 +174,15 @@ export const AGE_LAYOUT = {
 // The delete-save row's words.
 export const LEGAL_STYLE = { danger: '#B3261E' };
 export const LEGAL_LAYOUT = {
-    row: { x: 84, y: 446, w: 552, h: 74 },
-    rowStep: 80,
-    rowSprite: 'popups/row_settings',
+    // Kit row cards (art/kit.json row_card) across the 528-wide body.
+    row: { x: 96, y: 446, w: 528, h: 70 },
+    rowStep: 78,
+    rowSprite: 'ui/stall/plate',
     // Inside a row: the icon, the rule, the name, the arrow.
-    icon: { x: 18, y: 9, w: 56, h: 56 },
-    rule: { x: 88, y: 12, w: 4, h: 50 },
-    text: { x: 106, y: 8, w: 380, h: 58 },
-    arrow: { x: 512, y: 22, w: 19, h: 29 },
+    icon: { x: 16, y: 8, w: 54, h: 54 },
+    rule: { x: 84, y: 12, w: 3, h: 46 },
+    text: { x: 98, y: 6, w: 370, h: 58 },
+    arrow: { x: 494, y: 21, w: 19, h: 29 },
     textStyle: { size: 30, color: '#35150C', bold: true },
     version: { x: 160, y: 0, w: 400, h: 40 },
     // Room under the rows for the version line.

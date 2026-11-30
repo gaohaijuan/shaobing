@@ -1,5 +1,5 @@
 import { BlockInputEvents, Label, Node, Sprite, Tween, UIOpacity } from 'cc';
-import { DIALOG_CONFIRM_SCALE, DIALOG_FRAME, DIALOG_LAYOUT, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, PAGE_BACK } from '../config/heritageLayout';
+import { DIALOG_FRAME, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, KIT_DIALOG, PAGE_BACK } from '../config/heritageLayout';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
 import { PageElement } from '../config/popupPages';
@@ -7,8 +7,8 @@ import { ScreenMetrics } from '../core/layout';
 import { overlayIn, overlayOut } from './anim';
 import { addLabel, addRichText, addSprite, hex, makeNode, onTap, Rect } from './ui';
 
-// Modal dialogs in the approved R2 frame (plate title, cream panel, one or
-// two buttons). One shows at a time; later ones wait in a queue.
+// Modal dialogs in the kit frame (dialog-family A: mint title rail, cream
+// card, one or two buttons). One shows at a time; later ones wait in a queue.
 
 // Rect inside a sheet whose top-left is `origin` in mock-up coordinates.
 export function rel(r: LocalRect, origin: LocalRect): Rect {
@@ -58,6 +58,8 @@ export const bold = (text: string) => `<b>${text}</b>`;
 export interface DialogButton {
     text: string;
     primary?: boolean;
+    // A destructive action (delete): the orange-red kit button.
+    danger?: boolean;
     // Its own art, drawn at the button's size, in place of the dialog's;
     // `built` gets the sprite to change its look later.
     sprite?: string;
@@ -149,8 +151,6 @@ export class Dialogs {
 
     private build(spec: DialogSpec): void {
         const F = DIALOG_FRAME;
-        const D = DIALOG_LAYOUT;
-        const S = HERITAGE_SPRITES;
         const T = HERITAGE_TEXT_STYLE;
         const buttonsY = F.body.y + spec.bodyHeight + F.bodyToButtons;
         const bottom = buttonsY + F.buttonHeight + F.bottomMargin;
@@ -167,36 +167,24 @@ export class Dialogs {
         const sheet = addSheet(overlay, 'Sheet', box, 360, cy, scale);
         const at = (r: LocalRect) => rel(r, box);
 
-        addSprite(makeNode('Panel', sheet, at({ ...D.panel, h: bottom - D.panel.y })), S.dialog);
-        addSprite(makeNode('Plate', sheet, at(D.plate)), S.plate);
-        addLabel(makeNode('Title', sheet, at(D.title)), spec.title, T.dialogTitle);
+        const K = KIT_DIALOG;
+        addSprite(makeNode('Panel', sheet, at(box)), K.frame);
+        addLabel(makeNode('Title', sheet, at({ ...K.title, x: F.left + K.title.x, y: F.top + K.title.y })), spec.title, K.titleStyle);
         if (spec.body !== undefined) {
             const body = addRichText(makeNode('Body', sheet, at({ ...F.body, h: spec.bodyHeight })), T.body, 'center');
             body.string = bold(spec.body);
         }
         spec.content?.(sheet, at);
 
-        const slots = spec.buttons.length === 1
-            ? [{ ...F.singleButton }]
-            : [{ x: D.cancelButton.x, w: D.cancelButton.w }, { x: D.confirmButton.x, w: D.confirmButton.w }];
+        const slots = spec.buttons.length === 1 ? [F.singleButton] : F.pair;
         spec.buttons.forEach((b, i) => {
             const r = at({ x: slots[i].x, y: buttonsY, w: slots[i].w, h: F.buttonHeight });
-            let node: Node;
-            if (b.sprite) {
-                node = makeNode(`Button${i}`, sheet, r);
-                b.built?.(addSprite(node, b.sprite));
-            } else if (b.primary) {
-                // button_primary is H3's button: draw it at H3's size and scale it up.
-                const k = DIALOG_CONFIRM_SCALE;
-                node = makeNode(`Button${i}`, sheet, { x: r.x + (r.w - r.w / k) / 2, y: r.y + (r.h - r.h / k) / 2, w: r.w / k, h: r.h / k });
-                addSprite(node, S.buttonPrimary);
-                node.setScale(k, k, 1);
-            } else {
-                node = makeNode(`Button${i}`, sheet, r);
-                addSprite(node, S.buttonSecondary);
-            }
-            const textRect = { x: r.x + 24, y: r.y + 8, w: r.w - 48, h: r.h - 26 };
-            addLabel(makeNode(`ButtonText${i}`, sheet, textRect), b.text, b.primary ? T.confirm : T.cancel);
+            const node = makeNode(`Button${i}`, sheet, r);
+            const sprite = addSprite(node, b.sprite ?? (b.danger ? K.danger : b.primary ? K.primary : K.secondary));
+            b.built?.(sprite);
+            // The words sit on the button's face, above its thick bottom edge.
+            const textRect = { x: r.x + 18, y: r.y + 4, w: r.w - 36, h: r.h - 16 };
+            addLabel(makeNode(`ButtonText${i}`, sheet, textRect), b.text, b.danger ? K.text.danger : b.primary ? K.text.primary : K.text.secondary);
             onTap(node, () => {
                 if (overlay !== this.current) return;
                 this.feedback('button');

@@ -2463,6 +2463,7 @@ export class MainScreen {
                 { text: T.resetNo },
                 {
                     text: T.resetYes,
+                    danger: true,
                     primary: true,
                     onTap: () => {
                         Object.assign(this.game.state, new Game({ now: Platform.now() }).state);
