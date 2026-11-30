@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { backgroundTop, fitDesignHeight, listWindowH, mainLifts, menuShown, menuSlotX, resolveRect } from '../../assets/scripts/core/layout';
+import { backgroundTop, fitDesignHeight, listWindowH, mainLifts, menuShown, resolveRect } from '../../assets/scripts/core/layout';
 import { currentGoal, currentTask } from '../../assets/scripts/core/goal';
 import { buildPanel } from '../../assets/scripts/core/panel';
-import { BACKGROUND, GUIDE_HAND, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, SEG_LAYOUT, skillSlot, STALL_ART, TABS } from '../../assets/scripts/config/mainLayout';
+import { BACKGROUND, GUIDE_HAND, MENU, NEWS_LAYOUT, L3_HEIGHT, MAIN_LAYOUT, MOCKUP, ROW_LAYOUT, SCREEN_FIT, SCENE_LIFT, SEG_LAYOUT, skillSlot, STALL_ART, TABS } from '../../assets/scripts/config/mainLayout';
 import { BUY_MODE_BUTTON, SKILL_BAR } from '../../assets/scripts/config/tech';
 import { RANKS } from '../../assets/scripts/config/balance';
 import { breakthroughProgress, dronesUnlocked, rankProgress } from '../../assets/scripts/core/rules';
@@ -355,15 +355,15 @@ describe('card icons', () => {
 describe('new game (producer 2026-11-30)', () => {
     const T0 = 1_700_000_000_000;
 
-    it('shows no bottom menu until a system opens, then the open ones centred with the stall', () => {
-        const ids = ['stall', 'lab', 'pantry', 'world', 'legacy'] as const;
-        expect(menuShown(ids, () => false, 'stall')).toEqual([]);
-        expect(menuShown(ids, id => id === 'lab', 'stall')).toEqual(['stall', 'lab']);
+    it('keeps the stall in the middle of the bottom menu, the others appearing in their places as they open', () => {
+        const ids = MENU.map(m => m.id);
+        expect(ids[2]).toBe('stall');
+        expect(menuShown(ids, () => false, 'stall')).toEqual(['stall']);
+        expect(menuShown(ids, id => id === 'lab', 'stall')).toEqual(['lab', 'stall']);
         expect(menuShown(ids, () => true, 'stall')).toEqual([...ids]);
-        // All five stand where V3 draws them; two stand round the row's centre.
-        expect(menuSlotX(0, 5)).toBeCloseTo(84.5);
-        expect(menuSlotX(4, 5)).toBeCloseTo(84.5 + 4 * 138.6);
-        expect((menuSlotX(0, 2) + menuSlotX(1, 2)) / 2).toBeCloseTo(MAIN_LAYOUT.menuCentre);
+        // The middle slot is the row's centre.
+        const mid = MAIN_LAYOUT.tabs[2].button;
+        expect(Math.abs(mid.x + mid.w / 2 - 360)).toBeLessThan(3);
     });
 
     it('loads the guide hand with the first screen', () => {

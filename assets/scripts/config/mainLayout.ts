@@ -185,12 +185,13 @@ export const MAIN_LAYOUT = {
     // Fully open, the frame reaches this far below the news bar (Q2_full).
     listExpandedGap: 12,
     // The rail is 10 taller than V3's (producer 2026-11-30: the tab row felt
-    // cramped): resting with three rows, the frame is 10 taller than `list`,
-    // so the street and everything on it sits 10 higher (core/layout
-    // mainLifts), the pizza's board staying clear of the frame.
-    listFrame: { inset: { t: 73, b: 22, l: 13, r: 15 } },
+    // cramped); the rows start right under it (the cream strip below the
+    // rail was too wide), so resting with three rows the frame is 6 taller
+    // than `list` and the street and everything on it sits 6 higher (core/
+    // layout mainLifts), the pizza's board staying clear of the frame.
+    listFrame: { inset: { t: 69, b: 22, l: 13, r: 15 } },
     // The rail's tap strip.
-    listHeader: { h: 73 },
+    listHeader: { h: 69 },
     // Rows are 93 high (V3), edge to edge, a rule between them; the same
     // height resting and opened.
     rowHeight: 93,
@@ -211,10 +212,6 @@ export const MAIN_LAYOUT = {
     // and its icon rides `lift` higher.
     tabbar: QB(0, 1138, 720, 121),
     menuLift: 6,
-    // Buttons that are up stand centred on menuCentre, menuPitch apart
-    // (core/layout menuSlotX); all five fill the row as V3 draws it.
-    menuCentre: 84.5 + 2 * 138.6,
-    menuPitch: 138.6,
     tabs: [0, 1, 2, 3, 4].map(i => {
         const cx = 84.5 + i * 138.6;
         return {
@@ -306,13 +303,14 @@ export const ROUND_LAYOUT = {
     timeStyle: { size: 20, color: STALL_COLOR.ink, bold: true, display: true },
 };
 
-// The bottom menu: the stall (the main screen), then the systems that open
-// as pages between the news bar and the menu, then Legacy. Locked systems
-// show dimmed and say how they open.
+// The bottom menu, left to right. The stall (the main screen) is always in
+// the middle (producer 2026-11-30: "最核心的页面都在正中间"), from the first
+// launch on; each system's button appears in its own place when it unlocks
+// (core/layout menuShown), so nothing moves as more open.
 export const MENU = [
-    { id: 'stall', label: t('经营', 'Stall'), icon: A('icon_stall') },
     { id: 'lab', label: t('研发', 'Lab'), icon: A('icon_flask') },
     { id: 'pantry', label: t('配料', 'Pantry'), icon: A('icon_pantry') },
+    { id: 'stall', label: t('经营', 'Stall'), icon: A('icon_stall') },
     { id: 'world', label: t('全球', 'World'), icon: A('icon_globe') },
     { id: 'legacy', label: t('传承', 'Legacy'), icon: A('icon_scroll') },
 ] as const;
@@ -328,10 +326,11 @@ export const MENU_STYLE = { off: A('menu_button'), on: A('menu_button_on'), lock
 // centred on the price column.
 export const SEG_LAYOUT = {
     // Tap areas; the button drawn inside each, level with the buying step.
-    // Centred on the taller rail's teal band (8..63), 4 taller than V3's.
-    first: { x: 21, y: 7, w: 130, h: 64 },
+    // Grown with the taller rail (producer 2026-11-30: "按钮没有同比放大…
+    // 贴底"): the buttons fill its teal band (8..61) down to its lower edge.
+    first: { x: 21, y: 7, w: 136, h: 56 },
     gap: 8,
-    button: { x: 0, y: 7.5, w: 130, h: 42 },
+    button: { x: 0, y: 6, w: 136, h: 46 },
     onSprite: A('batch'),
     offSprite: A('handle_slot'),
     // A small tab rising out of the frame's top edge with the white arrow
@@ -340,8 +339,8 @@ export const SEG_LAYOUT = {
     // 和X1避开重叠，不然容易点错"); the arrow's texture points up and turns
     // over when fully open.
     chevron: { x: 453, y: -9, w: 90, h: 30, arrow: { x: 480, y: -2.5, w: 36, h: 19 } },
-    on: { size: 30, color: STALL_COLOR.accent, bold: true, display: true },
-    off: { size: 28, color: '#FFFFFF', bold: true, display: true, shadow: '#235246', shadowOffset: { x: 0, y: -2 } },
+    on: { size: 32, color: STALL_COLOR.accent, bold: true, display: true },
+    off: { size: 30, color: '#FFFFFF', bold: true, display: true, shadow: '#235246', shadowOffset: { x: 0, y: -2 } },
 };
 
 // Text styles (V3 measurements: dark brown on cream, white on green and
@@ -356,7 +355,7 @@ export const TEXT_STYLE = {
     rank: { size: 23, color: STALL_COLOR.ink, bold: true, display: true },
     tileValue: { size: 32, color: STALL_COLOR.ink, bold: true, display: true },
     blazeName: { size: 25, color: STALL_COLOR.ink, bold: true, display: true },
-    buyMode: { size: 27, color: STALL_COLOR.ink, bold: true, display: true },
+    buyMode: { size: 30, color: STALL_COLOR.ink, bold: true, display: true },
     goalTitle: { size: 28, color: '#FFFFFF', bold: true, display: true, outline: '#B4471B', outlineWidth: 1 },
     goal: { size: 25, color: STALL_COLOR.ink, bold: true, display: true },
     goalLevel: { size: 21, color: STALL_COLOR.ink, bold: true, display: true },

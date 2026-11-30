@@ -30,7 +30,7 @@ import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOut
 import { stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
-import { backgroundTop, listWindowH, mainLifts, menuShown, menuSlotX, resolveRect, ScreenMetrics } from '../core/layout';
+import { backgroundTop, listWindowH, mainLifts, menuShown, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
@@ -1424,7 +1424,7 @@ export class MainScreen {
         if (key !== this.shownMenu) {
             this.shownMenu = key;
             // The open page's button is lit and larger, its icon higher;
-            // the buttons that are up stand centred in the row.
+            // locked systems' buttons are not shown.
             this.menu.forEach((b, i) => {
                 const j = up.indexOf(b.id);
                 const visible = j >= 0;
@@ -1436,18 +1436,15 @@ export class MainScreen {
                 }
                 const on = b.id === shown;
                 const t = MAIN_LAYOUT.tabs[i];
-                const dx = menuSlotX(j, up.length) - menuSlotX(i, MENU.length);
-                const move = (r: Rect): Rect => ({ ...r, x: r.x + dx });
-                const r = move(this.at(on ? t.buttonOn : t.button));
+                const r = this.at(on ? t.buttonOn : t.button);
                 setSprite(b.back, on ? MENU_STYLE.on : MENU_STYLE.off);
                 placeNode(b.node, r);
                 resizeSprite(b.node, r.w, r.h);
-                const slot = move(this.at(t.icon));
+                const slot = this.at(t.icon);
                 // The sprite sits on a child of the node that is placed.
                 const icon = fitRect(MENU[i].icon, { ...slot, y: slot.y - (on ? MAIN_LAYOUT.menuLift : 0) });
                 placeNode(b.icon.node.parent!, icon);
-                const plain = move(this.at(t.button));
-                placeNode(b.dot, { ...this.at(MAIN_LAYOUT.legacyDot), x: plain.x + plain.w - 24 });
+
             });
         }
         if (this.shownTab !== this.tab) {
