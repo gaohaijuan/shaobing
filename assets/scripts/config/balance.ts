@@ -61,7 +61,9 @@ export const PRESTIGE = {
     exponent: 1 / 4,
     // The heritage panel calls a restart worth it from this many points on
     // the first time, then once it adds this share of the points claimed.
-    advisedFirst: 15,
+    // 20 (2026-11-30, with the faster tool tiers): 15 points buy only two
+    // recipe levels, too few for the second run to feel faster.
+    advisedFirst: 20,
     worthwhileShare: 0.25,
     // Every point ever claimed adds this much global production, spent or not,
     // at the share unlocked this run (config/upgrades LEGACY). Lowered from

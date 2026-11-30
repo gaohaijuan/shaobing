@@ -23,7 +23,8 @@ describe('economy', () => {
     it('hits the pacing targets for a normal player', () => {
         const p = simulate(PROFILES.find(x => x.name === '普通玩家')!);
         expect(p.firstAutoSec!).toBeLessThanOrEqual(60);
-        expect(p.firstPrestigeMin!).toBeGreaterThanOrEqual(40);
+        // 35-60 (producer 2026-11-30, with the faster tool tiers).
+        expect(p.firstPrestigeMin!).toBeGreaterThanOrEqual(35);
         expect(p.firstPrestigeMin!).toBeLessThanOrEqual(60);
         // Gameplay v3 §13: world-richest is a month-plus goal. The simulated
         // player also tends the lab, the world branches (all twelve gate

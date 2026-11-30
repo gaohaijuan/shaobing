@@ -56,9 +56,15 @@ export interface ItemDef {
 // first payback grows from minutes to weeks, so the late game is pushed by
 // upgrade cards (config/upgrades) rather than by more levels. Staff are fewer
 // and spread over the same span.
+// 2026-11-30 (producer: a new machine bought far less than an old one, the
+// second scene felt stuck): each tool's first payback grows 2.4x per tier
+// instead of 2.8x, and each level costs 20 % more instead of 18 %, so the
+// old machines get dear sooner. 2.0 would close the gap further but leaves
+// the first restart too weak (second run 15 -> 13 min); with 2.4 and the
+// first restart at 20 points it is 16 -> 8 and World's Richest is day 36.
 export const ECONOMY = {
-    levelGrowth: 1.18,
-    tool: { firstCost: 50, firstPayback: 250, costRatio: 15, paybackRatio: 2.8 },
+    levelGrowth: 1.2,
+    tool: { firstCost: 50, firstPayback: 250, costRatio: 15, paybackRatio: 2.4 },
     staff: { firstCost: 200, firstPayback: 400, costRatio: 60, paybackRatio: 3.2 },
 };
 
