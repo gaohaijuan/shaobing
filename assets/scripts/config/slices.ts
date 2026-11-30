@@ -50,6 +50,8 @@ export const SLICED: Record<string, SliceBorder> = {
     // Kit dialog parts (art/kit.json): the frame's top border holds the whole mint rail.
     'ui/kit/dialog_frame': b(150, 54, 54, 54),
     'ui/kit/btn_danger': b(21, 21, 48, 48),
+    // 公共组件第 1 轮（狗腿子 2026-11-30 批）：分区标题条左右圆头不拉伸。
+    'ui/kit/section_strip': b(36, 36, 52, 52),
     'ui/stall/price_off': b(21, 21, 48, 48),
     'ui/stall/level_track': b(6, 6, 12, 12),
     'ui/stall/level_fill': b(3, 3, 6, 6),
@@ -167,6 +169,7 @@ export const FRAMES: readonly string[] = [
     'ui/guide/hand_up', 'ui/guide/tap_ring',
     // Kit dialog parts (dialog-family A).
     'ui/kit/dialog_frame', 'ui/kit/btn_danger',
+    'ui/kit/close_btn', 'ui/kit/section_strip', 'ui/kit/reward_tile', 'ui/kit/lock_badge',
     // Street scene (approved S3).
     ...SCENE_FRAMES,
 ];

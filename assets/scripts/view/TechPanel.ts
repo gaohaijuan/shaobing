@@ -5,7 +5,7 @@ import { FeedbackId } from '../config/audio';
 import { EFFECT_COLORS } from '../config/mainLayout';
 import { ROW_TEXT } from '../config/news';
 import { TECH_STYLE, TECH_TEXT, TECH_WINDOW } from '../config/tech';
-import { KIT_FRAME } from '../config/popupPages';
+import { KIT_CLOSE, KIT_FRAME, KIT_SECTION } from '../config/popupPages';
 import { CardFamily } from '../config/upgrades';
 import { formatNumber } from '../core/format';
 import { Game } from '../core/game';
@@ -120,16 +120,16 @@ export class TechPanel {
         const kit = kitFrameRects({ x: 0, y: W.panelTop, w: W.w, h: box.h - W.panelTop }, { plate: W.plate });
         sliced('Panel', kit.frame, KIT_FRAME.sprite);
         const one = families.length === 1 && this.only !== null;
-        // The close button sits on the rail's right end; the title keeps the
-        // same margin on both sides so it stays centred and clear of it.
-        const title = { ...kit.title, x: W.w - W.close.x, w: 2 * W.close.x - W.w };
+        // The kit close button sits on the rail's right end; the title keeps
+        // the same margin on both sides so it stays centred and clear of it.
+        const title = kit.titleClear(kit.close.x);
         addLabel(makeNode('Title', sheet, title), one ? families[0].name : TECH_TEXT.title, KIT_FRAME.titleStyle);
         if (one) {
             const owned = sliced('Owned', W.owned, 'popups/tech_owned');
             this.owned = addLabel(makeNode('Text', owned, { x: 0, y: 0, w: W.owned.w, h: W.owned.h }), '', S.owned);
         } else this.owned = null;
-        const close = makeNode('Close', sheet, { ...W.close, y: kit.onRailY(W.close.h) });
-        addSprite(close, 'popups/tech_close');
+        const close = makeNode('Close', sheet, kit.close);
+        addSprite(close, KIT_CLOSE.sprite);
         close.on(Node.EventType.TOUCH_START, () => press(close));
         close.on(Node.EventType.TOUCH_CANCEL, () => release(close));
         close.on(Node.EventType.TOUCH_END, () => {
@@ -209,8 +209,10 @@ export class TechPanel {
         for (const f of families) {
             if (headed) {
                 const head = makeNode(`Family_${f.id}`, content, { x: 0, y, w, h: W.section.h });
-                addLabel(makeNode('Name', head, W.section.name), f.name, S.section, 'left');
-                addLabel(makeNode('Owned', head, W.section.owned), TECH_TEXT.owned(f.owned, f.total), S.owned, 'right');
+                const strip = makeNode('Strip', head, { x: 0, y: W.section.strip.y, w, h: W.section.strip.h });
+                addSprite(strip, KIT_SECTION.sprite).type = Sprite.Type.SLICED;
+                addLabel(makeNode('Name', head, W.section.name), f.name, KIT_SECTION.style, 'left');
+                addLabel(makeNode('Owned', head, W.section.owned), TECH_TEXT.owned(f.owned, f.total), KIT_SECTION.side, 'right');
                 y += W.section.h;
             }
             for (const c of f.cards) {

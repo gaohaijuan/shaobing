@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_PAGES, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -30,13 +30,13 @@ import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOut
 import { stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
-import { kitFramePage } from '../core/kitFrame';
+import { kitFramePage, lockBadge } from '../core/kitFrame';
 import { backgroundTop, listWindowH, mainLifts, menuShown, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
 import { tutorialDone, tutorialStep, TutorialStep } from '../core/tutorial';
-import { bold, Dialogs } from './Dialog';
+import { addRewardTile, bold, Dialogs } from './Dialog';
 import { appear, fadeIn, opacityOf, press, punch, release, sheen } from './anim';
 import { Feedback } from './Feedback';
 import { AchievementsPanel } from './AchievementsPanel';
@@ -1572,7 +1572,7 @@ export class MainScreen {
         }
         // Approved A1.
         this.dialogs.show({
-            elements: kitFramePage(V3_PAGES.giftbox, KIT_PAGES.giftbox),
+            elements: kitFramePage(V3_PAGES.giftbox, { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }),
             texts: { title: T.title, reward: T.reward[reward], watchLabel: T.watch, declineLabel: T.decline, fallbackIncome: T.consolation },
             taps: { decline: () => claim(false), watch },
         });
@@ -1682,13 +1682,17 @@ export class MainScreen {
             again();
         };
         const roman = ['I', 'II', 'III'];
+        const locked: string[] = [];
         GEM_SHOP.licences.forEach((l, i) => {
             const id = `license${i + 1}`;
             texts[`${id}Name`] = T.licence(roman[i]);
             texts[`${id}Bonus`] = T.licenceBonus(Math.round((l.mult - 1) * 100));
             const owned = i < perm.licences;
             texts[`${id}Price`] = owned ? T.owned : formatNumber(l.gems);
-            if (owned || i > perm.licences) tint[`${id}Buy`] = DISABLED_TINT;
+            if (owned) tint[`${id}Buy`] = DISABLED_TINT;
+            // Not yet buyable (the one before it first): the row greys out
+            // and the lock badge takes the gem's place.
+            if (i > perm.licences) locked.push(id);
             if (i === perm.licences) taps[`${id}Buy`] = () => {
                 if (this.gemsOk(l.gems)) {
                     this.confirmSpend({ gems: l.gems, what: SPEND_CONFIRM_TEXT.what.licence(T.licence(roman[i])) }, () => {
@@ -1724,11 +1728,14 @@ export class MainScreen {
         // Only the X closes the page (audit P1: a stray tap on the frame shut it).
         taps.close = () => undefined;
         // 首版不带内购：付费区整块不显示，面板收到执照下方，页面自动居中。
-        const base = kitFramePage(V3_PAGES.shop, KIT_PAGES.shop);
-        const elements = IAP.enabled ? base : base
+        const base = kitFramePage(V3_PAGES.shop, { ...KIT_PAGES.shop, restyle: KIT_RESTYLE.shop });
+        const lockBadges = locked.map(id => lockBadge(`${id}Lock`, base.find(e => e.id === `${id}Gem`)!.rect));
+        const shown = [...base, ...lockBadges];
+        const elements = IAP.enabled ? shown : shown
             .filter(e => !SHOP_NO_IAP.hidden.some(h => e.id.startsWith(h)))
             .map(e => e.id === SHOP_NO_IAP.panelId ? { ...e, rect: { ...e.rect, h: SHOP_NO_IAP.panelBottom - e.rect.y } } : e);
-        this.dialogs.show({ elements, texts, tint, taps });
+        const greyIds = locked.flatMap(id => ['Card', 'Icon', 'Divider', 'Name', 'Bonus', 'Buy', 'Price'].map(part => id + part));
+        this.dialogs.show({ elements, texts, tint, taps, grey: greyIds, hide: locked.map(id => `${id}Gem`) });
     }
 
     // Daily login and tasks (approved T1).
@@ -1888,10 +1895,10 @@ export class MainScreen {
         const ad = this.adReady();
         if (ad) this.adOffered('offline_double');
         // Without an ad the one button moves to the middle.
-        const button = POPUP_PAGES.welcome.find(e => e.id === 'button_welcome_collect')!.rect;
+        const button = KIT_RESTYLE.welcomeAlone.button_welcome_collect.rect!;
         const centre = { x: 360 - (button.x + button.w / 2), y: 0 };
         this.dialogs.show({
-            elements: kitFramePage(POPUP_PAGES.welcome, KIT_PAGES.welcome),
+            elements: kitFramePage(POPUP_PAGES.welcome, { ...KIT_PAGES.welcome, restyle: ad ? KIT_RESTYLE.welcomeAd : KIT_RESTYLE.welcomeAlone }),
             texts: { title: T.title, offlineDuration: away, offlineSales: sold, collect: T.collect, adCopy: T.watchAd },
             hide: ad ? [] : ['button_welcome_ad', 'icon_ad', 'adCopy'],
             shift: ad ? {} : { button_welcome_collect: centre, collect: centre },
@@ -1922,7 +1929,17 @@ export class MainScreen {
                 },
             });
         }
-        this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
+        // What was earned, as a reward tile left of the words (no empty card).
+        const F = DIALOG_FRAME;
+        const H = F.bodyHeights.offline;
+        const tileAt = { x: F.body.x, y: F.body.y + (H - KIT_REWARD.h) / 2 };
+        this.dialogs.show({
+            title: T.title, body, bodyHeight: H, bodyInset: KIT_REWARD.w + KIT_REWARD.gap, buttons,
+            content: (sheet, at) => {
+                const box = at({ ...tileAt, w: KIT_REWARD.w, h: KIT_REWARD.h });
+                addRewardTile(sheet, 'Reward', box, STALL_ART.coin, formatNumber(r.coins));
+            },
+        });
     }
 
     // Back from offline: point at something worth buying now (gameplay.md 11.1).

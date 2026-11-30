@@ -3,6 +3,7 @@
 // the page-by-page polish and extended with the v4 pages (see git log):
 // running the generator again drops all of that.
 // Mock-up coordinates, top-left origin; sprite rects include transparent margins.
+import { KIT_DIALOG } from './heritageLayout';
 import { LocalRect } from './mainLayout';
 
 export interface PageTextStyle {
@@ -21,6 +22,16 @@ export type PageElement =
     | { kind: 'sprite'; id: string; sprite: string; rect: LocalRect; sliced?: boolean; mirrorX?: boolean; mirrorY?: boolean }
     | { kind: 'text'; id: string; rect: LocalRect; style: PageTextStyle; align: 'left' | 'center'; rich?: boolean; wrap?: boolean };
 
+// A restyle of one measured element onto kit parts (core/kitFrame restyle).
+export interface PagePatch {
+    sprite?: string;
+    sliced?: boolean;
+    rect?: LocalRect;
+    style?: PageTextStyle;
+    align?: 'left' | 'center';
+}
+export type PageRestyle = Readonly<Record<string, PagePatch>>;
+
 export const POPUP_BUNDLE = 'popups';
 
 // The kit dialog frame (art/kit.json dialog_frame) as used by core/kitFrame:
@@ -33,13 +44,48 @@ export const KIT_FRAME = {
     titleStyle: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } } as PageTextStyle,
 };
 
+// 公共组件第 1 轮（art/kit.json，狗腿子 2026-11-30 批）。设计稿像素 = 纹理 ÷ 1.5。
+// 关闭钮放在横栏右端、垂直居中，离右边 inset；替换各页旧的红色圆 X。
+export const KIT_CLOSE = { sprite: 'ui/kit/close_btn', w: 76, h: 78, inset: 12, gap: 10 };
+// 分区标题条：白字深绿影，和横栏标题同一套。
+export const KIT_SECTION = {
+    sprite: 'ui/kit/section_strip',
+    h: 56,
+    textInset: 36,
+    style: { size: 28, color: '#FFFFFF', bold: true, shadow: '#08735F', shadowOffset: { x: 0, y: -2 } } as PageTextStyle,
+    side: { size: 24, color: '#E9FFF8', bold: true } as PageTextStyle,
+};
+// 奖励格：图标放进凹井，数量写在底部胶囊里。
+export const KIT_REWARD = {
+    sprite: 'ui/kit/reward_tile',
+    w: 120, h: 141.33,
+    // Room between the tile and words beside it.
+    gap: 16,
+    well: { x: 12, y: 18.67, w: 96, h: 80.67 },
+    pill: { x: 17.33, y: 106.67, w: 85.33, h: 21.33 },
+    count: { size: 22, color: '#FFFFFF', bold: true, outline: '#6B3E1F', outlineWidth: 2 } as PageTextStyle,
+};
+// 锁定：行去色压暗（代码），右侧贴徽章。
+export const KIT_LOCK = { sprite: 'ui/kit/lock_badge', size: 48, tint: '#C9C2BA', text: '#8A8178' };
+// Kit buttons on measured pages: the words and icons on a green button sit on
+// its face, `faceLift` above the middle (its thick edge is underneath).
+export const KIT_BUTTON = {
+    primary: KIT_DIALOG.primary,
+    secondary: KIT_DIALOG.secondary,
+    faceLift: 4,
+    text: {
+        primary: { ...KIT_DIALOG.text.primary, display: false } as PageTextStyle,
+        secondary: { ...KIT_DIALOG.text.secondary, display: false } as PageTextStyle,
+    },
+};
+
 // Pages moved to the kit frame (core/kitFrame), the ones a new player opens
 // in the first 30 minutes (大总管 2026-11-30); later pages keep the old frame
 // until an update.
 export const KIT_PAGES = {
     welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title' },
     choice: { panel: 'panel_news', plate: 'plate_news', title: 'title' },
-    shop: { panel: 'panel_shop', plate: 'plate_shop', title: 'title' },
+    shop: { panel: 'panel_shop', plate: 'plate_shop', title: 'title', close: 'close', railRight: [['balancePill', 'balanceGem', 'balance']] },
     daily: { panel: 'pageFrame', plate: 'plate_daily', title: 'title' },
     giftbox: { panel: 'panel_giftbox', plate: 'plate_giftbox', title: 'title', railAbove: true },
     boost: { panel: 'panel_boost', title: 'boostTitle', railAbove: true, onRail: ['button_close'] },
@@ -705,3 +751,66 @@ export const POPUP_FRAMES: readonly string[] = [
     'trophy_tycoon',
     'veil_tycoon',
 ];
+
+// 批次 1 换件（公共组件，狗腿子 2026-11-30）：各页旧按钮、余额条换成部件库的
+// 绿主按钮 / 奶油次按钮 / 名牌，位置按新件的正面重新摆。
+const P = KIT_BUTTON;
+function liftOnFace(page: readonly PageElement[], ids: RegExp): Record<string, PagePatch> {
+    const out: Record<string, PagePatch> = {};
+    for (const e of page) if (ids.test(e.id)) out[e.id] = { rect: { ...e.rect, y: e.rect.y - P.faceLift } };
+    return out;
+}
+function shopRestyle(): PageRestyle {
+    const page = V3_PAGES.shop;
+    const out: Record<string, PagePatch> = {
+        balancePill: { sprite: 'ui/stall/nameplate' },
+        button_restore: { sprite: P.secondary },
+        restoreLabel: { style: P.text.secondary },
+        ...liftOnFace(page, /^(consumable\d|license\d|gemPack\d|starter)(Gem|Price)$/),
+    };
+    for (const e of page) {
+        if (e.kind === 'sprite' && e.sprite === 'popups/button_gem') out[e.id] = { sprite: P.primary };
+        // The names were measured a little wider than their cards.
+        const name = /^consumable(\d)Name$/.exec(e.id);
+        const card = name && page.find(c => c.id === `consumable${name[1]}Card`);
+        if (card) out[e.id] = { rect: { ...e.rect, x: card.rect.x + 8, w: card.rect.w - 16 } };
+    }
+    return out;
+}
+
+// The gift box: the old title plate's room goes to the reward row, the watch
+// button takes the green kit button and the decline the cream one, and the
+// consolation line moves out from under it.
+const GIFTBOX_RESTYLE: PageRestyle = {
+    icon_reward_coins: { rect: { x: 201.33, y: 668.67, w: 106, h: 76.67 } },
+    rewardDivider: { rect: { x: 321.33, y: 682.67, w: 5.33, h: 51.33 } },
+    reward: { rect: { x: 325.43, y: 678.72, w: 203.81, h: 55.73 } },
+    watch: { sprite: P.primary, rect: { x: 220.67, y: 760, w: 276, h: 64 } },
+    watchTV: { rect: { x: 250, y: 765, w: 48, h: 47 } },
+    watchLabel: { rect: { x: 300, y: 764, w: 180, h: 48 }, style: P.text.primary },
+    decline: { sprite: P.secondary, rect: { x: 260.67, y: 834, w: 196, h: 46 } },
+    declineLabel: { rect: { x: 272.67, y: 836, w: 172, h: 38 }, style: { ...P.text.secondary, size: 24 } },
+    fallbackIncome: { rect: { x: 176.67, y: 886, w: 364, h: 30 }, style: { size: 20, color: '#6B4A2E', bold: true } },
+};
+
+// The welcome back: with a video, collect is the cream button and the
+// video the green one; alone, collect is the green one.
+const WELCOME_BUTTONS = { y: 846, h: 72 };
+const WELCOME_COLLECT: PagePatch = { sliced: true, rect: { x: 120, y: WELCOME_BUTTONS.y, w: 183.33, h: WELCOME_BUTTONS.h } };
+const WELCOME_COLLECT_TEXT: LocalRect = { x: 136, y: WELCOME_BUTTONS.y + 4, w: 151.33, h: WELCOME_BUTTONS.h - 16 };
+
+export const KIT_RESTYLE = {
+    shop: shopRestyle(),
+    giftbox: GIFTBOX_RESTYLE,
+    welcomeAd: {
+        button_welcome_collect: { ...WELCOME_COLLECT, sprite: P.secondary },
+        collect: { rect: WELCOME_COLLECT_TEXT, style: P.text.secondary },
+        button_welcome_ad: { sprite: P.primary, sliced: true, rect: { x: 308, y: WELCOME_BUTTONS.y, w: 280, h: WELCOME_BUTTONS.h } },
+        icon_ad: { rect: { x: 326, y: WELCOME_BUTTONS.y + 6, w: 52, h: 54 } },
+        adCopy: { rect: { x: 380, y: WELCOME_BUTTONS.y + 4, w: 190, h: WELCOME_BUTTONS.h - 16 }, style: { ...P.text.primary, size: 26 } },
+    } as PageRestyle,
+    welcomeAlone: {
+        button_welcome_collect: { ...WELCOME_COLLECT, sprite: P.primary },
+        collect: { rect: WELCOME_COLLECT_TEXT, style: P.text.primary },
+    } as PageRestyle,
+};

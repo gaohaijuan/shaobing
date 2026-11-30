@@ -1,8 +1,8 @@
-import { BlockInputEvents, Label, Node, Sprite, Tween, UIOpacity } from 'cc';
+import { BlockInputEvents, Label, LabelOutline, Node, Sprite, Tween, UIOpacity } from 'cc';
 import { DIALOG_FRAME, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, KIT_DIALOG, PAGE_BACK } from '../config/heritageLayout';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
-import { PageElement } from '../config/popupPages';
+import { KIT_LOCK, KIT_REWARD, PageElement } from '../config/popupPages';
 import { ScreenMetrics } from '../core/layout';
 import { overlayIn, overlayOut } from './anim';
 import { addLabel, addRichText, addSprite, hex, makeNode, onTap, Rect } from './ui';
@@ -52,6 +52,17 @@ export function mountSheet(parent: Node, m: ScreenMetrics, box: LocalRect, page:
     return { sheet: addSheet(parent, 'Sheet', box, 360, area.y + area.h / 2, scale), scale };
 }
 
+// The kit reward tile (公共组件): the icon in its well, the amount in its pill.
+export function addRewardTile(parent: Node, name: string, at: { x: number; y: number }, icon: string, count: string): Node {
+    const R = KIT_REWARD;
+    const tile = makeNode(name, parent, { x: at.x, y: at.y, w: R.w, h: R.h });
+    addSprite(tile, R.sprite);
+    const s = Math.min(R.well.w, R.well.h) * 0.8;
+    addSprite(makeNode('Icon', tile, { x: R.well.x + (R.well.w - s) / 2, y: R.well.y + (R.well.h - s) / 2, w: s, h: s }), icon);
+    addLabel(makeNode('Count', tile, R.pill), count, R.count);
+    return tile;
+}
+
 // H3 and R2 set their mixed-colour lines in bold, like the Labels.
 export const bold = (text: string) => `<b>${text}</b>`;
 
@@ -72,6 +83,9 @@ export interface DialogSpec {
     title: string;
     // Rich text centred in the body area.
     body?: string;
+    // The body starts this far right of the body area's left, for content
+    // drawn beside it (a reward tile).
+    bodyInset?: number;
     bodyHeight: number;
     // Custom content, placed with R2's absolute coordinates.
     content?: (sheet: Node, at: (r: LocalRect) => Rect) => void;
@@ -96,6 +110,9 @@ export interface PageSpec {
     decorate?: (nodes: Map<string, Node>) => void;
     // Shortens an element from the right to this share of its width (bars).
     widths?: Record<string, number>;
+    // A row not open yet: its sprites lose their colour and darken, its
+    // words go grey (with core/kitFrame lockBadge beside them).
+    grey?: readonly string[];
 }
 
 type Spec = DialogSpec | PageSpec;
@@ -171,7 +188,8 @@ export class Dialogs {
         addSprite(makeNode('Panel', sheet, at(box)), K.frame);
         addLabel(makeNode('Title', sheet, at({ ...K.title, x: F.left + K.title.x, y: F.top + K.title.y })), spec.title, K.titleStyle);
         if (spec.body !== undefined) {
-            const body = addRichText(makeNode('Body', sheet, at({ ...F.body, h: spec.bodyHeight })), T.body, 'center');
+            const inset = spec.bodyInset ?? 0;
+            const body = addRichText(makeNode('Body', sheet, at({ ...F.body, x: F.body.x + inset, w: F.body.w - inset, h: spec.bodyHeight })), T.body, 'center');
             body.string = bold(spec.body);
         }
         spec.content?.(sheet, at);
@@ -250,6 +268,20 @@ export class Dialogs {
             const n = nodes.get(id);
             const label = n?.getComponent(Label);
             if (label) label.color = hex(color);
+        }
+        for (const id of spec.grey ?? []) {
+            const n = nodes.get(id);
+            const sprite = n?.getComponent(Sprite);
+            if (sprite) {
+                sprite.grayscale = true;
+                sprite.color = hex(KIT_LOCK.tint);
+            }
+            const label = n?.getComponent(Label);
+            if (label) {
+                label.color = hex(KIT_LOCK.text);
+                const outline = n!.getComponent(LabelOutline);
+                if (outline) outline.enabled = false;
+            }
         }
         spec.decorate?.(nodes);
 
