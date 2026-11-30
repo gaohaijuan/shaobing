@@ -24,6 +24,11 @@ param(
     # 已打好的导出目录（E:\work\android\pizza-release-<时间>）：跳过导出、Cocos 和 Gradle，只重新签名核包、交接。
     [string]$ReuseRun = ''
 )
+# win-orca 上的重活排队（制作人 2026-11-30）：同一时间只许一个项目打包；本进程降为 BelowNormal。
+$lockTool = 'E:\work\_tools\buildlock.ps1'
+(Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool acquire pizza
+try {
 $ErrorActionPreference = 'Stop'
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
 $run = Join-Path $Root "pizza-release-$stamp"
@@ -116,13 +121,13 @@ try {
     # 5. Gradle：正式 AAB + QA 包。
     Push-Location $proj
     $t0 = Get-Date
-    cmd /c "gradlew.bat bundleRelease assembleDebug --no-daemon --console=plain > `"$out\gradle.log`" 2>&1"
+    cmd /c "gradlew.bat bundleRelease assembleDebug --no-daemon --max-workers=4 --console=plain > `"$out\gradle.log`" 2>&1"
     $gExit = $LASTEXITCODE
     Write-Host ("GRADLE exit {0}, {1:N0}s" -f $gExit, ((Get-Date) - $t0).TotalSeconds)
     if ($gExit -ne 0) { Pop-Location; throw 'Gradle failed; see gradle.log' }
     if (-not $SkipSymbols) {
         # 原生符号上传失败不挡出包，只记下来（崩溃仍能收到，只是原生栈没有函数名）。
-        cmd /c "gradlew.bat uploadCrashlyticsSymbolFileRelease --no-daemon --console=plain > `"$out\symbols.log`" 2>&1"
+        cmd /c "gradlew.bat uploadCrashlyticsSymbolFileRelease --no-daemon --max-workers=4 --console=plain > `"$out\symbols.log`" 2>&1"
         Check 'crashlytics native symbols uploaded' ($LASTEXITCODE -eq 0) 'symbols.log'
     }
     Pop-Location
@@ -225,4 +230,8 @@ try {
         Remove-Item "Env:$n" -ErrorAction SilentlyContinue
     }
     Stop-Transcript | Out-Null
+}
+
+} finally {
+    powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool release pizza
 }
