@@ -83,9 +83,9 @@ export interface DialogSpec {
     title: string;
     // Rich text centred in the body area.
     body?: string;
-    // The body starts this far right of the body area's left, for content
-    // drawn beside it (a reward tile).
-    bodyInset?: number;
+    // The body starts this far below the body area's top, for content drawn
+    // above it (a reward tile).
+    bodyTop?: number;
     bodyHeight: number;
     // Custom content, placed with R2's absolute coordinates.
     content?: (sheet: Node, at: (r: LocalRect) => Rect) => void;
@@ -188,8 +188,8 @@ export class Dialogs {
         addSprite(makeNode('Panel', sheet, at(box)), K.frame);
         addLabel(makeNode('Title', sheet, at({ ...K.title, x: F.left + K.title.x, y: F.top + K.title.y })), spec.title, K.titleStyle);
         if (spec.body !== undefined) {
-            const inset = spec.bodyInset ?? 0;
-            const body = addRichText(makeNode('Body', sheet, at({ ...F.body, x: F.body.x + inset, w: F.body.w - inset, h: spec.bodyHeight })), T.body, 'center');
+            const top = spec.bodyTop ?? 0;
+            const body = addRichText(makeNode('Body', sheet, at({ ...F.body, y: F.body.y + top, h: spec.bodyHeight - top })), T.body, 'center');
             body.string = bold(spec.body);
         }
         spec.content?.(sheet, at);
@@ -271,7 +271,8 @@ export class Dialogs {
         }
         for (const id of spec.grey ?? []) {
             const n = nodes.get(id);
-            const sprite = n?.getComponent(Sprite);
+            // addSprite puts the sprite on a child node.
+            const sprite = n?.getComponentInChildren(Sprite);
             if (sprite) {
                 sprite.grayscale = true;
                 sprite.color = hex(KIT_LOCK.tint);

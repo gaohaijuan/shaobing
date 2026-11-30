@@ -54,7 +54,9 @@ export function kitFrameRects(panel: FrameRect, opts: { plate?: FrameRect; top?:
     const top = opts.top !== undefined ? opts.top
         : opts.railAbove ? panel.y - KIT_FRAME.railH
         : opts.plate ? opts.plate.y + opts.plate.h / 2 - KIT_FRAME.railH / 2 : panel.y;
-    const y = Math.min(top, panel.y);
+    // An explicit top may also start the frame below the old panel's top
+    // (the welcome: the old plate's room above the art goes).
+    const y = opts.top !== undefined ? opts.top : Math.min(top, panel.y);
     const frame = { x: panel.x, y, w: panel.w, h: panel.y + panel.h - y };
     const t = KIT_FRAME.title;
     const title = { x: frame.x + t.side, y: frame.y + t.top, w: frame.w - 2 * t.side, h: t.h };

@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -1683,13 +1683,18 @@ export class MainScreen {
         };
         const roman = ['I', 'II', 'III'];
         const locked: string[] = [];
+        const ownedGems: string[] = [];
         GEM_SHOP.licences.forEach((l, i) => {
             const id = `license${i + 1}`;
             texts[`${id}Name`] = T.licence(roman[i]);
             texts[`${id}Bonus`] = T.licenceBonus(Math.round((l.mult - 1) * 100));
             const owned = i < perm.licences;
             texts[`${id}Price`] = owned ? T.owned : formatNumber(l.gems);
-            if (owned) tint[`${id}Buy`] = DISABLED_TINT;
+            if (owned) {
+                tint[`${id}Buy`] = DISABLED_TINT;
+                // "Owned" takes the whole button; the gem ran into it.
+                ownedGems.push(`${id}Gem`);
+            }
             // Not yet buyable (the one before it first): the row greys out
             // and the lock badge takes the gem's place.
             if (i > perm.licences) locked.push(id);
@@ -1730,12 +1735,14 @@ export class MainScreen {
         // 首版不带内购：付费区整块不显示，面板收到执照下方，页面自动居中。
         const base = kitFramePage(V3_PAGES.shop, { ...KIT_PAGES.shop, restyle: KIT_RESTYLE.shop });
         const lockBadges = locked.map(id => lockBadge(`${id}Lock`, base.find(e => e.id === `${id}Gem`)!.rect));
-        const shown = [...base, ...lockBadges];
+        // A locked row's button is the grey kit button, its badge where the gem was.
+        const lockedBuy = new Set(locked.map(id => `${id}Buy`));
+        const shown = [...base.map(e => (lockedBuy.has(e.id) && e.kind === 'sprite' ? { ...e, sprite: KIT_BUTTON.disabled } : e)), ...lockBadges];
         const elements = IAP.enabled ? shown : shown
             .filter(e => !SHOP_NO_IAP.hidden.some(h => e.id.startsWith(h)))
             .map(e => e.id === SHOP_NO_IAP.panelId ? { ...e, rect: { ...e.rect, h: SHOP_NO_IAP.panelBottom - e.rect.y } } : e);
-        const greyIds = locked.flatMap(id => ['Card', 'Icon', 'Divider', 'Name', 'Bonus', 'Buy', 'Price'].map(part => id + part));
-        this.dialogs.show({ elements, texts, tint, taps, grey: greyIds, hide: locked.map(id => `${id}Gem`) });
+        const greyIds = locked.flatMap(id => ['Card', 'Icon', 'Divider', 'Name', 'Bonus'].map(part => id + part));
+        this.dialogs.show({ elements, texts, tint, taps, grey: greyIds, hide: [...locked.map(id => `${id}Gem`), ...ownedGems] });
     }
 
     // Daily login and tasks (approved T1).
@@ -1929,12 +1936,12 @@ export class MainScreen {
                 },
             });
         }
-        // What was earned, as a reward tile left of the words (no empty card).
+        // What was earned, as a reward tile over the words (no empty card).
         const F = DIALOG_FRAME;
-        const H = F.bodyHeights.offline;
-        const tileAt = { x: F.body.x, y: F.body.y + (H - KIT_REWARD.h) / 2 };
+        const above = KIT_REWARD.h + KIT_REWARD.gap;
+        const tileAt = { x: F.body.x + (F.body.w - KIT_REWARD.w) / 2, y: F.body.y };
         this.dialogs.show({
-            title: T.title, body, bodyHeight: H, bodyInset: KIT_REWARD.w + KIT_REWARD.gap, buttons,
+            title: T.title, body, bodyHeight: above + F.bodyHeights.offline, bodyTop: above, buttons,
             content: (sheet, at) => {
                 const box = at({ ...tileAt, w: KIT_REWARD.w, h: KIT_REWARD.h });
                 addRewardTile(sheet, 'Reward', box, STALL_ART.coin, formatNumber(r.coins));

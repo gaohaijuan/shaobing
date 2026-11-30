@@ -104,7 +104,13 @@ export class TechPanel {
     private build(families: readonly TechFamily[]): void {
         const W = TECH_WINDOW;
         const S = TECH_STYLE;
-        this.root.destroyAllChildren();
+        // Detach the old dim and sheet now: destroyAllChildren only removes them
+        // at the end of the frame, so overlayIn found the old 'Dim' and faded
+        // the new one in as body, to full black (every second opening).
+        for (const old of [...this.root.children]) {
+            old.removeFromParent();
+            old.destroy();
+        }
         addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         this.viewportH = Math.min(this.listHeight(families), W.maxRows * W.row.pitch);

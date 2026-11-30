@@ -535,6 +535,14 @@ describe('kit parts on the batch-1 pages', () => {
             for (const id of c.green) { const e = get(id); expect(e.kind === 'sprite' && e.sprite, `${c.name} ${id}`).toBe(KIT_BUTTON.primary); }
             for (const id of c.cream) { const e = get(id); expect(e.kind === 'sprite' && e.sprite, `${c.name} ${id}`).toBe(KIT_BUTTON.secondary); }
         }
+        // The welcome's rail ends at the art: no empty band where the old plate was.
+        const { KIT_FRAME } = await import('../../assets/scripts/config/popupPages');
+        const w = kitFramePage(POPUP_PAGES.welcome, { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAd });
+        const wf = w.find(e => e.id === 'panel_welcome')!.rect;
+        const art = w.find(e => e.id === 'art_welcome')!.rect;
+        expect(wf.y + KIT_FRAME.railH).toBeCloseTo(art.y);
+        const old = POPUP_PAGES.welcome.find(e => e.id === 'panel_welcome')!.rect;
+        expect(wf.y + wf.h).toBeCloseTo(old.y + old.h);
         // Button words on their buttons.
         const g = kitFramePage(V3_PAGES.giftbox, { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox });
         const at = (id: string) => g.find(e => e.id === id)!.rect;

@@ -72,6 +72,8 @@ export const KIT_LOCK = { sprite: 'ui/kit/lock_badge', size: 48, tint: '#C9C2BA'
 export const KIT_BUTTON = {
     primary: KIT_DIALOG.primary,
     secondary: KIT_DIALOG.secondary,
+    // A button that cannot be pressed yet (a locked row's): the grey kit one.
+    disabled: 'ui/stall/price_off',
     faceLift: 4,
     text: {
         primary: { ...KIT_DIALOG.text.primary, display: false } as PageTextStyle,
@@ -83,7 +85,8 @@ export const KIT_BUTTON = {
 // in the first 30 minutes (大总管 2026-11-30); later pages keep the old frame
 // until an update.
 export const KIT_PAGES = {
-    welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title' },
+    // The rail ends where the art begins (it left an empty band under it).
+    welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title', top: 428.67 - KIT_FRAME.railH },
     choice: { panel: 'panel_news', plate: 'plate_news', title: 'title' },
     shop: { panel: 'panel_shop', plate: 'plate_shop', title: 'title', close: 'close', railRight: [['balancePill', 'balanceGem', 'balance']] },
     daily: { panel: 'pageFrame', plate: 'plate_daily', title: 'title' },
@@ -807,7 +810,7 @@ export const KIT_RESTYLE = {
         collect: { rect: WELCOME_COLLECT_TEXT, style: P.text.secondary },
         button_welcome_ad: { sprite: P.primary, sliced: true, rect: { x: 308, y: WELCOME_BUTTONS.y, w: 280, h: WELCOME_BUTTONS.h } },
         icon_ad: { rect: { x: 326, y: WELCOME_BUTTONS.y + 6, w: 52, h: 54 } },
-        adCopy: { rect: { x: 380, y: WELCOME_BUTTONS.y + 4, w: 190, h: WELCOME_BUTTONS.h - 16 }, style: { ...P.text.primary, size: 26 } },
+        adCopy: { rect: { x: 380, y: WELCOME_BUTTONS.y + 4, w: 190, h: WELCOME_BUTTONS.h - 16 }, style: P.text.primary },
     } as PageRestyle,
     welcomeAlone: {
         button_welcome_collect: { ...WELCOME_COLLECT, sprite: P.primary },
