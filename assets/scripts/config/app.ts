@@ -6,8 +6,8 @@ import { LOCALE } from './locale';
 export const APP = {
     // 版本号只在这里改（基线第 20 条）：native/engine/android/app/build.gradle 打包时从本文件读
     // versionName / versionCode，设置页也显示它。versionCode 只增不减，传过任何轨道的都算用过。
-    version: '1.0.0',
-    versionCode: 1,
+    version: '1.1.0',
+    versionCode: 2,
     supportEmail: 'tengdagames@gmail.com',
     // 法律页一律在公司官网（主人 2026-11-30）；旧站 pages.dev 不再用。
     legalSite: 'https://www.tengdagames.com',
