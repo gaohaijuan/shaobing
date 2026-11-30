@@ -108,8 +108,8 @@ export class PantryPanel {
             return s;
         };
 
-        // A page leaves by the bottom menu.
-        const { close } = addKitFrame(sheet, at, kit, T.title, !this.host.page);
+        // One way out everywhere, page or popup (狗腿子 2026-12-01).
+        const { close } = addKitFrame(sheet, at, kit, T.title, true);
         onTap(close, () => {
             this.host.feedback('button');
             this.close();

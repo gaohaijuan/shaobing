@@ -47,7 +47,8 @@ export function dynastyPerkDef(id: string): DynastyPerkDef | undefined {
 // Approved D3 (docs/work-log/v4-slices-b layout.json D3), design pixels on
 // the 720-wide sheet.
 export const DYNASTY_PAGE = {
-    panel: { x: 20.7, y: 101, w: 679.4, h: 1160.7 },
+    // Ends 40 under the last tiles: the bottom Close went for the kit close button.
+    panel: { x: 20.7, y: 101, w: 679.4, h: 1049.1 },
     clasps: [{ x: 17.6, y: 229.5, w: 32.9, h: 31.4 }, { x: 16.8, y: 1072.7, w: 33.7, h: 30.6 }, { x: 670.3, y: 1072.7, w: 32.1, h: 30.6 }],
     plate: { x: 133.9, y: 47.4, w: 453, h: 96.4 },
     title: { x: 230, y: 63.5, w: 260, h: 54.3 },
@@ -83,13 +84,12 @@ export const DYNASTY_PAGE = {
     check: { x: 103, y: 96, w: 50, h: 50 },
     lock: { x: 200, y: 8, w: 44, h: 50 },
     lockedTint: '#6E6A66',
-    close: { x: 176, y: 1137, w: 357.3, h: 92.6 },
-    closeLabel: { x: 200, y: 1153.1, w: 310, h: 54.3 },
     disabledTint: '#A9A39C',
 };
 
 // The medal button on the legacy page (H4 sheet pixels), right of its title.
-export const DYNASTY_BUTTON = { x: 598, y: 44, w: 96, h: 110 };
+// Left of the kit close button at the rail's right end (2026-12-01).
+export const DYNASTY_BUTTON = { x: 511, y: 44, w: 96, h: 110 };
 
 export const DYNASTY_STYLE = {
     title: { size: 54, color: '#FFF6DD', bold: true, outline: '#391800', outlineWidth: 2 },

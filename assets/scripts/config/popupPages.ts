@@ -84,6 +84,7 @@ export const KIT_BUTTON = {
 // Pages moved to the kit frame (core/kitFrame), the ones a new player opens
 // in the first 30 minutes (大总管 2026-11-30); later pages keep the old frame
 // until an update.
+export const SETTINGS_BOTTOM = 1062;
 export const KIT_PAGES = {
     // The rail ends where the art begins (it left an empty band under it).
     welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title', top: 428.67 - KIT_FRAME.railH },
@@ -93,8 +94,13 @@ export const KIT_PAGES = {
     giftbox: { panel: 'panel_giftbox', plate: 'plate_giftbox', title: 'title', railAbove: true },
     // The rail ends where the rocket begins; the kit close button on it.
     boost: { panel: 'panel_boost', title: 'boostTitle', top: 573.33 - KIT_FRAME.railH, close: 'button_close' },
-    blaze: { panel: 'panel', plate: 'plate', title: 'title', railAbove: true },
-    legacy: { panel: 'pageFrame', plate: 'titlePlate', title: 'title' },
+    // OK became the kit close button on the rail (one way out, 2026-12-01).
+    blaze: { panel: 'panel', plate: 'plate', title: 'title', railAbove: true, close: 'dismiss', drop: ['dismissText'] },
+    // The bottom Close became the kit close button on the rail (one way out).
+    // Settings: its Done button became the kit close button on the rail (one
+    // way out, 2026-12-01); the frame ends under the last row (settingsBottom).
+    settings: { panel: 'panel', title: 'title', close: 'confirm', drop: ['confirmText'] },
+    legacy: { panel: 'pageFrame', plate: 'titlePlate', title: 'title', close: 'close', drop: ['closeLabel'] },
     // The rank-up card (first shown about a minute in, so the first
     // impression): the rail ends just above the crown, the ribbon goes.
     rankUp: { panel: 'panel', title: 'title', top: 306, drop: ['ribbon'] },
@@ -819,16 +825,16 @@ const BOOST_RESTYLE: PageRestyle = {
     boostTV: { rect: { x: 222, y: 768, w: 54, h: 52 } },
     boostWatchLabel: { rect: { x: 280, y: 766, w: 240, h: 56 }, style: P.text.primary },
 };
-// Full blast: OK is the cream button, the trial the green one, one height.
+// Full blast: the trial is the green button, in the middle (OK went to the
+// rail as the close button). With no trial the panel ends under the words.
 const BLAZE_BUTTONS = { y: 730, h: 66 };
+export const BLAZE_NO_TRIAL = { panelBottom: 756 };
 const BLAZE_RESTYLE: PageRestyle = {
     // Clear of the picture's lower edge (it reached 4 px into the words).
     body: { rect: { x: 180, y: 654, w: 360, h: 72 } },
-    dismiss: { sprite: P.secondary, rect: { x: 183, y: BLAZE_BUTTONS.y, w: 146, h: BLAZE_BUTTONS.h } },
-    dismissText: { rect: { x: 195, y: BLAZE_BUTTONS.y + 4, w: 122, h: BLAZE_BUTTONS.h - 16 }, style: P.text.secondary },
-    watch: { sprite: P.primary, rect: { x: 334, y: BLAZE_BUTTONS.y, w: 203, h: BLAZE_BUTTONS.h } },
-    adIcon: { rect: { x: 352, y: BLAZE_BUTTONS.y + 6, w: 46, h: 46 } },
-    watchText: { rect: { x: 400, y: BLAZE_BUTTONS.y + 4, w: 124, h: BLAZE_BUTTONS.h - 16 }, style: P.text.primary },
+    watch: { sprite: P.primary, rect: { x: 257.5, y: BLAZE_BUTTONS.y, w: 203, h: BLAZE_BUTTONS.h } },
+    adIcon: { rect: { x: 275.5, y: BLAZE_BUTTONS.y + 6, w: 46, h: 46 } },
+    watchText: { rect: { x: 323.5, y: BLAZE_BUTTONS.y + 4, w: 124, h: BLAZE_BUTTONS.h - 16 }, style: P.text.primary },
 };
 // A choice event: accept is the green button, decline the cream one.
 const CHOICE_BUTTONS = { y: 760, h: 72 };
@@ -873,10 +879,8 @@ const LEGACY_RESTYLE: PageRestyle = {
         [`branch${i}`, { sprite: i === 0 ? LEGACY_TABS.onSprite : LEGACY_TABS.offSprite, rect: legacyTab(i) }],
         [`branchLabel${i}`, { rect: { ...legacyTab(i), x: legacyTab(i).x + 6, w: LEGACY_TAB.w - 12 }, style: i === 0 ? LEGACY_TABS.on : LEGACY_TABS.off }],
     ])),
-    // Starting over gives up the run: the orange kit button; leaving, the cream one.
+    // Starting over gives up the run: the orange kit button.
     start: { sprite: KIT_DIALOG.danger },
     startLabel: { style: { ...KIT_DIALOG.text.danger, size: 44, display: false } as PageTextStyle },
-    close: { sprite: P.secondary, sliced: true },
-    closeLabel: { style: { ...P.text.secondary, size: 44 } },
 };
 export const KIT_LEGACY = { ids: { ...KIT_PAGES.legacy, restyle: LEGACY_RESTYLE } };

@@ -143,8 +143,8 @@ export class WorldPanel {
             f();
         });
 
-        // A page leaves by the bottom menu.
-        const { close } = addKitFrame(sheet, at, kit, T.title, !this.host.page);
+        // One way out everywhere, page or popup (狗腿子 2026-12-01).
+        const { close } = addKitFrame(sheet, at, kit, T.title, true);
         tap(close, () => this.close());
         sprite('Map', P.map, `${WORLD_BUNDLE}/map_world`);
         this.gate = sprite('Gate', P.gate, `${WORLD_BUNDLE}/pill_city`, true).node.parent!;

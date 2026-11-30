@@ -413,7 +413,7 @@ describe('kit frame for the first-30-minute pages', () => {
         const { KIT_FRAME, KIT_PAGES, POPUP_PAGES, V3_PAGES, V4_PAGES } = await import('../../assets/scripts/config/popupPages');
         const pages = { welcome: POPUP_PAGES.welcome, choice: POPUP_PAGES.news, shop: V3_PAGES.shop, daily: V3_PAGES.daily, giftbox: V3_PAGES.giftbox, boost: V3_PAGES.boost, blaze: V4_PAGES.blaze };
         for (const [name, els] of Object.entries(pages)) {
-            const ids = KIT_PAGES[name as keyof typeof KIT_PAGES] as { panel: string; plate?: string; title: string };
+            const ids = KIT_PAGES[name as keyof typeof KIT_PAGES] as { panel: string; plate?: string; title: string; close?: string };
             const out = kitFramePage(els, ids);
             const frame = out.find(e => e.id === ids.panel)!;
             expect(frame.kind === 'sprite' && frame.sprite, name).toBe(KIT_FRAME.sprite);
@@ -423,7 +423,7 @@ describe('kit frame for the first-30-minute pages', () => {
             // Nothing but the title, the close button and the gem balance on the rail.
             const railBottom = frame.rect.y + KIT_FRAME.railH;
             const onRail = out.filter(e => e !== frame && e !== title && e.rect.y < railBottom - 4 && e.rect.y + e.rect.h > frame.rect.y + 4).map(e => e.id);
-            expect(onRail.filter(id => !/close|balance/i.test(id)), name).toEqual([]);
+            expect(onRail.filter(id => id !== ids.close && !/close|balance/i.test(id)), name).toEqual([]);
         }
     });
 
@@ -530,7 +530,7 @@ describe('kit parts on the batch-1 pages', () => {
             { name: 'welcome+ad', els: POPUP_PAGES.welcome, ids: { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAd }, apart: ['welcomeCopyBacking', 'button_welcome_collect', 'button_welcome_ad'], green: ['button_welcome_ad'], cream: ['button_welcome_collect'] },
             { name: 'welcome', els: POPUP_PAGES.welcome, ids: { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAlone }, apart: ['welcomeCopyBacking', 'button_welcome_collect'], green: ['button_welcome_collect'], cream: [] },
             { name: 'boost', els: V3_PAGES.boost, ids: { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost }, apart: ['art_rocket', 'bar_boost_track', 'boostWatch'], green: ['boostWatch'], cream: [] },
-            { name: 'blaze', els: V4_PAGES.blaze, ids: { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }, apart: ['art', 'body', 'dismiss', 'watch'], green: ['watch'], cream: ['dismiss'] },
+            { name: 'blaze', els: V4_PAGES.blaze, ids: { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }, apart: ['art', 'body', 'watch'], green: ['watch'], cream: [] },
             { name: 'choice', els: POPUP_PAGES.news, ids: { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }, apart: ['art_influencer', 'rule_news', 'button_news_accept', 'button_news_decline'], green: ['button_news_accept'], cream: ['button_news_decline'] },
         ];
         for (const c of cases) {

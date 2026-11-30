@@ -117,8 +117,9 @@ export class DynastyPanel {
         });
 
         // One style (狗腿子 2026-11-30): the purple frame and buttons go to the
-        // kit; the page leaves by its Close button at the bottom.
-        addKitFrame(sheet, at, kit, T.title, false);
+        // kit; one way out (2026-12-01): the kit close button on the rail.
+        const { close } = addKitFrame(sheet, at, kit, T.title, true);
+        tap(close, () => this.close());
 
         sprite('MedalsCard', P.medalsCard, `${DYNASTY_BUNDLE}/card_medals`, true);
         sprite('Medal', P.medal, `${DYNASTY_BUNDLE}/icon_medal`);
@@ -163,9 +164,6 @@ export class DynastyPanel {
             this.tiles.set(def.id, { tile, badge, check, lock });
         });
 
-        const close = sprite('Close', P.close, KIT_BUTTON.secondary, true).node.parent!;
-        label('CloseLabel', P.closeLabel, KIT_BUTTON.text.secondary).string = T.close;
-        tap(close, () => this.close());
     }
 
     private refresh(): void {

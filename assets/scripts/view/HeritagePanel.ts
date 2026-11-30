@@ -122,7 +122,7 @@ export class HeritagePanel {
         const at0 = kitted.findIndex(e => e.id === 'branch0');
         const legacy = [...kitted.slice(0, at0), LEGACY_TABS.rail, ...kitted.slice(at0)];
         const elements = page
-            ? legacy.filter(e => e.id !== 'close' && e.id !== 'closeLabel').map(e => {
+            ? legacy.map(e => {
                 if (e.id === 'pageFrame') return { ...e, rect: { ...e.rect, h: frameBottom + grow - e.rect.y } };
                 if (e.id === 'scrollTrack') return { ...e, rect: { ...e.rect, h: e.rect.h + grow } };
                 return e;

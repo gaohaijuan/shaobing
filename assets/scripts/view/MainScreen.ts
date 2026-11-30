@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BOOST_NO_AD, BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BLAZE_NO_TRIAL, BOOST_NO_AD, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -1156,13 +1156,12 @@ export class MainScreen {
             lines.push(canTrial ? T.trialOffer(BLAZE.trialSec) : T.trialWait(formatHms(st.trialCooldownSec)));
         }
         if (this.popupsReady) {
-            // Approved R7; with no video to offer, OK moves to the middle.
-            const centre = { x: 104, y: 0 };
+            // Approved R7; with no video to offer, the panel ends under the words.
+            const page = canTrial ? V4_PAGES.blaze : V4_PAGES.blaze.map(e => (e.id === KIT_PAGES.blaze.panel ? { ...e, rect: { ...e.rect, h: BLAZE_NO_TRIAL.panelBottom - e.rect.y } } : e));
             this.dialogs.show({
-                elements: kitFramePage(V4_PAGES.blaze, { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }),
-                texts: { title: T.title, body: lines.join('\n'), dismissText: T.ok, watchText: T.watch },
+                elements: kitFramePage(page, { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }),
+                texts: { title: T.title, body: lines.join('\n'), watchText: T.watch },
                 hide: canTrial ? [] : ['watch', 'adIcon', 'watchText'],
-                shift: canTrial ? undefined : { dismiss: centre, dismissText: centre },
                 taps: { dismiss: () => undefined, ...(canTrial ? { watch: () => this.watchBlazeTrial() } : {}) },
             });
             return;
@@ -1834,8 +1833,13 @@ export class MainScreen {
         for (const e of this.game.drainEvents()) this.onEvent(e);
         this.heritage.update();
         this.refreshMenu();
-        this.refreshGuide();
-        if (this.guidePoint) this.followGuideHand();
+        // Nothing of the guide over a popup or a page (狗腿子 2026-12-01): the
+        // hand was drawn above the full panels, which are made before it.
+        const covered = this.overlayOpen();
+        this.refreshGuide(covered);
+        if (covered) {
+            if (this.guideHand.active) this.guideHand.active = false;
+        } else if (this.guidePoint) this.followGuideHand();
 
         if (this.toastTimer > 0) this.toastTimer -= dt;
         this.newsTimer += dt;
@@ -1847,7 +1851,8 @@ export class MainScreen {
             const next = this.toastQueue.shift();
             if (next !== undefined) this.showToast(next);
             // The tutorial step stays up while it lasts; news lines now and then.
-            else if (this.guideText) this.showPill(this.guideText, Infinity, false);
+            else if (this.guideText && !covered) this.showPill(this.guideText, Infinity, false);
+            else if (this.guideText && covered && this.noticeLabel.string === this.guideText) this.hidePill();
             else if (this.pillLeft === Infinity) this.hidePill();
             else if (this.pillLeft <= 0 && this.newsTimer >= NEWS_ROTATE_SEC && !this.newsCovered()) {
                 // The next news line stays until something else comes.
@@ -1865,11 +1870,19 @@ export class MainScreen {
 
     // Android back: closes the top full-screen panel. Dialogs keep waiting
     // for their own buttons, since some must be answered (choices, gift box).
+    // Created in this order, so a later one draws above an earlier one.
+    private panels(): { readonly isOpen: boolean; close(): void }[] {
+        return [this.heritage, this.dynasty, this.achievements, this.collection, this.world, this.lab, this.pass, this.festival, this.pantry, this.tech];
+    }
+
+    // A popup, a full panel or a page over the stall.
+    private overlayOpen(): boolean {
+        return this.dialogs.isOpen || this.panels().some(p => p.isOpen);
+    }
+
     back(): void {
         if (this.dialogs.isOpen) return;
-        // Created in this order, so a later one draws above an earlier one.
-        const panels = [this.heritage, this.dynasty, this.achievements, this.collection, this.world, this.lab, this.pass, this.festival, this.pantry, this.tech];
-        const top = panels.filter(p => p.isOpen).pop();
+        const top = this.panels().filter(p => p.isOpen).pop();
         if (!top) return;
         this.fx.on('button');
         top.close();
@@ -2336,7 +2349,7 @@ export class MainScreen {
             return false;
         };
         this.dialogs.show({
-            elements: V4_PAGES.settings,
+            elements: kitFramePage(V4_PAGES.settings.map(e => (e.id === KIT_PAGES.settings.panel ? { ...e, rect: { ...e.rect, h: SETTINGS_BOTTOM - e.rect.y } } : e)), KIT_PAGES.settings),
             texts: {
                 title: T.title, musicTitle: T.names.music, soundTitle: T.names.sfx, vibrationTitle: T.names.vibration,
                 languageTitle: T.languageTitle, locale: LOCALE_NAMES[LOCALE], avatarTitle: T.avatar, confirmText: T.done,
@@ -2637,7 +2650,7 @@ export class MainScreen {
 
     // Shows the step's hint once in the news bar (and instead of rotating
     // news while it lasts), and pulses what to tap next.
-    private refreshGuide(): void {
+    private refreshGuide(covered = false): void {
         const step = tutorialStep(this.game.state);
         const progress = tutorialProgress(this.trackedStep, step, this.game.state);
         if (progress) {
@@ -2645,6 +2658,8 @@ export class MainScreen {
             for (const e of tutorialEvents(progress, this.game.state)) Platform.track(e.name, e.params);
         }
         this.trackedStep = step;
+        // Under a popup the guide waits; it picks up again once it closes.
+        if (covered) return;
         const guide = step ? this.guideFor(step) : null;
         // Rows are rebuilt when the list changes, so key on the node itself.
         const key = step ? `${step.kind}|${guide!.node?.uuid ?? ''}` : '';

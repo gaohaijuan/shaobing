@@ -107,8 +107,11 @@ export const LAB_PAGE = {
     check: { x: 479.3, y: 37, w: 80, h: 67.3 },
     lock: { x: 496.7, y: 23.4, w: 64, h: 76.7 },
     lockedTint: '#8A8580',
-    close: { x: 177.3, y: 1151.3, w: 365.3, h: 84.7 },
-    closeText: { x: 200, y: 1160, w: 320, h: 60 },
+    // 狗腿子 2026-12-01: the big card shows only a study under way; with none
+    // it goes and the list starts at its top. The bottom Close went (the kit
+    // close button on the rail instead), so the list runs down to here.
+    listTopIdle: 170,
+    listBottom: 1232,
     disabledTint: '#A9A39C',
 };
 

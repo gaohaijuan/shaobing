@@ -47,6 +47,13 @@ export class LabPanel {
     private actionIcon!: Sprite;
     private actionCost!: Label;
     private listKey = '';
+    // The study card (shown only while a study runs), the list and its track.
+    private card!: Node;
+    private viewport!: Node;
+    private track2!: Node;
+    private viewH = 0;
+    private trackRect: Rect = { x: 0, y: 0, w: 0, h: 0 };
+    private busy: boolean | null = null;
     private offset = 0;
     private dragStartY = 0;
     private dragStartOffset = 0;
@@ -101,7 +108,7 @@ export class LabPanel {
         // Kit frame (公共组件批次 2): the rail is centred on the old plate.
         const kit = kitFrameRects(P.panel, { plate: P.plate });
         const top = Math.min(P.plate.y, kit.frame.y);
-        this.box = { x: 0, y: top, w: 720, h: P.close.y + P.close.h - top };
+        this.box = { x: 0, y: top, w: 720, h: P.panel.y + P.panel.h - top };
         const mounted = mountSheet(this.root, this.m, this.box, this.host.page ?? null);
         this.scale = mounted.scale;
         const sheet = mounted.sheet;
@@ -117,8 +124,14 @@ export class LabPanel {
             return l;
         };
 
-        // The page leaves by its Close button at the bottom (or the bottom menu).
-        addKitFrame(sheet, at, kit, T.title, false);
+        // One way out everywhere (狗腿子 2026-12-01): the kit close button on the rail.
+        const { close } = addKitFrame(sheet, at, kit, T.title, true);
+        onTap(close, () => {
+            this.host.feedback('button');
+            this.close();
+        });
+
+        const before = sheet.children.length;
 
         sprite('Current', P.current, `${LAB_BUNDLE}/card_current`, true);
         this.icon = sprite('CurrentIcon', P.currentIcon, `${LAB_BUNDLE}/research_${RESEARCH[0].id}`);
@@ -138,10 +151,14 @@ export class LabPanel {
             this.host.feedback('button');
             this.onAction();
         });
+        // The card's parts under one node, so it shows and hides as a whole.
+        this.card = makeNode('CurrentCard', sheet, at(this.box));
+        for (const n of sheet.children.slice(before, -1)) n.setParent(this.card);
 
-        sprite('ScrollTrack', P.scrollTrack, 'popups/scroll_legacy_track', true);
+        this.track2 = sprite('ScrollTrack', P.scrollTrack, 'popups/scroll_legacy_track', true).node.parent!;
         const view = at(P.viewport);
         const viewport = makeNode('List', sheet, view);
+        this.viewport = viewport;
         viewport.addComponent(Mask);
         this.content = makeNode('Content', viewport, { x: 0, y: 0, w: view.w, h: view.h });
         viewport.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
@@ -155,23 +172,28 @@ export class LabPanel {
             this.scrollTo(this.dragStartOffset + dy);
         });
         this.thumb = sprite('Thumb', { x: 0, y: 0, ...P.thumb }, 'popups/scroll_legacy_thumb', true).node.parent!;
-
-        const close = sprite('Close', P.close, 'popups/button_confirm', true).node.parent!;
-        const closeText = label('CloseText', P.closeText, S.close);
-        closeText.string = T.close;
-        // A page leaves by the bottom menu.
-        close.active = closeText.node.active = !this.host.page;
-        onTap(close, () => {
-            this.host.feedback('button');
-            this.close();
-        });
+        this.busy = null;
     }
 
-    // The study the top card shows: the one under way, else the next one.
+    // The list under the study card while one runs, else from the card's top.
+    private layoutList(busy: boolean): void {
+        const P = LAB_PAGE;
+        const top = busy ? P.viewport.y : P.listTopIdle;
+        const view = rel({ ...P.viewport, y: top, h: P.listBottom - top }, this.box);
+        placeNode(this.viewport, view);
+        this.viewH = view.h;
+        const t = rel({ ...P.scrollTrack, y: top + P.scrollTrack.y - P.viewport.y, h: P.listBottom - top }, this.box);
+        this.trackRect = t;
+        placeNode(this.track2, t);
+        resizeSprite(this.track2, t.w, t.h);
+        const w = this.content.getComponent(UITransform)!.width;
+        placeNode(this.content, { x: 0, y: 0, w, h: view.h });
+    }
+
+    // The study the top card shows: only the one under way.
     private featured(): ResearchDef | null {
         const s = this.game.state;
-        if (s.run.study) return RESEARCH.find(r => r.id === s.run.study!.id)!;
-        return RESEARCH.find(r => studyStatus(s, r) === 'available') ?? null;
+        return s.run.study ? RESEARCH.find(r => r.id === s.run.study!.id)! : null;
     }
 
     private refresh(): void {
@@ -181,6 +203,13 @@ export class LabPanel {
         const now = Platform.now();
         const def = this.featured();
         const study = s.run.study;
+        const busy = study !== null;
+        if (busy !== this.busy) {
+            this.busy = busy;
+            this.card.active = busy;
+            this.layoutList(busy);
+            this.listKey = '';
+        }
         this.icon.node.parent!.active = def !== null;
         this.track.active = study !== null;
         this.fill.active = study !== null;
@@ -234,10 +263,13 @@ export class LabPanel {
         const now = Platform.now();
         this.content.removeAllChildren();
         const w = this.content.getComponent(UITransform)!.width;
-        placeNode(this.content, { x: 0, y: 0, w, h: Math.max(P.viewport.h, RESEARCH.length * P.rowPitch) });
-        RESEARCH.forEach((def, i) => {
+        // The study under way is on the card, not in the list too.
+        const listed = RESEARCH.filter(def => def.id !== s.run.study?.id);
+        placeNode(this.content, { x: 0, y: 0, w, h: Math.max(this.viewH, listed.length * P.rowPitch) });
+        listed.forEach((def, k) => {
+            const i = RESEARCH.indexOf(def);
             const status = studyStatus(s, def);
-            const row = makeNode(`Study_${def.id}`, this.content, { x: 0, y: i * P.rowPitch, ...P.row });
+            const row = makeNode(`Study_${def.id}`, this.content, { x: 0, y: k * P.rowPitch, ...P.row });
             addSprite(row, `${LAB_BUNDLE}/${status === 'locked' ? 'row_locked' : 'row_research'}`).type = Sprite.Type.SLICED;
             const icon = addSprite(makeNode('Icon', row, P.icon), `${LAB_BUNDLE}/research_${def.id}`);
             addSprite(makeNode('Rule', row, P.rule), 'popups/setting_divider');
@@ -297,8 +329,6 @@ export class LabPanel {
             });
             return;
         }
-        const def = this.featured();
-        if (def) this.begin(def);
     }
 
     private begin(def: ResearchDef): void {
@@ -324,10 +354,10 @@ export class LabPanel {
     private scrollTo(offset: number): void {
         const P = LAB_PAGE;
         const contentH = this.content.getComponent(UITransform)!.height;
-        const max = Math.max(0, contentH - P.viewport.h);
+        const max = Math.max(0, contentH - this.viewH);
         this.offset = Math.min(max, Math.max(0, offset));
-        this.content.setPosition(0, (P.viewport.h - contentH) / 2 + this.offset);
-        const tr = rel(P.scrollTrack, this.box);
+        this.content.setPosition(0, (this.viewH - contentH) / 2 + this.offset);
+        const tr = this.trackRect;
         const y = tr.y + (max > 0 ? (this.offset / max) * (tr.h - P.thumb.h) : 0);
         placeNode(this.thumb, { x: tr.x + (tr.w - P.thumb.w) / 2, y, w: P.thumb.w, h: P.thumb.h });
         this.thumb.active = max > 0;
