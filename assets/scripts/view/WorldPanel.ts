@@ -14,6 +14,7 @@ import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addKitFrame, mountSheet, rel } from './Dialog';
 import { kitFrameRects } from '../core/kitFrame';
+import { KIT_SECTION } from '../config/popupPages';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
@@ -168,11 +169,11 @@ export class WorldPanel {
         }
 
         sprite('Card', P.card, 'popups/row_settings', true);
-        sprite('CityPlate', P.cityPlate, `${WORLD_BUNDLE}/plate_city`, true);
+        // The city's name on the kit section strip (公共组件批次 2), in place of
+        // the dark green plate and its laurels.
+        sprite('CityPlate', P.cityPlate, KIT_SECTION.sprite, true);
         this.cityName = addLabel(makeNode('CityName', sheet, at(P.cityName)), '', S.cityName);
         this.cityName.overflow = Label.Overflow.SHRINK;
-        sprite('LaurelLeft', P.laurels[0], `${WORLD_BUNDLE}/laurel_left`);
-        sprite('LaurelRight', P.laurels[1], `${WORLD_BUNDLE}/laurel_right`);
         this.stars = P.stars.map((x, i) => sprite(`Star${i}`, { x, ...P.star }, `${WORLD_BUNDLE}/star_off`));
         sprite('Perks', P.perks, 'popups/row_settings', true);
         sprite('PizzaFrame', P.pizza, `${WORLD_BUNDLE}/frame_pizza`);

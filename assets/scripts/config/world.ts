@@ -95,8 +95,8 @@ export const WORLD_PAGE = {
     pillText: { x: 4, y: 1, w: -8, h: -4 },
     card: { x: 30, y: 610, w: 663.3, h: 635.3 },
     cityPlate: { x: 190.7, y: 590, w: 336, h: 71.3 },
-    cityName: { x: 231, y: 593, w: 260, h: 61 },
-    laurels: [{ x: 149.3, y: 605.3, w: 69.3, h: 93.3 }, { x: 502, y: 605.3, w: 68.7, h: 93.3 }],
+    // On the strip's face, above its thick lower edge.
+    cityName: { x: 231, y: 594, w: 260, h: 52 },
     stars: [226, 280, 334, 390, 442],
     star: { y: 658.7, w: 52, h: 52 },
     perks: { x: 36, y: 714.7, w: 648, h: 146.7 },
@@ -153,7 +153,8 @@ export const CITY_MAP: Record<string, { marker: { x: number; y: number }; pill: 
 export const WORLD_STYLE = {
     title: { size: 44, color: '#FFF3D8', bold: true, outline: '#1E4A1A', outlineWidth: 2 },
     pill: { size: 16, color: '#35150C', bold: true },
-    cityName: { size: 44, color: '#FFF5DE', bold: true, outline: '#1E4A1A', outlineWidth: 2 },
+    // On the kit section strip: its white with the dark green shadow.
+    cityName: { size: 40, color: '#FFFFFF', bold: true, shadow: '#08735F', shadowOffset: { x: 0, y: -2 } },
     pizzaName: { size: 30, color: '#35150C', bold: true },
     bonusName: { size: 24, color: '#35150C', bold: true },
     bonusValue: { size: 42, color: '#078019', bold: true },
