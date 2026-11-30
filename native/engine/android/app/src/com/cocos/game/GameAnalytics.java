@@ -14,6 +14,7 @@ import android.util.Log;
 
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.analytics.FirebaseAnalytics;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import org.json.JSONObject;
 
@@ -48,6 +49,7 @@ final class GameAnalytics {
                 analytics.setAnalyticsCollectionEnabled(false);
             }
             analytics = null;
+            crashReports(act, false);
             return;
         }
         if (analytics != null) return;
@@ -59,9 +61,26 @@ final class GameAnalytics {
             }
             analytics = FirebaseAnalytics.getInstance(act);
             analytics.setAnalyticsCollectionEnabled(true);
+            crashReports(act, true);
         } catch (Throwable t) {
             Log.w(TAG, "Firebase did not start: analytics off", t);
             analytics = null;
+        }
+    }
+
+    /** Crash reports follow the same answer as analytics (studio 08, rule 33):
+     *  off in the manifest; on once allowed. When not allowed (under 18, or
+     *  withdrawn) reports waiting on the device are deleted, not kept for
+     *  later, so nothing from a child's session is ever sent. */
+    private static void crashReports(Activity act, boolean on) {
+        try {
+            if (FirebaseApp.getApps(act).isEmpty()) return;
+            FirebaseCrashlytics c = FirebaseCrashlytics.getInstance();
+            c.setCrashlyticsCollectionEnabled(on);
+            if (!on) c.deleteUnsentReports();
+            if (verbose) Log.d(TAG, "AGE crashlytics enabled=" + on);
+        } catch (Throwable t) {
+            Log.w(TAG, "Crashlytics switch failed", t);
         }
     }
 

@@ -9,7 +9,8 @@ export const APP = {
     version: '1.0.0',
     versionCode: 1,
     supportEmail: 'tengdagames@gmail.com',
-    legalSite: 'https://tengda-games-studio.pages.dev',
+    // 法律页一律在公司官网（主人 2026-11-30）；旧站 pages.dev 不再用。
+    legalSite: 'https://www.tengdagames.com',
     // The brand name (producer 2026-11-29; docs/store/naming.md): the same in
     // every language.
     name: 'Pizza Baron',

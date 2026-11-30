@@ -43,3 +43,25 @@ describe('release build configuration', () => {
         expect(manifest).toContain('android:usesCleartextTraffic="false"');
     });
 });
+
+describe('crash reports (baseline 33)', () => {
+    const gradle = read('native/engine/android/app/build.gradle');
+    const manifest = read('native/engine/android/app/AndroidManifest.xml');
+    const analytics = read('native/engine/android/app/src/com/cocos/game/GameAnalytics.java');
+
+    it('ships Crashlytics with collection off until the age answer allows it', () => {
+        expect(gradle).toContain("implementation 'com.google.firebase:firebase-crashlytics-ndk'");
+        expect(manifest).toContain('<meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false"/>');
+        expect(analytics).toContain('crashReports(act, true)');
+        expect(analytics).toContain('deleteUnsentReports');
+    });
+
+    it('keeps the rewarded unit string through resource shrinking', () => {
+        expect(read('native/engine/android/res/raw/keep.xml')).toContain('@string/admob_rewarded');
+    });
+
+    it('only the debuggable QA build can trigger the test crash', () => {
+        const act = read('native/engine/android/app/src/com/cocos/game/AppActivity.java');
+        expect(act).toMatch(/if \(!debuggable \|\|/);
+    });
+});

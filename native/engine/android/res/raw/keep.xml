@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 正式包开了资源裁剪；广告位字符串只经 getIdentifier 按名字取（GameAds.java），
+     这里明确保留，免得被裁掉后正式包退回空广告位。 -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/admob_rewarded" />
