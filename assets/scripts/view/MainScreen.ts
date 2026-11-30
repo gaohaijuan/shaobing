@@ -1995,7 +1995,7 @@ export class MainScreen {
     // with the crown, the ribbon, the title won, confetti; Continue closes it.
     private showRankUp(name: string): void {
         const boss = this.rowIcon('tap');
-        const elements = RANK_UP_PAGE.map(e => (e.id === RANK_UP_BOSS && e.kind === 'sprite' ? { ...e, sprite: boss, rect: fitRect(boss, e.rect) } : e));
+        const elements = kitFramePage(RANK_UP_PAGE, KIT_PAGES.rankUp).map(e => (e.id === RANK_UP_BOSS && e.kind === 'sprite' ? { ...e, sprite: boss, rect: fitRect(boss, e.rect) } : e));
         this.dialogs.show({
             elements,
             texts: { title: RANK_UP_TEXT.title, rank: name, continue: RANK_UP_TEXT.ok },

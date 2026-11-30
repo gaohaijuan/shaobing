@@ -19,13 +19,16 @@ export interface KitFrameIds {
     railAbove?: boolean;
     // Elements moved onto the rail, vertically centred (a close button).
     onRail?: readonly string[];
+    // An explicit top for the frame (the rank-up card: above its crown).
+    top?: number;
 }
 
 export function kitFramePage(elements: readonly PageElement[], ids: KitFrameIds): PageElement[] {
     const panel = elements.find(e => e.id === ids.panel);
     if (!panel) return [...elements];
     const plate = ids.plate ? elements.find(e => e.id === ids.plate) : undefined;
-    const top = ids.railAbove ? panel.rect.y - KIT_FRAME.railH
+    const top = ids.top !== undefined ? ids.top
+        : ids.railAbove ? panel.rect.y - KIT_FRAME.railH
         : plate ? plate.rect.y + plate.rect.h / 2 - KIT_FRAME.railH / 2 : panel.rect.y;
     const bottom = panel.rect.y + panel.rect.h;
     const frame = { x: panel.rect.x, y: Math.min(top, panel.rect.y), w: panel.rect.w, h: bottom - Math.min(top, panel.rect.y) };

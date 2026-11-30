@@ -44,6 +44,9 @@ export const KIT_PAGES = {
     giftbox: { panel: 'panel_giftbox', plate: 'plate_giftbox', title: 'title', railAbove: true },
     boost: { panel: 'panel_boost', title: 'boostTitle', railAbove: true, onRail: ['button_close'] },
     blaze: { panel: 'panel', plate: 'plate', title: 'title', railAbove: true },
+    // The rank-up card (first shown about a minute in, so the first
+    // impression): the rail ends just above the crown, the ribbon goes.
+    rankUp: { panel: 'panel', title: 'title', top: 306, drop: ['ribbon'] },
 };
 
 export const POPUP_PAGES: Record<string, PageElement[]> = {
