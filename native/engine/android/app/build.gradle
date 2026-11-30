@@ -1,5 +1,18 @@
 import org.apache.tools.ant.taskdefs.condition.Os
 
+// Firebase 的两个 Gradle 插件在这里声明：Cocos 构建时生成自己的根 build.gradle
+// （build/android/proj），不读 native/engine/android/build.gradle，写在那边的 classpath 不生效。
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.google.gms:google-services:4.4.2'
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.2'
+    }
+}
+
 apply plugin: 'com.android.application'
 // Firebase reads app/google-services.json (not in the repository; download it
 // from the Firebase console). Without it the build still works and
