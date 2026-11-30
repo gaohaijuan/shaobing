@@ -161,7 +161,7 @@ export const FRAMES: readonly string[] = [
     'craft/skill_helper', 'craft/skill_lucky', 'craft/skill_aroma', 'craft/skill_burst',
     'craft/blaze_ready', 'craft/blaze_running', 'craft/blaze_cooldown', 'craft/button_settings',
     // New-player guide hand (guide-hand-parts, 2026-11-30).
-    'ui/guide/hand_up', 'ui/guide/hand_press', 'ui/guide/tap_ring',
+    'ui/guide/hand_up', 'ui/guide/tap_ring',
     // Street scene (approved S3).
     ...SCENE_FRAMES,
 ];

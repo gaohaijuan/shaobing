@@ -263,11 +263,12 @@ export const ROW_LAYOUT = {
 // does it again. Sizes in design px, measured from the keyed parts
 // (tools/art/key_parts.py); `tip` is the fingertip inside each picture.
 export const GUIDE_HAND = {
+    // One picture, back of the hand up and the finger straight (producer
+    // 2026-11-30); the press is a small squash toward the fingertip.
     up: 'ui/guide/hand_up',
-    press: 'ui/guide/hand_press',
     ring: 'ui/guide/tap_ring',
     upRect: { w: 112, h: 123.3, tip: { x: 5.3, y: 4.7 } },
-    pressRect: { w: 111.3, h: 117.3, tip: { x: 10.7, y: 4.7 } },
+    pressScale: 0.9,
     ringSize: { w: 88, h: 90 },
     // Where it waits before each press: down and to the right of the point
     // (to the left when the point is near the right edge, the hand mirrored).

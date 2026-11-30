@@ -367,12 +367,11 @@ describe('new game (producer 2026-11-30)', () => {
     });
 
     it('loads the guide hand with the first screen', () => {
-        for (const p of [GUIDE_HAND.up, GUIDE_HAND.press, GUIDE_HAND.ring]) expect(FRAMES).toContain(p);
-        // The fingertip lies inside each picture.
-        for (const r of [GUIDE_HAND.upRect, GUIDE_HAND.pressRect]) {
-            expect(r.tip.x).toBeLessThan(r.w);
-            expect(r.tip.y).toBeLessThan(r.h);
-        }
+        for (const p of [GUIDE_HAND.up, GUIDE_HAND.ring]) expect(FRAMES).toContain(p);
+        // The fingertip lies inside the picture, at its top left (pointing up-left).
+        const r = GUIDE_HAND.upRect;
+        expect(r.tip.x).toBeLessThan(r.w / 4);
+        expect(r.tip.y).toBeLessThan(r.h / 4);
     });
 
     it('sends no gift drone before the middle game', () => {

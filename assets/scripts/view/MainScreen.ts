@@ -330,7 +330,6 @@ export class MainScreen {
     private guideHand!: Node;
     private guideMover!: Node;
     private guideUp!: Node;
-    private guidePress!: Node;
     private guideRing!: Node;
     private guidePoint: Node | null = null;
 
@@ -2513,14 +2512,11 @@ export class MainScreen {
         this.guideRing = makeNode('Ring', this.guideMover, { x: -G.ringSize.w / 2, y: -G.ringSize.h / 2, w: G.ringSize.w, h: G.ringSize.h });
         addSprite(this.guideRing, G.ring);
         this.guideRing.addComponent(UIOpacity).opacity = 0;
-        const hand = (name: string, path: string, r: { w: number; h: number; tip: { x: number; y: number } }) => {
-            const n = makeNode(name, this.guideMover, { x: -r.tip.x, y: -r.tip.y, w: r.w, h: r.h });
-            addSprite(n, path);
-            return n;
-        };
-        this.guideUp = hand('Up', G.up, G.upRect);
-        this.guidePress = hand('Press', G.press, G.pressRect);
-        this.guidePress.active = false;
+        // The hand is drawn inside a node at the fingertip, so pressing
+        // (scaling that node) squashes it toward the tip.
+        this.guideUp = makeNode('Hand', this.guideMover, { x: 0, y: 0, w: 0, h: 0 });
+        const r = G.upRect;
+        addSprite(makeNode('Picture', this.guideUp, { x: -r.tip.x, y: -r.tip.y, w: r.w, h: r.h }), G.up);
         this.guideHand.active = false;
     }
 
@@ -2538,8 +2534,8 @@ export class MainScreen {
         const away = new Vec3(G.away.x, -G.away.y, 0);
         const ringOp = this.guideRing.getComponent(UIOpacity)!;
         const lift = (up: boolean) => {
-            this.guideUp.active = up;
-            this.guidePress.active = !up;
+            const k = up ? 1 : G.pressScale;
+            this.guideUp.setScale(k, k, 1);
         };
         this.guideMover.setPosition(away);
         lift(true);
