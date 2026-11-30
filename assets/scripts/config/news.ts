@@ -497,7 +497,8 @@ export const SETTINGS_TEXT = t({
     avatar: '老板头像',
     reset: '删除存档',
     resetTitle: '删除存档',
-    resetBody: '清空全部进度：金币、设备、员工、\n秘方、成就、钻石、分店、配料……\n回到第一次打开游戏的样子。\n\n语言和声音设置保留。这一步不能撤销。',
+    // Lines wrap at the dialog's width; only the paragraph break is fixed.
+    resetBody: '清空全部进度：金币、设备、员工、秘方、成就、钻石、分店、配料……回到第一次打开游戏的样子。\n\n语言和声音设置保留。这一步不能撤销。',
     resetNo: '取消',
     resetYes: '删除',
 }, {
@@ -512,7 +513,7 @@ export const SETTINGS_TEXT = t({
     avatar: 'Boss Avatar',
     reset: 'Delete save',
     resetTitle: 'Delete Save',
-    resetBody: 'Clears all progress: coins, ovens, staff,\nrecipes, achievements, gems and more.\nThe game starts as on the first launch.\n\nLanguage and sound settings stay.\nThis cannot be undone.',
+    resetBody: 'Clears all progress: coins, ovens, staff, recipes, achievements, gems and more. The game starts as on the first launch.\n\nLanguage and sound settings stay. This cannot be undone.',
     resetNo: 'Cancel',
     resetYes: 'Delete',
 });

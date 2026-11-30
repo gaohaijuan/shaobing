@@ -1627,7 +1627,7 @@ export class MainScreen {
         this.dialogs.show({
             title: T.title,
             body: medals > 0 ? T.medals(formatNumber(medals), ask.what) : coins > 0 ? T.coins(formatNumber(coins), ask.what) : T.gems(formatNumber(gems), ask.what),
-            bodyHeight: DIALOG_FRAME.bodyHeights.help,
+            bodyHeight: DIALOG_FRAME.bodyHeights.confirm,
             buttons: [{ text: T.no }, { text: T.yes, primary: true, onTap: () => then() }],
         });
     }
@@ -2458,7 +2458,7 @@ export class MainScreen {
         this.dialogs.show({
             title: T.resetTitle,
             body: T.resetBody,
-            bodyHeight: DIALOG_FRAME.bodyHeights.help,
+            bodyHeight: DIALOG_FRAME.bodyHeights.reset,
             buttons: [
                 { text: T.resetNo },
                 {
