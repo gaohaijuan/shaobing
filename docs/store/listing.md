@@ -1,18 +1,18 @@
-# Google Play 商店资料草稿（Pizza Baron）
+# Google Play 商店资料（Pizza Baron）v1.0.0
 
-> 草稿，2026-11-29，Claude。字数限制：应用名 30、简短说明 80、完整说明 4000 个字符。不写排名、不写“最好”“第一”之类无法证明的话，不提别的游戏名（Play 元数据政策）。
+> 2026-11-29 起草，2026-11-30 按首版定稿（无内购、未满 18 也有儿童标准的激励视频）。可直接粘贴的文本在 store/text/。字数限制：应用名 30、简短说明 80、完整说明 4000 个字符。不写排名、不写“最好”“第一”之类无法证明的话，不提别的游戏名（Play 元数据政策）。
 
 | 项目 | 内容 |
 |---|---|
 | 包名 | com.tengdagames.pizza（制作人 2026-11-29 定，永久不能改） |
-| 类别 | 游戏 → 模拟（待定，备选：休闲） |
+| 类别 | 游戏 → 模拟 |
 | 标签 | 放置、点击、经营、模拟 |
 | 联系邮箱 | tengdagames@gmail.com |
-| 网站 | https://www.tengdagames.com/ （公司官网；隐私政策和用户协议仍在法律页面站）|
+| 网站 | https://www.tengdagames.com/ |
 | 隐私政策网址 | https://www.tengdagames.com/games/pizza-baron/privacy/en/ |
 | 含广告 | 是（仅自愿观看的激励视频） |
-| 应用内购买 | 待定：取决于首版是否带内购 |
-| 目标受众 | 13–15、16–17、18 岁及以上 |
+| 应用内购买 | 否（首版不带内购） |
+| 目标受众 | 9–12、13–15、16–17、18 岁及以上（可爱画风，基线第 26 条；见 declaration-basis.md 第 7 节） |
 
 ## English (default)
 **App name (≤30)**: Pizza Baron: Idle Tycoon Game
@@ -40,7 +40,7 @@ KEEP GOING FOREVER
 
 PLAY YOUR WAY
 • Earns while you are offline
-• Free to play; optional rewarded videos (for players 18 and over) and optional purchases
+• Free to play, no purchases; optional rewarded videos
 • English and Simplified Chinese
 
 ## 中文（简体）
@@ -69,7 +69,7 @@ PLAY YOUR WAY
 
 想怎么玩就怎么玩
 • 离线也有收益
-• 免费游玩；可选的激励视频（仅 18 岁及以上）和可选的内购
+• 免费游玩，没有内购；可选的激励视频
 • 支持英文和简体中文
 
 ## 图片素材（待出图，先给制作人看效果图）
