@@ -102,10 +102,32 @@ final class GameAds {
         }
         ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
         // Under 18: tagged under the age of consent, the form is never shown.
-        ConsentRequestParameters params = new ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(child).build();
+        ConsentRequestParameters.Builder pb = new ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(child);
+        qaDebugGeography(info, pb);
+        ConsentRequestParameters params = pb.build();
         info.requestConsentInfoUpdate(activity, params,
             () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity, formError -> startSdk(info)),
             requestError -> startSdk(info));
+    }
+
+    /** 欧洲同意流程验收（工作室 07）：只有可调试的 QA 包认这些启动参数，正式包没有入口。
+     *  adb shell am start -n <包名>/com.cocos.game.AppActivity --ez qa_eea true
+     *      [--es qa_device <logcat 里 UMP 打印的测试设备哈希>] [--ez qa_consent_reset true]
+     *  模拟器自动算测试设备；真机要带 qa_device。 */
+    private static void qaDebugGeography(ConsentInformation info, ConsentRequestParameters.Builder pb) {
+        if (!verbose || activity.getIntent() == null) return;
+        android.content.Intent it = activity.getIntent();
+        if (it.getBooleanExtra("qa_consent_reset", false)) {
+            info.reset();
+            log("UMP qa reset");
+        }
+        if (!it.getBooleanExtra("qa_eea", false)) return;
+        com.google.android.ump.ConsentDebugSettings.Builder d = new com.google.android.ump.ConsentDebugSettings.Builder(activity)
+            .setDebugGeography(com.google.android.ump.ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA);
+        String device = it.getStringExtra("qa_device");
+        if (device != null && !device.isEmpty()) d.addTestDeviceHashedId(device);
+        pb.setConsentDebugSettings(d.build());
+        log("UMP qa debug geography EEA device=" + (device == null ? "" : device));
     }
 
     /** game.privacy: the consent options; a changed answer applies at once. */

@@ -76,3 +76,11 @@ describe('unlock test build stays out of release (producer 2026-11-30)', () => {
         expect(read('assets/scripts/Boot.ts')).toContain('__pizzaDebug');
     });
 });
+
+describe('QA-only consent debug switches', () => {
+    it('forces EEA geography only in debuggable builds', () => {
+        const ads = read('native/engine/android/app/src/com/cocos/game/GameAds.java');
+        expect(ads).toMatch(/if \(!verbose \|\| activity\.getIntent\(\) == null\) return;/);
+        expect(ads).toContain('DEBUG_GEOGRAPHY_EEA');
+    });
+});
