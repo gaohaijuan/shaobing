@@ -600,4 +600,62 @@ describe('kit parts on the batch-1 pages', () => {
         expect(b.rect.x + b.rect.w / 2).toBeCloseTo(at.x + at.w / 2);
         expect(b.rect.y + b.rect.h / 2).toBeCloseTo(at.y + at.h / 2);
     });
+
+    // 批次 2：代码搭的整页（研发、配料、全球、季票、王朝、节日）换到部件框。
+    it('full pages on the kit frame: their first card starts under the rail', async () => {
+        const { kitFrameRects } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_FRAME } = await import('../../assets/scripts/config/popupPages');
+        const { LAB_PAGE } = await import('../../assets/scripts/config/lab');
+        const { PANTRY_PAGE } = await import('../../assets/scripts/config/pantry');
+        const { WORLD_PAGE } = await import('../../assets/scripts/config/world');
+        const { PASS_PAGE } = await import('../../assets/scripts/config/pass');
+        const { DYNASTY_PAGE } = await import('../../assets/scripts/config/dynasty');
+        const { FESTIVAL_PAGE } = await import('../../assets/scripts/config/festival');
+        const cases = [
+            { name: 'lab', P: LAB_PAGE, first: LAB_PAGE.current },
+            { name: 'pantry', P: PANTRY_PAGE, first: PANTRY_PAGE.cratePanel },
+            { name: 'world', P: WORLD_PAGE, first: WORLD_PAGE.map },
+            { name: 'pass', P: PASS_PAGE, first: PASS_PAGE.banner },
+            { name: 'dynasty', P: DYNASTY_PAGE, first: DYNASTY_PAGE.medalsCard },
+        ];
+        for (const c of cases) {
+            const k = kitFrameRects(c.P.panel, { plate: c.P.plate });
+            expect(c.first.y, c.name).toBeGreaterThanOrEqual(k.frame.y + KIT_FRAME.railH - 2);
+        }
+        // The festival's rail ends where its banner starts.
+        const f = kitFrameRects(FESTIVAL_PAGE.panel, { top: FESTIVAL_PAGE.banner.y - KIT_FRAME.railH });
+        expect(f.frame.y + KIT_FRAME.railH).toBeCloseTo(FESTIVAL_PAGE.banner.y);
+        expect(f.frame.y + f.frame.h).toBeCloseTo(FESTIVAL_PAGE.panel.y + FESTIVAL_PAGE.panel.h);
+    });
+
+    it('legacy tabs: like the stall\'s, on a mint strip, between the cards and the tree', async () => {
+        const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_FRAME, KIT_LEGACY, LEGACY_LIST, LEGACY_PAGE, LEGACY_TABS } = await import('../../assets/scripts/config/popupPages');
+        const { SEG_LAYOUT } = await import('../../assets/scripts/config/mainLayout');
+        const out = kitFramePage(LEGACY_PAGE, KIT_LEGACY.ids);
+        const get = (id: string) => out.find(e => e.id === id)!;
+        const strip = LEGACY_TABS.rail.rect;
+        const frame = get('pageFrame').rect;
+        expect(get('title').rect.y).toBe(frame.y + KIT_FRAME.title.top);
+        expect(get('restartCard').rect.y + get('restartCard').rect.h).toBeLessThanOrEqual(strip.y);
+        expect(strip.y + strip.h).toBeLessThanOrEqual(LEGACY_LIST.viewport.y);
+        for (let i = 0; i < 3; i++) {
+            const tab = get(`branch${i}`);
+            expect(inside(tab.rect, strip), `tab ${i}`).toBe(true);
+            expect(inside(get(`branchLabel${i}`).rect, tab.rect), `label ${i}`).toBe(true);
+            expect(tab.kind === 'sprite' && tab.sprite).toBe(i === 0 ? SEG_LAYOUT.onSprite : SEG_LAYOUT.offSprite);
+            if (i > 0) expect(overlap(get(`branch${i - 1}`).rect, tab.rect)).toBe(false);
+        }
+    });
+
+    it('daily: the kit close button on the rail\'s right end', async () => {
+        const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_CLOSE, KIT_FRAME, KIT_PAGES, V3_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const out = kitFramePage(V3_PAGES.daily, KIT_PAGES.daily);
+        const frame = out.find(e => e.id === 'pageFrame')!.rect;
+        const close = out.find(e => e.id === 'close')!;
+        expect(close.kind === 'sprite' && close.sprite).toBe(KIT_CLOSE.sprite);
+        expect(inside(close.rect, { ...frame, h: KIT_FRAME.railH })).toBe(true);
+        expect(overlap(close.rect, out.find(e => e.id === 'title')!.rect)).toBe(false);
+    });
 });

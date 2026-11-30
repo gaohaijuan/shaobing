@@ -10,7 +10,9 @@ import { festivalDaysLeft, festivalDef, festivalRate, stallCost } from '../core/
 import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
 import { Platform } from '../platform/Platform';
-import { addDim, addSheet, rel } from './Dialog';
+import { addDim, addKitFrame, addSheet, rel } from './Dialog';
+import { kitFrameRects } from '../core/kitFrame';
+import { KIT_FRAME } from '../config/popupPages';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, fitRect, hex, loadBundleFrames, makeNode, onTap, placeNode, setSprite } from './ui';
 
@@ -108,7 +110,10 @@ export class FestivalPanel {
         const S = FESTIVAL_STYLE;
         const T = FESTIVAL_TEXT;
         addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
-        this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
+        // Kit frame (公共组件批次 2): the rail ends where the banner starts.
+        const kit = kitFrameRects(P.panel, { top: P.banner.y - KIT_FRAME.railH });
+        const top = Math.min(P.plate.y, kit.frame.y);
+        this.box = { x: 0, y: top, w: 720, h: P.panel.y + P.panel.h - top };
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         const scale = Math.min(1, usable / this.box.h);
         const sheet = addSheet(this.root, 'Sheet', this.box, 360, this.m.safeTop + usable / 2, scale);
@@ -122,13 +127,11 @@ export class FestivalPanel {
             addLabel(makeNode(name, sheet, at(r)), '', style, align);
         const def = festivalDef(this.game.state.perm.festival.id);
 
-        sprite('Panel', P.panel, 'popups/panel_green_gold', true);
+        const framed = addKitFrame(sheet, at, kit, '', true);
+        this.title = framed.title;
+        const close = framed.close;
         this.banner = sprite('Banner', P.banner, `${FESTIVAL_BUNDLE}/${def.banner}`);
         sprite('Content', P.content, 'popups/card_collection', true);
-        sprite('Plate', P.plate, 'popups/plate_heading', true);
-        this.title = label('Title', P.title, S.title);
-        P.clasps.forEach((r, i) => sprite(`Clasp${i}`, r, 'popups/panel_clasp'));
-        const close = sprite('Close', P.close, 'popups/button_close').node.parent!;
         onTap(close, () => {
             this.host.feedback('button');
             this.close();

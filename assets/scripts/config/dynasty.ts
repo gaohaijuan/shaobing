@@ -95,7 +95,7 @@ export const DYNASTY_STYLE = {
     title: { size: 54, color: '#FFF6DD', bold: true, outline: '#391800', outlineWidth: 2 },
     medalsLabel: { size: 40, color: '#391909', bold: true },
     medalCount: { size: 76, color: '#391909', bold: true },
-    medalsNext: { size: 24, color: '#6A2C91', bold: true },
+    medalsNext: { size: 24, color: '#7A3E1C', bold: true },
     description: { size: 24, color: '#391909', bold: true },
     found: { size: 36, color: '#FFFAE7', bold: true, outline: '#391800', outlineWidth: 2 },
     help: { size: 34, color: '#391909', bold: true },

@@ -4,7 +4,7 @@
 // running the generator again drops all of that.
 // Mock-up coordinates, top-left origin; sprite rects include transparent margins.
 import { KIT_DIALOG } from './heritageLayout';
-import { LocalRect } from './mainLayout';
+import { LocalRect, SEG_LAYOUT } from './mainLayout';
 
 export interface PageTextStyle {
     size: number;
@@ -89,11 +89,12 @@ export const KIT_PAGES = {
     welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title', top: 428.67 - KIT_FRAME.railH },
     choice: { panel: 'panel_news', plate: 'plate_news', title: 'title', top: 391.33 - KIT_FRAME.railH },
     shop: { panel: 'panel_shop', plate: 'plate_shop', title: 'title', close: 'close', railRight: [['balancePill', 'balanceGem', 'balance']] },
-    daily: { panel: 'pageFrame', plate: 'plate_daily', title: 'title' },
+    daily: { panel: 'pageFrame', plate: 'plate_daily', title: 'title', close: 'close' },
     giftbox: { panel: 'panel_giftbox', plate: 'plate_giftbox', title: 'title', railAbove: true },
     // The rail ends where the rocket begins; the kit close button on it.
     boost: { panel: 'panel_boost', title: 'boostTitle', top: 573.33 - KIT_FRAME.railH, close: 'button_close' },
     blaze: { panel: 'panel', plate: 'plate', title: 'title', railAbove: true },
+    legacy: { panel: 'pageFrame', plate: 'titlePlate', title: 'title' },
     // The rank-up card (first shown about a minute in, so the first
     // impression): the rail ends just above the crown, the ribbon goes.
     rankUp: { panel: 'panel', title: 'title', top: 306, drop: ['ribbon'] },
@@ -855,3 +856,27 @@ export const KIT_RESTYLE = {
         collect: { rect: WELCOME_COLLECT_TEXT, style: P.text.primary },
     } as PageRestyle,
 };
+
+// 批次 2：传承页。三个分支页签和主页手艺/设备/员工完全一样：薄荷绿条上，
+// 选中的是奶油凸起钮（强调色字），其余是条上的凹槽（白字深绿影）。
+const LEGACY_TAB = { x0: 82, y: 646, w: 180, h: 54, gap: 8 };
+const legacyTab = (i: number): LocalRect => ({ x: LEGACY_TAB.x0 + i * (LEGACY_TAB.w + LEGACY_TAB.gap), y: LEGACY_TAB.y, w: LEGACY_TAB.w, h: LEGACY_TAB.h });
+export const LEGACY_TABS = {
+    rail: { kind: 'sprite', id: 'branchRail', sprite: KIT_SECTION.sprite, rect: { x: 52, y: 626, w: 616, h: 86 }, sliced: true } as PageElement,
+    onSprite: SEG_LAYOUT.onSprite,
+    offSprite: SEG_LAYOUT.offSprite,
+    on: SEG_LAYOUT.on as PageTextStyle,
+    off: SEG_LAYOUT.off as PageTextStyle,
+};
+const LEGACY_RESTYLE: PageRestyle = {
+    ...Object.fromEntries([0, 1, 2].flatMap(i => [
+        [`branch${i}`, { sprite: i === 0 ? LEGACY_TABS.onSprite : LEGACY_TABS.offSprite, rect: legacyTab(i) }],
+        [`branchLabel${i}`, { rect: { ...legacyTab(i), x: legacyTab(i).x + 6, w: LEGACY_TAB.w - 12 }, style: i === 0 ? LEGACY_TABS.on : LEGACY_TABS.off }],
+    ])),
+    // Starting over gives up the run: the orange kit button; leaving, the cream one.
+    start: { sprite: KIT_DIALOG.danger },
+    startLabel: { style: { ...KIT_DIALOG.text.danger, size: 44, display: false } as PageTextStyle },
+    close: { sprite: P.secondary, sliced: true },
+    closeLabel: { style: { ...P.text.secondary, size: 44 } },
+};
+export const KIT_LEGACY = { ids: { ...KIT_PAGES.legacy, restyle: LEGACY_RESTYLE } };

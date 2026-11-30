@@ -10,7 +10,8 @@ import { studyGems, studyMs, studyStatus } from '../core/lab';
 import { ScreenMetrics } from '../core/layout';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
-import { mountSheet, rel } from './Dialog';
+import { addKitFrame, mountSheet, rel } from './Dialog';
+import { kitFrameRects } from '../core/kitFrame';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
@@ -97,7 +98,10 @@ export class LabPanel {
         const P = LAB_PAGE;
         const S = LAB_STYLE;
         const T = LAB_TEXT;
-        this.box = { x: 0, y: P.plate.y, w: 720, h: P.close.y + P.close.h - P.plate.y };
+        // Kit frame (公共组件批次 2): the rail is centred on the old plate.
+        const kit = kitFrameRects(P.panel, { plate: P.plate });
+        const top = Math.min(P.plate.y, kit.frame.y);
+        this.box = { x: 0, y: top, w: 720, h: P.close.y + P.close.h - top };
         const mounted = mountSheet(this.root, this.m, this.box, this.host.page ?? null);
         this.scale = mounted.scale;
         const sheet = mounted.sheet;
@@ -113,10 +117,8 @@ export class LabPanel {
             return l;
         };
 
-        sprite('Panel', P.panel, 'popups/panel_green_gold', true);
-        P.clasps.forEach((r, i) => sprite(`Clasp${i}`, r, 'popups/panel_clasp'));
-        sprite('Plate', P.plate, 'popups/plate_heading', true);
-        label('Title', P.title, S.title).string = T.title;
+        // The page leaves by its Close button at the bottom (or the bottom menu).
+        addKitFrame(sheet, at, kit, T.title, false);
 
         sprite('Current', P.current, `${LAB_BUNDLE}/card_current`, true);
         this.icon = sprite('CurrentIcon', P.currentIcon, `${LAB_BUNDLE}/research_${RESEARCH[0].id}`);

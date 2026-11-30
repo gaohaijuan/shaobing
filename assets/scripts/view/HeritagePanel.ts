@@ -2,7 +2,8 @@ import { EventTouch, Label, Mask, Node, Sprite, tween, UITransform, Vec3 } from 
 import { DIALOG_FRAME, HERITAGE_COLORS, HERITAGE_TEXT_STYLE, LEGACY_PAGE_FIT, LEGACY_STYLE } from '../config/heritageLayout';
 import { LocalRect } from '../config/mainLayout';
 import { HERITAGE_TEXT } from '../config/news';
-import { LEGACY_LIST, LEGACY_NODE, LEGACY_PAGE, PageElement, ROUTE_ART, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
+import { KIT_LEGACY, LEGACY_LIST, LEGACY_NODE, LEGACY_PAGE, LEGACY_TABS, PageElement, ROUTE_ART, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
+import { kitFramePage } from '../core/kitFrame';
 import { RouteId } from '../config/routes';
 import { PERK_TILE_ASPECT, perkTile } from '../config/slices';
 import { PRESTIGE } from '../config/balance';
@@ -17,7 +18,7 @@ import { Platform } from '../platform/Platform';
 import { FeedbackId } from '../config/audio';
 import { bold, Dialogs, mountSheet, rel } from './Dialog';
 import { closePanel, isClosing, overlayIn } from './anim';
-import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
+import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, styleLabel } from './ui';
 
 // The legacy (传承) page (approved H4, producer feedback 2026-11-23: less
 // text, bigger buttons, the perk tree one branch at a time and scrolling):
@@ -53,7 +54,6 @@ interface PerkView {
 }
 
 // Branch tabs: the chosen one is green (H4).
-const TAB_SPRITES = { on: 'popups/button_gem', off: 'popups/button_restore' };
 
 export class HeritagePanel {
     private readonly root: Node;
@@ -117,13 +117,17 @@ export class HeritagePanel {
         const frameBottom = V.y + V.h + LEGACY_PAGE_FIT.underTree;
         this.treeGrow = page ? Math.max(LEGACY_PAGE_FIT.minTree - V.h, page.h - (frameBottom - top)) : 0;
         const grow = this.treeGrow;
+        // Kit frame and tabs (公共组件批次 2); the tabs stand on a mint strip.
+        const kitted = kitFramePage(LEGACY_PAGE, KIT_LEGACY.ids);
+        const at0 = kitted.findIndex(e => e.id === 'branch0');
+        const legacy = [...kitted.slice(0, at0), LEGACY_TABS.rail, ...kitted.slice(at0)];
         const elements = page
-            ? LEGACY_PAGE.filter(e => e.id !== 'close' && e.id !== 'closeLabel').map(e => {
+            ? legacy.filter(e => e.id !== 'close' && e.id !== 'closeLabel').map(e => {
                 if (e.id === 'pageFrame') return { ...e, rect: { ...e.rect, h: frameBottom + grow - e.rect.y } };
                 if (e.id === 'scrollTrack') return { ...e, rect: { ...e.rect, h: e.rect.h + grow } };
                 return e;
             })
-            : LEGACY_PAGE;
+            : legacy;
         this.trackRect = elements.find(e => e.id === 'scrollTrack')!.rect;
         const bottom = Math.max(...elements.map(e => e.rect.y + e.rect.h));
         this.box = { x: 0, y: top, w: 720, h: bottom - top };
@@ -283,9 +287,9 @@ export class HeritagePanel {
         for (let i = 0; i < 3; i++) {
             const tab = this.nodes.get(`branch${i}`)?.getComponentInChildren(Sprite);
             if (!tab) continue;
-            setSprite(tab, i === this.branch ? TAB_SPRITES.on : TAB_SPRITES.off);
-            // Bundle sprites keep their nine-slice borders in the .meta.
-            tab.type = Sprite.Type.SLICED;
+            setSprite(tab, i === this.branch ? LEGACY_TABS.onSprite : LEGACY_TABS.offSprite);
+            const label = this.nodes.get(`branchLabel${i}`)?.getComponent(Label);
+            if (label) styleLabel(label, i === this.branch ? LEGACY_TABS.on : LEGACY_TABS.off);
         }
         for (const p of v.columns[this.branch]?.perks ?? []) {
             const view = this.perks.get(p.id);

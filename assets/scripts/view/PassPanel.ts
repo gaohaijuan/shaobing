@@ -12,7 +12,8 @@ import { ScreenMetrics } from '../core/layout';
 import { canClaimPass, passClaimed, passLevel, passReward, PassTrack, seasonDaysLeft, seasonDef } from '../core/pass';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
-import { addDim, addSheet, rel } from './Dialog';
+import { addDim, addKitFrame, addSheet, rel } from './Dialog';
+import { kitFrameRects } from '../core/kitFrame';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, fitRect, hex, loadBundleFrames, makeNode, onTap, placeNode, resizeSprite, setSprite } from './ui';
 
@@ -109,7 +110,10 @@ export class PassPanel {
         const S = PASS_STYLE;
         const T = PASS_TEXT;
         addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
-        this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
+        // Kit frame (公共组件批次 2): the rail is centred on the old plate.
+        const kit = kitFrameRects(P.panel, { plate: P.plate });
+        const top = Math.min(P.plate.y, kit.frame.y);
+        this.box = { x: 0, y: top, w: 720, h: P.panel.y + P.panel.h - top };
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         this.scale = Math.min(1, usable / this.box.h);
         const sheet = addSheet(this.root, 'Sheet', this.box, 360, this.m.safeTop + usable / 2, this.scale);
@@ -120,10 +124,7 @@ export class PassPanel {
         };
         const label = (name: string, r: LocalRect, style: (typeof S)[keyof typeof S]) => addLabel(makeNode(name, sheet, this.at(r)), '', style);
 
-        sprite('Panel', P.panel, 'popups/panel_green_gold', true);
-        sprite('Plate', P.plate, 'popups/plate_heading', true);
-        label('Title', P.title, S.title).string = T.title;
-        const close = sprite('Close', P.close, 'popups/button_close').node.parent!;
+        const { close } = addKitFrame(sheet, r => this.at(r), kit, T.title, true);
         onTap(close, () => {
             this.host.feedback('button');
             this.close();

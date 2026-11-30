@@ -8,7 +8,8 @@ import { Game } from '../core/game';
 import { levelUpCost, PantryDrop } from '../core/pantry';
 import { ScreenMetrics } from '../core/layout';
 import { Platform } from '../platform/Platform';
-import { mountSheet, rel } from './Dialog';
+import { addKitFrame, mountSheet, rel } from './Dialog';
+import { kitFrameRects } from '../core/kitFrame';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite } from './ui';
 
@@ -92,7 +93,10 @@ export class PantryPanel {
         const P = PANTRY_PAGE;
         const S = PANTRY_STYLE;
         const T = PANTRY_TEXT;
-        this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
+        // Kit frame (公共组件批次 2): the rail is centred on the old plate.
+        const kit = kitFrameRects(P.panel, { plate: P.plate });
+        const top = Math.min(P.plate.y, kit.frame.y);
+        this.box = { x: 0, y: top, w: 720, h: P.panel.y + P.panel.h - top };
         const mounted = mountSheet(this.root, this.m, this.box, this.host.page ?? null);
         this.scale = mounted.scale;
         const sheet = mounted.sheet;
@@ -104,14 +108,8 @@ export class PantryPanel {
             return s;
         };
 
-        sprite('Panel', P.panel, 'popups/panel_green_gold', true);
-        P.clasps.forEach((r, i) => sprite(`Clasp${i}`, r, 'popups/panel_clasp'));
-        sprite('Plate', P.plate, 'popups/plate_heading', true);
-        addLabel(makeNode('Title', sheet, at(P.title)), T.title, S.title);
-        const close = makeNode('Close', sheet, at(P.close));
-        addSprite(close, 'popups/button_close');
         // A page leaves by the bottom menu.
-        close.active = !this.host.page;
+        const { close } = addKitFrame(sheet, at, kit, T.title, !this.host.page);
         onTap(close, () => {
             this.host.feedback('button');
             this.close();

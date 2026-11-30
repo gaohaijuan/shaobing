@@ -12,7 +12,9 @@ import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
-import { addDim, addSheet, Dialogs, rel } from './Dialog';
+import { addDim, addKitFrame, addSheet, Dialogs, rel } from './Dialog';
+import { kitFrameRects } from '../core/kitFrame';
+import { KIT_BUTTON } from '../config/popupPages';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap } from './ui';
 
@@ -94,7 +96,10 @@ export class DynastyPanel {
         const S = DYNASTY_STYLE;
         const T = DYNASTY_TEXT;
         addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
-        this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
+        // Kit frame (公共组件批次 2): the rail is centred on the old plate.
+        const kit = kitFrameRects(P.panel, { plate: P.plate });
+        const top = Math.min(P.plate.y, kit.frame.y);
+        this.box = { x: 0, y: top, w: 720, h: P.panel.y + P.panel.h - top };
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         const scale = Math.min(1, usable / this.box.h);
         const sheet = addSheet(this.root, 'Sheet', this.box, 360, this.m.safeTop + usable / 2, scale);
@@ -111,10 +116,9 @@ export class DynastyPanel {
             f();
         });
 
-        sprite('Panel', P.panel, `${DYNASTY_BUNDLE}/panel_dynasty`, true);
-        P.clasps.forEach((r, i) => sprite(`Clasp${i}`, r, 'popups/panel_clasp'));
-        sprite('Plate', P.plate, `${DYNASTY_BUNDLE}/plate_dynasty`, true);
-        label('Title', P.title, S.title).string = T.title;
+        // One style (狗腿子 2026-11-30): the purple frame and buttons go to the
+        // kit; the page leaves by its Close button at the bottom.
+        addKitFrame(sheet, at, kit, T.title, false);
 
         sprite('MedalsCard', P.medalsCard, `${DYNASTY_BUNDLE}/card_medals`, true);
         sprite('Medal', P.medal, `${DYNASTY_BUNDLE}/icon_medal`);
@@ -128,8 +132,8 @@ export class DynastyPanel {
         const desc = label('Description', P.description, S.description);
         desc.enableWrapText = true;
         desc.string = T.description;
-        this.found = sprite('Found', P.found, `${DYNASTY_BUNDLE}/button_dynasty`, true);
-        label('FoundLabel', P.foundLabel, S.found).string = T.found;
+        this.found = sprite('Found', P.found, KIT_BUTTON.primary, true);
+        label('FoundLabel', P.foundLabel, KIT_BUTTON.text.primary).string = T.found;
         tap(this.found.node.parent!, () => this.onFound());
         const help = sprite('Help', P.help, 'popups/button_help').node.parent!;
         label('HelpLabel', P.helpLabel, S.help).string = T.help;
@@ -159,8 +163,8 @@ export class DynastyPanel {
             this.tiles.set(def.id, { tile, badge, check, lock });
         });
 
-        const close = sprite('Close', P.close, `${DYNASTY_BUNDLE}/button_close`, true).node.parent!;
-        label('CloseLabel', P.closeLabel, S.close).string = T.close;
+        const close = sprite('Close', P.close, KIT_BUTTON.secondary, true).node.parent!;
+        label('CloseLabel', P.closeLabel, KIT_BUTTON.text.secondary).string = T.close;
         tap(close, () => this.close());
     }
 

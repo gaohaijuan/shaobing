@@ -12,7 +12,8 @@ import { ScreenMetrics } from '../core/layout';
 import { cityBonus, cityStatus, nextStarCost, speedUpGems } from '../core/world';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
-import { mountSheet, rel } from './Dialog';
+import { addKitFrame, mountSheet, rel } from './Dialog';
+import { kitFrameRects } from '../core/kitFrame';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
@@ -124,7 +125,10 @@ export class WorldPanel {
         const P = WORLD_PAGE;
         const S = WORLD_STYLE;
         const T = WORLD_TEXT;
-        this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
+        // Kit frame (公共组件批次 2): the rail is centred on the old plate.
+        const kit = kitFrameRects(P.panel, { plate: P.plate });
+        const top = Math.min(P.plate.y, kit.frame.y);
+        this.box = { x: 0, y: top, w: 720, h: P.panel.y + P.panel.h - top };
         const { sheet, scale } = mountSheet(this.root, this.m, this.box, this.host.page ?? null);
         this.sheet = sheet;
         const at = (r: LocalRect) => rel(r, this.box);
@@ -138,13 +142,9 @@ export class WorldPanel {
             f();
         });
 
-        sprite('Panel', P.panel, 'popups/panel_green_gold', true);
-        sprite('Plate', P.plate, 'popups/plate_heading', true);
-        addLabel(makeNode('Title', sheet, at(P.title)), T.title, S.title).overflow = Label.Overflow.SHRINK;
-        const close = sprite('Close', P.close, 'popups/button_close').node.parent!;
-        tap(close, () => this.close());
         // A page leaves by the bottom menu.
-        close.active = !this.host.page;
+        const { close } = addKitFrame(sheet, at, kit, T.title, !this.host.page);
+        tap(close, () => this.close());
         sprite('Map', P.map, `${WORLD_BUNDLE}/map_world`);
         this.gate = sprite('Gate', P.gate, `${WORLD_BUNDLE}/pill_city`, true).node.parent!;
         this.gateText = addLabel(makeNode('GateText', this.gate, rel(P.gateText, P.gate)), '', S.gate);
