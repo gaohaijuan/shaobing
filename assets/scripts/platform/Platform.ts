@@ -79,6 +79,12 @@ function nativeRewarded(placement: AdPlacement): Promise<RewardedResult> {
         const timer = setTimeout(() => finish('failed'), ADMOB.timeoutSec * 1000);
         rewardedWaiting = arg => {
             const r = parse(arg).result;
+            // 超时只防“播放没起来”：视频一开播就停表，结果等它关掉时再给。原来 120 秒的表
+            // 连播放和结束卡片一起算，看完后停留久一点就被判失败、奖励丢了（模拟器实测）。
+            if (r === 'showing') {
+                clearTimeout(timer);
+                return;
+            }
             finish(r === 'done' ? 'earned' : r === 'skipped' ? 'cancelled' : 'failed');
         };
         native.jsbBridgeWrapper.dispatchEventToNative(EV.rewarded, JSON.stringify({ placement }));

@@ -104,3 +104,10 @@ describe('no stage flash on start (producer 2026-11-30)', () => {
         expect(read('assets/scripts/view/MainScreen.ts')).toContain('bundleFramesLoaded(b, frames[b])');
     });
 });
+
+describe('rewarded video timeout (emulator 2026-11-30)', () => {
+    it('stops the no-response timer once the video is showing', () => {
+        expect(read('native/engine/android/app/src/com/cocos/game/GameAds.java')).toContain('onAdShowedFullScreenContent');
+        expect(read('assets/scripts/platform/Platform.ts')).toMatch(/if \(r === 'showing'\) \{\s*clearTimeout\(timer\);/);
+    });
+});
