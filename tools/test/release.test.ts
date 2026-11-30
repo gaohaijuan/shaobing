@@ -84,3 +84,9 @@ describe('QA-only consent debug switches', () => {
         expect(ads).toContain('DEBUG_GEOGRAPHY_EEA');
     });
 });
+
+describe('no purchases in v1', () => {
+    it('removes the engine manifest BILLING permission', () => {
+        expect(read('native/engine/android/app/AndroidManifest.xml')).toContain('<uses-permission android:name="com.android.vending.BILLING" tools:node="remove"/>');
+    });
+});
