@@ -10,6 +10,7 @@ import { formatDuration, formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
 import { cityBonus, cityStatus, nextStarCost, speedUpGems } from '../core/world';
+import { AdPlacement } from '../config/analytics';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { mountSheet, rel } from './Dialog';
@@ -24,6 +25,11 @@ export interface WorldHost {
     save(): void;
     // A collection kind's picture (the plain pizza while art loads).
     sprite(kind: string): string;
+    // A rewarded video for `placement`, counted toward the daily cap; `then`
+    // hears whether it was watched (view/MainScreen watchAd).
+    watchAd(placement: AdPlacement, then: (ok: boolean) => void): void;
+    // A video can be offered now (loaded, or VIP).
+    adReady(): boolean;
     // Set: shown as a page between the news bar and the bottom menu, without
     // its close button (view/Dialog mountSheet).
     page?: Rect | null;
@@ -65,6 +71,10 @@ export class WorldPanel {
     private orders: OrderView[] = [];
     private speed!: Sprite;
     private speedCost!: Label;
+    private speedGem!: Node;
+    private speedAd!: Node;
+    // The left button offers a video instead of gems (docs/design/branch-speedup.md 4).
+    private speedByAd = false;
     private build!: Sprite;
     private buildText!: Label;
     private gate!: Node;
@@ -206,7 +216,8 @@ export class WorldPanel {
 
         this.speed = sprite('Speed', P.speed, 'popups/button_confirm', true);
         addLabel(makeNode('SpeedText', sheet, at(P.speedText)), T.speed, S.button).overflow = Label.Overflow.SHRINK;
-        sprite('SpeedGem', P.speedGem, 'popups/icon_gem');
+        this.speedGem = sprite('SpeedGem', P.speedGem, 'popups/icon_gem').node.parent!;
+        this.speedAd = sprite('SpeedAd', P.speedGem, 'popups/icon_ad').node.parent!;
         this.speedCost = addLabel(makeNode('SpeedCost', sheet, at(P.speedCost)), '', S.button);
         this.speedCost.overflow = Label.Overflow.SHRINK;
         tap(this.speed.node.parent!, () => this.speedUp());
@@ -216,7 +227,7 @@ export class WorldPanel {
         this.buildCoin = sprite('BuildCoin', P.buildCoin, 'ui/icon_coin').node.parent!;
         this.buildCost = addLabel(makeNode('BuildCost', sheet, at(P.buildCost)), '', S.button);
         this.buildCost.overflow = Label.Overflow.SHRINK;
-        tap(this.build.node.parent!, () => this.startBuild());
+        tap(this.build.node.parent!, () => (cityStatus(this.game.state, CITIES.find(c => c.id === this.chosen)!) === 'building' ? this.coinSpeed() : this.startBuild()));
     }
 
     private refresh(): void {
@@ -265,19 +276,25 @@ export class WorldPanel {
         });
 
         const gems = speedUpGems(s, now);
-        this.speed.color = hex(gems !== null ? '#FFFFFF' : P.disabledTint);
-        this.speedCost.string = gems !== null ? String(gems) : '-';
         const building = s.perm.world.building;
+        // Gems while they can pay; otherwise a video while one is left today.
+        this.speedByAd = !!building && (gems === null || gems > s.perm.gems) && this.game.adsLeft(now) > 0 && this.host.adReady();
+        this.speedGem.active = !this.speedByAd;
+        this.speedAd.active = this.speedByAd;
+        this.speed.color = hex(gems !== null || this.speedByAd ? '#FFFFFF' : P.disabledTint);
+        this.speedCost.string = this.speedByAd ? T.adSpeed(Math.round(WORLD.adSpeedShare * 100)) : gems !== null ? String(gems) : '-';
+        const coin = status === 'building' ? this.game.coinSpeedOffer(now) : null;
         const buildable = status === 'available' && !building;
-        this.build.color = hex(buildable ? '#FFFFFF' : P.disabledTint);
-        this.buildCoin.active = status === 'available';
+        this.build.color = hex(buildable || (coin && coin.cost <= s.run.coins) ? '#FFFFFF' : P.disabledTint);
+        this.buildCoin.active = status === 'available' || !!coin;
         if (status === 'open') this.buildText.string = T.open;
         else if (status === 'building') this.buildText.string = T.building(formatDuration((building!.endsAt - now) / 1000));
         else if (status === 'locked') this.buildText.string = T.lockedAt(formatNumber(city.at));
         else this.buildText.string = T.build;
-        this.buildCost.string = status === 'available' ? formatNumber(this.game.branchCost(now)) : '';
+        // While building, the price is a coin speed-up step (branch-speedup.md 1).
+        this.buildCost.string = status === 'available' ? formatNumber(this.game.branchCost(now)) : coin ? formatNumber(coin.cost) : '';
         // Long texts take the whole button when there is no price.
-        placeNode(this.buildText.node, rel(status === 'available' ? P.buildText : { ...P.build, x: P.build.x + 16, w: P.build.w - 32 }, this.box));
+        placeNode(this.buildText.node, rel(status === 'available' || coin ? P.buildText : { ...P.build, x: P.build.x + 16, w: P.build.w - 32 }, this.box));
     }
 
     private startBuild(): void {
@@ -321,9 +338,34 @@ export class WorldPanel {
         return best;
     }
 
+    private coinSpeed(): void {
+        const T = WORLD_TEXT;
+        const now = Platform.now();
+        const offer = this.game.coinSpeedOffer(now);
+        if (!offer) return;
+        if (!this.game.speedUpBuildCoins(now)) {
+            this.host.toast(T.noCoinsSpeed(formatNumber(offer.cost)), 'now');
+            return;
+        }
+        this.host.feedback('buy');
+        this.host.save();
+        this.refresh();
+    }
+
+    private adSpeed(): void {
+        this.host.watchAd('branch_speedup', ok => {
+            if (ok && this.game.adSpeedUpBuild(Platform.now())) this.host.feedback('buy');
+            this.refresh();
+        });
+    }
+
     private speedUp(): void {
         const T = WORLD_TEXT;
         const now = Platform.now();
+        if (this.speedByAd) {
+            this.adSpeed();
+            return;
+        }
         const gems = speedUpGems(this.game.state, now);
         if (gems === null) {
             if (this.game.state.perm.world.building) this.host.toast(T.speedLater, 'now');

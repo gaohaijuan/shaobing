@@ -34,6 +34,21 @@ export function worldTotals(state: GameState): Record<IngredientKind, number> {
     return out;
 }
 
+// The coin speed-up on offer: what it costs and how much of the build it
+// cuts (docs/design/branch-speedup.md), or null when nothing is building.
+export function coinSpeedOffer(state: GameState, now: number, baseCps: number): { cost: number; cutMs: number } | null {
+    const b = state.perm.world.building;
+    if (!b) return null;
+    const left = b.endsAt - now;
+    if (left <= 0) return null;
+    const c = CITIES.find(x => x.id === b.city);
+    const full = (c ? c.hours : 1) * WORLD.buildHoursMult * 3_600_000;
+    const share = Math.min(1, left / full);
+    const S = WORLD.coinSpeed;
+    const minutes = S.minMin + (S.maxMin - S.minMin) * share;
+    return { cost: Math.ceil(baseCps * 60 * minutes), cutMs: Math.min(left, S.stepHours * 3_600_000) };
+}
+
 // Gems to finish the build now, or null while more than half is left
 // (longterm.md A: gems save at most half the wait).
 export function speedUpGems(state: GameState, now: number): number | null {

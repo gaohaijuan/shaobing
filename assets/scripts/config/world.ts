@@ -50,7 +50,9 @@ export const WORLD = {
     costCpsSec: 1800,
     // Every build takes this many times its city's hours. Live hours are in
     // CITIES; this stays 1 and is only for pacing experiments.
-    buildHoursMult: 1,
+    // 1.5 (v1.1): with the coin and video speed-ups the normal player still
+    // reaches World's Richest on day 28 (docs/work-log/sim-30d/report-1.1.md).
+    buildHoursMult: 1.5,
     // World's Richest also waits for this many branches open (0: no gate).
     // All of them (docs/work-log/pacing-compare/report.md, N-gate4).
     tycoonBranches: CITIES.length,
@@ -61,6 +63,12 @@ export const WORLD = {
     // price is per started 10 minutes left.
     speedUpFromShare: 0.5,
     gemsPer10Min: 1,
+    // v1.1 (docs/design/branch-speedup.md): coins cut stepHours off the build;
+    // the price is minutes of current production, maxMin when just started
+    // down to minMin near the end, so it is always within reach.
+    coinSpeed: { stepHours: 0.05, maxMin: 5, minMin: 1 },
+    // One rewarded video cuts this share of the time left (counts toward ADS.dailyCap).
+    adSpeedShare: 0.1,
     // Daily city orders: each done order gives one city point to a branch.
     orders: [
         { kind: 'taps', target: 300 },
@@ -180,6 +188,9 @@ export const WORLD_TEXT = {
     noCoins: (cost: string) => t(`开店要 ${cost} 金币，钱不够。`, `A branch costs ${cost} coins. Not enough.`),
     noGems: t('钻石不够', 'Not enough gems'),
     speedLater: t('建到一半以后才能用钻石加速', 'Gems can speed up the second half of a build'),
+    // Video speed-up price tag on the left button: the share it cuts.
+    adSpeed: (pct: number) => `-${pct}%`,
+    noCoinsSpeed: (cost: string) => t(`加速要 ${cost} 金币，钱不够。`, `Speeding up costs ${cost} coins. Not enough.`),
     orders: { taps: t('点披萨', 'Tap pizzas'), levels: t('升级', 'Buy upgrades'), drones: t('接无人机', 'Catch drones') } as Record<'taps' | 'levels' | 'drones', string>,
     claim: t('领取', 'Claim'),
     claimed: t('已领', 'Done'),

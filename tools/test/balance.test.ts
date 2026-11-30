@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest';
 process.env.SIM_LIB = '1';
 const { analyse } = await import('../sim/balance');
 const { PROFILES, simulate } = await import('../sim/run');
+// The unified 30-day player (docs/work-log/sim-30d/report.md 1): 5 sessions
+// of 8-10 minutes a day, login, gems on branch speed-ups, coin speed-ups.
+const { run: run30 } = await import('../sim/sim30');
 
 describe('economy', () => {
     it('makes every new tool and staff member worth opening soon after it is reachable', () => {
@@ -21,16 +24,9 @@ describe('economy', () => {
     });
 
     it('hits the pacing targets for a normal player', () => {
-        const p = simulate(PROFILES.find(x => x.name === '普通玩家')!);
+        // The old profile, for its first days only: the early-run checks.
+        const p = simulate({ ...PROFILES.find(x => x.name === '普通玩家')!, days: 3 });
         expect(p.firstAutoSec!).toBeLessThanOrEqual(60);
-        // 35-60 (producer 2026-11-30, with the faster tool tiers).
-        expect(p.firstPrestigeMin!).toBeGreaterThanOrEqual(35);
-        expect(p.firstPrestigeMin!).toBeLessThanOrEqual(60);
-        // Gameplay v3 §13: world-richest is a month-plus goal. The simulated
-        // player also tends the lab, the world branches (all twelve gate
-        // World's Richest) and the pantry.
-        expect(p.tycoonDay!).toBeGreaterThanOrEqual(35);
-        expect(p.tycoonDay!).toBeLessThanOrEqual(45);
         // The second run reaches the same earnings clearly faster. Recipes
         // v5 (producer 2026-11-25 and 28: smaller bonuses, many levels) make
         // the first restart worth about x1.6, down from x1.9.
@@ -41,6 +37,15 @@ describe('economy', () => {
         const first = p.prestigeAt[0];
         expect(first.nextWorthAt / first.lifetime).toBeGreaterThanOrEqual(1.5);
         expect(first.nextWorthAt / first.lifetime).toBeLessThanOrEqual(3);
+        // v1.1 targets (docs/work-log/sim-30d/report-1.1.md), unified player.
+        const r = run30('normal', 'payback', 1);
+        expect(r.firstPrestigeMin!).toBeGreaterThanOrEqual(40);
+        expect(r.firstPrestigeMin!).toBeLessThanOrEqual(60);
+        expect(r.tycoonDay!).toBeGreaterThanOrEqual(28);
+        expect(r.tycoonDay!).toBeLessThanOrEqual(35);
+        expect(r.day1Stages).toBeGreaterThanOrEqual(2);
+        // A goal within five minutes after the first days (coin speed-ups).
+        expect(r.maxGapLate).toBeLessThanOrEqual(300);
     });
 
     // The other two players of the chosen scheme (N-gate4,

@@ -1,0 +1,104 @@
+// v1.1 branch speed-ups (docs/design/branch-speedup.md) and the analytics
+// events added with them.
+import { describe, expect, it } from 'vitest';
+import { RANKS } from '../../assets/scripts/config/balance';
+import { ADS } from '../../assets/scripts/config/ads';
+import { EVENT } from '../../assets/scripts/config/analytics';
+import { CITIES, WORLD } from '../../assets/scripts/config/world';
+import { Game } from '../../assets/scripts/core/game';
+import { offlineReturnEvent, trackedEvent } from '../../assets/scripts/core/analytics';
+
+const T0 = 1_000_000;
+const DAY = 24 * 3600 * 1000;
+const HOUR = 3600 * 1000;
+
+function building(): Game {
+    const g = new Game({ now: T0, hourOf: () => 10, dayOf: t => Math.floor(t / DAY) });
+    g.state.run.levels.oven = 20;
+    g.state.perm.lifetimeEarned = RANKS[WORLD.unlockRank].at;
+    g.state.run.coins = 1e30;
+    expect(g.startBuild(T0, 'naples')).toBe(true);
+    return g;
+}
+const full = CITIES[0].hours * WORLD.buildHoursMult * HOUR;
+
+describe('coin speed-up', () => {
+    it('costs maxMin minutes of production at the start, less near the end', () => {
+        const g = building();
+        const cps = g.rates(T0).baseCps;
+        const start = g.coinSpeedOffer(T0)!;
+        expect(start.cost).toBe(Math.ceil(cps * 60 * WORLD.coinSpeed.maxMin));
+        expect(start.cutMs).toBe(WORLD.coinSpeed.stepHours * HOUR);
+        const late = g.coinSpeedOffer(T0 + full - 10 * 60_000)!;
+        expect(late.cost).toBeLessThan(start.cost);
+        expect(late.cost).toBeGreaterThanOrEqual(Math.floor(cps * 60 * WORLD.coinSpeed.minMin));
+        expect(late.cutMs).toBe(Math.min(10 * 60_000, WORLD.coinSpeed.stepHours * HOUR));
+    });
+
+    it('cuts one step for coins and finishes the build on the last step', () => {
+        const g = building();
+        const before = g.state.perm.world.building!.endsAt;
+        const coins = g.state.run.coins;
+        const cost = g.coinSpeedOffer(T0)!.cost;
+        expect(g.speedUpBuildCoins(T0)).toBe(true);
+        expect(g.state.run.coins).toBe(coins - cost);
+        expect(g.state.perm.world.building!.endsAt).toBe(before - WORLD.coinSpeed.stepHours * HOUR);
+        // Less than one step left: the next purchase finishes the build.
+        const t = g.state.perm.world.building!.endsAt - WORLD.coinSpeed.stepHours * HOUR / 2;
+        expect(g.speedUpBuildCoins(t)).toBe(true);
+        expect(g.state.perm.world.building).toBeNull();
+        expect(g.state.perm.world.built.naples).toBeDefined();
+        expect(g.coinSpeedOffer(t)).toBeNull();
+    });
+
+    it('refuses without the coins', () => {
+        const g = building();
+        g.state.run.coins = 0;
+        expect(g.speedUpBuildCoins(T0)).toBe(false);
+    });
+});
+
+describe('video speed-up', () => {
+    it('cuts adSpeedShare of the time left, and finishes under a minute left', () => {
+        const g = building();
+        expect(g.adSpeedUpBuild(T0)).toBe(true);
+        expect(g.state.perm.world.building!.endsAt).toBeCloseTo(T0 + full * (1 - WORLD.adSpeedShare), -1);
+        const t = g.state.perm.world.building!.endsAt - 30_000;
+        expect(g.adSpeedUpBuild(t)).toBe(true);
+        expect(g.state.perm.world.building).toBeNull();
+        expect(g.adSpeedUpBuild(t)).toBe(false);
+    });
+
+    it('shares the daily cap with the other videos', () => {
+        const g = building();
+        expect(ADS.dailyCap).toBe(12);
+        expect(g.adsLeft(T0)).toBe(ADS.dailyCap);
+        g.recordAd(T0);
+        expect(g.adsLeft(T0)).toBe(ADS.dailyCap - 1);
+    });
+});
+
+describe('analytics for v1.1', () => {
+    it('reports gems in and out with GA4 names', () => {
+        const g = building();
+        g.drainEvents();
+        g.applyPurchase('pizza.gems.80');
+        g.state.perm.gems = 1000;
+        g.buyLicence();
+        const events = g.drainEvents().map(e => trackedEvent(e, g.state)).filter(Boolean);
+        expect(events).toContainEqual({ name: EVENT.earnCurrency, params: { virtual_currency_name: 'gems', value: 80, source: 'iap' } });
+        expect(events.some(e => e!.name === EVENT.spendCurrency && e!.params.item_name === 'licence')).toBe(true);
+    });
+
+    it('reports money ready while branches are missing', () => {
+        const g = building();
+        const e = trackedEvent({ type: 'tycoonWaiting', branchesLeft: 3 }, g.state)!;
+        expect(e.name).toBe('tycoon_waiting');
+        expect(e.params.branches_left).toBe(3);
+    });
+
+    it('reports an offline return in minutes of production', () => {
+        const e = offlineReturnEvent({ seconds: 8 * 3600, coins: 600, capped: false }, 1);
+        expect(e).toEqual({ name: 'offline_return', params: { away_sec: 28800, capped: '0', cps_min: 10 } });
+    });
+});
