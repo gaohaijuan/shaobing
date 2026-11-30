@@ -17,7 +17,10 @@ param(
     [string]$Alias = 'pizza-upload',
     [string]$Bundletool = 'E:\work\android\tools\bundletool-all-1.18.3.jar',
     [string]$Handoff = 'E:\work\pizza-store\release',
-    [switch]$SkipSymbols
+    [switch]$SkipSymbols,
+    # QA 包改用真实 AdMob 应用 ID（广告位仍是 Google 测试位，不产生真实流量）：
+    # 欧洲同意表单按应用 ID 取，测试示例 ID 只会弹 Google 的示例表单，验不到我们在 AdMob 里建的那份。
+    [switch]$QaRealAppId
 )
 $ErrorActionPreference = 'Stop'
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
@@ -58,6 +61,14 @@ try {
     $gs = Get-Content $GoogleServices -Raw
     Check 'google-services has both packages' (($gs -match '"com\.tengdagames\.pizza"') -and ($gs -match '"com\.tengdagames\.pizza\.qa"')) ''
     Copy-Item $GoogleServices (Join-Path $src 'native\engine\android\app\google-services.json')
+
+    if ($QaRealAppId) {
+        $gf = Join-Path $src 'native\engine\android\app\build.gradle'
+        $gt = Get-Content $gf -Raw -Encoding UTF8
+        $gt = $gt -replace "admobAppId: 'ca-app-pub-3940256099942544~3347511713'", "admobAppId: 'ca-app-pub-9619339310682073~9743619804'"
+        [IO.File]::WriteAllText($gf, $gt, (New-Object Text.UTF8Encoding $false))
+        Write-Host 'QA uses the real AdMob app id (test ad units kept)'
+    }
 
     # 3. Cocos 构建（非调试脚本），本机 SDK 路径只写进导出里的临时配置。
     $cfg = Get-Content (Join-Path $src 'settings\android.json') -Raw | ConvertFrom-Json
@@ -167,7 +178,7 @@ try {
     $aapt = Get-ChildItem (Join-Path $Sdk 'build-tools') -Recurse -Filter aapt2.exe | Sort-Object FullName -Descending | Select-Object -First 1
     $badging = & $aapt.FullName dump badging $qa | Out-String
     Check 'QA package is .qa' ($badging -match "package: name='com\.tengdagames\.pizza\.qa'") ''
-    Check 'QA uses test AdMob id only' (($badging -notmatch '9619339310682073') ) 'badging'
+    if (-not $QaRealAppId) { Check 'QA uses test AdMob id only' (($badging -notmatch '9619339310682073') ) 'badging' }
 
     # 正式包冒烟用：签名 AAB 转通用 APK（调试证书签，只装模拟器/真机，不上传）。
     $dbg = Join-Path $env:USERPROFILE '.android\debug.keystore'
