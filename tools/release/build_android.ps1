@@ -20,8 +20,17 @@ param(
     [switch]$SkipSymbols,
     # QA 包改用真实 AdMob 应用 ID（广告位仍是 Google 测试位，不产生真实流量）：
     # 欧洲同意表单按应用 ID 取，测试示例 ID 只会弹 Google 的示例表单，验不到我们在 AdMob 里建的那份。
-    [switch]$QaRealAppId
+    [switch]$QaRealAppId,
+    # 已打好的导出目录（E:\work\android\pizza-release-<时间>）：跳过导出、Cocos 和 Gradle，只重新签名核包、交接。
+    [string]$ReuseRun = ''
 )
+# win-orca 上的重活排队（制作人 2026-11-30）：同一时间只许一个项目打包；本进程降为 BelowNormal。
+$lockTool = 'E:\work\_tools\buildlock.ps1'
+(Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+# 等锁的子进程可能被别的会话误杀；没真拿到锁就退出，不能接着打包（2026-11-30 曾因此在 candy-house 持锁时开打）。
+$lockOut = powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool acquire pizza | Out-String
+if ($lockOut -notmatch 'ACQUIRED by pizza') { Write-Output $lockOut; Write-Output 'BUILD_ERROR lock not acquired'; exit 2 }
+try {
 $ErrorActionPreference = 'Stop'
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
 $run = Join-Path $Root "pizza-release-$stamp"
@@ -46,6 +55,15 @@ try {
     # 所以从这里起改 Continue，每一步都看退出码或核对结果。
     $ErrorActionPreference = 'Continue'
 
+    if ($ReuseRun) {
+        $src = Join-Path $ReuseRun 'src'
+        $proj = Join-Path $src 'build\android\proj'
+        $commit = (git -C $src rev-parse HEAD).Trim()
+        $appTs = Get-Content (Join-Path $src 'assets\scripts\config\app.ts') -Raw
+        $version = [regex]::Match($appTs, "version:\s*'([0-9.]+)'").Groups[1].Value
+        $code = [regex]::Match($appTs, 'versionCode:\s*(\d+)').Groups[1].Value
+        Write-Host "REUSE $ReuseRun ($commit, $version/$code)"
+    } else {
     # 1. 导出源码（只认这次的提交）。
     $env:GIT_SSH_COMMAND = "ssh -i $SshKey -o StrictHostKeyChecking=accept-new"
     git clone --quiet --depth 1 --branch $Ref $Repo $src
@@ -105,20 +123,19 @@ try {
     # 5. Gradle：正式 AAB + QA 包。
     Push-Location $proj
     $t0 = Get-Date
-    cmd /c "gradlew.bat bundleRelease assembleDebug --console=plain > `"$out\gradle.log`" 2>&1"
+    cmd /c "gradlew.bat bundleRelease assembleDebug --no-daemon --console=plain > `"$out\gradle.log`" 2>&1"
     $gExit = $LASTEXITCODE
     Write-Host ("GRADLE exit {0}, {1:N0}s" -f $gExit, ((Get-Date) - $t0).TotalSeconds)
     if ($gExit -ne 0) { Pop-Location; throw 'Gradle failed; see gradle.log' }
     if (-not $SkipSymbols) {
         # 原生符号上传失败不挡出包，只记下来（崩溃仍能收到，只是原生栈没有函数名）。
-        cmd /c "gradlew.bat uploadCrashlyticsSymbolFileRelease --console=plain > `"$out\symbols.log`" 2>&1"
+        cmd /c "gradlew.bat uploadCrashlyticsSymbolFileRelease --no-daemon --console=plain > `"$out\symbols.log`" 2>&1"
         Check 'crashlytics native symbols uploaded' ($LASTEXITCODE -eq 0) 'symbols.log'
     }
-    # 不留常驻进程（制作人 2026-11-30）：打完就停掉 Gradle 守护进程。
-    cmd /c "gradlew.bat --stop > nul 2>&1"
     Pop-Location
     foreach ($n in 'ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD', 'ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD') { Remove-Item "Env:$n" -ErrorAction SilentlyContinue }
 
+    }
     $aabSrc = Get-ChildItem (Join-Path $proj 'build') -Recurse -Filter *-release.aab | Select-Object -First 1
     $apkSrc = Get-ChildItem (Join-Path $proj 'build') -Recurse -Filter *-debug.apk | Select-Object -First 1
     if (-not $aabSrc -or -not $apkSrc) { throw 'AAB or QA APK not found' }
@@ -215,4 +232,8 @@ try {
         Remove-Item "Env:$n" -ErrorAction SilentlyContinue
     }
     Stop-Transcript | Out-Null
+}
+
+} finally {
+    powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool release pizza
 }
