@@ -557,7 +557,7 @@ describe('kit parts on the batch-1 pages', () => {
     // The rail ends where the page's picture starts: no empty band under it.
     it('welcome, choice and boost: the rail ends at the art, the close on the rail', async () => {
         const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
-        const { KIT_CLOSE, KIT_FRAME, KIT_PAGES, POPUP_PAGES, V3_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const { KIT_CLOSE, KIT_FRAME, KIT_PAGES, KIT_RESTYLE, POPUP_PAGES, V3_PAGES } = await import('../../assets/scripts/config/popupPages');
         const cases = [
             { els: POPUP_PAGES.welcome, ids: KIT_PAGES.welcome, art: 'art_welcome' },
             { els: POPUP_PAGES.news, ids: KIT_PAGES.choice, art: 'art_influencer' },
@@ -573,6 +573,12 @@ describe('kit parts on the batch-1 pages', () => {
         const boost = kitFramePage(V3_PAGES.boost, KIT_PAGES.boost);
         const close = boost.find(e => e.id === 'button_close')!;
         expect(close.kind === 'sprite' && close.sprite).toBe(KIT_CLOSE.sprite);
+        // The fill spans the track when full (the page shortens it by the time left).
+        const kit = kitFramePage(V3_PAGES.boost, { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost });
+        const track = kit.find(e => e.id === 'bar_boost_track')!.rect;
+        const fill = kit.find(e => e.id === 'bar_boost_fill')!.rect;
+        expect(fill.w).toBeGreaterThan(track.w * 0.95);
+        expect(fill.x + fill.w).toBeLessThanOrEqual(track.x + track.w);
         const f = boost.find(e => e.id === 'panel_boost')!.rect;
         expect(close.rect.y + close.rect.h / 2).toBeCloseTo(f.y + KIT_FRAME.railH / 2);
     });

@@ -810,7 +810,9 @@ const WELCOME_COLLECT_TEXT: LocalRect = { x: 136, y: WELCOME_BUTTONS.y + 4, w: 1
 export const BOOST_NO_AD = { panelBottom: 783 };
 const BOOST_RESTYLE: PageRestyle = {
     bar_boost_track: { sprite: 'ui/stall/track' },
-    bar_boost_fill: { sprite: 'ui/stall/fill' },
+    // Full width inside the track: the page shortens it to the time left (the
+    // mock-up's fill was measured at a quarter, so a full boost showed a quarter).
+    bar_boost_fill: { sprite: 'ui/stall/fill', rect: { x: 176.67, y: 712.67, w: 370.67, h: 37.33 } },
     boostEffect: { style: { size: 34, color: '#2E7D32', bold: true } },
     boostWatch: { sprite: P.primary, rect: { x: 188.67, y: 762, w: 345.33, h: 72 } },
     boostTV: { rect: { x: 222, y: 768, w: 54, h: 52 } },
