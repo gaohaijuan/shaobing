@@ -39,6 +39,10 @@ try {
         if (-not (Test-Path $p)) { throw "Missing: $p" }
     }
 
+    # 外部工具（git、Gradle、bundletool、keytool）会往 stderr 写进度；PowerShell 5 在 Stop 下把它当致命错误，
+    # 所以从这里起改 Continue，每一步都看退出码或核对结果。
+    $ErrorActionPreference = 'Continue'
+
     # 1. 导出源码（只认这次的提交）。
     $env:GIT_SSH_COMMAND = "ssh -i $SshKey -o StrictHostKeyChecking=accept-new"
     git clone --quiet --depth 1 --branch $Ref $Repo $src
@@ -90,13 +94,13 @@ try {
     # 5. Gradle：正式 AAB + QA 包。
     Push-Location $proj
     $t0 = Get-Date
-    & .\gradlew.bat bundleRelease assembleDebug --console=plain *> (Join-Path $out 'gradle.log')
+    cmd /c "gradlew.bat bundleRelease assembleDebug --console=plain > `"$out\gradle.log`" 2>&1"
     $gExit = $LASTEXITCODE
     Write-Host ("GRADLE exit {0}, {1:N0}s" -f $gExit, ((Get-Date) - $t0).TotalSeconds)
     if ($gExit -ne 0) { Pop-Location; throw 'Gradle failed; see gradle.log' }
     if (-not $SkipSymbols) {
         # 原生符号上传失败不挡出包，只记下来（崩溃仍能收到，只是原生栈没有函数名）。
-        & .\gradlew.bat uploadCrashlyticsSymbolFileRelease --console=plain *> (Join-Path $out 'symbols.log')
+        cmd /c "gradlew.bat uploadCrashlyticsSymbolFileRelease --console=plain > `"$out\symbols.log`" 2>&1"
         Check 'crashlytics native symbols uploaded' ($LASTEXITCODE -eq 0) 'symbols.log'
     }
     Pop-Location
