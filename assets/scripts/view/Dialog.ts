@@ -1,4 +1,4 @@
-import { BlockInputEvents, Label, Node, Sprite, UIOpacity } from 'cc';
+import { BlockInputEvents, Label, Node, Sprite, Tween, UIOpacity } from 'cc';
 import { DIALOG_CONFIRM_SCALE, DIALOG_FRAME, DIALOG_LAYOUT, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, PAGE_BACK } from '../config/heritageLayout';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
@@ -116,6 +116,23 @@ export class Dialogs {
         else this.open(spec);
     }
 
+    // Swaps the open dialog for a new state of itself at once, without the
+    // closing and opening animations (producer 2026-11-30: claiming on the
+    // daily page made the whole page bounce).
+    replace(spec: Spec): void {
+        const old = this.current;
+        if (old) {
+            Tween.stopAllByTarget(old);
+            old.destroy();
+        }
+        this.current = null;
+        this.instant = true;
+        this.open(spec);
+        this.instant = false;
+    }
+
+    private instant = false;
+
     private open(spec: Spec): void {
         if ('elements' in spec) this.buildPage(spec);
         else this.build(spec);
@@ -188,6 +205,7 @@ export class Dialogs {
             });
         });
 
+        if (this.instant) return;
         this.feedback('dialog');
         overlayIn(overlay, 'dialog');
     }
@@ -247,6 +265,7 @@ export class Dialogs {
         }
         spec.decorate?.(nodes);
 
+        if (this.instant) return;
         this.feedback('dialog');
         overlayIn(overlay, 'dialog');
     }

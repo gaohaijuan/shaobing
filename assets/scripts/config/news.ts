@@ -144,7 +144,7 @@ export const SHOP_TEXT = t({
 });
 
 export const DAILY_TEXT = t({
-    title: '每日',
+    title: '每日任务',
     day: (n: number) => `第 ${n} 天`,
     task: {
         taps: (n: string) => `点大披萨 ${n} 次`,
@@ -160,7 +160,7 @@ export const DAILY_TEXT = t({
     gems: (n: number) => `+${n} 钻石`,
     ready: '今天的登录奖励可以领了！',
 }, {
-    title: 'Daily',
+    title: 'Daily Tasks',
     day: (n: number) => `Day ${n}`,
     task: {
         taps: (n: string) => `Tap the pizza ${n} times`,

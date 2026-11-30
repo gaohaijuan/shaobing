@@ -1727,14 +1727,19 @@ export class MainScreen {
     }
 
     // Daily login and tasks (approved T1).
-    private showDaily(): void {
+    // `inPlace`: the page is already open and shows its new state at once
+    // (after a claim), without opening again.
+    private showDaily(inPlace = false): void {
         if (!this.popupsReady) return;
         const T = DAILY_TEXT;
         const g = this.game;
         const now = Platform.now();
         const d = g.state.daily;
         const canLogin = g.loginAvailable(now);
-        const again = () => this.showDaily();
+        const again = () => {
+            this.showDaily(true);
+            return false;
+        };
         const texts: Record<string, string> = { title: T.title, claimLabel: T.claim };
         const hide: string[] = [];
         const widths: Record<string, number> = {};
@@ -1748,7 +1753,7 @@ export class MainScreen {
             else taps[`day${i}Today`] = () => {
                 const got = g.claimLogin(Platform.now());
                 if (got) this.toast(T.got(T.login(got.gems, got.coins > 0 ? formatNumber(got.coins) : '')), 'now');
-                again();
+                return again();
             };
             if (slot >= d.loginIndex) hide.push(`day${i}Check`);
         }
@@ -1775,7 +1780,7 @@ export class MainScreen {
             else taps[`claim${i}`] = () => {
                 const gems = g.claimTask(Platform.now(), task.kind);
                 if (gems > 0) this.toast(T.got(T.gems(gems)), 'now');
-                again();
+                return again();
             };
             if (!task.claimed) hide.push(`done${i}`);
         });
@@ -1786,10 +1791,12 @@ export class MainScreen {
         taps.chest_weekly = () => {
             const gems = g.claimWeekly(Platform.now());
             if (gems > 0) this.toast(T.got(T.gems(gems)), 'now');
-            if (gems > 0) again();
+            return gems > 0 ? again() : false;
         };
         taps.close = () => undefined;
-        this.dialogs.show({ elements: V3_PAGES.daily, texts, hide, widths, taps, shift });
+        const page = { elements: V3_PAGES.daily, texts, hide, widths, taps, shift };
+        if (inPlace) this.dialogs.replace(page);
+        else this.dialogs.show(page);
     }
 
     // ---- Per frame ----
@@ -1816,7 +1823,7 @@ export class MainScreen {
             this.pillLeft -= dt;
             if (this.pillLeft <= 0) this.hidePill();
         }
-        if (this.toastTimer <= 0) {
+        if (this.toastTimer <= 0 && !this.newsCovered()) {
             const next = this.toastQueue.shift();
             if (next !== undefined) this.showToast(next);
             // The tutorial step stays up while it lasts; news lines now and then.
@@ -3161,10 +3168,16 @@ export class MainScreen {
         if (this.toastQueue.length > MAX_QUEUED_TOASTS) this.toastQueue.length = MAX_QUEUED_TOASTS;
     }
 
-    // Toasts float over dialogs and panels too: they cover the street.
+    // A toast while a dialog or popup covers the news bar waits until it is
+    // closed (producer 2026-11-30: news jumped over the daily page).
     private showToast(text: string): void {
+        if (this.newsCovered()) {
+            this.toastQueue.unshift(text);
+            if (this.toastQueue.length > MAX_QUEUED_TOASTS) this.toastQueue.length = MAX_QUEUED_TOASTS;
+            return;
+        }
         this.toastTimer = TOAST_SEC;
-        this.showPill(text, TOAST_SEC, this.newsCovered());
+        this.showPill(text, TOAST_SEC, false);
     }
 
     private newsCovered(): boolean {
