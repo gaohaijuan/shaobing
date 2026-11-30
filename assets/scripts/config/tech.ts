@@ -39,7 +39,8 @@ export const TECH_WINDOW = {
     // One family: how many of it the player owns, under the plate.
     owned: { x: 185.9, y: 96.6, w: 251, h: 40.6 },
     // The scrolling list inside the panel, and the room under it.
-    list: { x: 32.9, y: 148.6, w: 567 },
+    // yNoOwned: the full list (no owned plate), just under the kit rail (ends at 95.9).
+    list: { x: 32.9, y: 148.6, yNoOwned: 104, w: 567 },
     bottom: 36,
     // At most this many rows show without scrolling.
     maxRows: 4.4,

@@ -490,6 +490,13 @@ describe('kit parts on the batch-1 pages', () => {
         expect(s.name.x).toBeGreaterThanOrEqual(KIT_SECTION.textInset);
         expect(W.list.w - s.owned.x - s.owned.w).toBeGreaterThanOrEqual(KIT_SECTION.textInset);
         expect(overlap(s.name, s.owned)).toBe(false);
+        // The full list starts just under the rail: no empty band.
+        const { kitFrameRects } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_FRAME } = await import('../../assets/scripts/config/popupPages');
+        const k = kitFrameRects({ x: 0, y: W.panelTop, w: W.w, h: 600 }, { plate: W.plate });
+        const railBottom = k.frame.y + KIT_FRAME.railH;
+        expect(W.list.yNoOwned).toBeGreaterThanOrEqual(railBottom);
+        expect(W.list.yNoOwned - railBottom).toBeLessThan(16);
     });
 
     it('shop: kit close and the gem balance on the rail, the title between them clear', async () => {

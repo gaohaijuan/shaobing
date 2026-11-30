@@ -114,7 +114,11 @@ export class TechPanel {
         addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         this.viewportH = Math.min(this.listHeight(families), W.maxRows * W.row.pitch);
-        const box = { x: 0, y: 0, w: W.w, h: W.list.y + this.viewportH + W.bottom };
+        const one = families.length === 1 && this.only !== null;
+        // Only one family's window has the owned plate under the rail; the
+        // full list starts right under the rail (its section strips say it).
+        const listY = one ? W.list.y : W.list.yNoOwned;
+        const box = { x: 0, y: 0, w: W.w, h: listY + this.viewportH + W.bottom };
         this.scale = Math.min(1, usable / box.h);
         const sheet = addSheet(this.root, 'Sheet', box, 360, this.m.safeTop + usable / 2, this.scale);
         const sliced = (name: string, r: Rect, path: string) => {
@@ -125,7 +129,6 @@ export class TechPanel {
         // Kit frame (大总管 2026-11-30)：标题条以旧标题牌为中心、旧牌去掉，关闭钮放到条上。
         const kit = kitFrameRects({ x: 0, y: W.panelTop, w: W.w, h: box.h - W.panelTop }, { plate: W.plate });
         sliced('Panel', kit.frame, KIT_FRAME.sprite);
-        const one = families.length === 1 && this.only !== null;
         // The kit close button sits on the rail's right end; the title keeps
         // the same margin on both sides so it stays centred and clear of it.
         const title = kit.titleClear(kit.close.x);
@@ -144,7 +147,7 @@ export class TechPanel {
             this.close();
         });
 
-        const view = { x: W.list.x, y: W.list.y, w: W.list.w, h: this.viewportH };
+        const view = { x: W.list.x, y: listY, w: W.list.w, h: this.viewportH };
         const viewport = makeNode('List', sheet, view);
         viewport.addComponent(Mask);
         this.content = makeNode('Content', viewport, { x: 0, y: 0, w: view.w, h: view.h });
