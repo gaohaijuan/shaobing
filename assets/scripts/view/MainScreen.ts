@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BOOST_NO_AD, BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -1159,7 +1159,7 @@ export class MainScreen {
             // Approved R7; with no video to offer, OK moves to the middle.
             const centre = { x: 104, y: 0 };
             this.dialogs.show({
-                elements: kitFramePage(V4_PAGES.blaze, KIT_PAGES.blaze),
+                elements: kitFramePage(V4_PAGES.blaze, { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }),
                 texts: { title: T.title, body: lines.join('\n'), dismissText: T.ok, watchText: T.watch },
                 hide: canTrial ? [] : ['watch', 'adIcon', 'watchText'],
                 shift: canTrial ? undefined : { dismiss: centre, dismissText: centre },
@@ -1601,8 +1601,9 @@ export class MainScreen {
             return;
         }
         const ad = this.adReady();
+        const page = ad ? V3_PAGES.boost : V3_PAGES.boost.map(e => (e.id === KIT_PAGES.boost.panel ? { ...e, rect: { ...e.rect, h: BOOST_NO_AD.panelBottom - e.rect.y } } : e));
         this.dialogs.show({
-            elements: kitFramePage(V3_PAGES.boost, KIT_PAGES.boost),
+            elements: kitFramePage(page, { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost }),
             texts: { boostTitle: T.title, boostEffect: T.effect, time: `${formatHms(left)} / ${formatHms(BOOST.maxSec)}`, boostWatchLabel: T.watch },
             hide: [...(left > 0 ? [] : ['bar_boost_fill']), ...(ad ? [] : ['boostWatch', 'boostTV', 'boostWatchLabel'])],
             widths: { bar_boost_fill: left / BOOST.maxSec },
@@ -2129,7 +2130,7 @@ export class MainScreen {
             // P2 holds two pictures; the newer events draw theirs in the first.
             const art = `popups/art_${choice}`;
             this.dialogs.show({
-                elements: kitFramePage(POPUP_PAGES.news, KIT_PAGES.choice),
+                elements: kitFramePage(POPUP_PAGES.news, { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }),
                 texts: { title: T.title, intro: '', accept: T.accept(price), decline: T.decline },
                 hide: [choice === 'poach' ? 'art_influencer' : 'art_poach', 'fee', 'consequence'],
                 taps: { button_news_accept: answer('accept'), button_news_decline: answer('decline') },

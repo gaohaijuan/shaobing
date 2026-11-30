@@ -517,11 +517,14 @@ describe('kit parts on the batch-1 pages', () => {
 
     it('gift box and welcome: kit buttons, nothing overlapping, all inside the frame', async () => {
         const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
-        const { KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, POPUP_PAGES, V3_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const { KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, POPUP_PAGES, V3_PAGES, V4_PAGES } = await import('../../assets/scripts/config/popupPages');
         const cases = [
             { name: 'giftbox', els: V3_PAGES.giftbox, ids: { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }, apart: ['icon_reward_coins', 'reward', 'watch', 'decline', 'fallbackIncome'], green: ['watch'], cream: ['decline'] },
             { name: 'welcome+ad', els: POPUP_PAGES.welcome, ids: { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAd }, apart: ['welcomeCopyBacking', 'button_welcome_collect', 'button_welcome_ad'], green: ['button_welcome_ad'], cream: ['button_welcome_collect'] },
             { name: 'welcome', els: POPUP_PAGES.welcome, ids: { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAlone }, apart: ['welcomeCopyBacking', 'button_welcome_collect'], green: ['button_welcome_collect'], cream: [] },
+            { name: 'boost', els: V3_PAGES.boost, ids: { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost }, apart: ['art_rocket', 'bar_boost_track', 'boostWatch'], green: ['boostWatch'], cream: [] },
+            { name: 'blaze', els: V4_PAGES.blaze, ids: { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }, apart: ['art', 'body', 'dismiss', 'watch'], green: ['watch'], cream: ['dismiss'] },
+            { name: 'choice', els: POPUP_PAGES.news, ids: { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }, apart: ['art_influencer', 'rule_news', 'button_news_accept', 'button_news_decline'], green: ['button_news_accept'], cream: ['button_news_decline'] },
         ];
         for (const c of cases) {
             const out = kitFramePage(c.els, c.ids);
@@ -549,6 +552,29 @@ describe('kit parts on the batch-1 pages', () => {
         expect(inside(at('watchLabel'), at('watch'))).toBe(true);
         expect(inside(at('watchTV'), at('watch'))).toBe(true);
         expect(inside(at('declineLabel'), at('decline'))).toBe(true);
+    });
+
+    // The rail ends where the page's picture starts: no empty band under it.
+    it('welcome, choice and boost: the rail ends at the art, the close on the rail', async () => {
+        const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_CLOSE, KIT_FRAME, KIT_PAGES, POPUP_PAGES, V3_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const cases = [
+            { els: POPUP_PAGES.welcome, ids: KIT_PAGES.welcome, art: 'art_welcome' },
+            { els: POPUP_PAGES.news, ids: KIT_PAGES.choice, art: 'art_influencer' },
+            { els: V3_PAGES.boost, ids: KIT_PAGES.boost, art: 'art_rocket' },
+        ];
+        for (const c of cases) {
+            const out = kitFramePage(c.els, c.ids);
+            const frame = out.find(e => e.id === c.ids.panel)!.rect;
+            const art = out.find(e => e.id === c.art)!.rect;
+            expect(art.y - (frame.y + KIT_FRAME.railH), c.art).toBeGreaterThanOrEqual(-1);
+            expect(art.y - (frame.y + KIT_FRAME.railH), c.art).toBeLessThan(8);
+        }
+        const boost = kitFramePage(V3_PAGES.boost, KIT_PAGES.boost);
+        const close = boost.find(e => e.id === 'button_close')!;
+        expect(close.kind === 'sprite' && close.sprite).toBe(KIT_CLOSE.sprite);
+        const f = boost.find(e => e.id === 'panel_boost')!.rect;
+        expect(close.rect.y + close.rect.h / 2).toBeCloseTo(f.y + KIT_FRAME.railH / 2);
     });
 
     it('a locked row\'s lock badge sits where its price icon was', async () => {

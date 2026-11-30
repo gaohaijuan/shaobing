@@ -87,11 +87,12 @@ export const KIT_BUTTON = {
 export const KIT_PAGES = {
     // The rail ends where the art begins (it left an empty band under it).
     welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title', top: 428.67 - KIT_FRAME.railH },
-    choice: { panel: 'panel_news', plate: 'plate_news', title: 'title' },
+    choice: { panel: 'panel_news', plate: 'plate_news', title: 'title', top: 391.33 - KIT_FRAME.railH },
     shop: { panel: 'panel_shop', plate: 'plate_shop', title: 'title', close: 'close', railRight: [['balancePill', 'balanceGem', 'balance']] },
     daily: { panel: 'pageFrame', plate: 'plate_daily', title: 'title' },
     giftbox: { panel: 'panel_giftbox', plate: 'plate_giftbox', title: 'title', railAbove: true },
-    boost: { panel: 'panel_boost', title: 'boostTitle', railAbove: true, onRail: ['button_close'] },
+    // The rail ends where the rocket begins; the kit close button on it.
+    boost: { panel: 'panel_boost', title: 'boostTitle', top: 573.33 - KIT_FRAME.railH, close: 'button_close' },
     blaze: { panel: 'panel', plate: 'plate', title: 'title', railAbove: true },
     // The rank-up card (first shown about a minute in, so the first
     // impression): the rail ends just above the crown, the ribbon goes.
@@ -802,9 +803,44 @@ const WELCOME_BUTTONS = { y: 846, h: 72 };
 const WELCOME_COLLECT: PagePatch = { sliced: true, rect: { x: 120, y: WELCOME_BUTTONS.y, w: 183.33, h: WELCOME_BUTTONS.h } };
 const WELCOME_COLLECT_TEXT: LocalRect = { x: 136, y: WELCOME_BUTTONS.y + 4, w: 151.33, h: WELCOME_BUTTONS.h - 16 };
 
+
+// 批次 1 续（经营加速、火力全开、选择事件）。
+// Boost: kit thick bar and green button; with no video the panel ends under
+// the bar instead of keeping the button's room empty.
+export const BOOST_NO_AD = { panelBottom: 783 };
+const BOOST_RESTYLE: PageRestyle = {
+    bar_boost_track: { sprite: 'ui/stall/track' },
+    bar_boost_fill: { sprite: 'ui/stall/fill' },
+    boostEffect: { style: { size: 34, color: '#2E7D32', bold: true } },
+    boostWatch: { sprite: P.primary, rect: { x: 188.67, y: 762, w: 345.33, h: 72 } },
+    boostTV: { rect: { x: 222, y: 768, w: 54, h: 52 } },
+    boostWatchLabel: { rect: { x: 280, y: 766, w: 240, h: 56 }, style: P.text.primary },
+};
+// Full blast: OK is the cream button, the trial the green one, one height.
+const BLAZE_BUTTONS = { y: 730, h: 66 };
+const BLAZE_RESTYLE: PageRestyle = {
+    // Clear of the picture's lower edge (it reached 4 px into the words).
+    body: { rect: { x: 180, y: 654, w: 360, h: 72 } },
+    dismiss: { sprite: P.secondary, rect: { x: 183, y: BLAZE_BUTTONS.y, w: 146, h: BLAZE_BUTTONS.h } },
+    dismissText: { rect: { x: 195, y: BLAZE_BUTTONS.y + 4, w: 122, h: BLAZE_BUTTONS.h - 16 }, style: P.text.secondary },
+    watch: { sprite: P.primary, rect: { x: 334, y: BLAZE_BUTTONS.y, w: 203, h: BLAZE_BUTTONS.h } },
+    adIcon: { rect: { x: 352, y: BLAZE_BUTTONS.y + 6, w: 46, h: 46 } },
+    watchText: { rect: { x: 400, y: BLAZE_BUTTONS.y + 4, w: 124, h: BLAZE_BUTTONS.h - 16 }, style: P.text.primary },
+};
+// A choice event: accept is the green button, decline the cream one.
+const CHOICE_BUTTONS = { y: 760, h: 72 };
+const CHOICE_RESTYLE: PageRestyle = {
+    button_news_accept: { sprite: P.primary, sliced: true, rect: { x: 97.33, y: CHOICE_BUTTONS.y, w: 326, h: CHOICE_BUTTONS.h } },
+    accept: { rect: { x: 115, y: CHOICE_BUTTONS.y + 4, w: 290, h: CHOICE_BUTTONS.h - 16 }, style: P.text.primary },
+    button_news_decline: { sprite: P.secondary, sliced: true, rect: { x: 434.67, y: CHOICE_BUTTONS.y, w: 172.67, h: CHOICE_BUTTONS.h } },
+    decline: { rect: { x: 448, y: CHOICE_BUTTONS.y + 4, w: 146, h: CHOICE_BUTTONS.h - 16 }, style: P.text.secondary },
+};
 export const KIT_RESTYLE = {
     shop: shopRestyle(),
     giftbox: GIFTBOX_RESTYLE,
+    boost: BOOST_RESTYLE,
+    blaze: BLAZE_RESTYLE,
+    choice: CHOICE_RESTYLE,
     welcomeAd: {
         button_welcome_collect: { ...WELCOME_COLLECT, sprite: P.secondary },
         collect: { rect: WELCOME_COLLECT_TEXT, style: P.text.secondary },
