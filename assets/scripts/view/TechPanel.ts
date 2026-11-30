@@ -5,9 +5,11 @@ import { FeedbackId } from '../config/audio';
 import { EFFECT_COLORS } from '../config/mainLayout';
 import { ROW_TEXT } from '../config/news';
 import { TECH_STYLE, TECH_TEXT, TECH_WINDOW } from '../config/tech';
+import { KIT_FRAME } from '../config/popupPages';
 import { CardFamily } from '../config/upgrades';
 import { formatNumber } from '../core/format';
 import { Game } from '../core/game';
+import { kitFrameRects } from '../core/kitFrame';
 import { ScreenMetrics } from '../core/layout';
 import { PanelCard, TechFamily } from '../core/panel';
 import { Platform } from '../platform/Platform';
@@ -114,15 +116,19 @@ export class TechPanel {
             addSprite(n, path).type = Sprite.Type.SLICED;
             return n;
         };
-        sliced('Panel', { x: 0, y: W.panelTop, w: W.w, h: box.h - W.panelTop }, 'popups/tech_panel');
-        sliced('Plate', W.plate, 'popups/plate_heading');
+        // Kit frame (大总管 2026-11-30)：标题条以旧标题牌为中心、旧牌去掉，关闭钮放到条上。
+        const kit = kitFrameRects({ x: 0, y: W.panelTop, w: W.w, h: box.h - W.panelTop }, { plate: W.plate });
+        sliced('Panel', kit.frame, KIT_FRAME.sprite);
         const one = families.length === 1 && this.only !== null;
-        addLabel(makeNode('Title', sheet, W.title), one ? families[0].name : TECH_TEXT.title, S.title);
+        // The close button sits on the rail's right end; the title keeps the
+        // same margin on both sides so it stays centred and clear of it.
+        const title = { ...kit.title, x: W.w - W.close.x, w: 2 * W.close.x - W.w };
+        addLabel(makeNode('Title', sheet, title), one ? families[0].name : TECH_TEXT.title, KIT_FRAME.titleStyle);
         if (one) {
             const owned = sliced('Owned', W.owned, 'popups/tech_owned');
             this.owned = addLabel(makeNode('Text', owned, { x: 0, y: 0, w: W.owned.w, h: W.owned.h }), '', S.owned);
         } else this.owned = null;
-        const close = makeNode('Close', sheet, W.close);
+        const close = makeNode('Close', sheet, { ...W.close, y: kit.onRailY(W.close.h) });
         addSprite(close, 'popups/tech_close');
         close.on(Node.EventType.TOUCH_START, () => press(close));
         close.on(Node.EventType.TOUCH_CANCEL, () => release(close));

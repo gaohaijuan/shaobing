@@ -2,7 +2,9 @@ import { EventTouch, Label, Mask, Node, Sprite, UITransform } from 'cc';
 import { ACHIEVEMENT_LIST_TEXT, ACHIEVEMENTS_PAGE, ACHIEVEMENTS_STYLE } from '../config/achievements';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
+import { KIT_FRAME } from '../config/popupPages';
 import { achievementsView } from '../core/achievements';
+import { kitFrameRects } from '../core/kitFrame';
 import { ScreenMetrics } from '../core/layout';
 import { GameState } from '../core/state';
 import { addDim, addSheet, rel } from './Dialog';
@@ -57,16 +59,18 @@ export class AchievementsPanel {
         const S = ACHIEVEMENTS_STYLE;
         const T = ACHIEVEMENT_LIST_TEXT;
         addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
-        const top = P.plate.y;
+        // Kit frame (大总管 2026-11-30: 前 30 分钟能打开的页不新旧混着)：
+        // 薄荷绿标题条以旧标题牌为中心，旧牌去掉。
+        const kit = kitFrameRects(P.panel, { plate: P.plate });
+        const top = Math.min(P.plate.y, kit.frame.y);
         this.box = { x: 0, y: top, w: 720, h: P.ok.y + P.ok.h - top };
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         const scale = Math.min(1, usable / this.box.h);
         const sheet = addSheet(this.root, 'Sheet', this.box, 360, this.m.safeTop + usable / 2, scale);
         const at = (r: LocalRect) => rel(r, this.box);
 
-        addSprite(makeNode('Panel', sheet, at(P.panel)), 'popups/panel_achievements').type = Sprite.Type.SLICED;
-        addSprite(makeNode('Plate', sheet, at(P.plate)), 'popups/plate_achievements');
-        addLabel(makeNode('Title', sheet, at(P.title)), T.title, S.title);
+        addSprite(makeNode('Panel', sheet, at(kit.frame)), KIT_FRAME.sprite).type = Sprite.Type.SLICED;
+        addLabel(makeNode('Title', sheet, at(kit.title)), T.title, KIT_FRAME.titleStyle);
 
         addSprite(makeNode('InfoBar', sheet, at(P.infoBar)), 'popups/row_achievement').type = Sprite.Type.SLICED;
         addSprite(makeNode('BigStar', sheet, at(P.bigStar)), 'ui/star_big');
