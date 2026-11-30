@@ -426,4 +426,34 @@ describe('kit frame for the first-30-minute pages', () => {
             expect(onRail.filter(id => !/close|balance/i.test(id)), name).toEqual([]);
         }
     });
+
+    // Tech window, collection and achievements are built in code from their
+    // own layout tables; the rail must clear everything but the title and close.
+    it('frames the code-built tech, collection and achievements panels with the rail clear', async () => {
+        const { kitFrameRects } = await import('../../assets/scripts/core/kitFrame');
+        const { KIT_FRAME } = await import('../../assets/scripts/config/popupPages');
+        const { TECH_WINDOW: W } = await import('../../assets/scripts/config/tech');
+        const { COLLECTION_PAGE } = await import('../../assets/scripts/config/collection');
+        const { ACHIEVEMENTS_PAGE } = await import('../../assets/scripts/config/achievements');
+        type R = { x: number; y: number; w: number; h: number };
+        const isRect = (v: unknown): v is R => !!v && typeof v === 'object' && ['x', 'y', 'w', 'h'].every(k => typeof (v as Record<string, unknown>)[k] === 'number');
+        const cases: { name: string; panel: R; plate: R; content: R[] }[] = [
+            { name: 'tech', panel: { x: 0, y: W.panelTop, w: W.w, h: 600 }, plate: W.plate, content: [W.owned, { ...W.list, h: 100 }] },
+            ...([['collection', COLLECTION_PAGE], ['achievements', ACHIEVEMENTS_PAGE]] as const).map(([name, P]) => ({
+                name, panel: P.panel, plate: P.plate,
+                // Every rect in the page except the old frame, plate and title (badge/card rects are inner coordinates).
+                content: Object.entries(P).filter(([k, v]) => isRect(v) && !['panel', 'plate', 'title', 'badge', 'lock', 'name', 'art', 'card', 'row'].includes(k)).map(([, v]) => v as R),
+            })),
+        ];
+        for (const c of cases) {
+            const k = kitFrameRects(c.panel, { plate: c.plate });
+            expect(k.frame.y + k.frame.h, c.name).toBeCloseTo(c.panel.y + c.panel.h);
+            expect(k.title.y, c.name).toBe(k.frame.y + KIT_FRAME.title.top);
+            const railBottom = k.frame.y + KIT_FRAME.railH;
+            for (const r of c.content) expect(r.y, `${c.name} ${JSON.stringify(r)}`).toBeGreaterThanOrEqual(railBottom);
+        }
+        // The tech close button is centred on the rail.
+        const t = kitFrameRects({ x: 0, y: W.panelTop, w: W.w, h: 600 }, { plate: W.plate });
+        expect(t.onRailY(W.close.h) + W.close.h / 2).toBeCloseTo(t.frame.y + KIT_FRAME.railH / 2);
+    });
 });

@@ -3,7 +3,9 @@ import { ACHIEVEMENT_LIST_TEXT } from '../config/achievements';
 import { FeedbackId } from '../config/audio';
 import { COLLECTION_PAGE, COLLECTION_STYLE, COLLECTION_TEXT } from '../config/collection';
 import { LocalRect } from '../config/mainLayout';
+import { KIT_FRAME } from '../config/popupPages';
 import { collectionCards } from '../core/collection';
+import { kitFrameRects } from '../core/kitFrame';
 import { ScreenMetrics } from '../core/layout';
 import { GameState } from '../core/state';
 import { addDim, addSheet, rel } from './Dialog';
@@ -77,7 +79,10 @@ export class CollectionPanel {
         const S = COLLECTION_STYLE;
         const T = COLLECTION_TEXT;
         addDim(this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
-        this.box = { x: 0, y: P.plate.y, w: 720, h: P.confirm.y + P.confirm.h - P.plate.y };
+        // Kit frame (大总管 2026-11-30)：标题条以旧标题牌为中心，旧牌去掉。
+        const kit = kitFrameRects(P.panel, { plate: P.plate });
+        const top = Math.min(P.plate.y, kit.frame.y);
+        this.box = { x: 0, y: top, w: 720, h: P.confirm.y + P.confirm.h - top };
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         this.scale = Math.min(1, usable / this.box.h);
         const sheet = addSheet(this.root, 'Sheet', this.box, 360, this.m.safeTop + usable / 2, this.scale);
@@ -85,9 +90,8 @@ export class CollectionPanel {
         const sliced = (name: string, r: LocalRect, path: string) => {
             addSprite(makeNode(name, sheet, at(r)), path).type = Sprite.Type.SLICED;
         };
-        sliced('Panel', P.panel, 'popups/panel_green_gold');
-        sliced('Plate', P.plate, 'popups/plate_heading');
-        addLabel(makeNode('Title', sheet, at(P.title)), T.title, S.title).overflow = Label.Overflow.SHRINK;
+        sliced('Panel', kit.frame, KIT_FRAME.sprite);
+        addLabel(makeNode('Title', sheet, at(kit.title)), T.title, KIT_FRAME.titleStyle);
         sliced('CountPlate', P.countPlate, 'popups/row_settings');
         this.count = addLabel(makeNode('Count', sheet, at(P.count)), '', S.count);
         sliced('List', P.list, 'popups/row_settings');
