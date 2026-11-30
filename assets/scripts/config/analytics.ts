@@ -10,7 +10,7 @@
 // up to 40 characters, 25 parameters an event.
 
 // Where a rewarded video is offered.
-export type AdPlacement = 'ad_box' | 'boost' | 'offline_double' | 'blaze_trial';
+export type AdPlacement = 'ad_box' | 'boost' | 'offline_double' | 'blaze_trial' | 'branch_speedup';
 
 export type TrackParams = Record<string, string | number>;
 
@@ -46,6 +46,13 @@ export const EVENT = {
     studyDone: 'study_done',
     // World's Richest, and a dynasty founded after it.
     worldRichest: 'world_richest',
+    // Rich enough for World's Richest while branches are still missing.
+    tycoonWaiting: 'tycoon_waiting',
+    // Back from offline with a payout (away_sec, capped, cps_min).
+    offlineReturn: 'offline_return',
+    // Gems in and out (GA4 recommended names).
+    earnCurrency: 'earn_virtual_currency',
+    spendCurrency: 'spend_virtual_currency',
     dynastyFound: 'dynasty_found',
     choiceShown: 'choice_shown',
     achievement: 'achievement',

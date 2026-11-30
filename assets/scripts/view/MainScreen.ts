@@ -27,7 +27,7 @@ import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES
 import { collectionCards, kindById, kindPrice } from '../core/collection';
 import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber, unitMeaning } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
-import { stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
+import { offlineReturnEvent, stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
 import { kitFramePage } from '../core/kitFrame';
@@ -487,6 +487,8 @@ export class MainScreen {
             confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
             save: this.save,
+            watchAd: (placement, then) => this.watchAd(placement, then),
+            adReady: () => this.adReady(),
             sprite: kind => this.kindSprite(kind),
         });
         this.lab = new LabPanel(this.root, this.game, this.m, {
@@ -1868,6 +1870,8 @@ export class MainScreen {
             return;
         }
         this.welcomeOpen = true;
+        const ev = offlineReturnEvent(r, this.game.rates(Platform.now()).baseCps);
+        Platform.track(ev.name, ev.params);
         // Wait for the popup art, which loads at start.
         void this.popupsLoad.then(ready => (ready ? this.showWelcome(r) : this.showOfflineFallback(r)));
     }

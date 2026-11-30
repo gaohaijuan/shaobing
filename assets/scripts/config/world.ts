@@ -50,7 +50,9 @@ export const WORLD = {
     costCpsSec: 1800,
     // Every build takes this many times its city's hours. Live hours are in
     // CITIES; this stays 1 and is only for pacing experiments.
-    buildHoursMult: 1,
+    // 1.5 (v1.1): with the coin and video speed-ups the normal player still
+    // reaches World's Richest on day 28 (docs/work-log/sim-30d/report-1.1.md).
+    buildHoursMult: 1.5,
     // World's Richest also waits for this many branches open (0: no gate).
     // All of them (docs/work-log/pacing-compare/report.md, N-gate4).
     tycoonBranches: CITIES.length,
@@ -61,6 +63,12 @@ export const WORLD = {
     // price is per started 10 minutes left.
     speedUpFromShare: 0.5,
     gemsPer10Min: 1,
+    // v1.1 (docs/design/branch-speedup.md): coins cut stepHours off the build;
+    // the price is minutes of current production, maxMin when just started
+    // down to minMin near the end, so it is always within reach.
+    coinSpeed: { stepHours: 0.05, maxMin: 5, minMin: 1 },
+    // One rewarded video cuts this share of the time left (counts toward ADS.dailyCap).
+    adSpeedShare: 0.1,
     // Daily city orders: each done order gives one city point to a branch.
     orders: [
         { kind: 'taps', target: 300 },
@@ -124,6 +132,14 @@ export const WORLD_PAGE = {
     buildText: { x: 380, y: 1157, w: 132, h: 52 },
     buildCoin: { x: 510.7, y: 1161.3, w: 51.3, h: 49.3 },
     buildCost: { x: 564, y: 1159, w: 104, h: 50 },
+    // While a branch builds, the build button's place holds two coin
+    // speed-up buttons: one step (held: repeats) and up to done. Two lines
+    // each: the time cut, then the coin and the price.
+    coinStep: { x: 358.7, y: 1142.7, w: 156, h: 85.3 },
+    coinMax: { x: 522, y: 1142.7, w: 156, h: 85.3 },
+    coinLine: { x: 8, y: 4, w: 140, h: 38 },
+    coinIcon: { x: 14, y: 44, w: 34, h: 34 },
+    coinCost: { x: 50, y: 42, w: 98, h: 38 },
     // A button that cannot be pressed now.
     disabledTint: '#A9A39C',
     // Branches open so far and the World's Richest rule, on the open sea
@@ -164,6 +180,11 @@ export const WORLD_STYLE = {
     button: { size: 32, color: '#FFF6E3', bold: true, outline: '#1D5A12', outlineWidth: 2 },
 };
 
+// Coin speed-up buttons (docs/design/branch-speedup.md 4): holding the
+// single step repeats it after holdDelaySec, then every holdRepeatSec; the
+// time left counts down to its new value over tickSec after a purchase.
+export const WORLD_SPEED_UI = { holdDelaySec: 0.4, holdRepeatSec: 0.15, tickSec: 0.4 };
+
 export const WORLD_TEXT = {
     title: t('全球分店', 'World Branches'),
     entry: t('全球', 'World'),
@@ -180,6 +201,15 @@ export const WORLD_TEXT = {
     noCoins: (cost: string) => t(`开店要 ${cost} 金币，钱不够。`, `A branch costs ${cost} coins. Not enough.`),
     noGems: t('钻石不够', 'Not enough gems'),
     speedLater: t('建到一半以后才能用钻石加速', 'Gems can speed up the second half of a build'),
+    // Video speed-up price tag on the left button: the share it cuts.
+    adSpeed: (pct: number) => `-${pct}%`,
+    // Coin speed-up buttons: what each cuts (the price shows beside the coin).
+    coinStep: (cut: string) => t(`加速 ${cut}`, `Rush ${cut}`),
+    coinAll: (left: string) => t(`完工 ${left}`, `Finish ${left}`),
+    coinSome: (cut: string) => t(`加速 ${cut}`, `Speed up ${cut}`),
+    // The map note while a branch builds: open count and the time left.
+    gateBuilding: (open: number, all: number, left: string) => t(`分店已开 ${open}/${all}\n建造中，还剩 ${left}`, `Branches open: ${open}/${all}\nBuilding, ${left} left`),
+    noCoinsSpeed: (cost: string) => t(`加速要 ${cost} 金币，钱不够。`, `Speeding up costs ${cost} coins. Not enough.`),
     orders: { taps: t('点披萨', 'Tap pizzas'), levels: t('升级', 'Buy upgrades'), drones: t('接无人机', 'Catch drones') } as Record<'taps' | 'levels' | 'drones', string>,
     claim: t('领取', 'Claim'),
     claimed: t('已领', 'Done'),
