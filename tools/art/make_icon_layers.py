@@ -1,12 +1,14 @@
 """安卓自适应图标三层 + 裁切预览（03 第 8.4 节第 5 条）。
 前景原图是 Codex 画的品红底（#FF00FF），按颜色混合比例还原透明边，不用硬阈值；
 背景原图直接缩放；单色层取前景的透明度轮廓。
-Run: python tools/art/make_icon_layers.py <fg.png> <bg.png> <legacy_512.png> <out_dir>
+Run: python tools/art/make_icon_layers.py <fg.png> <bg.png> <legacy_512.png> <out_dir> [mono.png]
+mono.png（可选）：Codex 画的品红底白色简化剪影；没有时用前景轮廓。
 """
 import sys, math
 from PIL import Image, ImageDraw, ImageFilter
 
 fg_path, bg_path, legacy_path, out = sys.argv[1:5]
+mono_path = sys.argv[5] if len(sys.argv) > 5 else None
 SIZE = 432          # 108 dp at xxxhdpi
 SAFE = 66 / 108     # the always-visible circle, as a share of the side
 
@@ -36,11 +38,22 @@ def unmix_magenta(im):
     return Image.composite(opaque, out, solid)
 
 
-fg = unmix_magenta(Image.open(fg_path)).resize((SIZE, SIZE), Image.LANCZOS)
+def fit_safe(layer, share=0.58):
+    """整层绕中心等比缩小，让最远的不透明像素落进安全圆（只缩放，不改画）。"""
+    a = layer.getchannel('A').load(); w = layer.width; c = w / 2
+    far = max((math.hypot(x - c, y - c) for y in range(0, w, 2) for x in range(0, w, 2) if a[x, y] > 64), default=0)
+    k = min(1.0, share * w / 2 / far) if far else 1.0
+    if k >= 1.0: return layer
+    small = layer.resize((round(w * k), round(w * k)), Image.LANCZOS)
+    out = Image.new('RGBA', layer.size, (0, 0, 0, 0)); o = (w - small.width) // 2
+    out.alpha_composite(small, (o, o)); return out
+
+
+fg = fit_safe(unmix_magenta(Image.open(fg_path)).resize((SIZE, SIZE), Image.LANCZOS))
 bg = Image.open(bg_path).convert('RGB').resize((SIZE, SIZE), Image.LANCZOS)
-mono = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
-mono.putalpha(fg.getchannel('A'))
-mono = Image.composite(Image.new('RGBA', (SIZE, SIZE), (255, 255, 255, 255)), mono, fg.getchannel('A'))
+mono_alpha = (fit_safe(unmix_magenta(Image.open(mono_path)).resize((SIZE, SIZE), Image.LANCZOS)) if mono_path else fg).getchannel('A')
+mono = Image.new('RGBA', (SIZE, SIZE), (255, 255, 255, 0))
+mono.putalpha(mono_alpha)
 fg.save(f'{out}/ic_foreground.png'); bg.save(f'{out}/ic_background.png'); mono.save(f'{out}/ic_monochrome.png')
 
 # Safe-zone check: the farthest opaque pixel from the centre.
@@ -62,7 +75,22 @@ def masked(img, kind):
     out_img = Image.new('RGBA', (SIZE, SIZE), (255, 255, 255, 255)); out_img.paste(img, (0, 0), m)
     return out_img.crop(box).resize((300, 300), Image.LANCZOS)
 legacy = Image.open(legacy_path)
-tiles = [masked(comp, 'a_circle'), masked(comp, 'a_square'), masked(legacy, 'l_circle'), masked(legacy, 'l_square')]
-sheet = Image.new('RGB', (4 * 320 + 20, 340), (255, 255, 255))
+def small_round(img):
+    img = img.resize((SIZE, SIZE), Image.LANCZOS).convert('RGBA')
+    m = Image.new('L', (SIZE, SIZE), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, SIZE, SIZE), radius=round(SIZE * 0.1), fill=255)
+    o = Image.new('RGBA', (SIZE, SIZE), (255, 255, 255, 255)); o.paste(img, (0, 0), m); return o.resize((300, 300), Image.LANCZOS)
+def mono_tile():
+    inset = round(SIZE * 18 / 108)
+    t = Image.new('RGBA', (SIZE, SIZE), (40, 40, 40, 255)); t.alpha_composite(mono)
+    m = Image.new('L', (SIZE, SIZE), 0); ImageDraw.Draw(m).ellipse((inset, inset, SIZE - inset, SIZE - inset), fill=255)
+    o = Image.new('RGBA', (SIZE, SIZE), (255, 255, 255, 255)); o.paste(t, (0, 0), m)
+    return o.crop((inset, inset, SIZE - inset, SIZE - inset)).resize((300, 300), Image.LANCZOS)
+def tiny(img):
+    s48 = img.resize((48, 48), Image.LANCZOS).convert('RGBA')
+    o = Image.new('RGBA', (300, 300), (255, 255, 255, 255))
+    o.paste(s48, (60, 126)); blk = Image.new('RGBA', (68, 68), (0, 0, 0, 255)); blk.paste(s48, (10, 10)); o.paste(blk, (172, 116)); return o
+tiles = [masked(comp, 'a_circle'), masked(comp, 'a_square'), small_round(legacy), mono_tile(), tiny(legacy)]
+labels = ['圆形', '圆角方形', '小圆角', '单色', '48px']
+sheet = Image.new('RGB', (len(tiles) * 320 + 20, 340), (255, 255, 255))
 for i, t in enumerate(tiles): sheet.paste(t, (20 + i * 320, 20), t)
 sheet.save(f'{out}/crop_preview.png')
