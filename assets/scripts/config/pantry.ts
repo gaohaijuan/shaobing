@@ -200,6 +200,52 @@ export const PANTRY_TEXT = {
     // The entry button's label (approved M2).
     entry: t('配料', 'Pantry'),
     unlocked: t('秘制配料开放了！每天可以免费开一次配料箱。', 'The Pantry is open! Open a free crate of ingredients every day.'),
+    // Full page (nav-pages-full.md 2b).
+    ready: t('今天的免费箱子还没开', 'Today\'s free crate is waiting'),
+    tomorrow: t('今天已经开过了，明天再来', 'Opened today. Come back tomorrow'),
+    hint: t('碎片攒够了，点配料格就能升级', 'Enough shards? Tap an ingredient to level it up'),
+    find: t('开箱或市场获得', 'From crates or the market'),
+    oddsShort: (c: number, r: number, l: number) => t(`普通 ${c}% · 稀有 ${r}% · 传奇 ${l}%`, `Common ${c}% · Rare ${r}% · Legendary ${l}%`),
+    shardsQty: (n: number) => t(`碎片 ×${n}`, `Shards ×${n}`),
+};
+
+// The full-screen page (docs/design/nav-pages-full.md): the free daily
+// crate on the hero card, the ingredients by rarity three to a row, the
+// day's market. Design px; hero parts relative to the card, tile parts to
+// the tile.
+export const PANTRY_FULL = {
+    heroH: 236,
+    hero: {
+        crate: { x: 30, y: 34, w: 168, h: 168 },
+        kicker: { x: 218, y: 22, w: 446, h: 34 },
+        name: { x: 218, y: 56, w: 446, h: 46 },
+        pity: { x: 218, y: 104, w: 446, h: 34 },
+        odds: { x: 218, y: 140, w: 270, h: 60 },
+        button: { x: 496, y: 136, w: 170, h: 78 },
+    },
+    // A line at the top of the list: how levelling works.
+    hintH: 44,
+    stripH: 58,
+    stripGap: 10,
+    tile: { w: 216, h: 226 },
+    tileGap: { x: 20, y: 14 },
+    sectionGap: 18,
+    tileParts: {
+        icon: { x: 40, y: 16, w: 136, h: 124 },
+        lock: { x: 160, y: 12, w: 44, h: 44 },
+        name: { x: 10, y: 150, w: 196, h: 30 },
+        info: { x: 10, y: 178, w: 196, h: 24 },
+        track: { x: 24, y: 204, w: 168, h: 14 },
+        shards: { x: 24, y: 198, w: 168, h: 26 },
+        // Market offers: the shard count and the gem price on a chip.
+        qty: { x: 10, y: 150, w: 196, h: 30 },
+        price: { x: 28, y: 180, w: 160, h: 40 },
+        priceIcon: { x: 6, y: 5, w: 30, h: 30 },
+        priceText: { x: 40, y: 2, w: 112, h: 36 },
+    },
+    lockedTint: '#9A938C',
+    soldTint: '#B8B2AA',
+    stripSprite: { common: 'ui/kit/section_strip', rare: 'ui/kit/strip_blue', legendary: 'ui/kit/strip_gold', market: 'ui/kit/section_strip' } as Record<string, string>,
 };
 
 export const PANTRY_BUNDLE = 'pantry';
