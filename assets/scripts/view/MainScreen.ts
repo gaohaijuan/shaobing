@@ -1264,11 +1264,18 @@ export class MainScreen {
         if (!this.game.seeFeature(id)) return;
         Platform.track(EVENT.panelOpen, { panel: `intro_${id}` });
         this.save();
+        // Its news line goes now; the next system's guide comes back on the
+        // stall (refreshGuide waits while a page is open).
+        if (this.guideText === FEATURE_NEWS[id]) {
+            this.guideText = null;
+            this.guideKey = '';
+            this.hidePill();
+        }
         const T = FEATURE_INTRO[id];
         void this.popupsLoad.then(() => this.dialogs.show({
             title: T.title,
             body: T.body,
-            bodyHeight: DIALOG_FRAME.bodyHeights.help,
+            bodyHeight: DIALOG_FRAME.bodyHeights.intro,
             buttons: [{ text: FEATURE_INTRO_OK, primary: true }],
         }));
     }
@@ -2639,7 +2646,8 @@ export class MainScreen {
         if (!target) return;
         this.followGuideHand();
         const mirror = this.guideHand.position.x + 360 > G.mirrorFromX;
-        this.guideHand.setScale(mirror ? -1 : 1, 1, 1);
+        const flip = this.guideHand.position.y + this.m.visibleHeight / 2 < G.flipBottom;
+        this.guideHand.setScale(mirror ? -1 : 1, flip ? -1 : 1, 1);
         const away = new Vec3(G.away.x, -G.away.y, 0);
         const ringOp = this.guideRing.getComponent(UIOpacity)!;
         const lift = (up: boolean) => {

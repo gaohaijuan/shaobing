@@ -127,7 +127,7 @@ export const DIALOG_FRAME = {
     pair: [{ x: 114, w: 228 }, { x: 378, w: 228 }],
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy at 528 wide.
-    bodyHeights: { offline: 200, influencer: 230, poach: 320, tycoon: 480, settings: 440, perk: 400, help: 420, blaze: 240, age: 320, legal: 570, confirm: 120, reset: 260 },
+    bodyHeights: { offline: 200, influencer: 230, poach: 320, tycoon: 480, settings: 440, perk: 400, help: 420, intro: 300, blaze: 240, age: 320, legal: 570, confirm: 120, reset: 260 },
 };
 
 // The kit frame's parts and words (art/kit.json). The title sits in the

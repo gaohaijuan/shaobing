@@ -158,7 +158,7 @@ export const MAIN_LAYOUT = {
     goalFill: QT(557, 333.5, 135, 19),
     goalLabel: QT(557, 331, 135, 24),
     // On a menu button: its top right corner.
-    legacyDot: QB(0, 1153, 25, 25),
+    legacyDot: QB(0, 1149, 25, 25),
 
     // The street: the pizza on its board, 火力全开 left of it (glow while
     // ready, base, cooldown track and ring, flame, name plate) and the tech
@@ -220,10 +220,10 @@ export const MAIN_LAYOUT = {
     tabs: [0, 1, 2, 3, 4].map(i => {
         const cx = 84.5 + i * 138.6;
         return {
-            button: QB(cx - 61, 1157, 122, 80),
-            buttonOn: QB(cx - 65, 1149, 130, 90),
-            icon: QB(cx - 46, 1139, 92, 85),
-            label: QB(cx - 69, 1240, 138, 32),
+            button: QB(cx - 61, 1153, 122, 80),
+            buttonOn: QB(cx - 65, 1145, 130, 90),
+            icon: QB(cx - 46, 1135, 92, 85),
+            label: QB(cx - 69, 1234, 138, 30),
         };
     }),
 };
@@ -277,6 +277,9 @@ export const GUIDE_HAND = {
     // (to the left when the point is near the right edge, the hand mirrored).
     away: { x: 26, y: 30 },
     mirrorFromX: 560,
+    // A point this close to the screen's bottom (the bottom menu): the hand
+    // turns upside down and presses from above, so it is not cut off.
+    flipBottom: 220,
     moveSec: 0.35, holdSec: 0.2, pauseSec: 0.45,
     ringSec: 0.5, ringFrom: 0.45, ringTo: 1.2,
 };

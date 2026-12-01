@@ -24,49 +24,49 @@ export const FEATURE_INTRO: Record<FeatureId, { title: string; body: string }> =
     lab: {
         title: t('研发厨房', 'Test Kitchen'),
         body: t(
-            '选一项研究，点开始。\n研究会自己倒计时，离开游戏也照样进行。\n研究完成后，这一轮的披萨卖得更快。',
+            '选一项研究，点开始。\n研究自己倒计时，离线也照样进行。\n研究完成后，这一轮披萨卖得更快。',
             'Pick a study and tap Start.\nIt counts down on its own, even while you are away.\nWhen it finishes, pizza sells faster for the rest of this run.',
         ),
     },
     world: {
         title: t('全球分店', 'World Branches'),
         body: t(
-            '在地图上选一座城市开分店。\n分店要建好几天，开工后回来看看就行。\n每家分店都有永久加成，开满分店才能成为世界首富。',
+            '在地图上选一座城市开分店。\n分店要建好几天，开工后回来看看。\n每家分店永久加成，开满才能当首富。',
             'Pick a city on the map and build a branch.\nA branch takes days to build: start it and check back.\nEvery branch gives a lasting bonus, and you need them all to become the World\'s Richest.',
         ),
     },
     legacy: {
         title: t('传承', 'Legacy'),
         body: t(
-            '重新开张：这一轮的金币和设备清零，换来秘方点。\n秘方点用来点秘方树，永久加成，下一轮会快很多。\n点数够多时这里会提醒你。',
+            '重新开张：金币和设备清零，换秘方点。\n秘方点用来点秘方树，永久加成。\n划算的时候，这里会提醒你。',
             'Start over: this run\'s coins and upgrades reset, and you get recipe points.\nSpend them on the recipe tree for lasting bonuses; the next run goes much faster.\nThis page tells you when a restart is worth it.',
         ),
     },
     pantry: {
         title: t('秘制配料', 'Pantry'),
         body: t(
-            '每天免费开一次配料箱，得到配料碎片。\n碎片攒够就能给配料升级。\n配料的加成永久保留，重新开张也不会丢。',
+            '每天免费开一次配料箱，得配料碎片。\n碎片攒够就能给配料升级。\n配料加成永久保留，重新开张也不丢。',
             'Open a free crate every day for ingredient shards.\nCollect enough shards to level up an ingredient.\nIngredient bonuses are kept for good, even when you start over.',
         ),
     },
     pass: {
         title: t('美食季票', 'Season Pass'),
         body: t(
-            '做每日任务、每天登录都能攒季票经验。\n每升一级都有一份奖励，到这里来领取。\n一季四周，新季开始时重新计算。',
+            '每日任务和登录都能攒季票经验。\n每升一级都有奖励，到这里领取。\n一季四周，结束后开始新一季。',
             'Daily tasks and logging in earn season XP.\nEvery level has a reward: claim it here.\nA season lasts four weeks, then a new one begins.',
         ),
     },
     festival: {
         title: t('美食节', 'Food Festival'),
         body: t(
-            '周末美食节开幕了！\n节日小摊会自己赚美食节金币，离开时也一样。\n用金币升级小摊，冲过五个阶段领奖励。',
+            '周末美食节开幕了！\n节日小摊自己赚金币，离线也赚。\n用金币升级小摊，过五个阶段领奖励。',
             'The weekend Food Festival is on!\nIts stalls earn festival coins on their own, even while you are away.\nUpgrade the stalls and pass all five stages for rewards.',
         ),
     },
     dynasty: {
         title: t('王朝', 'Dynasty'),
         body: t(
-            '你成了世界首富！\n王朝把秘方点换成奖章，奖章买永久加成。\n入口在传承页右上角。',
+            '你成了世界首富！\n秘方点换奖章，奖章买永久加成。\n入口在传承页右上角。',
             'You are the World\'s Richest!\nDynasty turns recipe points into medals, and medals buy lasting bonuses.\nFind it at the top right of the Legacy page.',
         ),
     },
