@@ -5,31 +5,32 @@ param(
     [string]$Ref = 'master',
     [string]$Repo = 'ssh://dev@192.168.1.252:2222/home/dev/orca/projects/claude-work/shaobing',
     [string]$SshKey = 'C:/Users/Administrator/.ssh/orca_claude_251',
-    [string]$Root = 'E:\work\android',
+    [string]$Root = 'C:\work\android',
     [string]$Creator = 'C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe',
     [string]$Sdk = 'C:\Android\sdk',
     [string]$Ndk = 'C:\Android\sdk\ndk\28.2.13676358',
-    [string]$Jdk = 'E:\work\android\jdk\jdk-17.0.21+9',
-    [string]$PlayRoot = 'E:\work\shaobing-play',
+    [string]$Jdk = 'C:\work\android\jdk\jdk-17.0.21+9',
+    [string]$PlayRoot = 'C:\work\shaobing-play',
     [string]$GameName = '披萨首富',
-    [string]$ApkDir = 'E:\work\pizza-store\release\unlock',
+    [string]$ApkDir = 'C:\work\pizza-store\release\unlock',
     [switch]$SkipApk,
     [switch]$SkipWeb
 )
-# win-orca 上的重活排队（制作人 2026-11-30）：同一时间只许一个项目打包；本进程降为 BelowNormal。
-$lockTool = 'E:\work\_tools\buildlock.ps1'
+# 本进程降为 BelowNormal。打包锁（制作人 2026-11-30 设、后来取消）：C:\work\_tools 下有锁脚本才排队，没有就直接打。
+$lockTool = 'C:\work\_tools\buildlock.ps1'
+$useLock = Test-Path $lockTool
 (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
-# 等锁的子进程可能被别的会话误杀；没真拿到锁就退出，不能接着打包（2026-11-30 曾因此在 candy-house 持锁时开打）。
-$lockOut = powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool acquire pizza | Out-String
-if ($lockOut -notmatch 'ACQUIRED by pizza') { Write-Output $lockOut; Write-Output 'BUILD_ERROR lock not acquired'; exit 2 }
+if ($useLock) {
+    # 等锁的子进程可能被别的会话误杀；没真拿到锁就退出，不能接着打包（2026-11-30 曾因此在 candy-house 持锁时开打）。
+    $lockOut = powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool acquire pizza | Out-String
+    if ($lockOut -notmatch 'ACQUIRED by pizza') { Write-Output $lockOut; Write-Output 'BUILD_ERROR lock not acquired'; exit 2 }
+}
 try {
 $ErrorActionPreference = 'Continue'
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-$day = Get-Date -Format 'yyyy-MM-dd'
 $run = Join-Path $Root "pizza-unlock-$stamp"
 $src = Join-Path $run 'src'
 $out = Join-Path $run 'out'
-$trash = "E:\_待删除\$day"
 New-Item -ItemType Directory -Force $out | Out-Null
 $desktop = [Environment]::GetFolderPath('Desktop')
 function Fail([string]$m) { Write-Host "UNLOCK_ERROR $m"; throw $m }
@@ -57,7 +58,8 @@ if (-not $SkipWeb) {
     $build = Join-Path $src 'build\web-mobile'
     if (-not (Test-Path (Join-Path $build 'index.html'))) { Fail 'web build has no index.html' }
     $webDir = Join-Path $PlayRoot 'web_unlock'
-    if (Test-Path $webDir) { New-Item -ItemType Directory -Force $trash | Out-Null; Move-Item $webDir (Join-Path $trash "web_unlock_$stamp") }
+    # 旧的网页版直接永久删除（主人规矩：不留待删除目录）。
+    if (Test-Path $webDir) { Remove-Item $webDir -Recurse -Force }
     Copy-Item $build $webDir -Recurse
     # 全解锁网页版用自己的端口（8766），存档和普通试玩版（8765）互不影响。
     $launch = (Get-Content (Join-Path $PlayRoot 'launch.ps1') -Raw -Encoding UTF8) -replace "Join-Path \`$root 'web'", "Join-Path `$root 'web_unlock'" -replace '8765', '8766'
@@ -68,7 +70,7 @@ if (-not $SkipWeb) {
     $ico = Join-Path $PlayRoot 'pizza_baron.ico'
     Copy-Item (Join-Path $src 'store\icon\pizza_baron.ico') $ico -Force
     # 桌面上披萨只留这一个快捷方式：旧的全解锁、旧的“卖烧饼”试玩都挪到待删除。
-    Get-ChildItem $desktop -Filter '*.lnk' | Where-Object { $_.Name -like "$GameName*" -or $_.Name -like '卖烧饼*' } | ForEach-Object { New-Item -ItemType Directory -Force $trash | Out-Null; Move-Item $_.FullName $trash -Force }
+    Get-ChildItem $desktop -Filter '*.lnk' | Where-Object { $_.Name -like "$GameName*" -or $_.Name -like '卖烧饼*' } | Remove-Item -Force
     $ws = New-Object -ComObject WScript.Shell
     $lnk = $ws.CreateShortcut((Join-Path $desktop "$GameName $version 全解锁.lnk"))
     $lnk.TargetPath = Join-Path $env:WINDIR 'System32\wscript.exe'
@@ -107,9 +109,9 @@ if (-not $SkipApk) {
     $badge = & $aapt.FullName dump badging $apk.FullName | Out-String
     if ($badge -notmatch "package: name='com\.tengdagames\.pizza\.unlock'") { Fail 'package is not .unlock' }
     if ($badge -match '9619339310682073') { Fail 'unlock APK carries the real AdMob id' }
-    # 交接目录只留最新一个全解锁包，旧的挪到 E:\_待删除\<日期>\。
+    # 交接目录只留最新一个全解锁包，旧的直接永久删除。
     New-Item -ItemType Directory -Force $ApkDir | Out-Null
-    Get-ChildItem $ApkDir -Filter '*.apk' | ForEach-Object { New-Item -ItemType Directory -Force $trash | Out-Null; Move-Item $_.FullName $trash -Force }
+    Get-ChildItem $ApkDir -Filter '*.apk' | Remove-Item -Force
     $name = "$GameName $version 全解锁.apk"
     Copy-Item $apk.FullName (Join-Path $ApkDir $name)
     $hash = (Get-FileHash (Join-Path $ApkDir $name) -Algorithm SHA256).Hash.ToLower()
@@ -120,5 +122,5 @@ Write-Host "UNLOCK_DONE commit $commit out $out"
 } catch {
     Write-Host "UNLOCK_ERROR $($_.Exception.Message)"
 } finally {
-    powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool release pizza
+    if ($useLock) { powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool release pizza }
 }

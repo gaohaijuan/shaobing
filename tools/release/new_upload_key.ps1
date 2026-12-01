@@ -3,7 +3,7 @@
 # 不打印、不进日志、不进仓库。已存在就拒绝，避免覆盖 Play 已登记的证书。
 param(
     [string]$Vault = 'C:\Vault\TengdaGames-PlayUpload\com.tengdagames.pizza',
-    [string]$Jdk = 'E:\work\android\jdk\jdk-17.0.21+9',
+    [string]$Jdk = 'C:\work\android\jdk\jdk-17.0.21+9',
     [string]$Alias = 'pizza-upload'
 )
 $ErrorActionPreference = 'Stop'
