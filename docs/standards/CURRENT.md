@@ -87,6 +87,7 @@
 ## 进行中
 | 任务 | 负责 | 分支 | 状态 |
 |---|---|---|---|
+| nav-pages 第 2 步：四个系统页（研发、配料、全球、传承）全屏重做 + UI 质感重做（制作人 2026-12-01：“除了经营页，其他4个页面要重做成全屏，UI也要优化重做……让CODEX重新按现在的统一风格出图，把现在的页面优化一下，质感太差了”） | Claude 规格与拼页 / Codex 出图 | nav-pages | 进行中（2026-12-01）：第 1 步已做（整页交互、菜单名、解锁队列与引导，docs/design/unlock-pacing.md）；第 2 步先梳理功能、写全屏页规格（docs/design/nav-pages-full.md），再按规格让 Codex 一次出整套部件 |
 | cocos-scaffold（工程骨架、环境盘点） | Codex | cocos-scaffold | 已合并（557709d） |
 | style-exploration（主界面风格效果图） | Codex | 无（只出图） | 完成：用户选定方向 B（B1） |
 | main-screen-art（B1 修改第 2 轮） | Codex | 无（只出图） | 完成：用户 2026-11-18 通过 M1 |
