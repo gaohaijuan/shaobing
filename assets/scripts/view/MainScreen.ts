@@ -2359,6 +2359,28 @@ export class MainScreen {
 
     // Settings (approved R5): the three switches flip in place, the language
     // restarts the game in the next one, the portrait shows the next boss.
+    // The unlock build's debug API (tools/unlock/UnlockDebug.ts, ?debug=1 only;
+    // studio baseline 01 5.2): opens a page by id without tapping through.
+    debugOpen(id: string): boolean {
+        const menu = MENU.find(m => m.id === id);
+        if (menu) {
+            this.selectMenu(menu.id);
+            return true;
+        }
+        const others: Record<string, () => void> = {
+            pass: () => this.pass.open(this.popupsLoad),
+            festival: () => this.festival.open(this.popupsLoad),
+            dynasty: () => this.dynasty.open(this.popupsLoad),
+            collection: () => this.openCollection(),
+            achievements: () => this.openAchievements(),
+            settings: () => this.openSettings(),
+        };
+        const open = others[id];
+        if (!open) return false;
+        open();
+        return true;
+    }
+
     private openSettings(): void {
         if (!this.popupsReady) {
             this.openBasicSettings();
