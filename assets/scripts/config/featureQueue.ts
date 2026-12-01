@@ -80,9 +80,9 @@ export const FEATURE_INTRO_OK = t('知道了', 'Got it');
 export const FEATURE_NEWS: Record<FeatureId, string> = {
     lab: t('研发厨房开放了！点下面的“研发”看看。', 'The Test Kitchen is open! Tap Lab below.'),
     world: t('全球分店开放了！点下面的“全球”看看。', 'World Branches are open! Tap World below.'),
-    legacy: t('传承开放了！点下面的“传承”，看看怎么重新开张。', 'Legacy is open! Tap Legacy below to see how starting over works.'),
+    legacy: t('传承开放了！点下面的“传承”看看。', 'Legacy is open! Tap Legacy below.'),
     pantry: t('秘制配料开放了！点下面的“配料”看看。', 'The Pantry is open! Tap Pantry below.'),
-    pass: t('美食季票开放了！点左上角的季票按钮看看。', 'The Season Pass is open! Tap the Pass button at the top left.'),
-    festival: t('周末美食节开幕了！点左上角的美食节按钮看看。', 'The weekend Food Festival is on! Tap its button at the top left.'),
-    dynasty: t('王朝开放了！点下面的“传承”，在右上角进入。', 'Dynasty is open! Tap Legacy below, then the top right.'),
+    pass: t('美食季票开放了！点左上角的季票看看。', 'The Season Pass is open! Tap the Pass button at the top left.'),
+    festival: t('美食节开幕了！点左上角的美食节看看。', 'The Food Festival is on! Tap it at the top left.'),
+    dynasty: t('王朝开放了！点“传承”，再点右上角。', 'Dynasty is open! Tap Legacy below, then the top right.'),
 };
