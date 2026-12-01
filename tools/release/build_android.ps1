@@ -1,35 +1,38 @@
 ﻿# Pizza Baron 安卓打包：同一份源码出 QA 包（.qa、测试广告位、调试签名）和正式 AAB（真实广告位、上传密钥签名）。
 # 工作室 06、10b 第 13 节。Codex 或 Claude 在 Windows 跑：
 #   powershell -ExecutionPolicy Bypass -File tools\release\build_android.ps1 -Ref master
-# 做法：从中心仓库导出到 E:\ 真实路径（C:\work 是联接，Cocos 经联接构建会漏脚本）；
+# 做法：从中心仓库导出到 C:\work\android\pizza-release-<时间>（C:\work 是真文件夹；E 盘已停用）；
 # google-services.json 只拷进这份导出，不进仓库；签名密码只在本进程环境变量里，结束即删。
 param(
     [string]$Ref = 'master',
     [string]$Repo = 'ssh://dev@192.168.1.252:2222/home/dev/orca/projects/claude-work/shaobing',
     [string]$SshKey = 'C:/Users/Administrator/.ssh/orca_claude_251',
-    [string]$Root = 'E:\work\android',
+    [string]$Root = 'C:\work\android',
     [string]$Creator = 'C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe',
     [string]$Sdk = 'C:\Android\sdk',
     [string]$Ndk = 'C:\Android\sdk\ndk\28.2.13676358',
-    [string]$Jdk = 'E:\work\android\jdk\jdk-17.0.21+9',
-    [string]$GoogleServices = 'E:\work\secrets\pizza-baron\google-services.json',
+    [string]$Jdk = 'C:\work\android\jdk\jdk-17.0.21+9',
+    [string]$GoogleServices = 'C:\work\secrets\pizza-baron\google-services.json',
     [string]$Vault = 'C:\Vault\TengdaGames-PlayUpload\com.tengdagames.pizza',
     [string]$Alias = 'pizza-upload',
-    [string]$Bundletool = 'E:\work\android\tools\bundletool-all-1.18.3.jar',
-    [string]$Handoff = 'E:\work\pizza-store\release',
+    [string]$Bundletool = 'C:\work\android\tools\bundletool-all-1.18.3.jar',
+    [string]$Handoff = 'C:\work\pizza-store\release',
     [switch]$SkipSymbols,
     # QA 包改用真实 AdMob 应用 ID（广告位仍是 Google 测试位，不产生真实流量）：
     # 欧洲同意表单按应用 ID 取，测试示例 ID 只会弹 Google 的示例表单，验不到我们在 AdMob 里建的那份。
     [switch]$QaRealAppId,
-    # 已打好的导出目录（E:\work\android\pizza-release-<时间>）：跳过导出、Cocos 和 Gradle，只重新签名核包、交接。
+    # 已打好的导出目录（C:\work\android\pizza-release-<时间>）：跳过导出、Cocos 和 Gradle，只重新签名核包、交接。
     [string]$ReuseRun = ''
 )
-# win-orca 上的重活排队（制作人 2026-11-30）：同一时间只许一个项目打包；本进程降为 BelowNormal。
-$lockTool = 'E:\work\_tools\buildlock.ps1'
+# 本进程降为 BelowNormal。打包锁（制作人 2026-11-30 设、后来取消）：C:\work\_tools 下有锁脚本才排队，没有就直接打。
+$lockTool = 'C:\work\_tools\buildlock.ps1'
+$useLock = Test-Path $lockTool
 (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
-# 等锁的子进程可能被别的会话误杀；没真拿到锁就退出，不能接着打包（2026-11-30 曾因此在 candy-house 持锁时开打）。
-$lockOut = powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool acquire pizza | Out-String
-if ($lockOut -notmatch 'ACQUIRED by pizza') { Write-Output $lockOut; Write-Output 'BUILD_ERROR lock not acquired'; exit 2 }
+if ($useLock) {
+    # 等锁的子进程可能被别的会话误杀；没真拿到锁就退出，不能接着打包（2026-11-30 曾因此在 candy-house 持锁时开打）。
+    $lockOut = powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool acquire pizza | Out-String
+    if ($lockOut -notmatch 'ACQUIRED by pizza') { Write-Output $lockOut; Write-Output 'BUILD_ERROR lock not acquired'; exit 2 }
+}
 try {
 $ErrorActionPreference = 'Stop'
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
@@ -235,5 +238,5 @@ try {
 }
 
 } finally {
-    powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool release pizza
+    if ($useLock) { powershell -NoProfile -ExecutionPolicy Bypass -File $lockTool release pizza }
 }
