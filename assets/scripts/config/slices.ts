@@ -257,7 +257,7 @@ export const LETTERBOX_COLOR = '#1F1611';
 // Popups-bundle sprites drawn by code rather than by a generated page
 // (docs/work-log/v4-slices-a): loaded with the rest of the bundle.
 export const EXTRA_POPUP_FRAMES: readonly string[] = [
-    'art_critic', 'art_rain', 'art_gamenight', 'art_streetfest', 'art_full_blast',
+    'art_critic', 'art_rain', 'art_gamenight', 'art_streetfest', 'art_full_blast', 'event_badge',
     'panel_green_gold', 'panel_clasp', 'plate_heading', 'row_settings', 'setting_divider', 'button_confirm', 'button_deep_green',
     'card_collection', 'collection_locked', 'card_reopen', 'card_reopen_active', 'route_classic', 'route_delivery', 'route_global', 'route_rule',
     'setting_music', 'setting_sound', 'setting_vibration', 'setting_language', 'setting_avatar', 'setting_portrait',

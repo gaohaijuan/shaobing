@@ -379,6 +379,17 @@
       "scale": 1.5,
       "nine": null,
       "note": "王朝 8 个加成格：奶油格 + 金边、图标居中偏上、底部留给勋章价签；锁定由代码去色压暗 + 右上 lock_badge。原图 art/prompts/dynasty_tiles_b / dynasty_tiles_a2.prompt.txt（a 为第 1 版，图标偏小已重画），定稿 art/approved/kit3/。2026-12-01 狗腿子批。"
+    },
+    "event_badge": {
+      "status": "library",
+      "file": "popups/event_badge.png",
+      "size": [
+        180,
+        169
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "note": "突发事件徽章：折起的报纸 + 红色星芒白闪电，斜贴在抉择事件弹窗外框右上角（config/popupPages EVENT_BADGE，设计尺寸 124×116）。代替旧报纸框的金色夹子（制作人 2026-12-01）。原图 art/prompts/event_badge_a.prompt.txt；b（闪电圆章，像顶栏加速图标）、c（卷报纸丝带，像传承卷轴）落选。定稿 art/approved/event-badge/，Claude 选定，待狗腿子确认。"
     }
   }
 }

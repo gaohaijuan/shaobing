@@ -173,6 +173,7 @@
 | 主界面改版 A·9:16（一行 HUD、播报条、街景左上每日和季票、科技一个按钮、三段切换、默认 3 行、底部 经营｜研发｜配料｜全球｜传承） | art/approved/main-menu/N1A_16x9.png（720×1280） | 67583b442c0aef4c7cf92c094709a001bc5cf8f37011357656443de512306fd6 | 2026-11-29（用户授权 Claude 选定；B 落选） |
 | 主界面改版 A·9:20（多出的高度给街景：楼面、屋顶、天空；列表仍 3 行） | art/approved/main-menu/N1A_20x9.png（720×1600） | 55b3069496bdabae6bab00b037258ecccbb331469a1bfd90b7edefaeb8edb04c | 2026-11-29（用户授权 Claude 选定；B 落选） |
 | 主界面改版·升级窗口开到 6 行（盖住下一步横条和披萨下半） | art/approved/main-menu/N2_2.png（720×1600） | 56604784269390f105be83b18c624ade78c4b259cfea2c8337cbdcce1d14dd55 | 2026-11-29（用户授权 Claude 选定；B 落选） |
+| 突发事件徽章（报纸 + 红色星芒，抉择弹窗右上角） | art/approved/event-badge/event_badge.png（180×169） | e3dafb14939bc2f658e6ccf4ea5fbb7b1fcddfe339daf10e96bf30f7dfa4a95a | 2026-12-01（Claude 选定 A；B 闪电圆章、C 卷报纸落选；待狗腿子确认） |
 | 主界面改版·升级窗口全屏（播报条下到底栏上，箭头朝下） | art/approved/main-menu/N2_3.png（720×1600） | a2b279f69d055716a0b3ba13b5fc4e0c57e81b8dcc9cf8143f89801f29182181 | 2026-11-29（用户授权 Claude 选定；B 落选） |
 | 主界面改版·传承整页（播报条下到底栏上，无遮罩、无关闭叉，底栏“传承”选中） | art/approved/main-menu/N3.png（720×1600） | 8bd2612b3347cff596676fd66cde3c28ab627563d1b0f95fedcac172f522926e | 2026-11-29（用户授权 Claude 选定；B 落选） |
 | 主界面改版·零件表（三段切换选中 / 未选底、经营摊位图标、购物袋（B 用，不采用）、小圆按钮普通 / 红点底） | art/approved/main-menu/N4_parts.png（720×960） | 1eecb2391525001921db0a2886b0b8a2c72dc81cbc9f8965036839919f0fb954 | 2026-11-29（用户授权 Claude 选定；B 落选） |

@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BLAZE_NO_TRIAL, BOOST_NO_AD, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BLAZE_NO_TRIAL, BOOST_NO_AD, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, EVENT_BADGE, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -2191,8 +2191,13 @@ export class MainScreen {
             const body = this.choiceBody(choice, colored(price, POPUP_STYLE.price));
             // P2 holds two pictures; the newer events draw theirs in the first.
             const art = `popups/art_${choice}`;
+            const elements = kitFramePage(POPUP_PAGES.news, { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice });
+            // The surprise-event badge pinned over the frame's top-right corner.
+            const f = elements.find(e => e.id === KIT_PAGES.choice.panel)!.rect;
+            const B = EVENT_BADGE;
+            elements.push({ kind: 'sprite', id: 'event_badge', sprite: B.sprite, rect: { x: f.x + f.w + B.out.x - B.w, y: f.y - B.out.y, w: B.w, h: B.h } });
             this.dialogs.show({
-                elements: kitFramePage(POPUP_PAGES.news, { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }),
+                elements,
                 texts: { title: T.title, intro: '', accept: T.accept(price), decline: T.decline },
                 hide: [choice === 'poach' ? 'art_influencer' : 'art_poach', 'fee', 'consequence'],
                 taps: { button_news_accept: answer('accept'), button_news_decline: answer('decline') },

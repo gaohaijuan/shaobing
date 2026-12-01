@@ -1,0 +1,11 @@
+A single interface icon for a cozy casual mobile idle game about running a pizza business. It marks a surprise event with a reward, and will sit on the top-right corner of the event popup shown in the first attached image (mint green title bar, warm cream panel, polished gold rim).
+
+The icon: a small folded newspaper in warm off-white paper (#FFF6E2, darker fold edge #E9D7B4) with a few rounded abstract grey bars instead of writing and a tiny pizza picture block, and stuck on its upper-right corner a bold red-orange starburst sticker (#F0482A face, #B8301A lower edge, polished gold rim #E8B04A) holding one white lightning bolt. The starburst is the eye-catcher and covers about 45% of the icon.
+
+Match the rendering of the attached reference parts exactly: the same soft, clean, slightly glossy casual-game interface style as the mint title bar, cream panel and gold rim of the event popup in the first attached image and the badge and pill in the second attached image, with top lighting, one small soft highlight on the upper edge and a slightly darker lower edge of the same hue for thickness. Bold, simple shapes that read clearly at a small size (about 110 pixels on a phone screen), a clean darker outline of the same hue around the whole icon, no thin fiddly details.
+
+Front view, very slightly tilted (about 8 degrees clockwise) like a sticker pinned on a corner, centered in the image, filling about 70% of the image height, with wide empty magenta margins on every side.
+
+Background: one flat pure magenta #FF00FF everywhere around the icon, with no gradient, no vignette, no floor and no shadow on the background.
+
+No text, no letters, no numbers, no words on the newspaper (only abstract grey bars), no watermark, no logos, no cast shadows, do not reference or imitate any existing game. Square 1:1 image.
