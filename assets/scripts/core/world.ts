@@ -36,13 +36,14 @@ export function worldTotals(state: GameState): Record<IngredientKind, number> {
 
 // The coin speed-up on offer: what it costs and how much of the build it
 // cuts (docs/design/branch-speedup.md), or null when nothing is building.
+// (buildHours below is the one place the build multiplier is applied.)
 export function coinSpeedOffer(state: GameState, now: number, baseCps: number): { cost: number; cutMs: number } | null {
     const b = state.perm.world.building;
     if (!b) return null;
     const left = b.endsAt - now;
     if (left <= 0) return null;
     const c = CITIES.find(x => x.id === b.city);
-    const full = (c ? c.hours : 1) * WORLD.buildHoursMult * 3_600_000;
+    const full = buildHours(c) * 3_600_000;
     const share = Math.min(1, left / full);
     const S = WORLD.coinSpeed;
     const minutes = S.minMin + (S.maxMin - S.minMin) * share;
@@ -56,7 +57,7 @@ export function coinSpeedBatch(state: GameState, now: number, baseCps: number, c
     const b = state.perm.world.building;
     if (!b || b.endsAt <= now) return null;
     const c = CITIES.find(x => x.id === b.city);
-    const full = (c ? c.hours : 1) * WORLD.buildHoursMult * 3_600_000;
+    const full = buildHours(c) * 3_600_000;
     const S = WORLD.coinSpeed;
     const stepMs = S.stepHours * 3_600_000;
     let left = b.endsAt - now;
@@ -90,4 +91,12 @@ export function speedUpGems(state: GameState, now: number): number | null {
 // City points for the branch's next star, or null at the top.
 export function nextStarCost(stars: number): number | null {
     return stars >= WORLD.maxStars ? null : WORLD.starCost[stars - 1];
+}
+
+// Real build time of a city in hours: the table value times the global
+// multiplier. Every display and rule uses this, so the confirm text, the
+// toast and the speed-up buttons agree (1.1 emulator check: the confirm said
+// 96 h while the build actually took 144 h).
+export function buildHours(c: { hours: number } | undefined): number {
+    return (c ? c.hours : 1) * WORLD.buildHoursMult;
 }

@@ -7,6 +7,8 @@ import { EVENT } from '../../assets/scripts/config/analytics';
 import { CITIES, WORLD } from '../../assets/scripts/config/world';
 import { Game } from '../../assets/scripts/core/game';
 import { offlineReturnEvent, trackedEvent } from '../../assets/scripts/core/analytics';
+import { buildHours } from '../../assets/scripts/core/world';
+import { readFileSync } from 'node:fs';
 
 const T0 = 1_000_000;
 const DAY = 24 * 3600 * 1000;
@@ -142,5 +144,14 @@ describe('analytics for v1.1', () => {
     it('reports an offline return in minutes of production', () => {
         const e = offlineReturnEvent({ seconds: 8 * 3600, coins: 600, capped: false }, 1);
         expect(e).toEqual({ name: 'offline_return', params: { away_sec: 28800, capped: '0', cps_min: 10 } });
+    });
+});
+
+describe('build hours shown match the real build (1.1 emulator check)', () => {
+    it('applies the multiplier once, in one place', () => {
+        const city = CITIES[CITIES.length - 1];
+        expect(buildHours(city)).toBeCloseTo(city.hours * WORLD.buildHoursMult);
+        const src = readFileSync(new URL('../../assets/scripts/view/WorldPanel.ts', import.meta.url), 'utf8');
+        expect(src).not.toMatch(/city\.hours \* 3600/);
     });
 });

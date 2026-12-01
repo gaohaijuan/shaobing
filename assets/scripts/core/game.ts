@@ -15,7 +15,7 @@ import { dynastyPerkDef } from '../config/dynasty';
 import { AD_BOX, ADS, BOOST } from '../config/ads';
 import { DAILY_TASKS, DailyReward, EARN_TASK_MIN, GEM_SHOP, LOGIN_REWARDS, PRODUCTS, TaskKind, WEEKLY } from '../config/shop';
 import { cardOwned, cardUnlocked } from './cards';
-import { cityStatus, coinSpeedBatch, coinSpeedOffer, nextStarCost, speedUpGems, worldUnlocked } from './world';
+import { buildHours, cityStatus, coinSpeedBatch, coinSpeedOffer, nextStarCost, speedUpGems, worldUnlocked } from './world';
 import { labUnlocked, studyCost, studyGems, studyMs, studyStatus } from './lab';
 import { canClaimPass, PASS_MAX_XP, passLevel, passReward, PassTrack, passUnlocked, seasonOf } from './pass';
 import { festivalDef, festivalOf, festivalOn, festivalRate, festivalUnlocked, stallCost } from './festival';
@@ -739,7 +739,7 @@ export class Game {
         const cost = this.branchCost(now);
         if (cost > this.state.run.coins) return false;
         this.state.run.coins -= cost;
-        w.building = { city, startedAt: now, endsAt: now + c.hours * WORLD.buildHoursMult * 3_600_000 };
+        w.building = { city, startedAt: now, endsAt: now + buildHours(c) * 3_600_000 };
         return true;
     }
 

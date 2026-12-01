@@ -10,7 +10,7 @@ import { CITIES, CITY_MAP, CityDef, WORLD, WORLD_BUNDLE, WORLD_FRAMES, WORLD_PAG
 import { formatDuration, formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
-import { cityBonus, cityStatus, nextStarCost, speedUpGems } from '../core/world';
+import { buildHours, cityBonus, cityStatus, nextStarCost, speedUpGems } from '../core/world';
 import { AdPlacement } from '../config/analytics';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
@@ -372,15 +372,15 @@ export class WorldPanel {
             return;
         }
         // It ties up the only building slot for hours: ask first (audit P1).
-        this.host.confirm({ coins: cost, what: SPEND_CONFIRM_TEXT.what.branch(city.name, formatDuration(city.hours * 3600)) }, () => {
+        this.host.confirm({ coins: cost, what: SPEND_CONFIRM_TEXT.what.branch(city.name, formatDuration(buildHours(city) * 3600)) }, () => {
             const at = Platform.now();
             if (!this.game.startBuild(at, city.id)) {
                 this.host.toast(T.noCoins(formatNumber(this.game.branchCost(at))), 'now');
                 return;
             }
-            Platform.track(EVENT.branchStart, { city: city.id, hours: city.hours });
+            Platform.track(EVENT.branchStart, { city: city.id, hours: buildHours(city) });
             this.host.feedback('buy');
-            this.host.toast(T.started(city.name, formatDuration(city.hours * 3600)), 'now');
+            this.host.toast(T.started(city.name, formatDuration(buildHours(city) * 3600)), 'now');
             this.host.save();
             this.refresh();
         });
