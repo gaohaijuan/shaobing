@@ -143,7 +143,8 @@ export const WORLD_PAGE = {
     // While the chosen branch builds, the left half of the perks block (the
     // pizza and its name) shows the time left, large, over a progress bar
     // (the order rows' track and fill).
-    buildLeft: { x: 50, y: 726, w: 306, h: 62 },
+    // Kept clear of the block's top rim: at y 726 the 40 px text touched it (1.1 emulator check).
+    buildLeft: { x: 50, y: 742, w: 306, h: 52 },
     buildTrack: { x: 56, y: 800, w: 294, h: 34 },
     buildFill: { x: 58.7, y: 802, w: 288.6, h: 30 },
     // A button that cannot be pressed now.
