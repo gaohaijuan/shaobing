@@ -100,6 +100,15 @@ export class ScrollList {
         this.scrollTo(this.offset);
     }
 
+    // How far the content is scrolled up.
+    get scroll(): number {
+        return this.offset;
+    }
+
+    get height(): number {
+        return this.viewH;
+    }
+
     clear(): void {
         this.content.removeAllChildren();
     }
