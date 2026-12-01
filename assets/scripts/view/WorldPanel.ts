@@ -205,7 +205,7 @@ export class WorldPanel {
                 // Bring the card into view under the map.
                 this.list.scrollTo(Math.max(this.list.scroll, this.cardY + W.cardH - this.list.height));
             };
-            tap(marker.node, choose);
+            tap(marker.node.parent!, choose);
             tap(pill, choose);
         }
 
@@ -312,8 +312,8 @@ export class WorldPanel {
             const spot = CITY_MAP[c.id].marker;
             const z = (c.id === this.chosen ? P.chosenScale : 1) * k;
             const r = { x: (spot.x - W.mapFrom.x) * k - size.w * z / 2, y: (spot.y - W.mapFrom.y) * k - size.h * z / 2, w: size.w * z, h: size.h * z };
-            placeNode(marker.node, r);
-            resizeSprite(marker.node, r.w, r.h);
+            placeNode(marker.node.parent!, r);
+            resizeSprite(marker.node.parent!, r.w, r.h);
             setSprite(marker, `${WORLD_BUNDLE}/${status === 'building' ? 'marker_building' : status === 'locked' ? 'marker_locked' : 'marker_open'}`);
             marker.color = hex(status === 'available' ? P.availableTint : '#FFFFFF');
         }

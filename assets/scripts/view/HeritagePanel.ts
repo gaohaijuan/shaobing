@@ -263,7 +263,7 @@ export class HeritagePanel {
             view.effect.string = locked ? T.perkLocked(p.requiresName ?? '') : maxed ? T.perkNow(p.now) : T.perkNext(p.next, p.level === 0);
             view.effect.color = hex(locked ? FULL_PAGE.style.rowNote.color : FULL_PAGE.style.rowText.color);
             view.lock.active = locked;
-            view.price.node.active = !locked;
+            view.price.node.parent!.active = !locked;
             view.priceIcon.active = !maxed;
             setSprite(view.price, p.state === 'buyable' ? PAGE_ART.button : PAGE_ART.chip);
             view.cost.string = maxed ? T.perkMax : formatNumber(p.cost);
