@@ -56,6 +56,11 @@ export const SLICED: Record<string, SliceBorder> = {
     'ui/kit/strip_blue': b(36, 36, 54, 54),
     'ui/kit/strip_gold': b(36, 36, 54, 54),
     'ui/kit/pill_gold': b(30, 36, 60, 60),
+    // 底部菜单四页全屏（nav-pages 第 1 轮）：页头带圆头、主卡和列表行的金边与凹井、数字胶囊左端图标座不拉伸。
+    'ui/kit/page_header': b(60, 60, 90, 90),
+    'ui/kit/page_hero': b(90, 90, 90, 90),
+    'ui/kit/page_row': b(60, 60, 190, 60),
+    'ui/kit/page_chip': b(40, 40, 100, 50),
     'ui/stall/price_off': b(21, 21, 48, 48),
     'ui/stall/level_track': b(6, 6, 12, 12),
     'ui/stall/level_fill': b(3, 3, 6, 6),
@@ -175,6 +180,7 @@ export const FRAMES: readonly string[] = [
     'ui/kit/dialog_frame', 'ui/kit/btn_danger',
     'ui/kit/close_btn', 'ui/kit/section_strip', 'ui/kit/reward_tile', 'ui/kit/lock_badge',
     'ui/kit/strip_blue', 'ui/kit/strip_gold', 'ui/kit/level_badge', 'ui/kit/pill_gold',
+    'ui/kit/page_header', 'ui/kit/page_hero', 'ui/kit/page_row', 'ui/kit/page_tile', 'ui/kit/page_chip',
     // Street scene (approved S3).
     ...SCENE_FRAMES,
 ];
