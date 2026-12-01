@@ -18,7 +18,8 @@ export const UNLOCK = {
 };
 
 // The first look at a system's page: what it is for and the one thing to do
-// there (shown once, over the page). The guide hand points at its button
+// there (shown once, over the page). Chinese lines stay within 16 characters:
+// the dialog fits that many per line. The guide hand points at its button
 // until then.
 export const FEATURE_INTRO: Record<FeatureId, { title: string; body: string }> = {
     lab: {
@@ -31,21 +32,21 @@ export const FEATURE_INTRO: Record<FeatureId, { title: string; body: string }> =
     world: {
         title: t('全球分店', 'World Branches'),
         body: t(
-            '在地图上选一座城市开分店。\n分店要建好几天，开工后回来看看。\n每家分店永久加成，开满才能当首富。',
+            '在地图上选一座城市开分店。\n分店要建好几天，开工后回来看看。\n每家分店永久加成，开满当首富。',
             'Pick a city on the map and build a branch.\nA branch takes days to build: start it and check back.\nEvery branch gives a lasting bonus, and you need them all to become the World\'s Richest.',
         ),
     },
     legacy: {
         title: t('传承', 'Legacy'),
         body: t(
-            '重新开张：金币和设备清零，换秘方点。\n秘方点用来点秘方树，永久加成。\n划算的时候，这里会提醒你。',
+            '重新开张：金币和设备清零，\n换来秘方点，点秘方树永久加成。\n划算的时候，这里会提醒你。',
             'Start over: this run\'s coins and upgrades reset, and you get recipe points.\nSpend them on the recipe tree for lasting bonuses; the next run goes much faster.\nThis page tells you when a restart is worth it.',
         ),
     },
     pantry: {
         title: t('秘制配料', 'Pantry'),
         body: t(
-            '每天免费开一次配料箱，得配料碎片。\n碎片攒够就能给配料升级。\n配料加成永久保留，重新开张也不丢。',
+            '每天免费开一次配料箱，得碎片。\n碎片攒够就能给配料升级。\n配料加成永久保留，重开也不丢。',
             'Open a free crate every day for ingredient shards.\nCollect enough shards to level up an ingredient.\nIngredient bonuses are kept for good, even when you start over.',
         ),
     },
@@ -59,7 +60,7 @@ export const FEATURE_INTRO: Record<FeatureId, { title: string; body: string }> =
     festival: {
         title: t('美食节', 'Food Festival'),
         body: t(
-            '周末美食节开幕了！\n节日小摊自己赚金币，离线也赚。\n用金币升级小摊，过五个阶段领奖励。',
+            '周末美食节开幕了！\n节日小摊自己赚金币，离线也赚。\n升级小摊，过五个阶段领奖励。',
             'The weekend Food Festival is on!\nIts stalls earn festival coins on their own, even while you are away.\nUpgrade the stalls and pass all five stages for rewards.',
         ),
     },
