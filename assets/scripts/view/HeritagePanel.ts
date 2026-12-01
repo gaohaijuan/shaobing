@@ -8,7 +8,7 @@ import { RouteId } from '../config/routes';
 import { PERK_TILE_ASPECT, perkTile } from '../config/slices';
 import { PRESTIGE } from '../config/balance';
 import { DYNASTY_BUNDLE, DYNASTY_BUTTON } from '../config/dynasty';
-import { dynastyUnlocked } from '../core/dynasty';
+import { featureOpen } from '../core/featureQueue';
 import { formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { heritageView, HeritageView, PerkNode, routeOptions } from '../core/heritage';
@@ -17,7 +17,7 @@ import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { FeedbackId } from '../config/audio';
 import { bold, Dialogs, mountSheet, rel } from './Dialog';
-import { closePanel, isClosing, overlayIn } from './anim';
+import { closePanel, isClosing, overlayIn, pageIn, pageOut } from './anim';
 import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, styleLabel } from './ui';
 
 // The legacy (传承) page (approved H4, producer feedback 2026-11-23: less
@@ -92,14 +92,16 @@ export class HeritagePanel {
             this.built = true;
         }
         this.root.active = true;
-        overlayIn(this.root, 'panel');
+        if (this.host.page) pageIn(this.root);
+        else overlayIn(this.root, 'panel');
         this.rebuildTree();
         this.refresh();
         this.host.toast(heritageView(this.game.state).advice, 'now');
     }
 
     close(): void {
-        closePanel(this.root);
+        if (this.host.page) pageOut(this.root);
+        else closePanel(this.root);
     }
 
     update(): void {
@@ -159,6 +161,9 @@ export class HeritagePanel {
         tap('start', () => this.onAction());
         tap('help', () => this.showHelp());
         tap('close', () => this.close());
+        // A bottom menu page leaves by the menu (producer 2026-12-01).
+        const close = this.nodes.get('close');
+        if (page && close) close.active = false;
         heritageView(this.game.state).columns.forEach((col, i) => {
             this.text(`branchLabel${i}`, col.title);
             tap(`branch${i}`, () => this.selectBranch(i));
@@ -270,7 +275,7 @@ export class HeritagePanel {
         const v = heritageView(this.game.state);
         const T = HERITAGE_TEXT;
         const button = this.dynastyButton;
-        if (button && !button.active && dynastyUnlocked(this.game.state)) {
+        if (button && !button.active && featureOpen(this.game.state, 'dynasty')) {
             void this.host.loadDynasty().then(ok => {
                 if (!ok || button.active) return;
                 addSprite(button, `${DYNASTY_BUNDLE}/icon_medal`);

@@ -10,7 +10,7 @@ import { ScreenMetrics } from '../core/layout';
 import { Platform } from '../platform/Platform';
 import { addKitFrame, mountSheet, rel } from './Dialog';
 import { kitFrameRects } from '../core/kitFrame';
-import { closePanel, isClosing, overlayIn } from './anim';
+import { closePanel, isClosing, overlayIn, pageIn, pageOut } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite } from './ui';
 
 export interface PantryHost {
@@ -79,14 +79,20 @@ export class PantryPanel {
                 this.built = true;
             }
             this.root.active = true;
-            overlayIn(this.root, 'panel');
-            this.host.feedback('dialog');
+            // As a bottom menu page it swaps in place (the menu button
+            // already clicked); as a popup it rises with its sound.
+            if (this.host.page) pageIn(this.root);
+            else {
+                overlayIn(this.root, 'panel');
+                this.host.feedback('dialog');
+            }
             this.rebuild();
         });
     }
 
     close(): void {
-        closePanel(this.root);
+        if (this.host.page) pageOut(this.root);
+        else closePanel(this.root);
     }
 
     private build(): void {
@@ -109,7 +115,7 @@ export class PantryPanel {
         };
 
         // One way out everywhere, page or popup (狗腿子 2026-12-01).
-        const { close } = addKitFrame(sheet, at, kit, T.title, true);
+        const { close } = addKitFrame(sheet, at, kit, T.title, !this.host.page);
         onTap(close, () => {
             this.host.feedback('button');
             this.close();

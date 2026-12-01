@@ -12,7 +12,9 @@ import { ROUTES } from '../config/routes';
 import { cardDef } from '../config/upgrades';
 import { SHAOBING_KINDS } from '../config/collection';
 import { DAILY_TASKS, GEM_SHOP, LOGIN_REWARDS, TaskKind } from '../config/shop';
-import { BUFF_KINDS, GameState, newGame, SAVE_VERSION } from './state';
+import { BUFF_KINDS, GameState, newGame, SAVE_VERSION, UnlockState } from './state';
+import { FeatureId, UNLOCK } from '../config/featureQueue';
+import { migrateUnlocks } from './featureQueue';
 
 // Serialization with defensive loading: a corrupted or partial save must
 // never crash the game or produce NaN balances.
@@ -186,7 +188,25 @@ export function deserialize(raw: string | null | undefined, now: number): GameSt
     // A save from the future (clock moved back) must not create negative gaps
     // later, but it also must not grant time: clamp to now.
     s.lastActiveAt = Math.min(num(data.lastActiveAt, now), now);
+    // Last, as it reads the rest (a save from before the queue).
+    s.perm.unlocks = unlocksOf(perm.unlocks, s);
     return s;
+}
+
+function unlocksOf(raw: any, s: GameState): UnlockState {
+    if (!raw || typeof raw !== 'object') return migrateUnlocks(s);
+    const ids = (k: string) => UNLOCK.order.includes(k as FeatureId);
+    const opened: UnlockState['opened'] = {};
+    if (raw.opened && typeof raw.opened === 'object') {
+        for (const [k, v] of Object.entries(raw.opened as Record<string, unknown>)) {
+            if (ids(k) && typeof v === 'number' && isFinite(v)) opened[k as FeatureId] = v;
+        }
+    }
+    return {
+        playSec: Math.max(0, num(raw.playSec, 0)),
+        opened,
+        seen: strArray(raw.seen).filter((k): k is FeatureId => ids(k) && opened[k as FeatureId] !== undefined),
+    };
 }
 
 // Where the save lives on the device, and its safety copies (audit P2 34: a

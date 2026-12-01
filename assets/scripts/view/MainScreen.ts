@@ -56,13 +56,15 @@ import { SpendAsk } from './confirm';
 import { addLabel, addRichText, addSprite, bundleFramesLoaded, colored, cropFrame, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, setSpriteFitted, styleLabel } from './ui';
 import { Platform } from '../platform/Platform';
 import { INGREDIENTS, PANTRY, PANTRY_TEXT } from '../config/pantry';
-import { levelUpCost, pantryUnlocked } from '../core/pantry';
+import { levelUpCost } from '../core/pantry';
 import { CITIES, cityDef, WORLD, WORLD_TEXT } from '../config/world';
-import { cityStatus, worldUnlocked } from '../core/world';
+import { cityStatus } from '../core/world';
 import { LAB, LAB_TEXT, RESEARCH, researchDef } from '../config/lab';
-import { labUnlocked, studyStatus } from '../core/lab';
+import { studyStatus } from '../core/lab';
 import { PASS, PASS_TEXT } from '../config/pass';
-import { passClaimable, passUnlocked, seasonDef } from '../core/pass';
+import { FEATURE_INTRO, FEATURE_INTRO_OK, FEATURE_NEWS, FeatureId } from '../config/featureQueue';
+import { featureOpen, featureToShow } from '../core/featureQueue';
+import { passClaimable, seasonDef } from '../core/pass';
 import { FESTIVAL_TEXT } from '../config/festival';
 import { RANK_UP_BOSS, RANK_UP_CONFETTI_TURN, RANK_UP_PAGE, RANK_UP_TEXT } from '../config/rankUp';
 import { festivalDef } from '../core/festival';
@@ -136,6 +138,7 @@ interface MenuButton {
     back: Sprite;
     icon: Sprite;
     dot: Node;
+    label: Label;
 }
 
 // A round button at the street's top left.
@@ -460,7 +463,10 @@ export class MainScreen {
             },
             feedback: id => this.fx.on(id),
             loadDynasty: () => this.dynasty.load(this.popupsLoad),
-            openDynasty: () => this.dynasty.open(this.popupsLoad),
+            openDynasty: () => {
+                this.dynasty.open(this.popupsLoad);
+                this.introduce('dynasty');
+            },
         });
         this.dynasty = new DynastyPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
@@ -744,8 +750,10 @@ export class MainScreen {
             const dot = makeNode(`MenuDot_${m.id}`, this.root, { ...this.at(L.legacyDot), x: b.x + b.w - 24 });
             addSprite(dot, STALL_ART.dot);
             dot.active = false;
+            const label = addLabel(makeNode(`MenuLabel_${m.id}`, this.root, this.at(t.label)), m.label, MENU_STYLE.label);
+            label.overflow = Label.Overflow.SHRINK;
             onTap(node, () => this.selectMenu(m.id));
-            this.menu.push({ id: m.id, back, icon, node, dot });
+            this.menu.push({ id: m.id, back, icon, node, dot, label });
         });
         this.legacyDot = this.menu.find(b => b.id === 'legacy')!.dot;
     }
@@ -1243,9 +1251,37 @@ export class MainScreen {
             void this.popupsLoad.then(() => {
                 if (!this.heritage.isOpen) this.heritage.open();
             });
+            this.introduce('legacy');
             return;
         }
         entry?.open();
+        this.introduce(id);
+    }
+
+    // The first look at a system's page: what it is for, once, over the
+    // page (docs/design/unlock-pacing.md); the unlock queue may move on.
+    private introduce(id: FeatureId): void {
+        if (!this.game.seeFeature(id)) return;
+        Platform.track(EVENT.panelOpen, { panel: `intro_${id}` });
+        this.save();
+        const T = FEATURE_INTRO[id];
+        void this.popupsLoad.then(() => this.dialogs.show({
+            title: T.title,
+            body: T.body,
+            bodyHeight: DIALOG_FRAME.bodyHeights.help,
+            buttons: [{ text: FEATURE_INTRO_OK, primary: true }],
+        }));
+    }
+
+    // A newly opened system the player has not looked at: its button, for
+    // the guide hand, and the news line (config/featureQueue FEATURE_NEWS).
+    private featureGuide(): { key: string; text: string; node: Node | null } | null {
+        const id = featureToShow(this.game.state);
+        if (!id) return null;
+        const node = id === 'pass' || id === 'festival'
+            ? this.round.find(r => r.id === id)?.node
+            : this.menu.find(b => b.id === (id === 'dynasty' ? 'legacy' : id))?.node;
+        return { key: `feature:${id}`, text: FEATURE_NEWS[id], node: node?.active ? node : null };
     }
 
     // The next buying step; the rows show its prices at once.
@@ -1413,7 +1449,7 @@ export class MainScreen {
     private menuIds(): MenuId[] {
         const s = this.game.state;
         const open = (id: MenuId) => id === 'legacy'
-            ? s.perm.prestigeCount > 0 || this.game.prestigePreview().worthwhile
+            ? featureOpen(s, 'legacy')
             : this.entries.find(e => e.id === id)?.unlocked() ?? false;
         return menuShown(MENU.map(m => m.id), open, 'stall');
     }
@@ -1431,6 +1467,7 @@ export class MainScreen {
                 const visible = j >= 0;
                 b.node.active = visible;
                 b.icon.node.parent!.active = visible;
+                b.label.node.active = visible;
                 if (!visible) {
                     b.dot.active = false;
                     return;
@@ -1439,6 +1476,7 @@ export class MainScreen {
                 const t = MAIN_LAYOUT.tabs[i];
                 const r = this.at(on ? t.buttonOn : t.button);
                 setSprite(b.back, on ? MENU_STYLE.on : MENU_STYLE.off);
+                styleLabel(b.label, on ? MENU_STYLE.labelOn : MENU_STYLE.label);
                 placeNode(b.node, r);
                 resizeSprite(b.node, r.w, r.h);
                 const slot = this.at(t.icon);
@@ -2664,15 +2702,17 @@ export class MainScreen {
         this.trackedStep = step;
         // Under a popup the guide waits; it picks up again once it closes.
         if (covered) return;
-        const guide = step ? this.guideFor(step) : null;
+        // After the first-session steps: a newly opened system's button.
+        const feature = step ? null : this.featureGuide();
+        const guide = step ? this.guideFor(step) : feature;
         // Rows are rebuilt when the list changes, so key on the node itself.
-        const key = step ? `${step.kind}|${guide!.node?.uuid ?? ''}` : '';
+        const key = guide ? `${step ? step.kind : feature!.key}|${guide.node?.uuid ?? ''}` : '';
         if (key === this.guideKey) return;
         this.guideKey = key;
         this.guideNode = guide?.node ?? null;
         const changedText = (guide?.text ?? null) !== this.guideText;
         this.guideText = guide?.text ?? null;
-        if (guide && changedText && step!.kind !== 'tap') this.toast(guide.text, 'now');
+        if (guide && changedText && step?.kind !== 'tap') this.toast(guide.text, 'now');
         // Nothing pulses any more: the guide hand presses what to tap.
         this.pointGuideHand(this.guideNode);
     }
@@ -2799,7 +2839,7 @@ export class MainScreen {
             {
                 id: 'world', unlockNews: WORLD_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.rank(RANKS[WORLD.unlockRank].name),
-                unlocked: () => worldUnlocked(s),
+                unlocked: () => featureOpen(s, 'world'),
                 // Something to build, or an order to hand to a branch.
                 alert: () => (!s.perm.world.building && CITIES.some(c => cityStatus(s, c) === 'available'))
                     || (Object.keys(s.perm.world.built).length > 0 && this.game.cityOrders(now()).some(o => !o.claimed && o.have >= o.target)),
@@ -2808,7 +2848,7 @@ export class MainScreen {
             {
                 id: 'lab', unlockNews: LAB_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.item(itemDef(LAB.unlockTool).name),
-                unlocked: () => labUnlocked(s),
+                unlocked: () => featureOpen(s, 'lab'),
                 // Nothing under way and a study to start.
                 alert: () => !s.run.study && RESEARCH.some(r => studyStatus(s, r) === 'available'),
                 open: () => this.lab.open(this.popupsLoad),
@@ -2816,7 +2856,7 @@ export class MainScreen {
             {
                 id: 'pantry', unlockNews: PANTRY_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.restarts(PANTRY.unlockRestarts),
-                unlocked: () => pantryUnlocked(s),
+                unlocked: () => featureOpen(s, 'pantry'),
                 alert: () => this.game.crateReady(now()) || INGREDIENTS.some(i => {
                     const cost = levelUpCost(s, i.id);
                     return cost !== null && (s.perm.pantry.shards[i.id] ?? 0) >= cost;
@@ -2826,7 +2866,7 @@ export class MainScreen {
             {
                 id: 'pass', unlockNews: PASS_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.restarts(PASS.unlockRestarts),
-                unlocked: () => passUnlocked(s),
+                unlocked: () => featureOpen(s, 'pass'),
                 alert: () => {
                     this.game.passState(now());
                     return passClaimable(s) > 0;
@@ -2864,10 +2904,12 @@ export class MainScreen {
             button('pass', A.pass, () => {
                 Platform.track(EVENT.panelOpen, { panel: 'pass' });
                 pass.open();
+                this.introduce('pass');
             }),
             button('festival', A.festival, () => {
                 Platform.track(EVENT.panelOpen, { panel: 'festival' });
                 this.festival.open(this.popupsLoad);
+                this.introduce('festival');
             }),
         ];
         // The festival's time left, on a small plate under its button.
@@ -2887,7 +2929,7 @@ export class MainScreen {
     // and the festival while one is on. Red dots: something to do inside.
     private refreshEntries(): void {
         const now = Platform.now();
-        const festival = this.game.festivalState(now) !== null;
+        const festival = this.game.festivalState(now) !== null && featureOpen(this.game.state, 'festival');
         const open = this.entries.filter(e => e.unlocked()).map(e => e.id);
         const key = `${open.join(',')}|${festival}`;
         if (key !== this.entriesShown) {
@@ -2903,7 +2945,8 @@ export class MainScreen {
             for (const e of this.entries) {
                 if (open.includes(e.id) && before !== null && !before.includes(e.id)) {
                     Platform.track(EVENT.systemUnlock, { system: e.id });
-                    this.toast(e.unlockNews);
+                    // The guide says it in the news bar and points at the
+                    // button until the page is opened (refreshGuide).
                     const b = this.menu.find(x => x.id === e.id)?.node ?? this.round.find(x => x.id === e.id)?.node;
                     if (b) appear(b);
                 }
@@ -2959,7 +3002,9 @@ export class MainScreen {
     // it at; the dot stays until they start over.
     private refreshLegacy(): void {
         const p = this.game.prestigePreview();
-        this.legacyDot.active = p.worthwhile;
+        // Not before its button is up (the unlock queue may hold it a while).
+        this.legacyDot.active = p.worthwhile && featureOpen(this.game.state, 'legacy');
+        if (!this.legacyDot.active) return;
         const restarts = this.game.state.perm.prestigeCount;
         if (!p.worthwhile || this.legacyToldAt === restarts) return;
         this.legacyToldAt = restarts;

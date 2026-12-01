@@ -47,8 +47,12 @@ export const RESEARCH: readonly ResearchDef[] = [
 ];
 
 export const LAB = {
-    // Opens once the central kitchen is owned.
-    unlockTool: 'kitchen' as ItemId,
+    // Ready once the delivery fleet is owned (about 27 minutes in for a
+    // normal player; the queue opens it after World, about 35 minutes). The
+    // central kitchen came only after the first restart; the pizza line (17
+    // minutes) brought the first restart under 40 minutes (docs/design/
+    // unlock-pacing.md).
+    unlockTool: 'fleet' as ItemId,
     // A known recipe (done in an earlier run) takes this share of the time
     // and the price.
     knownShare: 0.25,

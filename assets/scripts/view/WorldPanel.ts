@@ -17,7 +17,7 @@ import { Platform } from '../platform/Platform';
 import { addKitFrame, mountSheet, rel } from './Dialog';
 import { kitFrameRects } from '../core/kitFrame';
 import { KIT_SECTION } from '../config/popupPages';
-import { closePanel, isClosing, overlayIn } from './anim';
+import { closePanel, isClosing, overlayIn, pageIn, pageOut } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
 export interface WorldHost {
@@ -128,14 +128,20 @@ export class WorldPanel {
             const taker = due ? this.orderTaker() : null;
             this.chosen = taker?.id ?? w.building?.city ?? avail[avail.length - 1]?.id ?? CITIES[0].id;
             this.root.active = true;
-            overlayIn(this.root, 'panel');
-            this.host.feedback('dialog');
+            // As a bottom menu page it swaps in place (the menu button
+            // already clicked); as a popup it rises with its sound.
+            if (this.host.page) pageIn(this.root);
+            else {
+                overlayIn(this.root, 'panel');
+                this.host.feedback('dialog');
+            }
             this.refresh();
         });
     }
 
     close(): void {
-        closePanel(this.root);
+        if (this.host.page) pageOut(this.root);
+        else closePanel(this.root);
     }
 
     // Each frame while open: the build countdown and order progress.
@@ -171,7 +177,7 @@ export class WorldPanel {
         });
 
         // One way out everywhere, page or popup (狗腿子 2026-12-01).
-        const { close } = addKitFrame(sheet, at, kit, T.title, true);
+        const { close } = addKitFrame(sheet, at, kit, T.title, !this.host.page);
         tap(close, () => this.close());
         sprite('Map', P.map, `${WORLD_BUNDLE}/map_world`);
         this.gate = sprite('Gate', P.gate, `${WORLD_BUNDLE}/pill_city`, true).node.parent!;

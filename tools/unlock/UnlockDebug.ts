@@ -12,6 +12,7 @@ import { STAGES } from '../config/scene';
 import { Game } from '../core/game';
 import { prestigeOwed } from '../core/rules';
 import { sceneStage } from '../core/scene';
+import { migrateUnlocks } from '../core/featureQueue';
 import { SAVE_KEYS, serialize } from '../core/save';
 import type { GameState } from '../core/state';
 import { Platform } from '../platform/Platform';
@@ -46,6 +47,8 @@ function unlockedState(now: number): GameState {
     s.run.tapLevel = 100;
     for (const d of ITEMS) s.run.levels[d.id] = 50;
     for (const d of SKILLS) s.run.skills[d.id] = Math.min(10, d.maxLevel);
+    // 解锁队列（core/featureQueue）：全部算已开放、已看过，不再一项一项等。
+    s.perm.unlocks = migrateUnlocks(s);
     return s;
 }
 
@@ -109,6 +112,8 @@ function openPanel(ctx: Ctx, host: Node): void {
         ['金币 ×1000（至少 1e18）', () => { s.run.coins = Math.max(1e18, s.run.coins * 1000); ctx.save(); panel.destroy(); }],
         ['钻石 +10000', () => { s.perm.gems += 10_000; ctx.save(); panel.destroy(); }],
         ['恢复全解锁存档', () => writeAndReload(ctx, unlockedState(now))],
+        // 已开放的功能都改回“没看过”：底部按钮重新出引导手指，进页面再弹一次说明。
+        ['新功能引导重看', () => { s.perm.unlocks.seen = []; writeAndReload(ctx); }],
         ['重置存档（全新开始，含新手引导）', () => writeAndReload(ctx, new Game({ now }).state)],
         [LOCALE === 'zh' ? '切换到 English' : '切换到中文', () => { Platform.save(LOCALE_KEY, LOCALE === 'zh' ? 'en' : 'zh'); writeAndReload(ctx); }],
         ['关闭', () => panel.destroy()],

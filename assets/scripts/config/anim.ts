@@ -10,6 +10,9 @@ export const ANIM = {
     // Leaving: dialogs shrink a little, panels sink, both fade.
     dialogOut: { sec: 0.14, toScale: 0.92, easing: 'quadIn' },
     panelOut: { sec: 0.16, sink: 40, easing: 'quadIn' },
+    // A bottom menu page (producer 2026-12-01: pages, not popups): swapped in
+    // place with a short fade, no rise; it goes at once.
+    pageInSec: 0.12,
     dimInSec: 0.16,
     dimOutSec: 0.14,
 

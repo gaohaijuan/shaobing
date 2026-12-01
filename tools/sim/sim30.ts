@@ -21,6 +21,9 @@ import { speedUpGems } from '../../assets/scripts/core/world';
 import { availableCards } from '../../assets/scripts/core/cards';
 import { isItemVisible, isSkillVisible, levelCost, tapIncomePerSec, Target } from '../../assets/scripts/core/rules';
 import type { GameState } from '../../assets/scripts/core/state';
+import { dronesUnlocked } from '../../assets/scripts/core/rules';
+import { featureOpen, markSeen } from '../../assets/scripts/core/featureQueue';
+import { UNLOCK } from '../../assets/scripts/config/featureQueue';
 
 process.env.SIM_LIB = '1';
 const lib = await import('./run');
@@ -80,6 +83,14 @@ function lcg(seed: number) {
     return { next: () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648) };
 }
 
+// 记录开放时刻：无人机按它自己的条件；各系统按解锁队列（core/featureQueue）真正开放的时刻。
+// 模拟玩家一开放就去看（引导手指带过去），所以开放即算看过。
+const FEATURES: [string, (g: Game) => boolean][] = [
+    ['drones', g => dronesUnlocked(g.state)],
+    ...UNLOCK.order.map(id => [id, (g: Game) => featureOpen(g.state, id)] as [string, (g: Game) => boolean]),
+    ['restart2', g => g.state.perm.prestigeCount >= 2],
+];
+
 // ---- 统计结构 ----
 interface Gap { day: number; onlineMin: number; stage: string; sec: number; waitedFor: string; cost: number }
 interface Result {
@@ -108,6 +119,8 @@ interface Result {
     adDaily: { day: number; onlineCoins: number; onlineMin: number; byKind: Record<string, [number, number]> }[];
     // 钻石用途；coins 为所得，dayEarnPrev 为前一天总经营额（折算“几小时收入”用）。
     iap: { day: number; product: string; gems: number; coins: number; baseCpsHours: number; dayEarnPrev: number; use: string }[];
+    // 各玩法第一次开放：第几天、累计在线分钟（排解锁节奏用，docs/design/unlock-pacing.md）。
+    unlockAt: Record<string, { day: number; onlineMin: number }>;
     elapsedSec: number;
 }
 
@@ -154,7 +167,7 @@ export function run(kindId: string, policy: 'payback' | 'afford', seed: number, 
     const res: Result = {
         kind: k.name, policy, seed, patch, tycoonDay: null, moneyReadyDay: null, branchDays: [], gemSpeed: { gems: 0, hours: 0 }, gemsMode: GEM_MODE, coinSpeed: { n: 0, hours: 0, presses: 0 }, adSpeedHours: 0, stageArrive: {}, stageDwellMin: {}, day1Stages: 0,
         firstPrestigeMin: null, firstPrestigeDay: null, prestiges: 0, gaps: [], maxGapEarly: 0, maxGapLate: 0, sessions: [], day1Moments: 0, day1OnlineMin: 0,
-        offline8h: [], returnBuys: [], dailyLogEarn: [], plateaus: [], adDaily: [], iap: [], elapsedSec: 0,
+        offline8h: [], returnBuys: [], dailyLogEarn: [], plateaus: [], adDaily: [], iap: [], unlockAt: {}, elapsedSec: 0,
     };
     const days = maxDays ?? k.days;
     let online = 0; // 在线秒
@@ -409,8 +422,15 @@ export function run(kindId: string, policy: 'payback' | 'afford', seed: number, 
                     }
                 }
 
+                // ---- 玩法开放 ----
+                for (const [id, on] of FEATURES) {
+                    if (!res.unlockAt[id] && on(g)) res.unlockAt[id] = { day: dayNo, onlineMin: online / 60 };
+                }
+                for (const id of UNLOCK.order) markSeen(g.state, id);
+
                 // ---- 传承 ----
-                if (g.prestigePreview().worthwhile) {
+                // 传承页开放后才能重新开张（解锁队列可能让它晚几分钟）。
+                if (featureOpen(g.state, 'legacy') && g.prestigePreview().worthwhile) {
                     g.prestige(now, g.state.perm.prestigeCount === 0 ? null : 'heritage');
                     spendPoints(g);
                     res.prestiges++;

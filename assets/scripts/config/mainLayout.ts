@@ -214,12 +214,16 @@ export const MAIN_LAYOUT = {
     // and its icon rides `lift` higher.
     tabbar: QB(0, 1138, 720, 121),
     menuLift: 6,
+    // Each button's name under it (producer 2026-12-01: "在底部按钮下边放菜单
+    // 名"): the plates and icons shrink a little to make room above the
+    // screen's bottom.
     tabs: [0, 1, 2, 3, 4].map(i => {
         const cx = 84.5 + i * 138.6;
         return {
-            button: QB(cx - 66.5, 1161, 133, 92),
-            buttonOn: QB(cx - 70.5, 1151, 141, 102),
-            icon: QB(cx - 52, 1137, 104, 96),
+            button: QB(cx - 61, 1157, 122, 80),
+            buttonOn: QB(cx - 65, 1149, 130, 90),
+            icon: QB(cx - 46, 1139, 92, 85),
+            label: QB(cx - 69, 1240, 138, 32),
         };
     }),
 };
@@ -323,7 +327,13 @@ export const MENU = [
 export type MenuId = (typeof MENU)[number]['id'];
 // Cream buttons, the open page's lit green (stall-soft); a locked system's
 // button and icon are dimmed.
-export const MENU_STYLE = { off: A('menu_button'), on: A('menu_button_on'), lockedTint: '#A39C93' };
+export const MENU_STYLE = {
+    off: A('menu_button'), on: A('menu_button_on'), lockedTint: '#A39C93',
+    // The names under the buttons: white on the street, the open page's in
+    // the lit button's cream.
+    label: { size: 24, color: '#FFFFFF', bold: true, display: true, outline: '#5A2E12', outlineWidth: 2 },
+    labelOn: { size: 24, color: '#FFF6DC', bold: true, display: true, outline: '#0B3324', outlineWidth: 2 },
+};
 
 // The upgrade frame's rail, relative to its top-left corner: the three tabs
 // (equal widths; the chosen one on the cream tab that joins the content

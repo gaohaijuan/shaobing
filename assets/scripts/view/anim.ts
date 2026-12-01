@@ -139,6 +139,24 @@ export function overlayOut(overlay: Node, kind: 'dialog' | 'panel', done: () => 
 }
 
 // For the full-screen panels: hide with the closing animation (no-op when hidden).
+// A bottom menu page: shown in place with a short fade (no rise, no dim).
+export function pageIn(root: Node): void {
+    Tween.stopAllByTarget(root);
+    closing.delete(root);
+    root.getChildByName(BLOCKER)?.destroy();
+    for (const n of root.children) {
+        settle(n);
+        fadeIn(n, ANIM.pageInSec);
+    }
+}
+
+// Leaves at once: another page or the stall takes its place.
+export function pageOut(root: Node): void {
+    Tween.stopAllByTarget(root);
+    closing.delete(root);
+    root.active = false;
+}
+
 export function closePanel(root: Node): void {
     if (!root.active) return;
     overlayOut(root, 'panel', () => {

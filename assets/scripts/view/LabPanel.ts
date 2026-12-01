@@ -12,7 +12,7 @@ import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { addKitFrame, mountSheet, rel } from './Dialog';
 import { kitFrameRects } from '../core/kitFrame';
-import { closePanel, isClosing, overlayIn } from './anim';
+import { closePanel, isClosing, overlayIn, pageIn, pageOut } from './anim';
 import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
 export interface LabHost {
@@ -84,8 +84,13 @@ export class LabPanel {
                 this.built = true;
             }
             this.root.active = true;
-            overlayIn(this.root, 'panel');
-            this.host.feedback('dialog');
+            // As a bottom menu page it swaps in place (the menu button
+            // already clicked); as a popup it rises with its sound.
+            if (this.host.page) pageIn(this.root);
+            else {
+                overlayIn(this.root, 'panel');
+                this.host.feedback('dialog');
+            }
             this.listKey = '';
             this.offset = 0;
             this.refresh();
@@ -93,7 +98,8 @@ export class LabPanel {
     }
 
     close(): void {
-        closePanel(this.root);
+        if (this.host.page) pageOut(this.root);
+        else closePanel(this.root);
     }
 
     // Each frame while open: the countdown, prices and finished studies.
@@ -124,8 +130,9 @@ export class LabPanel {
             return l;
         };
 
-        // One way out everywhere (狗腿子 2026-12-01): the kit close button on the rail.
-        const { close } = addKitFrame(sheet, at, kit, T.title, true);
+        // As a popup: the kit close button on the rail (狗腿子 2026-12-01). As a
+        // bottom menu page none: it leaves by the menu (producer 2026-12-01).
+        const { close } = addKitFrame(sheet, at, kit, T.title, !this.host.page);
         onTap(close, () => {
             this.host.feedback('button');
             this.close();
