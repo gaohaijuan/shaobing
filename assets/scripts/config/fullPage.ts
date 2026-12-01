@@ -49,7 +49,7 @@ export const PAGE_ART = {
     chip: 'ui/kit/page_chip',
     button: 'ui/stall/price_on',
     buttonOff: 'ui/stall/price_off',
-    bg: { lab: 'ui/page/bg_lab', pantry: 'ui/page/bg_pantry' } as Record<string, string>,
+    bg: { lab: 'ui/page/bg_lab', pantry: 'ui/page/bg_pantry', world: 'ui/page/bg_world', legacy: 'ui/page/bg_legacy' } as Record<string, string>,
 };
 
 // One line per page: what it gives the player (nav-pages-full.md 2b).
