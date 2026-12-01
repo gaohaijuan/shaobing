@@ -137,9 +137,15 @@ export const WORLD_PAGE = {
     // each: the time cut, then the coin and the price.
     coinStep: { x: 358.7, y: 1142.7, w: 156, h: 85.3 },
     coinMax: { x: 522, y: 1142.7, w: 156, h: 85.3 },
-    coinLine: { x: 8, y: 4, w: 140, h: 38 },
-    coinIcon: { x: 14, y: 44, w: 34, h: 34 },
-    coinCost: { x: 50, y: 42, w: 98, h: 38 },
+    coinLine: { x: 4, y: 3, w: 148, h: 40 },
+    coinIcon: { x: 10, y: 46, w: 34, h: 34 },
+    coinCost: { x: 46, y: 44, w: 104, h: 38 },
+    // While the chosen branch builds, the left half of the perks block (the
+    // pizza and its name) shows the time left, large, over a progress bar
+    // (the order rows' track and fill).
+    buildLeft: { x: 50, y: 726, w: 306, h: 62 },
+    buildTrack: { x: 56, y: 800, w: 294, h: 34 },
+    buildFill: { x: 58.7, y: 802, w: 288.6, h: 30 },
     // A button that cannot be pressed now.
     disabledTint: '#A9A39C',
     // Branches open so far and the World's Richest rule, on the open sea
@@ -174,6 +180,10 @@ export const WORLD_STYLE = {
     pizzaName: { size: 30, color: '#35150C', bold: true },
     bonusName: { size: 24, color: '#35150C', bold: true },
     bonusValue: { size: 42, color: '#078019', bold: true },
+    // The building branch's time left (as large as the bonus value).
+    buildLeft: { size: 40, color: '#35150C', bold: true },
+    // Coin speed-up buttons: not smaller than the panel's body text (24).
+    coinLine: { size: 26, color: '#FFF6E3', bold: true, outline: '#1D5A12', outlineWidth: 2 },
     orderTitle: { size: 24, color: '#35150C', bold: true },
     orderValue: { size: 24, color: '#35150C', bold: true },
     claim: { size: 24, color: '#078019', bold: true },
@@ -205,11 +215,9 @@ export const WORLD_TEXT = {
     // Video speed-up price tag on the left button: the share it cuts.
     adSpeed: (pct: number) => `-${pct}%`,
     // Coin speed-up buttons: what each cuts (the price shows beside the coin).
-    coinStep: (cut: string) => t(`加速 ${cut}`, `Rush ${cut}`),
-    coinAll: (left: string) => t(`完工 ${left}`, `Finish ${left}`),
-    coinSome: (cut: string) => t(`加速 ${cut}`, `Speed up ${cut}`),
-    // The map note while a branch builds: open count and the time left.
-    gateBuilding: (open: number, all: number, left: string) => t(`分店已开 ${open}/${all}\n建造中，还剩 ${left}`, `Branches open: ${open}/${all}\nBuilding, ${left} left`),
+    // Top line of the coin buttons: the time cut, or the time to done.
+    coinCut: (cut: string) => t(`-${cut}`, `-${cut}`),
+    coinAll: (left: string) => t(left, left),
     noCoinsSpeed: (cost: string) => t(`加速要 ${cost} 金币，钱不够。`, `Speeding up costs ${cost} coins. Not enough.`),
     orders: { taps: t('点披萨', 'Tap pizzas'), levels: t('升级', 'Buy upgrades'), drones: t('接无人机', 'Catch drones') } as Record<'taps' | 'levels' | 'drones', string>,
     claim: t('领取', 'Claim'),

@@ -7,7 +7,7 @@ import { kindById } from '../core/collection';
 import { LocalRect } from '../config/mainLayout';
 import { INGREDIENT_KIND_NAME, IngredientKind } from '../config/pantry';
 import { CITIES, CITY_MAP, CityDef, WORLD, WORLD_BUNDLE, WORLD_FRAMES, WORLD_PAGE, WORLD_SPEED_UI, WORLD_STYLE, WORLD_TEXT } from '../config/world';
-import { formatDuration, formatNumber } from '../core/format';
+import { formatCountdown, formatDuration, formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { ScreenMetrics } from '../core/layout';
 import { buildHours, cityBonus, cityStatus, nextStarCost, speedUpGems } from '../core/world';
@@ -85,6 +85,9 @@ export class WorldPanel {
     private buildCoin!: Node;
     private buildCost!: Label;
     // Coin speed-up buttons in the build button's place while it builds.
+    private buildLeftLabel!: Label;
+    private buildTrack!: Node;
+    private buildFill!: Node;
     private coinBtns: { root: Node; sprite: Sprite; line: Label; cost: Label }[] = [];
     private holding = false;
     private holdNext = 0;
@@ -205,6 +208,12 @@ export class WorldPanel {
         this.pizzaName = addLabel(makeNode('PizzaName', sheet, at(P.pizzaName)), '', S.pizzaName);
         this.pizzaName.overflow = Label.Overflow.SHRINK;
         this.pizzaName.enableWrapText = true;
+        // Build progress in the pizza's place while the chosen branch builds.
+        this.buildLeftLabel = addLabel(makeNode('BuildLeft', sheet, at(P.buildLeft)), '', S.buildLeft);
+        this.buildLeftLabel.overflow = Label.Overflow.SHRINK;
+        this.buildTrack = sprite('BuildTrack', P.buildTrack, 'popups/bar_task_track', true).node.parent!;
+        this.buildFill = makeNode('BuildFill', sheet, at(P.buildFill));
+        addSprite(this.buildFill, 'popups/bar_task_fill').type = Sprite.Type.SLICED;
         sprite('PerkRule', P.perkRule, 'popups/setting_divider');
         sprite('BonusFrame', P.bonusFrame, `${WORLD_BUNDLE}/frame_bonus`);
         this.bonusIcon = sprite('BonusIcon', P.bonusIcon, BONUS_ICON.golden);
@@ -248,10 +257,10 @@ export class WorldPanel {
             const root = makeNode(i === 0 ? 'CoinStep' : 'CoinMax', sheet, at(r));
             const sp = addSprite(root, 'popups/button_confirm');
             sp.type = Sprite.Type.SLICED;
-            const line = addLabel(makeNode('Line', root, P.coinLine), '', S.button);
+            const line = addLabel(makeNode('Line', root, P.coinLine), '', S.coinLine);
             line.overflow = Label.Overflow.SHRINK;
             addSprite(makeNode('Coin', root, P.coinIcon), 'ui/icon_coin');
-            const cost = addLabel(makeNode('Cost', root, P.coinCost), '', S.button, 'left');
+            const cost = addLabel(makeNode('Cost', root, P.coinCost), '', S.coinLine, 'left');
             cost.overflow = Label.Overflow.SHRINK;
             return { root, sprite: sp, line, cost };
         });
@@ -288,7 +297,7 @@ export class WorldPanel {
         this.gate.active = WORLD.tycoonBranches > 0 && s.perm.tycoonAt === null;
         const open = Object.keys(s.perm.world.built).length;
         const b = s.perm.world.building;
-        this.gateText.string = b ? T.gateBuilding(open, WORLD.tycoonBranches, formatDuration(this.shownLeft(now) / 1000)) : T.gate(open, WORLD.tycoonBranches);
+        this.gateText.string = T.gate(open, WORLD.tycoonBranches);
 
         const city = CITIES.find(c => c.id === this.chosen)!;
         const status = cityStatus(s, city);
@@ -298,6 +307,20 @@ export class WorldPanel {
         const kind = kindById(city.pizza ?? 'plain');
         setSprite(this.pizza, this.host.sprite(kind.id));
         this.pizzaName.string = kind.name;
+        // The chosen branch building: time left and progress instead of the
+        // pizza (live, and counting down after a speed-up).
+        const showBuild = status === 'building' && !!b;
+        for (const n of [this.pizza.node.parent!, this.pizzaName.node]) n.active = !showBuild;
+        for (const n of [this.buildLeftLabel.node, this.buildTrack, this.buildFill]) n.active = showBuild;
+        if (showBuild) {
+            const left = this.shownLeft(now);
+            this.buildLeftLabel.string = T.building(formatCountdown(left / 1000));
+            const full = buildHours(city) * 3_600_000;
+            const k = Math.max(0, Math.min(1, 1 - left / full));
+            const r = { ...P.buildFill, w: Math.max(P.buildFill.h, P.buildFill.w * k) };
+            placeNode(this.buildFill, rel(r, this.box));
+            resizeSprite(this.buildFill, r.w, r.h);
+        }
         setSprite(this.bonusIcon, BONUS_ICON[city.kind]);
         const pct = (v: number) => `${Math.round(v * 100)}%`;
         this.bonusName.string = INGREDIENT_KIND_NAME[city.kind];
@@ -333,14 +356,14 @@ export class WorldPanel {
             const can = this.game.coinSpeedBatch(now);
             const [stepBtn, maxBtn] = this.coinBtns;
             if (one) {
-                stepBtn.line.string = T.coinStep(formatDuration(one.cutMs / 1000));
+                stepBtn.line.string = T.coinCut(formatCountdown(one.cutMs / 1000));
                 stepBtn.cost.string = formatNumber(one.cost);
                 stepBtn.sprite.color = hex(one.cost <= s.run.coins ? '#FFFFFF' : P.disabledTint);
             }
             if (all && can) {
                 // Not all affordable: as many steps as the coins pay for.
                 const some = !can.done && can.steps > 0;
-                maxBtn.line.string = some ? T.coinSome(formatDuration(can.cutMs / 1000)) : T.coinAll(formatDuration(all.cutMs / 1000));
+                maxBtn.line.string = some ? T.coinCut(formatCountdown(can.cutMs / 1000)) : T.coinAll(formatCountdown(all.cutMs / 1000));
                 maxBtn.cost.string = formatNumber(some ? can.cost : all.cost);
                 maxBtn.sprite.color = hex(can.steps > 0 ? '#FFFFFF' : P.disabledTint);
             }
