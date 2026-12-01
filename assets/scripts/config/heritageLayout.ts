@@ -1,4 +1,5 @@
 import { LocalRect } from './mainLayout';
+import { t } from './locale';
 
 // Heritage (传承) panel, start-over dialog and golden shaobing, measured on
 // the approved H3 / R2 / J2 (docs/work-log/heritage-slices/layout.json).
@@ -283,4 +284,52 @@ export const GOLDEN_FX = {
     sparks: [{ x: 140, y: 38, w: 34, h: 36 }, { x: 34, y: 120, w: 24, h: 26 }],
     sparkSec: 0.7,
     sparkGapSec: 0.5,
+};
+
+// The legacy page full screen (docs/design/nav-pages-full.md 2b, 2c): a tight
+// hero card (what starting over gives now, the button, and the loop drawn as
+// four steps), the three branch tabs, then the recipe tree taking the rest
+// (more than half the page with the tabs). Design px in the page area.
+export const LEGACY_FULL = {
+    heroH: 246,
+    hero: {
+        kicker: { x: 28, y: 14, w: 440, h: 32 },
+        icon: { x: 28, y: 50, w: 56, h: 60 },
+        gain: { x: 94, y: 44, w: 370, h: 70 },
+        bonus: { x: 28, y: 114, w: 440, h: 34 },
+        track: { x: 28, y: 156, w: 250, h: 24 },
+        next: { x: 288, y: 150, w: 186, h: 36 },
+        help: { x: 614, y: 12, w: 54, h: 54 },
+        start: { x: 480, y: 70, w: 188, h: 92 },
+        // The loop: a dark plate with four steps and arrows between them.
+        loop: { x: 16, y: 192, w: 656, h: 44 },
+        step: { w: 146, arrow: 22 },
+    },
+    // Recipe points chip's dynasty medal, left of the chip in the header.
+    dynasty: { x: 410, y: 8, w: 68, h: 78 },
+    tabsH: 78,
+    tab: { y: 12, w: 200, h: 54, gap: 10 },
+    treeGap: 8,
+    rowH: 124,
+    rowGap: 14,
+    row: {
+        icon: { x: 18, y: 17, w: 104, h: 90 },
+        name: { x: 136, y: 8, w: 350, h: 40 },
+        effect: { x: 136, y: 48, w: 350, h: 34 },
+        level: { x: 136, y: 84, w: 350, h: 30 },
+        price: { x: 500, y: 28, w: 168, h: 68 },
+        priceIcon: { x: 14, y: 12, w: 44, h: 44 },
+        priceText: { x: 58, y: 4, w: 102, h: 60 },
+        // From one row's icon down to the next.
+        link: { x: 59, y: 118, w: 22, h: 26 },
+    },
+    loopStyle: { size: 20, color: '#FFF6E2', bold: true },
+    gainStyle: { size: 50, color: '#391909', bold: true, display: true },
+};
+
+export const LEGACY_TEXT = {
+    kicker: t('现在重新开张能得', 'Start over now and get'),
+    gain: (n: string) => t(`+${n} 秘方点`, `+${n} recipe pts`),
+    bonus: (now: number, after: number) => t(`全部产量 +${now}% → +${after}%`, `All production +${now}% → +${after}%`),
+    loop: [t('重新开张', 'Start over'), t('得秘方点', 'Get points'), t('点秘方', 'Buy recipes'), t('下一轮更快', 'Next run faster')],
 };
