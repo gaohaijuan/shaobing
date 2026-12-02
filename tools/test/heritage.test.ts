@@ -45,13 +45,16 @@ describe('heritage panel', () => {
         g.state.perm.prestigePoints = 10;
         g.state.perm.perkLevels = { craft_hands: 1, ven_manual: 9 };
         const craft = heritageView(g.state).columns[0].perks;
-        expect(craft.slice(0, 5).map(p => p.state)).toEqual(['buyable', 'short', 'locked', 'short', 'locked']);
+        // One Craft level so far: Lucky Star opens at 2, the rest deeper down.
+        expect(craft.slice(0, 5).map(p => p.state)).toEqual(['buyable', 'locked', 'locked', 'locked', 'locked']);
         expect(craft[0]).toMatchObject({ level: 1, maxLevel: 25, cost: 10, now: 'Tap output +100%', next: 'Tap output +200%' });
-        expect(craft[1]).toMatchObject({ level: 0, cost: 15, now: '', next: 'Gift drones come 8% more often' });
+        expect(craft[1]).toMatchObject({ level: 0, cost: 15, now: '', next: 'Gift drones come 8% more often', unlockAt: { need: 2, have: 1, branch: 'Craft' } });
         const venture = heritageView(g.state).columns[2].perks;
         expect(venture[0]).toMatchObject({ state: 'buyable', next: 'Start with Your Craft, Countertop Oven and Trainee at Lv.10' });
         expect(venture[2]).toMatchObject({ state: 'maxed', cost: 0, next: '', now: 'Keep 90% of your Craft level after passing on' });
-        expect(venture[3]).toMatchObject({ state: 'locked', requiresName: 'Regulars' });
+        // Nine Venture levels open everything up to a threshold of 9.
+        expect(venture[3]).toMatchObject({ state: 'short', unlockAt: undefined });
+        expect(venture[5]).toMatchObject({ state: 'locked', unlockAt: { need: 30, have: 9, branch: 'Venture' } });
     });
 
     it('sells one level at a time, each dearer by the recipe\'s growth', () => {

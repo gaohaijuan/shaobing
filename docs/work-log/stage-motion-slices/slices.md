@@ -47,7 +47,8 @@
 | `bundles/stage-global/airship.png` | 156 × 115 | 6,152 | 正本切出 · V2_parts（艇身、吊架和货箱对齐） |
 | `bundles/stage-factory/scooter_body.png` | 126 × 102 | 6,836 | 正本切出 · V3_parts |
 | `bundles/stage-factory/scooter_wheel.png` | 28 × 28 | 1,825 | 正本切出 · V3_wheel |
-| `bundles/stage-global/rover_body.png` | 222 × 71 | 7,012 | 正本切出 · M1_parts（牵引车与货斗挂钩对齐） |
+| `bundles/stage-global/rover_body.png` | 222 × 71 | 7,012 | 正本切出 · M1_parts（牵引车与货斗挂钩对齐）；2026-12-02 货斗上的箱子拆到 rover_cargo，车身变空车（tools/art/split_rover.py） |
+| `bundles/stage-global/rover_cargo.png` | 85 × 33 | — | 2026-12-02 从 rover_body (132,21)–(217,54) 拆出：月球小车空车开来，到气闸门前箱子落上货斗（制作人：过来是空车，到门前才装满） |
 | `bundles/stage-global/rover_wheel.png` | 23 × 23 | 1,619 | 正本切出 · M1_wheel |
 | `resources/stage-stall/oven_small_1.png` | 141 × 143 | 7,798 | 正本切出 · E1_oven |
 | `resources/stage-stall/oven_small_2.png` | 141 × 143 | 8,220 | 正本切出 · E1_oven |

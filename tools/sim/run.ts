@@ -11,7 +11,7 @@ import { ITEMS, STAFF, TOOLS } from '../../assets/scripts/config/items';
 import { SKILLS } from '../../assets/scripts/config/craft';
 import { perkCost, PERKS } from '../../assets/scripts/config/perks';
 import { RANKS } from '../../assets/scripts/config/balance';
-import { currentLevel, isItemVisible, isSkillVisible, levelCost, nextWorthwhileAt, previewCard, previewRates, Target, tapIncomePerSec } from '../../assets/scripts/core/rules';
+import { currentLevel, isItemVisible, isSkillVisible, levelCost, nextWorthwhileAt, perkUnlocked, previewCard, previewRates, Target, tapIncomePerSec } from '../../assets/scripts/core/rules';
 import { availableCards, reviewStars } from '../../assets/scripts/core/cards';
 import { formatNumber } from '../../assets/scripts/core/format';
 
@@ -44,7 +44,7 @@ export function nameOf(t: Target): string {
 export function spendPoints(g: Game): void {
     for (;;) {
         const offers = PERKS.map(def => ({ def, level: g.state.perm.perkLevels[def.id] ?? 0 }))
-            .filter(({ def, level }) => level < def.maxLevel && (!def.requires || (g.state.perm.perkLevels[def.requires] ?? 0) > 0))
+            .filter(({ def, level }) => level < def.maxLevel && perkUnlocked(g.state, def))
             .map(({ def, level }) => ({ id: def.id, cost: perkCost(def, level) }))
             .sort((a, b) => a.cost - b.cost);
         if (offers.length === 0 || !g.buyPerk(offers[0].id)) return;
