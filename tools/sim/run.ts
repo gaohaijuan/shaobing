@@ -11,7 +11,7 @@ import { ITEMS, STAFF, TOOLS } from '../../assets/scripts/config/items';
 import { SKILLS } from '../../assets/scripts/config/craft';
 import { perkCost, PERKS } from '../../assets/scripts/config/perks';
 import { RANKS } from '../../assets/scripts/config/balance';
-import { currentLevel, isItemVisible, isSkillVisible, levelCost, nextWorthwhileAt, previewCard, previewRates, Target, tapIncomePerSec } from '../../assets/scripts/core/rules';
+import { currentLevel, isItemVisible, isSkillVisible, levelCost, nextWorthwhileAt, perkUnlocked, previewCard, previewRates, Target, tapIncomePerSec } from '../../assets/scripts/core/rules';
 import { availableCards, reviewStars } from '../../assets/scripts/core/cards';
 import { formatNumber } from '../../assets/scripts/core/format';
 
@@ -36,15 +36,15 @@ const START = Date.UTC(2026, 0, 5, 0, 0, 0); // a Monday, treated as local midni
 // Run earnings used to compare how fast each run gets going.
 const SPEED_MARK = 1e7;
 
-function nameOf(t: Target): string {
+export function nameOf(t: Target): string {
     return ITEMS.find(i => i.id === t)?.name ?? SKILLS.find(s => s.id === t)?.name ?? '老板手艺';
 }
 
 // Recipe points go to the cheapest next level on offer, again and again.
-function spendPoints(g: Game): void {
+export function spendPoints(g: Game): void {
     for (;;) {
         const offers = PERKS.map(def => ({ def, level: g.state.perm.perkLevels[def.id] ?? 0 }))
-            .filter(({ def, level }) => level < def.maxLevel && (!def.requires || (g.state.perm.perkLevels[def.requires] ?? 0) > 0))
+            .filter(({ def, level }) => level < def.maxLevel && perkUnlocked(g.state, def))
             .map(({ def, level }) => ({ id: def.id, cost: perkCost(def, level) }))
             .sort((a, b) => a.cost - b.cost);
         if (offers.length === 0 || !g.buyPerk(offers[0].id)) return;
@@ -58,7 +58,7 @@ function levelSum(g: Game): number {
 // Long-term systems a player tends during a session (content-v4): the next
 // test kitchen study, the next world branch, the daily crate and every
 // ingredient level the shards allow, and finished city orders.
-function tend(g: Game, now: number): void {
+export function tend(g: Game, now: number): void {
     for (const r of RESEARCH) if (studyStatus(g.state, r) === 'available' && g.startStudy(now, r.id)) break;
     for (const c of CITIES) if (cityStatus(g.state, c) === 'available' && g.startBuild(now, c.id)) break;
     if (g.crateReady(now)) g.openCrate(now);
@@ -69,7 +69,7 @@ function tend(g: Game, now: number): void {
     });
 }
 
-function income(g: Game, now: number, taps: number): number {
+export function income(g: Game, now: number, taps: number): number {
     const r = g.rates(now);
     return r.cps + tapIncomePerSec(g.state, r, taps);
 }
@@ -78,15 +78,17 @@ function income(g: Game, now: number, taps: number): number {
 // or one upgrade card. Drone cards add no income; they are bought once they
 // cost under DRONE_CARD_SEC of income.
 const DRONE_CARD_SEC = 600;
-type Pick = { target: Target; cost: number } | { card: string; cost: number };
-function pickTarget(g: Game, now: number, taps: number): Pick | null {
+export type Pick = { target: Target; cost: number } | { card: string; cost: number };
+// droneWait=false (sim30): a drone card the player cannot afford yet does not
+// hold up every other purchase; it is bought once affordable and cheap enough.
+export function pickTarget(g: Game, now: number, taps: number, droneWait = true): Pick | null {
     const s = g.state;
     const ctx = { now, hour: 12 };
     const base = income(g, now, taps);
     let best: (Pick & { score: number }) | null = null;
     for (const c of availableCards(s)) {
         if (c.effect.kind === 'drone') {
-            if (c.price <= base * DRONE_CARD_SEC) return { card: c.id, cost: c.price };
+            if (c.price <= base * DRONE_CARD_SEC && (droneWait || c.price <= s.run.coins)) return { card: c.id, cost: c.price };
             continue;
         }
         const r = previewCard(s, ctx, c.id);

@@ -35,16 +35,19 @@ export const TECH_WINDOW = {
     panelTop: 40,
     plate: { x: 88, y: 10.9, w: 447.6, h: 78 },
     title: { x: 169.8, y: 24.7, w: 286.9, h: 48.2 },
-    close: { x: 519.5, y: 1.7, w: 102.5, h: 101 },
+
     // One family: how many of it the player owns, under the plate.
     owned: { x: 185.9, y: 96.6, w: 251, h: 40.6 },
     // The scrolling list inside the panel, and the room under it.
-    list: { x: 32.9, y: 148.6, w: 567 },
+    // yNoOwned: the full list (no owned plate), just under the kit rail (ends at 95.9).
+    list: { x: 32.9, y: 148.6, yNoOwned: 104, w: 567 },
     bottom: 36,
     // At most this many rows show without scrolling.
     maxRows: 4.4,
-    // A family's heading line, shown when the window lists several.
-    section: { h: 48, name: { x: 12, y: 6, w: 360, h: 38 }, owned: { x: 372, y: 6, w: 183, h: 38 } },
+    // A family's heading line, shown when the window lists several: the kit
+    // section strip (公共组件, 2026-11-30) across the list, the words on its
+    // face (above its thick lower edge).
+    section: { h: 66, strip: { y: 4, h: 56 }, name: { x: 36, y: 10, w: 320, h: 36 }, owned: { x: 360, y: 10, w: 171, h: 36 } },
     row: { h: 127.8, pitch: 137 },
     tile: { x: 15.3, y: 11.5, w: 136.2, h: 107.1 },
     icon: { x: 28.3, y: 17.6, w: 110, h: 95 },
@@ -60,7 +63,6 @@ export const TECH_WINDOW = {
 
 export const TECH_STYLE = {
     title: { size: 38, color: '#FFFFFF', bold: true, outline: '#184A10', outlineWidth: 3 },
-    section: { size: 28, color: '#4A2410', bold: true },
     owned: { size: 26, color: '#4A2410', bold: true },
     name: { size: 28, color: '#35150A', bold: true },
     // Three short lines: what it does, what it adds now, how soon it pays back.

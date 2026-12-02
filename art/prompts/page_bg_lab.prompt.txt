@@ -1,0 +1,7 @@
+A full-bleed background illustration for the "Test Kitchen" page of a cozy casual mobile idle game about running a pizza business: the inside of a bright, tidy pizza test kitchen seen straight on. A mint green tiled back wall with open wooden shelves holding glass jars of flour, herbs and tomatoes, a few copper pans hanging on a rail, a small stone pizza oven with a soft orange glow at one side, a recipe board with pinned blank cards, and a clean steel worktop along the bottom with a rolling pin and a bowl of dough.
+
+The picture is a background behind interface panels, so keep it calm: soft focus, gentle warm lighting, low contrast, no strong highlights, no busy small details. The top 20% and the bottom 20% hold only quiet surfaces (wall, ceiling, floor) because a title band and a menu will cover them; the middle is a softly lit scene with nothing that needs to be read.
+
+Match the painted rendering of the attached street scene: the same soft, clean, slightly glossy casual-game illustration style, warm cream, terracotta and mint palette, rounded friendly shapes.
+
+No people, no text, no letters, no numbers, no signs, no logos, no watermark, do not reference or imitate any existing game. Tall portrait image, aspect 2 : 3.

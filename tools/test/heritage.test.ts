@@ -7,10 +7,11 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DIALOG_LAYOUT, HERITAGE_SPRITES, PERK_STATE_SPRITES } from '../../assets/scripts/config/heritageLayout';
 import { perkCost, PERKS } from '../../assets/scripts/config/perks';
-import { computeRates, offlineTerms } from '../../assets/scripts/core/rules';
+import { computeRates, offlineTerms, rushMult } from '../../assets/scripts/core/rules';
 import { deserialize, serialize } from '../../assets/scripts/core/save';
 import { ROUTES } from '../../assets/scripts/config/routes';
 import { FRAMES, PERK_TILE_FRAMES, perkTile, routeIcon } from '../../assets/scripts/config/slices';
+import { NEWS_EVENTS } from '../../assets/scripts/config/news';
 
 // Lifetime earnings that owe exactly n recipe points.
 const pointsAt = (n: number) => PRESTIGE.divisor * Math.pow(n, 1 / PRESTIGE.exponent);
@@ -45,13 +46,16 @@ describe('heritage panel', () => {
         g.state.perm.prestigePoints = 10;
         g.state.perm.perkLevels = { craft_hands: 1, ven_manual: 9 };
         const craft = heritageView(g.state).columns[0].perks;
-        expect(craft.slice(0, 5).map(p => p.state)).toEqual(['buyable', 'short', 'locked', 'short', 'locked']);
+        // One Craft level so far: Lucky Star opens at 2, the rest deeper down.
+        expect(craft.slice(0, 5).map(p => p.state)).toEqual(['buyable', 'locked', 'locked', 'locked', 'locked']);
         expect(craft[0]).toMatchObject({ level: 1, maxLevel: 25, cost: 10, now: 'Tap output +100%', next: 'Tap output +200%' });
-        expect(craft[1]).toMatchObject({ level: 0, cost: 15, now: '', next: 'Gift drones come 8% more often' });
+        expect(craft[1]).toMatchObject({ level: 0, cost: 15, now: '', next: 'Gift drones come 8% more often', unlockAt: { need: 2, have: 1, branch: 'Craft' } });
         const venture = heritageView(g.state).columns[2].perks;
         expect(venture[0]).toMatchObject({ state: 'buyable', next: 'Start with Your Craft, Countertop Oven and Trainee at Lv.10' });
         expect(venture[2]).toMatchObject({ state: 'maxed', cost: 0, next: '', now: 'Keep 90% of your Craft level after passing on' });
-        expect(venture[3]).toMatchObject({ state: 'locked', requiresName: 'Regulars' });
+        // Nine Venture levels open everything up to a threshold of 9.
+        expect(venture[3]).toMatchObject({ state: 'short', unlockAt: undefined });
+        expect(venture[5]).toMatchObject({ state: 'locked', unlockAt: { need: 30, have: 9, branch: 'Venture' } });
     });
 
     it('sells one level at a time, each dearer by the recipe\'s growth', () => {
@@ -80,6 +84,14 @@ describe('heritage panel', () => {
         expect(up.baseCps / base.baseCps).toBeCloseTo(1.3);
         g.state.perm.perkLevels = { ind_night: 4, ind_late: 2, ind_allday: 1 };
         expect(offlineTerms(g.state)).toEqual({ rate: 0.7, capHours: 12 + 4 + 3 });
+    });
+
+    it('tells the rush multiplier with the rush recipes in it', () => {
+        const g = game();
+        expect(rushMult(g.state)).toBe(2);
+        g.state.perm.perkLevels = { craft_rush: 2 };
+        expect(rushMult(g.state)).toBeCloseTo(2.4);
+        expect(NEWS_EVENTS.morningRush(rushMult(g.state))).toBe('Rush hour! Customers line up. All production ×2.4.');
     });
 
     it('brings back the recipes of a save from before levels at level 1', () => {

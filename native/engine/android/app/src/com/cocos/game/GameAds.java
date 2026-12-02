@@ -216,6 +216,12 @@ final class GameAds {
                         from == null ? "" : from.getAdSourceName(), placement);
                 });
                 ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                    // 视频真正开始播放：脚本据此停掉“没反应”的超时，看多久都不会被判失败。
+                    @Override
+                    public void onAdShowedFullScreenContent() {
+                        send("game.rewarded", "{\"result\":\"showing\"}");
+                    }
+
                     @Override
                     public void onAdDismissedFullScreenContent() {
                         done(earned ? "done" : "skipped");

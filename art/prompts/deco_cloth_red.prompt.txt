@@ -1,0 +1,11 @@
+A single decorative sticker for a cozy casual mobile idle game about running a pizza business. It is a folded corner of a red and white checkered tablecloth that drapes over the top-left corner of a popup panel, exactly like the red and white checkered cloth hanging over the top-left corner of the Achievements popup in the first attached image (the target design of that popup), but without the tomatoes and the basil sprig, which are separate parts.
+
+The sticker: a soft cotton picnic cloth in a classic gingham pattern, warm red checks (#D9382B, darker #A92A20 in the folds) on cream white (#FFF7EC), about six checks across. It hangs over a 90-degree corner: one flap lies flat along the top edge, one flap falls down the left edge, with two or three gentle rounded folds and a slightly wavy hem at the free ends, as if the cloth is resting on the corner of the frame. The inner corner of the cloth forms a clean right angle so it can sit snugly on a rounded frame corner.
+
+Match the rendering of the attached reference parts exactly: the same soft, clean, slightly glossy casual-game interface style as the mint title bar, warm cream panel and polished gold rim of the popup frame in the second attached image and the glossy tomato in the third attached image, with top-left lighting, soft shading inside the folds, one small soft highlight on the upper fold and a slightly darker lower edge of the same hue for thickness. Bold, simple, rounded shapes that read clearly at about 108 by 104 pixels on a phone screen, a clean darker warm-brown outline around the whole sticker, no thin fiddly details, no frayed threads.
+
+Seen straight from the front, the corner of the cloth pointing to the top-left of the image, centered in the image, filling about 70% of the image height, with wide empty magenta margins on every side.
+
+Background: one flat pure magenta #FF00FF everywhere around the sticker, with no gradient, no vignette, no floor and no shadow on the background.
+
+No text, no letters, no numbers, no watermark, no logos, no cast shadows, do not reference or imitate any existing game. Square 1:1 image.

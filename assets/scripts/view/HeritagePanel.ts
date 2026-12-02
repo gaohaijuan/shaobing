@@ -1,13 +1,14 @@
-import { EventTouch, Label, Mask, Node, Sprite, tween, UITransform, Vec3 } from 'cc';
-import { DIALOG_FRAME, HERITAGE_COLORS, HERITAGE_TEXT_STYLE, LEGACY_PAGE_FIT, LEGACY_STYLE } from '../config/heritageLayout';
-import { LocalRect } from '../config/mainLayout';
+import { Label, Node, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { DIALOG_FRAME, PERK_DETAIL, HERITAGE_COLORS, HERITAGE_TEXT_STYLE, KIT_DIALOG, LEGACY_FULL, LEGACY_STYLE, LEGACY_TEXT } from '../config/heritageLayout';
 import { HERITAGE_TEXT } from '../config/news';
-import { LEGACY_LIST, LEGACY_NODE, LEGACY_PAGE, PageElement, ROUTE_ART, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
+import { KIT_PAGES, KIT_SECTION, LEGACY_TABS, ROUTE_ART, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
+import { kitFramePage } from '../core/kitFrame';
+import { FULL_PAGE, PAGE_ART } from '../config/fullPage';
 import { RouteId } from '../config/routes';
 import { PERK_TILE_ASPECT, perkTile } from '../config/slices';
 import { PRESTIGE } from '../config/balance';
-import { DYNASTY_BUNDLE, DYNASTY_BUTTON } from '../config/dynasty';
-import { dynastyUnlocked } from '../core/dynasty';
+import { DYNASTY_BUNDLE } from '../config/dynasty';
+import { featureOpen } from '../core/featureQueue';
 import { formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { heritageView, HeritageView, PerkNode, routeOptions } from '../core/heritage';
@@ -15,14 +16,16 @@ import { ScreenMetrics } from '../core/layout';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { FeedbackId } from '../config/audio';
-import { bold, Dialogs, mountSheet, rel } from './Dialog';
-import { closePanel, isClosing, overlayIn } from './anim';
-import { addLabel, addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
+import { bold, Dialogs } from './Dialog';
+import { buildFullPage, FullPageFrame, label, loadPageArt, ScrollList } from './FullPage';
+import { isClosing, pageIn, pageOut } from './anim';
+import { addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, styleLabel } from './ui';
 
-// The legacy (传承) page (approved H4, producer feedback 2026-11-23: less
-// text, bigger buttons, the perk tree one branch at a time and scrolling):
-// recipe points, starting over, and the perks, plus the start-over dialog
-// with the route choice (R2).
+// The legacy (传承) page full screen (docs/design/nav-pages-full.md 2b, 2c):
+// a tight hero card says what starting over gives now and draws the loop
+// (start over, get points, buy recipes, next run faster); the three branch
+// tabs and the recipe tree take the rest. Plus the start-over dialog with
+// the route choice (R2).
 
 export interface HeritageHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
@@ -35,45 +38,42 @@ export interface HeritageHost {
     // reached; its bundle loads first.
     loadDynasty(): Promise<boolean>;
     openDynasty(): void;
-    // Set: shown as a page between the news bar and the bottom menu (view/
-    // Dialog mountSheet), its tree as tall as the page leaves, no close button.
+    // The page area between the news bar and the bottom menu.
     page?: Rect | null;
 }
 
 interface PerkView {
-    node: Node;
     icon: Sprite;
+    node: Node;
+    effect: Label;
     level: Label;
+    price: Sprite;
+    priceIcon: Node;
     cost: Label;
-    currency: Node;
-    // The cost's own slot, and the badge inside its round ends for a maxed
-    // recipe's word.
-    costRect: Rect;
-    ownedRect: Rect;
+    lock: Node;
 }
 
-// Branch tabs: the chosen one is green (H4).
-const TAB_SPRITES = { on: 'popups/button_gem', off: 'popups/button_restore' };
+interface TabView {
+    sprite: Sprite;
+    label: Label;
+}
 
 export class HeritagePanel {
     private readonly root: Node;
-    private nodes = new Map<string, Node>();
-    private box!: LocalRect;
-    private treeContent!: Node;
-    private treeViewH = 0;
-    // How much taller the tree's viewport is than in the mock-up (a page's).
-    private treeGrow = 0;
-    private trackRect: LocalRect = { x: 0, y: 0, w: 0, h: 0 };
-    private treeOffset = 0;
-    private thumb!: Node;
-    private dragStartY = 0;
-    private dragStartOffset = 0;
-    private dragged = false;
+    private page!: FullPageFrame;
+    private gain!: Label;
+    private bonus!: Label;
+    private next!: Label;
+    private fill!: Node;
+    private start!: Sprite;
+    private tabs: TabView[] = [];
+    private list!: ScrollList;
     private branch = 0;
     private dynastyButton: Node | null = null;
     private perks = new Map<string, PerkView>();
     private route: RouteId | null = null;
     private built = false;
+    private loading: Promise<string[]> | null = null;
 
     // Built on first open: the page's art is in the popups bundle, which is
     // still loading when the main screen starts.
@@ -87,19 +87,24 @@ export class HeritagePanel {
     }
 
     open(): void {
-        if (!this.built) {
-            this.build();
-            this.built = true;
-        }
-        this.root.active = true;
-        overlayIn(this.root, 'panel');
-        this.rebuildTree();
-        this.refresh();
-        this.host.toast(heritageView(this.game.state).advice, 'now');
+        this.loading ??= loadPageArt('legacy');
+        void this.loading.then(missing => {
+            if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
+            if (this.isOpen) return;
+            if (!this.built) {
+                this.build();
+                this.built = true;
+            }
+            this.root.active = true;
+            pageIn(this.root);
+            this.rebuildTree();
+            this.refresh();
+            this.host.toast(heritageView(this.game.state).advice, 'now');
+        });
     }
 
     close(): void {
-        closePanel(this.root);
+        pageOut(this.root);
     }
 
     update(): void {
@@ -109,90 +114,78 @@ export class HeritagePanel {
     // ---- Build ----
 
     private build(): void {
-        const page = this.host.page ?? null;
-        const V = LEGACY_LIST.viewport;
-        const top = Math.min(...LEGACY_PAGE.map(e => e.rect.y));
-        // As a page (N3) the close button goes and the tree's viewport takes
-        // the height the page area leaves (never less than LEGACY_PAGE_FIT.minTree).
-        const frameBottom = V.y + V.h + LEGACY_PAGE_FIT.underTree;
-        this.treeGrow = page ? Math.max(LEGACY_PAGE_FIT.minTree - V.h, page.h - (frameBottom - top)) : 0;
-        const grow = this.treeGrow;
-        const elements = page
-            ? LEGACY_PAGE.filter(e => e.id !== 'close' && e.id !== 'closeLabel').map(e => {
-                if (e.id === 'pageFrame') return { ...e, rect: { ...e.rect, h: frameBottom + grow - e.rect.y } };
-                if (e.id === 'scrollTrack') return { ...e, rect: { ...e.rect, h: e.rect.h + grow } };
-                return e;
-            })
-            : LEGACY_PAGE;
-        this.trackRect = elements.find(e => e.id === 'scrollTrack')!.rect;
-        const bottom = Math.max(...elements.map(e => e.rect.y + e.rect.h));
-        this.box = { x: 0, y: top, w: 720, h: bottom - top };
-        const { sheet } = mountSheet(this.root, this.m, this.box, page);
-        for (const e of elements) this.nodes.set(e.id, this.place(sheet, e, this.box));
+        const F = FULL_PAGE;
+        const L = LEGACY_FULL;
+        const H = L.hero;
+        const S = F.style;
         const T = HERITAGE_TEXT;
-        this.text('title', T.title);
-        this.text('pointsLabel', T.pointsLabel);
-        this.text('restartWhat', T.restartWhat);
-        this.text('restartWhen', T.restartWhen);
-        this.text('startLabel', T.start);
-        this.text('helpLabel', T.help);
-        this.text('closeLabel', T.close);
-        const tap = (id: string, f: () => void) => {
-            const n = this.nodes.get(id);
-            if (n) onTap(n, () => {
-                this.host.feedback('button');
-                f();
-            });
-        };
-        // Top right, beside the title plate, after World's Richest.
-        const dynasty = makeNode('DynastyButton', sheet, rel(DYNASTY_BUTTON, this.box));
-        dynasty.active = false;
-        onTap(dynasty, () => {
+        const area = this.host.page ?? { x: 0, y: 0, w: 720, h: this.m.visibleHeight };
+        this.page = buildFullPage(this.root, area, 'legacy', T.title, 'popups/icon_recipe_price');
+        const root = this.page.root;
+        const width = area.w - 2 * F.margin;
+        const tap = (n: Node, f: () => void) => onTap(n, () => {
             this.host.feedback('button');
-            this.host.openDynasty();
+            f();
         });
+
+        // After World's Richest: the dynasty medal, beside the points chip.
+        const dynasty = makeNode('DynastyButton', root, { ...L.dynasty, x: F.header.x + L.dynasty.x, y: F.header.y + L.dynasty.y });
+        dynasty.active = false;
+        tap(dynasty, () => this.host.openDynasty());
         this.dynastyButton = dynasty;
-        tap('start', () => this.onAction());
-        tap('help', () => this.showHelp());
-        tap('close', () => this.close());
-        heritageView(this.game.state).columns.forEach((col, i) => {
-            this.text(`branchLabel${i}`, col.title);
-            tap(`branch${i}`, () => this.selectBranch(i));
+
+        const hero = makeNode('Hero', root, { x: F.margin, y: this.page.top, w: width, h: L.heroH });
+        addSprite(hero, PAGE_ART.hero);
+        label(hero, 'Kicker', H.kicker, S.heroText, LEGACY_TEXT.kicker, 'left');
+        addSprite(makeNode('Icon', hero, H.icon), 'popups/icon_recipe_points');
+        this.gain = label(hero, 'Gain', H.gain, L.gainStyle, '', 'left');
+        this.bonus = label(hero, 'Bonus', H.bonus, { ...S.heroGood, size: 26 }, '', 'left');
+        const track = makeNode('Track', hero, H.track);
+        addSprite(track, 'popups/bar_task_track').type = Sprite.Type.SLICED;
+        this.fill = makeNode('Fill', hero, H.track);
+        addSprite(this.fill, 'popups/bar_task_fill').type = Sprite.Type.SLICED;
+        this.next = label(hero, 'Next', H.next, { ...S.rowNote, size: 20 }, '', 'left');
+        const help = makeNode('Help', hero, H.help);
+        addSprite(help, 'popups/button_help');
+        label(help, 'Text', { x: 0, y: 0, w: H.help.w, h: H.help.h }, { size: 30, color: '#41200F', bold: true }, T.help);
+        tap(help, () => this.showHelp());
+        const start = makeNode('Start', hero, H.start);
+        // 优化稿 15: the main green button; the red one stays for deleting.
+        this.start = addSprite(start, KIT_DIALOG.primary);
+        this.start.type = Sprite.Type.SLICED;
+        label(start, 'Text', { x: 10, y: 0, w: H.start.w - 20, h: H.start.h - 6 }, { ...KIT_DIALOG.text.primary, size: 32 }, T.start);
+        tap(start, () => this.onAction());
+
+        // The loop, so starting over makes sense at a glance.
+        const loop = makeNode('Loop', hero, H.loop);
+        addSprite(loop, PAGE_ART.chip).color = hex(F.aboutPlate);
+        loop.addComponent(UIOpacity).opacity = F.aboutOpacity;
+        const steps = LEGACY_TEXT.loop;
+        const pitch = H.step.w + H.step.arrow;
+        const x0 = H.loop.x + (H.loop.w - (steps.length * pitch - H.step.arrow)) / 2;
+        steps.forEach((text, i) => {
+            const x = x0 + i * pitch;
+            label(hero, `Step${i}`, { x, y: H.loop.y, w: H.step.w, h: H.loop.h }, L.loopStyle, text);
+            if (i < steps.length - 1) label(hero, `Arrow${i}`, { x: x + H.step.w, y: H.loop.y, w: H.step.arrow, h: H.loop.h }, L.loopStyle, '›');
         });
 
-        const viewRect = rel({ ...V, h: V.h + grow }, this.box);
-        const viewport = makeNode('Tree', sheet, viewRect);
-        viewport.addComponent(Mask);
-        this.treeViewH = viewRect.h;
-        this.treeContent = makeNode('Content', viewport, { x: 0, y: 0, w: viewRect.w, h: viewRect.h });
-        viewport.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
-            this.dragStartY = e.getUILocation().y;
-            this.dragStartOffset = this.treeOffset;
-            this.dragged = false;
+        // The branch tabs on a mint strip, like the stall's.
+        const tabsY = this.page.top + L.heroH + F.gap;
+        const strip = makeNode('Tabs', root, { x: F.margin, y: tabsY, w: width, h: L.tabsH });
+        addSprite(strip, KIT_SECTION.sprite).type = Sprite.Type.SLICED;
+        const cols = heritageView(this.game.state).columns;
+        const tx0 = (width - (cols.length * (L.tab.w + L.tab.gap) - L.tab.gap)) / 2;
+        this.tabs = cols.map((col, i) => {
+            const n = makeNode(`Branch${i}`, strip, { x: tx0 + i * (L.tab.w + L.tab.gap), y: L.tab.y, w: L.tab.w, h: L.tab.h });
+            const sprite = addSprite(n, LEGACY_TABS.offSprite);
+            sprite.type = Sprite.Type.SLICED;
+            const l = label(n, 'Text', { x: 6, y: 0, w: L.tab.w - 12, h: L.tab.h }, LEGACY_TABS.off, col.title);
+            tap(n, () => this.selectBranch(i));
+            return { sprite, label: l };
         });
-        viewport.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
-            const dy = e.getUILocation().y - this.dragStartY;
-            if (Math.abs(dy) > 8) this.dragged = true;
-            this.scrollTreeTo(this.dragStartOffset + dy);
-        });
-        this.thumb = this.place(sheet, LEGACY_LIST.thumb, this.box);
-    }
 
-    // A page element at its mock-up place, relative to `origin`.
-    private place(parent: Node, e: PageElement, origin: LocalRect, dx = 0, dy = 0): Node {
-        const r = rel(e.rect, origin);
-        const n = makeNode(e.id, parent, { ...r, x: r.x + dx, y: r.y + dy });
-        if (e.kind === 'text') addLabel(n, '', e.style, e.align);
-        else {
-            const sprite = addSprite(n, e.sprite);
-            if (e.sliced) sprite.type = Sprite.Type.SLICED;
-        }
-        return n;
-    }
-
-    private text(id: string, value: string): void {
-        const label = this.nodes.get(id)?.getComponent(Label);
-        if (label) label.string = value;
+        const top = tabsY + L.tabsH + L.treeGap;
+        this.list = new ScrollList(root, { x: F.margin, y: top, w: width, h: area.h - top - F.bottomPad });
     }
 
     private selectBranch(i: number): void {
@@ -202,62 +195,38 @@ export class HeritagePanel {
         this.refresh();
     }
 
-    // The chosen branch's perks as cards, linked top to bottom, scrolling.
+    // The chosen branch's recipes as rows, linked top to bottom, scrolling.
     private rebuildTree(): void {
-        this.treeContent.removeAllChildren();
+        const L = LEGACY_FULL;
+        const R = L.row;
+        const S = FULL_PAGE.style;
         this.perks.clear();
-        const L = LEGACY_LIST;
+        this.list.clear();
         const perks = heritageView(this.game.state).columns[this.branch]?.perks ?? [];
-        const first = L.card.y - L.viewport.y;
-        const contentH = Math.max(this.treeViewH, first + perks.length * L.pitch);
-        const w = this.treeContent.getComponent(UITransform)!.width;
-        placeNode(this.treeContent, { x: 0, y: 0, w, h: contentH });
-        const zero = { x: 0, y: 0, w: 0, h: 0 };
+        const pitch = L.rowH + L.rowGap;
+        this.list.setHeight(perks.length * pitch - L.rowGap);
+        this.list.scrollTo(0);
+        const content = this.list.content;
+        const width = content.getComponent(UITransform)!.width;
         perks.forEach((p, i) => {
-            const dx = L.card.x - L.viewport.x;
-            const dy = first + i * L.pitch;
-            if (i > 0) {
-                const link = makeNode(`Link_${p.id}`, this.treeContent, { x: dx + L.link.x, y: dy - L.pitch + L.link.y, w: L.link.w, h: L.link.h });
-                addSprite(link, 'popups/rule_popup_vertical').color = hex(LEGACY_STYLE.link);
-            }
-            const parts = new Map<string, Node>();
-            for (const e of LEGACY_NODE) parts.set(e.id, this.place(this.treeContent, e, zero, dx, dy));
-            const icon = parts.get('nodeIcon')!.getComponentInChildren(Sprite)!;
-            setSprite(icon, perkTile(p.id));
-            parts.get('nodeName')!.getComponent(Label)!.string = p.name;
-            const card = parts.get('node')!;
-            onTap(card, () => {
-                if (!this.dragged) this.onPerkTap(p.id);
+            const y = i * pitch;
+            if (i > 0) addSprite(makeNode(`Link_${p.id}`, content, { ...R.link, y: y - pitch + R.link.y }), 'popups/rule_popup_vertical').color = hex(LEGACY_STYLE.link);
+            const row = makeNode(`Perk_${p.id}`, content, { x: 0, y, w: width, h: L.rowH });
+            addSprite(row, PAGE_ART.row);
+            const icon = addSprite(makeNode('Icon', row, R.icon), perkTile(p.id));
+            label(row, 'Name', R.name, S.rowName, p.name, 'left');
+            const effect = label(row, 'Effect', R.effect, S.rowText, '', 'left');
+            const level = label(row, 'Level', R.level, S.rowNote, '', 'left');
+            const priceNode = makeNode('Price', row, R.price);
+            const price = addSprite(priceNode, PAGE_ART.chip);
+            const priceIcon = addSprite(makeNode('Icon', priceNode, R.priceIcon), 'popups/icon_recipe_price').node;
+            const cost = label(priceNode, 'Cost', R.priceText, S.chipSmall, '');
+            const lock = addSprite(makeNode('Lock', row, { x: R.price.x + (R.price.w - 56) / 2, y: R.price.y + 6, w: 56, h: 56 }), 'ui/kit/lock_badge').node;
+            onTap(row, () => {
+                if (!this.list.dragged) this.onPerkTap(p.id);
             });
-            const rectOf = (id: string) => {
-                const n = parts.get(id)!;
-                const t = n.getComponent(UITransform)!;
-                const e = LEGACY_NODE.find(x => x.id === id)!.rect;
-                return { x: dx + e.x, y: dy + e.y, w: t.width, h: t.height };
-            };
-            this.perks.set(p.id, {
-                node: card, icon, level: parts.get('nodeLevel')!.getComponent(Label)!,
-                cost: parts.get('nodeCost')!.getComponent(Label)!, currency: parts.get('nodeCurrency')!,
-                costRect: rectOf('nodeCost'), ownedRect: { ...LEGACY_LIST.owned, x: dx + LEGACY_LIST.owned.x, y: dy + LEGACY_LIST.owned.y },
-            });
+            this.perks.set(p.id, { icon, node: row, effect, level, price, priceIcon, cost, lock });
         });
-        this.scrollTreeTo(0);
-    }
-
-    // Content is top-aligned at offset 0; positive offsets reveal lower rows.
-    private scrollTreeTo(offset: number): void {
-        const contentH = this.treeContent.getComponent(UITransform)!.height;
-        const max = Math.max(0, contentH - this.treeViewH);
-        this.treeOffset = Math.min(max, Math.max(0, offset));
-        this.treeContent.setPosition(0, (this.treeViewH - contentH) / 2 + this.treeOffset);
-        // The thumb runs down the track as the list scrolls.
-        const t = LEGACY_LIST.thumb.rect;
-        const track = this.nodes.get('scrollTrack');
-        if (!track) return;
-        const tr = rel(this.trackRect, this.box);
-        const y = tr.y + (max > 0 ? (this.treeOffset / max) * (tr.h - t.h) : 0);
-        placeNode(this.thumb, { x: tr.x + (tr.w - t.w) / 2, y, w: t.w, h: t.h });
-        this.thumb.active = max > 0;
     }
 
     // ---- State ----
@@ -265,55 +234,53 @@ export class HeritagePanel {
     private refresh(): void {
         const v = heritageView(this.game.state);
         const T = HERITAGE_TEXT;
+        const R = LEGACY_FULL.row;
         const button = this.dynastyButton;
-        if (button && !button.active && dynastyUnlocked(this.game.state)) {
+        if (button && !button.active && featureOpen(this.game.state, 'dynasty')) {
             void this.host.loadDynasty().then(ok => {
                 if (!ok || button.active) return;
                 addSprite(button, `${DYNASTY_BUNDLE}/icon_medal`);
                 button.active = true;
             });
         }
-        this.text('points', formatNumber(v.points));
-        this.text('bonus', T.bonusLine(v.bonusPct));
-        this.text('restartPoints', `+${formatNumber(v.gain)}`);
-        this.text('nextPoint', T.nextPointShort(formatNumber(v.nextPointNeed)));
-        const start = this.nodes.get('start')?.getComponentInChildren(Sprite);
-        if (start) start.grayscale = !v.canPrestige;
+        this.page.chipText.string = formatNumber(v.points);
+        this.gain.string = LEGACY_TEXT.gain(formatNumber(v.gain));
+        this.bonus.string = LEGACY_TEXT.bonus(v.bonusPct, v.bonusAfterPct);
+        this.next.string = T.nextPointShort(formatNumber(v.nextPointNeed));
+        this.start.grayscale = !v.canPrestige;
         this.setFill(v.nextPointProgress);
-        for (let i = 0; i < 3; i++) {
-            const tab = this.nodes.get(`branch${i}`)?.getComponentInChildren(Sprite);
-            if (!tab) continue;
-            setSprite(tab, i === this.branch ? TAB_SPRITES.on : TAB_SPRITES.off);
-            // Bundle sprites keep their nine-slice borders in the .meta.
-            tab.type = Sprite.Type.SLICED;
-        }
+        this.tabs.forEach((tab, i) => {
+            setSprite(tab.sprite, i === this.branch ? LEGACY_TABS.onSprite : LEGACY_TABS.offSprite);
+            styleLabel(tab.label, i === this.branch ? LEGACY_TABS.on : LEGACY_TABS.off);
+        });
         for (const p of v.columns[this.branch]?.perks ?? []) {
             const view = this.perks.get(p.id);
             if (!view) continue;
             const maxed = p.state === 'maxed';
-            view.icon.grayscale = p.state === 'locked';
+            const locked = p.state === 'locked';
+            view.icon.grayscale = locked;
             view.level.string = T.perkLevel(p.level, p.maxLevel);
-            view.currency.active = !maxed;
+            // What it does, in plain words: what the next level gives, or
+            // what it gives now once maxed; a locked one says what comes first.
+            view.effect.string = locked ? T.perkLocked(p.unlockAt) : maxed ? T.perkNow(p.now) : T.perkNext(p.next, p.level === 0);
+            view.effect.color = hex(locked ? FULL_PAGE.style.rowNote.color : FULL_PAGE.style.rowText.color);
+            view.lock.active = locked;
+            view.price.node.parent!.active = !locked;
+            view.priceIcon.active = !maxed;
+            setSprite(view.price, p.state === 'buyable' ? PAGE_ART.button : PAGE_ART.chip);
             view.cost.string = maxed ? T.perkMax : formatNumber(p.cost);
-            placeNode(view.cost.node, maxed ? view.ownedRect : view.costRect);
-            view.cost.horizontalAlign = Label.HorizontalAlign.CENTER;
-            view.cost.color = hex(maxed ? LEGACY_STYLE.owned : LEGACY_STYLE.cost);
+            placeNode(view.cost.node, maxed ? { x: 6, y: R.priceText.y, w: R.price.w - 12, h: R.priceText.h } : R.priceText);
         }
     }
 
     private setFill(progress: number): void {
-        const fill = this.nodes.get('progressFill');
-        const el = LEGACY_PAGE.find(e => e.id === 'progressFill');
-        const track = LEGACY_PAGE.find(e => e.id === 'progressTrack');
-        if (!fill || !el || !track) return;
-        const r = rel(el.rect, this.box);
-        const full = track.rect.w - 2 * (el.rect.x - track.rect.x);
-        const w = Math.round(full * Math.max(0, Math.min(1, progress)));
+        const r = LEGACY_FULL.hero.track;
+        const w = Math.round(r.w * Math.max(0, Math.min(1, progress)));
         // The fill cannot be narrower than its rounded ends.
-        fill.active = w >= r.h;
-        if (!fill.active) return;
-        placeNode(fill, { ...r, w });
-        resizeSprite(fill, w, r.h);
+        this.fill.active = w >= r.h;
+        if (!this.fill.active) return;
+        placeNode(this.fill, { ...r, w });
+        resizeSprite(this.fill, w, r.h);
     }
 
     // ---- Input ----
@@ -327,7 +294,7 @@ export class HeritagePanel {
         const points = this.game.state.perm.prestigePoints;
         const first = p.level === 0;
         const status = p.state === 'maxed' ? colored(T.perkMax, HERITAGE_COLORS.bodyKeep)
-            : p.state === 'locked' ? T.perkLocked(p.requiresName ?? '')
+            : p.state === 'locked' ? T.perkLocked(p.unlockAt)
             : p.state === 'short' ? colored(T.perkShort(formatNumber(p.cost), formatNumber(p.cost - points)), HERITAGE_COLORS.bodyReset)
             : T.perkAsk(formatNumber(p.cost), formatNumber(points), first);
         const lines = [T.perkLevel(p.level, p.maxLevel), ...(p.now ? [T.perkNow(p.now)] : []), ...(p.next ? [T.perkNext(p.next, first)] : [])];
@@ -339,9 +306,10 @@ export class HeritagePanel {
             bodyHeight: DIALOG_FRAME.bodyHeights.perk,
             content: (sheet, at) => {
                 const F = DIALOG_FRAME;
-                const w = Math.round(100 * PERK_TILE_ASPECT);
-                addSprite(makeNode('PerkIcon', sheet, at({ x: 360 - w / 2, y: F.body.y + 6, w, h: 100 })), perkTile(p.id)).grayscale = p.state === 'locked';
-                const body = addRichText(makeNode('PerkBody', sheet, at({ ...F.body, y: F.body.y + 120, h: F.bodyHeights.perk - 120 })), HERITAGE_TEXT_STYLE.body, 'center');
+                const D = PERK_DETAIL;
+                const w = Math.round(D.iconH * PERK_TILE_ASPECT);
+                addSprite(makeNode('PerkIcon', sheet, at({ x: 360 - w / 2, y: F.body.y + D.iconTop, w, h: D.iconH })), perkTile(p.id)).grayscale = p.state === 'locked';
+                const body = addRichText(makeNode('PerkBody', sheet, at({ ...F.body, y: F.body.y + D.bodyTop, h: F.bodyHeights.perk - D.bodyTop })), HERITAGE_TEXT_STYLE.body, 'center');
                 body.string = bold(`${lines.join('\n')}\n\n${status}`);
             },
             buttons,
@@ -389,7 +357,7 @@ export class HeritagePanel {
         const routes = routeOptions();
         const texts: Record<string, string> = {
             title: T.dialogTitle, points: T.pointsGain(formatNumber(v.gain)), pick: T.pickRoute, laterText: T.cancel, confirmText: T.confirm,
-            resetKeep: `${colored(T.resetTitle, HERITAGE_COLORS.bodyReset)}${v.resets.join('、')}\n\n${colored(T.keepTitle, HERITAGE_COLORS.bodyKeep)}${v.keeps.join('、')}`,
+            resetKeep: `${colored(T.resetTitle, HERITAGE_COLORS.bodyReset)}${v.resets.join(T.listSep)}\n\n${colored(T.keepTitle, HERITAGE_COLORS.bodyKeep)}${v.keeps.join(T.listSep)}`,
         };
         // Long English names take two lines, as on R8.
         routes.forEach((r, i) => {
@@ -416,7 +384,7 @@ export class HeritagePanel {
         });
         const cardIds = routes.flatMap((_, i) => [`card${i}`, `name${i}`, `art${i}`, `rule${i}`, `effect${i}`]);
         this.host.dialogs.show({
-            elements: V4_PAGES.reopen,
+            elements: kitFramePage(V4_PAGES.reopen, KIT_PAGES.reopen),
             texts,
             hide: v.choosesRoute ? ['resetKeep'] : [...cardIds, 'pick'],
             taps,

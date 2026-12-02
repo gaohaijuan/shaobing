@@ -16,8 +16,9 @@ export const POPUP_STYLE = {
 // to the buttons, wrapping at one size, instead of P2's three single-line
 // slots that each shrank to fit (page tour 2026-11-23).
 export const CHOICE_BODY = {
-    rect: { x: 0, y: -4, w: 486, h: 128 },
-    style: { size: 20, color: '#50250F', bold: true },
+    // 优化稿 33–38: the words fill the card's width (was 486 wide, 20 high).
+    rect: { x: 0, y: -4, w: 544, h: 140 },
+    style: { size: 26, color: '#50250F', bold: true },
 };
 
 export const POPUP_FX = {

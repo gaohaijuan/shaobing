@@ -12,6 +12,8 @@ interface Vehicle {
     wheels: Node[];
     def: VehicleDef;
     cargo: Sprite | null;
+    // Hidden until the vehicle reaches the door (VehicleDef.load).
+    load: Node | null;
 }
 
 interface Truck {
@@ -127,8 +129,14 @@ export class StageTraffic {
             cargo = addSprite(c, def.cargo.states[0]);
             c.active = false;
         }
+        let load: Node | null = null;
+        if (def.load) {
+            load = makeNode('Load', body, def.load);
+            addSprite(load, def.load.sprite);
+            load.active = false;
+        }
         if (def.wheelsInFront) addWheels();
-        return { node, body, wheels, def, cargo };
+        return { node, body, wheels, def, cargo, load };
     }
 
     // Drives to where the body's left edge is at `x`, the wheels turning;
@@ -244,11 +252,28 @@ export class StageTraffic {
         const v = this.build(def, T.enterX, groundY);
         this.drive(v, startX, groundY, T.courierSpeed, 'quadOut', () => {
             this.dip(v);
-            tween(v.node).delay(T.courierWaitSec).call(() => {
+            const loading = this.putLoad(v);
+            tween(v.node).delay(loading + T.courierWaitSec).call(() => {
                 this.paid(v, this.rush ? SALE.coinsRush : SALE.coins);
                 this.drive(v, -def.w - T.leaveMargin, groundY, T.courierSpeed, 'quadIn', () => v.node.destroy());
             }).start();
         });
+    }
+
+    // The load drops onto the empty vehicle and the body dips as it lands;
+    // returns the seconds it takes (0 for a vehicle that comes loaded).
+    private putLoad(v: Vehicle): number {
+        const load = v.load;
+        if (!load) return 0;
+        const T = TRAFFIC;
+        const rest = load.position.clone();
+        load.active = true;
+        load.setPosition(rest.x, rest.y + T.loadDrop, 0);
+        const op = load.getComponent(UIOpacity) ?? load.addComponent(UIOpacity);
+        op.opacity = 0;
+        tween(op).to(T.loadDropSec * 0.5, { opacity: 255 }).start();
+        tween(load).to(T.loadDropSec, { position: rest }, { easing: 'quadIn' }).call(() => this.dip(v)).start();
+        return T.loadDropSec;
     }
 
     private sendFlyer(f: NonNullable<SceneStage['flyer']>): void {

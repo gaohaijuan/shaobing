@@ -61,6 +61,9 @@ if (-not $SkipWeb) {
     # 旧的网页版直接永久删除（主人规矩：不留待删除目录）。
     if (Test-Path $webDir) { Remove-Item $webDir -Recurse -Force }
     Copy-Item $build $webDir -Recurse
+    # 测试窗口标题写游戏名（基准 01：Windows 试玩窗口要标清是哪个游戏），不用 Cocos 默认的“Cocos Creator | shaobing”。
+    $index = Join-Path $webDir 'index.html'
+    [IO.File]::WriteAllText($index, ([IO.File]::ReadAllText($index) -replace '<title>[^<]*</title>', "<title>$GameName 全解锁测试</title>"), (New-Object Text.UTF8Encoding $false))
     # 全解锁网页版用自己的端口（8766），存档和普通试玩版（8765）互不影响。
     $launch = (Get-Content (Join-Path $PlayRoot 'launch.ps1') -Raw -Encoding UTF8) -replace "Join-Path \`$root 'web'", "Join-Path `$root 'web_unlock'" -replace '8765', '8766'
     [IO.File]::WriteAllText((Join-Path $PlayRoot 'launch_unlock.ps1'), $launch, (New-Object Text.UTF8Encoding $true))
@@ -99,7 +102,7 @@ if (-not $SkipApk) {
     $env:JAVA_HOME = $Jdk
     $env:ANDROID_HOME = $Sdk
     Push-Location (Join-Path $src 'build\android\proj')
-    cmd /c "gradlew.bat assembleDebug --no-daemon --max-workers=4 --console=plain > `"$out\gradle.log`" 2>&1"
+    cmd /c "gradlew.bat assembleDebug --no-daemon --console=plain > `"$out\gradle.log`" 2>&1"
     $ge = $LASTEXITCODE
     Pop-Location
     if ($ge -ne 0) { Fail 'gradle assembleDebug failed; see gradle.log' }

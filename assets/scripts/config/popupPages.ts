@@ -3,7 +3,8 @@
 // the page-by-page polish and extended with the v4 pages (see git log):
 // running the generator again drops all of that.
 // Mock-up coordinates, top-left origin; sprite rects include transparent margins.
-import { LocalRect } from './mainLayout';
+import { KIT_DIALOG } from './heritageLayout';
+import { LocalRect, SEG_LAYOUT } from './mainLayout';
 
 export interface PageTextStyle {
     size: number;
@@ -21,6 +22,16 @@ export type PageElement =
     | { kind: 'sprite'; id: string; sprite: string; rect: LocalRect; sliced?: boolean; mirrorX?: boolean; mirrorY?: boolean }
     | { kind: 'text'; id: string; rect: LocalRect; style: PageTextStyle; align: 'left' | 'center'; rich?: boolean; wrap?: boolean };
 
+// A restyle of one measured element onto kit parts (core/kitFrame restyle).
+export interface PagePatch {
+    sprite?: string;
+    sliced?: boolean;
+    rect?: LocalRect;
+    style?: PageTextStyle;
+    align?: 'left' | 'center';
+}
+export type PageRestyle = Readonly<Record<string, PagePatch>>;
+
 export const POPUP_BUNDLE = 'popups';
 
 // The kit dialog frame (art/kit.json dialog_frame) as used by core/kitFrame:
@@ -30,23 +41,80 @@ export const KIT_FRAME = {
     sprite: 'ui/kit/dialog_frame',
     railH: 92,
     title: { side: 40, top: 14, h: 64 },
-    titleStyle: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } } as PageTextStyle,
+    // 优化稿: rail titles about a quarter bigger than before (40).
+    titleStyle: { size: 48, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } } as PageTextStyle,
+};
+
+// 公共组件第 1 轮（art/kit.json，狗腿子 2026-11-30 批）。设计稿像素 = 纹理 ÷ 1.5。
+// 关闭钮放在横栏右端、垂直居中，离右边 inset；替换各页旧的红色圆 X。
+export const KIT_CLOSE = { sprite: 'ui/kit/close_btn', w: 76, h: 78, inset: 12, gap: 10 };
+// 分区标题条：白字深绿影，和横栏标题同一套。
+export const KIT_SECTION = {
+    sprite: 'ui/kit/section_strip',
+    h: 56,
+    textInset: 36,
+    style: { size: 28, color: '#FFFFFF', bold: true, shadow: '#08735F', shadowOffset: { x: 0, y: -2 } } as PageTextStyle,
+    side: { size: 24, color: '#E9FFF8', bold: true } as PageTextStyle,
+};
+// 奖励格：图标放进凹井，数量写在底部胶囊里。
+export const KIT_REWARD = {
+    sprite: 'ui/kit/reward_tile',
+    w: 120, h: 141.33,
+    // Room between the tile and words beside it.
+    gap: 16,
+    well: { x: 12, y: 18.67, w: 96, h: 80.67 },
+    pill: { x: 17.33, y: 106.67, w: 85.33, h: 21.33 },
+    count: { size: 22, color: '#FFFFFF', bold: true, outline: '#6B3E1F', outlineWidth: 2 } as PageTextStyle,
+};
+// 锁定：行去色压暗（代码），右侧贴徽章。
+export const KIT_LOCK = { sprite: 'ui/kit/lock_badge', size: 48, tint: '#C9C2BA', text: '#8A8178' };
+// Kit buttons on measured pages: the words and icons on a green button sit on
+// its face, `faceLift` above the middle (its thick edge is underneath).
+export const KIT_BUTTON = {
+    primary: KIT_DIALOG.primary,
+    secondary: KIT_DIALOG.secondary,
+    // A button that cannot be pressed yet (a locked row's): the grey kit one.
+    disabled: 'ui/stall/price_off',
+    faceLift: 4,
+    text: {
+        primary: { ...KIT_DIALOG.text.primary, display: false } as PageTextStyle,
+        secondary: { ...KIT_DIALOG.text.secondary, display: false } as PageTextStyle,
+    },
 };
 
 // Pages moved to the kit frame (core/kitFrame), the ones a new player opens
 // in the first 30 minutes (大总管 2026-11-30); later pages keep the old frame
 // until an update.
+export const SETTINGS_BOTTOM = 1062;
+// UI restore (优化稿 33–38, 还原差异清单 2026-12-02): the news choice card
+// drawn about 11% larger (frame 552 → 616 wide), its picture and buttons with it.
+// 优化稿 28/32/33/40/50 (2026-12-02): these cards are drawn larger, scaled
+// about the screen's centre line from their top (core/kitFrame scalePage).
+export const PAGE_SCALE = { choice: 1.11, rankUp: 1.08, blaze: 1.06, boost: 1.05, giftbox: 1.04 };
+export const CHOICE_SCALE = PAGE_SCALE.choice;
 export const KIT_PAGES = {
-    welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title' },
-    choice: { panel: 'panel_news', plate: 'plate_news', title: 'title' },
-    shop: { panel: 'panel_shop', plate: 'plate_shop', title: 'title' },
-    daily: { panel: 'pageFrame', plate: 'plate_daily', title: 'title' },
+    // The rail ends where the art begins (it left an empty band under it).
+    welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title', top: 428.67 - KIT_FRAME.railH },
+    // 优化稿 33: no rule above the buttons.
+    choice: { panel: 'panel_news', plate: 'plate_news', title: 'title', top: 391.33 - KIT_FRAME.railH, drop: ['rule_news'] },
+    shop: { panel: 'panel_shop', plate: 'plate_shop', title: 'title', close: 'close', railRight: [['balancePill', 'balanceGem', 'balance']] },
+    daily: { panel: 'pageFrame', plate: 'plate_daily', title: 'title', close: 'close' },
     giftbox: { panel: 'panel_giftbox', plate: 'plate_giftbox', title: 'title', railAbove: true },
-    boost: { panel: 'panel_boost', title: 'boostTitle', railAbove: true, onRail: ['button_close'] },
-    blaze: { panel: 'panel', plate: 'plate', title: 'title', railAbove: true },
+    // The rail ends where the rocket begins; the kit close button on it.
+    boost: { panel: 'panel_boost', title: 'boostTitle', top: 573.33 - KIT_FRAME.railH, close: 'button_close' },
+    // OK became the kit close button on the rail (one way out, 2026-12-01).
+    blaze: { panel: 'panel', plate: 'plate', title: 'title', railAbove: true, close: 'dismiss', drop: ['dismissText'] },
+    // The bottom Close became the kit close button on the rail (one way out).
+    // Settings: its Done button became the kit close button on the rail (one
+    // way out, 2026-12-01); the frame ends under the last row (settingsBottom).
+    settings: { panel: 'panel', title: 'title', close: 'confirm', drop: ['confirmText'] },
+    legacy: { panel: 'pageFrame', plate: 'titlePlate', title: 'title', close: 'close', drop: ['closeLabel'] },
     // The rank-up card (first shown about a minute in, so the first
     // impression): the rail ends just above the crown, the ribbon goes.
     rankUp: { panel: 'panel', title: 'title', top: 306, drop: ['ribbon'] },
+    // 优化稿 44/58 (2026-12-02): starting over takes the shared frame, its
+    // title on the mint rail instead of the dark green laurel plate.
+    reopen: { panel: 'panel', plate: 'plate', title: 'title', railAbove: true, drop: ['sideClasp1', 'sideClasp2'] },
 };
 
 export const POPUP_PAGES: Record<string, PageElement[]> = {
@@ -71,9 +139,9 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'title', rect: { x: 235.14, y: 301.93, w: 248.95, h: 72.88 }, style: { size: 48, color: '#FFF9D8', bold: true, outline: '#A72E12', outlineWidth: 1.53 }, align: 'center' },
         { kind: 'sprite', id: 'art_influencer', sprite: 'popups/art_influencer', rect: { x: 105.33, y: 391.33, w: 487.33, h: 227.33 } },
         { kind: 'sprite', id: 'art_poach', sprite: 'popups/art_poach', rect: { x: 106.67, y: 392.67, w: 484, h: 224 } },
-        { kind: 'text', id: 'intro', rect: { x: 110.42, y: 624.38, w: 446.36, h: 45.01 }, style: { size: 25, color: '#50250F', bold: true }, align: 'left' },
-        { kind: 'text', id: 'fee', rect: { x: 110.42, y: 661.74, w: 281.09, h: 46.09 }, style: { size: 25, color: '#53280E', bold: true }, align: 'left', rich: true },
-        { kind: 'text', id: 'consequence', rect: { x: 110.42, y: 702.62, w: 485.38, h: 43.94 }, style: { size: 24, color: '#52280F', bold: true }, align: 'left' },
+        { kind: 'text', id: 'intro', rect: { x: 110.42, y: 624.38, w: 490, h: 45.01 }, style: { size: 27, color: '#50250F', bold: true }, align: 'left' },
+        { kind: 'text', id: 'fee', rect: { x: 110.42, y: 661.74, w: 490, h: 46.09 }, style: { size: 27, color: '#53280E', bold: true }, align: 'left', rich: true },
+        { kind: 'text', id: 'consequence', rect: { x: 110.42, y: 702.62, w: 490, h: 43.94 }, style: { size: 27, color: '#52280F', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'rule_news', sprite: 'popups/rule_news', rect: { x: 100.67, y: 747.33, w: 500.67, h: 6 } },
         { kind: 'sprite', id: 'button_news_accept', sprite: 'popups/button_news_accept', rect: { x: 97.33, y: 758.67, w: 326, h: 76 } },
         { kind: 'text', id: 'accept', rect: { x: 124.96, y: 768.46, w: 278.03, h: 54.66 }, style: { size: 28, color: '#FFF8E8', bold: true, outline: '#B02D12', outlineWidth: 0.92 }, align: 'center' },
@@ -82,25 +150,27 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
     ],
     tycoon: [
         { kind: 'sprite', id: 'veil_tycoon', sprite: 'popups/veil_tycoon', rect: { x: -74, y: 222, w: 868.67, h: 964 } },
-        { kind: 'sprite', id: 'rays_tycoon', sprite: 'popups/rays_tycoon', rect: { x: -38, y: 229.33, w: 785.33, h: 783.33 } },
-        { kind: 'sprite', id: 'ribbon_tycoon_left', sprite: 'popups/ribbon_tycoon_left', rect: { x: 8.67, y: 476.67, w: 164.67, h: 394.67 } },
-        { kind: 'sprite', id: 'ribbon_tycoon_right', sprite: 'popups/ribbon_tycoon_right', rect: { x: 536, y: 476, w: 186, h: 401.33 } },
-        { kind: 'sprite', id: 'trophy_tycoon', sprite: 'popups/trophy_tycoon', rect: { x: 128.67, y: 439.33, w: 447.33, h: 368.67 } },
-        { kind: 'sprite', id: 'plate_tycoon', sprite: 'popups/plate_tycoon', rect: { x: -1.33, y: 297.33, w: 722.67, h: 195.33 } },
-        { kind: 'text', id: 'title', rect: { x: 189.23, y: 290.76, w: 340.77, h: 135.04 }, style: { size: 72, color: '#FFE882', bold: true, outline: '#922808', outlineWidth: 3.06 }, align: 'center' },
-        { kind: 'sprite', id: 'fallCoin1', sprite: 'popups/coin_fall', rect: { x: 128.67, y: 479.33, w: 40, h: 39.33 } },
-        { kind: 'sprite', id: 'fallCoin2', sprite: 'popups/coin_fall', rect: { x: 547.33, y: 476.67, w: 46.67, h: 45.33 }, mirrorX: true },
-        { kind: 'sprite', id: 'fallCoin3', sprite: 'popups/coin_fall', rect: { x: 117.33, y: 659.33, w: 58.67, h: 52.67 }, mirrorX: true },
-        { kind: 'sprite', id: 'fallCoin4', sprite: 'popups/coin_fall', rect: { x: 180.67, y: 725.33, w: 38.67, h: 34.67 }, mirrorX: true },
-        { kind: 'sprite', id: 'fallCoin5', sprite: 'popups/coin_fall', rect: { x: 515.33, y: 699.33, w: 68.67, h: 65.33 } },
-        { kind: 'sprite', id: 'fallCoin6', sprite: 'popups/coin_fall', rect: { x: 506, y: 678.67, w: 32.67, h: 30 } },
-        { kind: 'sprite', id: 'fallCoin7', sprite: 'popups/coin_fall', rect: { x: 91.33, y: 799.33, w: 50, h: 44 } },
-        { kind: 'text', id: 'narrative', rect: { x: 130, y: 806, w: 460, h: 128 }, style: { size: 28, color: '#FFF0BF', bold: true, outline: '#74360B', outlineWidth: 1 }, align: 'center', wrap: true },
-        { kind: 'sprite', id: 'plate_tycoon_reward', sprite: 'popups/plate_tycoon_reward', rect: { x: 109.33, y: 958, w: 500.67, h: 104.67 } },
-        { kind: 'text', id: 'reward', rect: { x: 149.44, y: 971.48, w: 422.64, h: 37.51 }, style: { size: 21, color: '#4E2716', bold: true }, align: 'center' },
-        { kind: 'text', id: 'bonus', rect: { x: 198.41, y: 1006.85, w: 326.23, h: 47.16 }, style: { size: 30, color: '#B4150C', bold: true }, align: 'center' },
-        { kind: 'sprite', id: 'button_tycoon', sprite: 'popups/button_tycoon', rect: { x: 174.67, y: 1087.33, w: 369.33, h: 104.67 } },
-        { kind: 'text', id: 'continue', rect: { x: 246.62, y: 1099.02, w: 229.06, h: 71.81 }, style: { size: 45, color: '#FFF0A8', bold: true, outline: '#A53110', outlineWidth: 2.3 }, align: 'center' },
+        // 优化稿 29 (2026-12-02): the shared cream frame behind the trophy, its
+        // mint rail holding the title; dark words, the green kit button.
+        { kind: 'sprite', id: 'frame_tycoon', sprite: 'ui/kit/dialog_frame', rect: { x: 17, y: 380, w: 686, h: 862 }, sliced: true },
+        { kind: 'sprite', id: 'rays_tycoon', sprite: 'popups/rays_tycoon', rect: { x: -38, y: 273.33, w: 785.33, h: 783.33 } },
+        { kind: 'sprite', id: 'ribbon_tycoon_left', sprite: 'popups/ribbon_tycoon_left', rect: { x: 8.67, y: 520.67, w: 164.67, h: 394.67 } },
+        { kind: 'sprite', id: 'ribbon_tycoon_right', sprite: 'popups/ribbon_tycoon_right', rect: { x: 536, y: 520, w: 186, h: 401.33 } },
+        { kind: 'sprite', id: 'trophy_tycoon', sprite: 'popups/trophy_tycoon', rect: { x: 128.67, y: 483.33, w: 447.33, h: 368.67 } },
+        { kind: 'text', id: 'title', rect: { x: 96, y: 394, w: 528, h: 64 }, style: { size: 50, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } }, align: 'center' },
+        { kind: 'sprite', id: 'fallCoin1', sprite: 'popups/coin_fall', rect: { x: 128.67, y: 523.33, w: 40, h: 39.33 } },
+        { kind: 'sprite', id: 'fallCoin2', sprite: 'popups/coin_fall', rect: { x: 547.33, y: 520.67, w: 46.67, h: 45.33 }, mirrorX: true },
+        { kind: 'sprite', id: 'fallCoin3', sprite: 'popups/coin_fall', rect: { x: 117.33, y: 703.33, w: 58.67, h: 52.67 }, mirrorX: true },
+        { kind: 'sprite', id: 'fallCoin4', sprite: 'popups/coin_fall', rect: { x: 180.67, y: 769.33, w: 38.67, h: 34.67 }, mirrorX: true },
+        { kind: 'sprite', id: 'fallCoin5', sprite: 'popups/coin_fall', rect: { x: 515.33, y: 743.33, w: 68.67, h: 65.33 } },
+        { kind: 'sprite', id: 'fallCoin6', sprite: 'popups/coin_fall', rect: { x: 506, y: 722.67, w: 32.67, h: 30 } },
+        { kind: 'sprite', id: 'fallCoin7', sprite: 'popups/coin_fall', rect: { x: 91.33, y: 843.33, w: 50, h: 44 } },
+        { kind: 'text', id: 'narrative', rect: { x: 100, y: 868, w: 520, h: 124 }, style: { size: 30, color: '#4A2108', bold: true }, align: 'center', wrap: true },
+        { kind: 'sprite', id: 'plate_tycoon_reward', sprite: 'popups/plate_tycoon_reward', rect: { x: 109.33, y: 1002, w: 500.67, h: 104.67 } },
+        { kind: 'text', id: 'reward', rect: { x: 149.44, y: 1015.48, w: 422.64, h: 37.51 }, style: { size: 21, color: '#4E2716', bold: true }, align: 'center' },
+        { kind: 'text', id: 'bonus', rect: { x: 198.41, y: 1050.85, w: 326.23, h: 47.16 }, style: { size: 30, color: '#B4150C', bold: true }, align: 'center' },
+        { kind: 'sprite', id: 'button_tycoon', sprite: 'ui/stall/price_on', rect: { x: 140, y: 1124, w: 440, h: 104 }, sliced: true },
+        { kind: 'text', id: 'continue', rect: { x: 170, y: 1134, w: 380, h: 76 }, style: { size: 48, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 2 }, align: 'center' },
     ],
     achievements: [
         { kind: 'sprite', id: 'panel_achievements', sprite: 'popups/panel_achievements', rect: { x: 91.33, y: 280.67, w: 515.33, h: 883.33 }, sliced: true },
@@ -182,37 +252,39 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         // row, Privacy & Help, the panel and OK moved down one row for it.
         // Dialog-family A (producer 2026-11-30): the kit frame, its mint rail
         // holding the title, kit row cards, no dividers, the green kit button.
-        { kind: 'sprite', id: 'panel', sprite: 'ui/kit/dialog_frame', rect: { x: 73, y: 290, w: 576, h: 864 }, sliced: true },
+        { kind: 'sprite', id: 'panel', sprite: 'ui/kit/dialog_frame', rect: { x: 65, y: 290, w: 592, h: 868 }, sliced: true },
         { kind: 'text', id: 'title', rect: { x: 113, y: 302, w: 496, h: 64 }, style: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } }, align: 'center' },
-        { kind: 'sprite', id: 'musicRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 386, w: 498, h: 94 }, sliced: true },
+        // 优化稿 21: the chef hat with a tomato over the rail's left end.
+        { kind: 'sprite', id: 'chefHat', sprite: 'popups/settings_chef_hat', rect: { x: 86, y: 264, w: 124, h: 106 } },
+        { kind: 'sprite', id: 'musicRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 386, w: 514, h: 94 }, sliced: true },
         { kind: 'sprite', id: 'musicIcon', sprite: 'popups/setting_music', rect: { x: 146.1, y: 399.4, w: 65.0, h: 68.1 } },
-        { kind: 'text', id: 'musicTitle', rect: { x: 256, y: 397, w: 194, h: 68 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'musicTitle', rect: { x: 256, y: 397, w: 200, h: 68 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'musicSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 405, w: 137, h: 57 } },
         { kind: 'text', id: 'musicState', rect: { x: 468, y: 412, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
-        { kind: 'sprite', id: 'soundRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 487, w: 498, h: 94 }, sliced: true },
+        { kind: 'sprite', id: 'soundRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 487, w: 514, h: 94 }, sliced: true },
         { kind: 'sprite', id: 'soundIcon', sprite: 'popups/setting_sound', rect: { x: 140.8, y: 503.5, w: 80.3, h: 64.3 } },
-        { kind: 'text', id: 'soundTitle', rect: { x: 256, y: 498, w: 194, h: 68 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'soundTitle', rect: { x: 256, y: 498, w: 200, h: 68 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'soundSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 508, w: 137, h: 57 } },
         { kind: 'text', id: 'soundState', rect: { x: 468, y: 515, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
-        { kind: 'sprite', id: 'vibrationRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 589, w: 498, h: 91 }, sliced: true },
+        { kind: 'sprite', id: 'vibrationRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 589, w: 514, h: 91 }, sliced: true },
         { kind: 'sprite', id: 'vibrationIcon', sprite: 'popups/setting_vibration', rect: { x: 133.9, y: 600.6, w: 90.3, h: 65.8 } },
-        { kind: 'text', id: 'vibrationTitle', rect: { x: 256, y: 600, w: 194, h: 65 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'vibrationTitle', rect: { x: 256, y: 600, w: 200, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'vibrationSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 609, w: 137, h: 57 } },
         { kind: 'text', id: 'vibrationState', rect: { x: 468, y: 616, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
-        { kind: 'sprite', id: 'languageRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 689, w: 498, h: 91 }, sliced: true },
+        { kind: 'sprite', id: 'languageRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 689, w: 514, h: 91 }, sliced: true },
         { kind: 'sprite', id: 'languageIcon', sprite: 'popups/setting_language', rect: { x: 140.8, y: 700.1, w: 71.2, h: 70.4 } },
-        { kind: 'text', id: 'languageTitle', rect: { x: 256, y: 700, w: 194, h: 65 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
-        { kind: 'text', id: 'locale', rect: { x: 440, y: 706, w: 134, h: 50 }, style: { size: 30, color: '#35150C', bold: true }, align: 'center' },
+        { kind: 'text', id: 'languageTitle', rect: { x: 256, y: 700, w: 178, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'locale', rect: { x: 448, y: 706, w: 126, h: 50 }, style: { size: 30, color: '#35150C', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'localeArrow', sprite: 'ui/arrow_right', rect: { x: 579, y: 719, w: 19, h: 29 } },
-        { kind: 'sprite', id: 'avatarRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 789, w: 498, h: 137 }, sliced: true },
+        { kind: 'sprite', id: 'avatarRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 789, w: 514, h: 137 }, sliced: true },
         { kind: 'sprite', id: 'avatarIcon', sprite: 'popups/setting_avatar', rect: { x: 135.4, y: 819.5, w: 84.9, h: 71.9 } },
-        { kind: 'text', id: 'avatarTitle', rect: { x: 256, y: 800, w: 190, h: 111 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'avatarTitle', rect: { x: 256, y: 800, w: 190, h: 111 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         // The chosen boss, fitted in R5's portrait slot; tapping shows the next.
         { kind: 'sprite', id: 'portrait', sprite: 'icons/tap', rect: { x: 451.4, y: 803, w: 128, h: 104 } },
         { kind: 'sprite', id: 'portraitArrow', sprite: 'ui/arrow_right', rect: { x: 583, y: 840, w: 19, h: 29 } },
-        { kind: 'sprite', id: 'privacyRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 935, w: 498, h: 91 }, sliced: true },
+        { kind: 'sprite', id: 'privacyRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 935, w: 514, h: 91 }, sliced: true },
         { kind: 'sprite', id: 'privacyIcon', sprite: 'popups/setting_privacy', rect: { x: 145.5, y: 946.5, w: 62.3, h: 68 } },
-        { kind: 'text', id: 'privacyTitle', rect: { x: 256, y: 946, w: 310, h: 65 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'privacyTitle', rect: { x: 256, y: 946, w: 310, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'privacyArrow', sprite: 'ui/arrow_right', rect: { x: 579, y: 965, w: 19, h: 29 } },
         { kind: 'sprite', id: 'confirm', sprite: 'ui/stall/price_on', rect: { x: 221, y: 1046, w: 280, h: 80 }, sliced: true },
         { kind: 'text', id: 'confirmText', rect: { x: 239, y: 1050, w: 244, h: 62 }, style: { size: 40, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 }, align: 'center' },
@@ -259,7 +331,7 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'rule2', sprite: 'popups/route_rule', rect: { x: 480, y: 823, w: 153, h: 4 } },
         { kind: 'text', id: 'effect2', rect: { x: 468, y: 831, w: 176, h: 64 }, style: { size: 22, color: '#35150C', bold: true }, align: 'center', rich: true },
         // The first time there is no route to pick: what resets and what stays.
-        { kind: 'text', id: 'resetKeep', rect: { x: 90, y: 560, w: 540, h: 330 }, style: { size: 28, color: '#35150C', bold: true }, align: 'center', rich: true },
+        { kind: 'text', id: 'resetKeep', rect: { x: 90, y: 560, w: 540, h: 330 }, style: { size: 34, color: '#35150C', bold: true }, align: 'center', rich: true },
         { kind: 'sprite', id: 'later', sprite: 'popups/button_restore', rect: { x: 79, y: 937, w: 249, h: 88 }, sliced: true },
         { kind: 'text', id: 'laterText', rect: { x: 87, y: 940, w: 233, h: 81 }, style: { size: 40, color: '#34150A', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 331, y: 936, w: 312, h: 90 }, sliced: true },
@@ -597,6 +669,12 @@ export const LEGACY_LIST = {
     thumb: { kind: 'sprite', id: 'scrollThumb', sprite: 'popups/scroll_legacy_thumb', rect: { x: 645.33, y: 713.33, w: 20, h: 70.67 }, sliced: true } as PageElement,
 };
 
+// The surprise-event badge (producer 2026-12-01: the old clipped newspaper,
+// redrawn for the kit frame): a folded newspaper with a red starburst, pinned
+// over the frame's top-right corner. `w`, `h` in design px; `out` is how far
+// it stands past the frame's right edge and above its top.
+export const EVENT_BADGE = { sprite: 'popups/event_badge', w: 124, h: 116, out: { x: 34, y: 46 } };
+
 export const POPUP_FRAMES: readonly string[] = [
     'art_giftbox',
     'art_influencer',
@@ -705,3 +783,128 @@ export const POPUP_FRAMES: readonly string[] = [
     'trophy_tycoon',
     'veil_tycoon',
 ];
+
+// 批次 1 换件（公共组件，狗腿子 2026-11-30）：各页旧按钮、余额条换成部件库的
+// 绿主按钮 / 奶油次按钮 / 名牌，位置按新件的正面重新摆。
+const P = KIT_BUTTON;
+function liftOnFace(page: readonly PageElement[], ids: RegExp): Record<string, PagePatch> {
+    const out: Record<string, PagePatch> = {};
+    for (const e of page) if (ids.test(e.id)) out[e.id] = { rect: { ...e.rect, y: e.rect.y - P.faceLift } };
+    return out;
+}
+function shopRestyle(): PageRestyle {
+    const page = V3_PAGES.shop;
+    const out: Record<string, PagePatch> = {
+        balancePill: { sprite: 'ui/stall/nameplate' },
+        button_restore: { sprite: P.secondary },
+        restoreLabel: { style: P.text.secondary },
+        ...liftOnFace(page, /^(consumable\d|license\d|gemPack\d|starter)(Gem|Price)$/),
+    };
+    for (const e of page) {
+        if (e.kind === 'sprite' && e.sprite === 'popups/button_gem') out[e.id] = { sprite: P.primary };
+        // The names were measured a little wider than their cards.
+        const name = /^consumable(\d)Name$/.exec(e.id);
+        const card = name && page.find(c => c.id === `consumable${name[1]}Card`);
+        if (card) out[e.id] = { rect: { ...e.rect, x: card.rect.x + 8, w: card.rect.w - 16 } };
+    }
+    return out;
+}
+
+// The gift box: the old title plate's room goes to the reward row, the watch
+// button takes the green kit button and the decline the cream one, and the
+// consolation line moves out from under it.
+const GIFTBOX_RESTYLE: PageRestyle = {
+    icon_reward_coins: { rect: { x: 201.33, y: 668.67, w: 106, h: 76.67 } },
+    rewardDivider: { rect: { x: 321.33, y: 682.67, w: 5.33, h: 51.33 } },
+    reward: { rect: { x: 325.43, y: 678.72, w: 203.81, h: 55.73 } },
+    watch: { sprite: P.primary, rect: { x: 220.67, y: 760, w: 276, h: 64 } },
+    watchTV: { rect: { x: 250, y: 765, w: 48, h: 47 } },
+    watchLabel: { rect: { x: 300, y: 764, w: 180, h: 48 }, style: P.text.primary },
+    decline: { sprite: P.secondary, rect: { x: 260.67, y: 834, w: 196, h: 46 } },
+    declineLabel: { rect: { x: 272.67, y: 836, w: 172, h: 38 }, style: { ...P.text.secondary, size: 24 } },
+    fallbackIncome: { rect: { x: 176.67, y: 886, w: 364, h: 30 }, style: { size: 20, color: '#6B4A2E', bold: true } },
+};
+
+// The welcome back: with a video, collect is the cream button and the
+// video the green one; alone, collect is the green one.
+const WELCOME_BUTTONS = { y: 846, h: 72 };
+const WELCOME_COLLECT: PagePatch = { sliced: true, rect: { x: 120, y: WELCOME_BUTTONS.y, w: 183.33, h: WELCOME_BUTTONS.h } };
+const WELCOME_COLLECT_TEXT: LocalRect = { x: 136, y: WELCOME_BUTTONS.y + 4, w: 151.33, h: WELCOME_BUTTONS.h - 16 };
+
+
+// 批次 1 续（经营加速、火力全开、选择事件）。
+// Boost: kit thick bar and green button; with no video the panel ends under
+// the bar instead of keeping the button's room empty.
+export const BOOST_NO_AD = { panelBottom: 783 };
+const BOOST_RESTYLE: PageRestyle = {
+    bar_boost_track: { sprite: 'ui/stall/track' },
+    // Full width inside the track: the page shortens it to the time left (the
+    // mock-up's fill was measured at a quarter, so a full boost showed a quarter).
+    bar_boost_fill: { sprite: 'ui/stall/fill', rect: { x: 176.67, y: 712.67, w: 370.67, h: 37.33 } },
+    boostEffect: { style: { size: 34, color: '#2E7D32', bold: true } },
+    boostWatch: { sprite: P.primary, rect: { x: 188.67, y: 762, w: 345.33, h: 72 } },
+    boostTV: { rect: { x: 222, y: 768, w: 54, h: 52 } },
+    boostWatchLabel: { rect: { x: 280, y: 766, w: 240, h: 56 }, style: P.text.primary },
+};
+// Full blast: the trial is the green button, in the middle (OK went to the
+// rail as the close button). With no trial the panel ends under the words.
+const BLAZE_BUTTONS = { y: 730, h: 66 };
+export const BLAZE_NO_TRIAL = { panelBottom: 756 };
+const BLAZE_RESTYLE: PageRestyle = {
+    // Clear of the picture's lower edge (it reached 4 px into the words).
+    body: { rect: { x: 180, y: 654, w: 360, h: 72 } },
+    watch: { sprite: P.primary, rect: { x: 257.5, y: BLAZE_BUTTONS.y, w: 203, h: BLAZE_BUTTONS.h } },
+    adIcon: { rect: { x: 275.5, y: BLAZE_BUTTONS.y + 6, w: 46, h: 46 } },
+    watchText: { rect: { x: 323.5, y: BLAZE_BUTTONS.y + 4, w: 124, h: BLAZE_BUTTONS.h - 16 }, style: P.text.primary },
+};
+// A choice event: accept is the green button, decline the cream one.
+const CHOICE_BUTTONS = { y: 760, h: 72 };
+const CHOICE_RESTYLE: PageRestyle = {
+    // The stall rows' thin rule in place of the old divider.
+    rule_news: { sprite: 'ui/stall/row_rule', rect: { x: 100.67, y: 748, w: 500.67, h: 3 } },
+    button_news_accept: { sprite: P.primary, sliced: true, rect: { x: 97.33, y: CHOICE_BUTTONS.y, w: 326, h: CHOICE_BUTTONS.h } },
+    accept: { rect: { x: 115, y: CHOICE_BUTTONS.y + 4, w: 290, h: CHOICE_BUTTONS.h - 16 }, style: P.text.primary },
+    button_news_decline: { sprite: P.secondary, sliced: true, rect: { x: 434.67, y: CHOICE_BUTTONS.y, w: 172.67, h: CHOICE_BUTTONS.h } },
+    decline: { rect: { x: 448, y: CHOICE_BUTTONS.y + 4, w: 146, h: CHOICE_BUTTONS.h - 16 }, style: P.text.secondary },
+};
+export const KIT_RESTYLE = {
+    shop: shopRestyle(),
+    giftbox: GIFTBOX_RESTYLE,
+    boost: BOOST_RESTYLE,
+    blaze: BLAZE_RESTYLE,
+    choice: CHOICE_RESTYLE,
+    welcomeAd: {
+        button_welcome_collect: { ...WELCOME_COLLECT, sprite: P.secondary },
+        collect: { rect: WELCOME_COLLECT_TEXT, style: P.text.secondary },
+        button_welcome_ad: { sprite: P.primary, sliced: true, rect: { x: 308, y: WELCOME_BUTTONS.y, w: 280, h: WELCOME_BUTTONS.h } },
+        icon_ad: { rect: { x: 326, y: WELCOME_BUTTONS.y + 6, w: 52, h: 54 } },
+        adCopy: { rect: { x: 380, y: WELCOME_BUTTONS.y + 4, w: 190, h: WELCOME_BUTTONS.h - 16 }, style: P.text.primary },
+    } as PageRestyle,
+    welcomeAlone: {
+        button_welcome_collect: { ...WELCOME_COLLECT, sprite: P.primary },
+        collect: { rect: WELCOME_COLLECT_TEXT, style: P.text.primary },
+    } as PageRestyle,
+};
+
+// 批次 2：传承页。三个分支页签和主页手艺/设备/员工完全一样：薄荷绿条上，
+// 选中的是奶油凸起钮（强调色字），其余是条上的凹槽（白字深绿影）。
+const LEGACY_TAB = { x0: 82, y: 646, w: 180, h: 54, gap: 8 };
+const legacyTab = (i: number): LocalRect => ({ x: LEGACY_TAB.x0 + i * (LEGACY_TAB.w + LEGACY_TAB.gap), y: LEGACY_TAB.y, w: LEGACY_TAB.w, h: LEGACY_TAB.h });
+export const LEGACY_TABS = {
+    rail: { kind: 'sprite', id: 'branchRail', sprite: KIT_SECTION.sprite, rect: { x: 52, y: 626, w: 616, h: 86 }, sliced: true } as PageElement,
+    onSprite: SEG_LAYOUT.onSprite,
+    offSprite: SEG_LAYOUT.offSprite,
+    // 优化稿 15: the picked branch in dark brown (the stall tabs keep red).
+    on: { ...SEG_LAYOUT.on, color: '#35150C' } as PageTextStyle,
+    off: SEG_LAYOUT.off as PageTextStyle,
+};
+const LEGACY_RESTYLE: PageRestyle = {
+    ...Object.fromEntries([0, 1, 2].flatMap(i => [
+        [`branch${i}`, { sprite: i === 0 ? LEGACY_TABS.onSprite : LEGACY_TABS.offSprite, rect: legacyTab(i) }],
+        [`branchLabel${i}`, { rect: { ...legacyTab(i), x: legacyTab(i).x + 6, w: LEGACY_TAB.w - 12 }, style: i === 0 ? LEGACY_TABS.on : LEGACY_TABS.off }],
+    ])),
+    // Starting over gives up the run: the orange kit button.
+    start: { sprite: KIT_DIALOG.danger },
+    startLabel: { style: { ...KIT_DIALOG.text.danger, size: 44, display: false } as PageTextStyle },
+};
+export const KIT_LEGACY = { ids: { ...KIT_PAGES.legacy, restyle: LEGACY_RESTYLE } };

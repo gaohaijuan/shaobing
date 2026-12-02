@@ -126,13 +126,13 @@ try {
     # 5. Gradle：正式 AAB + QA 包。
     Push-Location $proj
     $t0 = Get-Date
-    cmd /c "gradlew.bat bundleRelease assembleDebug --no-daemon --max-workers=4 --console=plain > `"$out\gradle.log`" 2>&1"
+    cmd /c "gradlew.bat bundleRelease assembleDebug --no-daemon --console=plain > `"$out\gradle.log`" 2>&1"
     $gExit = $LASTEXITCODE
     Write-Host ("GRADLE exit {0}, {1:N0}s" -f $gExit, ((Get-Date) - $t0).TotalSeconds)
     if ($gExit -ne 0) { Pop-Location; throw 'Gradle failed; see gradle.log' }
     if (-not $SkipSymbols) {
         # 原生符号上传失败不挡出包，只记下来（崩溃仍能收到，只是原生栈没有函数名）。
-        cmd /c "gradlew.bat uploadCrashlyticsSymbolFileRelease --no-daemon --max-workers=4 --console=plain > `"$out\symbols.log`" 2>&1"
+        cmd /c "gradlew.bat uploadCrashlyticsSymbolFileRelease --no-daemon --console=plain > `"$out\symbols.log`" 2>&1"
         Check 'crashlytics native symbols uploaded' ($LASTEXITCODE -eq 0) 'symbols.log'
     }
     Pop-Location

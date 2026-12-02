@@ -8,7 +8,7 @@ import { CHOICE_BODY, POPUP_FX, POPUP_STYLE } from '../config/popups';
 import { CHOICE, OFFLINE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../config/balance';
 import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_TEXT, SHAOBING_KINDS } from '../config/collection';
 import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
-import { AGE_LAYOUT, DIALOG_FRAME, HERITAGE_TEXT_STYLE, LEGAL_LAYOUT, LEGAL_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
+import { AGE_LAYOUT, DIALOG_FRAME, DIM, HERITAGE_TEXT_STYLE, LEGAL_LAYOUT, LEGAL_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
 import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, GUIDE_HAND, LayoutRect, LOCKED_TINT, MAIN_LAYOUT, MENU, MENU_STYLE, MenuId, NEWS_LAYOUT, ROUND_LAYOUT, ROW_LAYOUT, SEG_LAYOUT, skillSlot, STALL_ART, stallTop, TABS, TEXT_STYLE } from '../config/mainLayout';
@@ -20,23 +20,23 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BOSS_AVATARS, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_PAGES, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BLAZE_NO_TRIAL, BOOST_NO_AD, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, CHOICE_SCALE, PAGE_SCALE, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, EVENT_BADGE, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { collectionCards, kindById, kindPrice } from '../core/collection';
 import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber, unitMeaning } from '../core/format';
 import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
-import { stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
+import { offlineReturnEvent, stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
-import { kitFramePage } from '../core/kitFrame';
+import { kitFramePage, lockBadge, scalePage } from '../core/kitFrame';
 import { backgroundTop, listWindowH, mainLifts, menuShown, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
-import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
+import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, rushMult, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
 import { tutorialDone, tutorialStep, TutorialStep } from '../core/tutorial';
-import { bold, Dialogs } from './Dialog';
+import { addRewardTile, bold, Dialogs } from './Dialog';
 import { appear, fadeIn, opacityOf, press, punch, release, sheen } from './anim';
 import { Feedback } from './Feedback';
 import { AchievementsPanel } from './AchievementsPanel';
@@ -56,13 +56,15 @@ import { SpendAsk } from './confirm';
 import { addLabel, addRichText, addSprite, bundleFramesLoaded, colored, cropFrame, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, setSpriteFitted, styleLabel } from './ui';
 import { Platform } from '../platform/Platform';
 import { INGREDIENTS, PANTRY, PANTRY_TEXT } from '../config/pantry';
-import { levelUpCost, pantryUnlocked } from '../core/pantry';
+import { levelUpCost } from '../core/pantry';
 import { CITIES, cityDef, WORLD, WORLD_TEXT } from '../config/world';
-import { cityStatus, worldUnlocked } from '../core/world';
+import { cityStatus } from '../core/world';
 import { LAB, LAB_TEXT, RESEARCH, researchDef } from '../config/lab';
-import { labUnlocked, studyStatus } from '../core/lab';
+import { studyStatus } from '../core/lab';
 import { PASS, PASS_TEXT } from '../config/pass';
-import { passClaimable, passUnlocked, seasonDef } from '../core/pass';
+import { FEATURE_INTRO, FEATURE_INTRO_OK, FEATURE_NEWS, FeatureId } from '../config/featureQueue';
+import { featureOpen, featureToShow } from '../core/featureQueue';
+import { passClaimable, seasonDef } from '../core/pass';
 import { FESTIVAL_TEXT } from '../config/festival';
 import { RANK_UP_BOSS, RANK_UP_CONFETTI_TURN, RANK_UP_PAGE, RANK_UP_TEXT } from '../config/rankUp';
 import { festivalDef } from '../core/festival';
@@ -136,6 +138,7 @@ interface MenuButton {
     back: Sprite;
     icon: Sprite;
     dot: Node;
+    label: Label;
 }
 
 // A round button at the street's top left.
@@ -460,7 +463,10 @@ export class MainScreen {
             },
             feedback: id => this.fx.on(id),
             loadDynasty: () => this.dynasty.load(this.popupsLoad),
-            openDynasty: () => this.dynasty.open(this.popupsLoad),
+            openDynasty: () => {
+                this.dynasty.open(this.popupsLoad);
+                this.introduce('dynasty');
+            },
         });
         this.dynasty = new DynastyPanel(this.root, this.game, this.m, {
             toast: (text, mode) => this.toast(text, mode),
@@ -487,6 +493,8 @@ export class MainScreen {
             confirm: (ask, then) => this.confirmSpend(ask, then),
             feedback: id => this.fx.on(id),
             save: this.save,
+            watchAd: (placement, then) => this.watchAd(placement, then),
+            adReady: () => this.adReady(),
             sprite: kind => this.kindSprite(kind),
         });
         this.lab = new LabPanel(this.root, this.game, this.m, {
@@ -742,8 +750,10 @@ export class MainScreen {
             const dot = makeNode(`MenuDot_${m.id}`, this.root, { ...this.at(L.legacyDot), x: b.x + b.w - 24 });
             addSprite(dot, STALL_ART.dot);
             dot.active = false;
+            const label = addLabel(makeNode(`MenuLabel_${m.id}`, this.root, this.at(t.label)), m.label, MENU_STYLE.label);
+            label.overflow = Label.Overflow.SHRINK;
             onTap(node, () => this.selectMenu(m.id));
-            this.menu.push({ id: m.id, back, icon, node, dot });
+            this.menu.push({ id: m.id, back, icon, node, dot, label });
         });
         this.legacyDot = this.menu.find(b => b.id === 'legacy')!.dot;
     }
@@ -1156,13 +1166,12 @@ export class MainScreen {
             lines.push(canTrial ? T.trialOffer(BLAZE.trialSec) : T.trialWait(formatHms(st.trialCooldownSec)));
         }
         if (this.popupsReady) {
-            // Approved R7; with no video to offer, OK moves to the middle.
-            const centre = { x: 104, y: 0 };
+            // Approved R7; with no video to offer, the panel ends under the words.
+            const page = canTrial ? V4_PAGES.blaze : V4_PAGES.blaze.map(e => (e.id === KIT_PAGES.blaze.panel ? { ...e, rect: { ...e.rect, h: BLAZE_NO_TRIAL.panelBottom - e.rect.y } } : e));
             this.dialogs.show({
-                elements: kitFramePage(V4_PAGES.blaze, KIT_PAGES.blaze),
-                texts: { title: T.title, body: lines.join('\n'), dismissText: T.ok, watchText: T.watch },
+                elements: scalePage(kitFramePage(page, { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }), PAGE_SCALE.blaze, 360, KIT_PAGES.blaze.panel),
+                texts: { title: T.title, body: lines.join('\n'), watchText: T.watch },
                 hide: canTrial ? [] : ['watch', 'adIcon', 'watchText'],
-                shift: canTrial ? undefined : { dismiss: centre, dismissText: centre },
                 taps: { dismiss: () => undefined, ...(canTrial ? { watch: () => this.watchBlazeTrial() } : {}) },
             });
             return;
@@ -1242,9 +1251,48 @@ export class MainScreen {
             void this.popupsLoad.then(() => {
                 if (!this.heritage.isOpen) this.heritage.open();
             });
+            this.introduce('legacy');
             return;
         }
         entry?.open();
+        this.introduce(id);
+    }
+
+    // The first look at a system's page: what it is for, once, over the
+    // page (docs/design/unlock-pacing.md); the unlock queue may move on.
+    private introduce(id: FeatureId): void {
+        if (!this.game.seeFeature(id)) return;
+        Platform.track(EVENT.panelOpen, { panel: `intro_${id}` });
+        this.save();
+        // Its news line goes now; the next system's guide comes back on the
+        // stall (refreshGuide waits while a page is open).
+        if (this.guideText === FEATURE_NEWS[id]) {
+            this.guideText = null;
+            this.guideKey = '';
+            this.hidePill();
+        }
+        this.showIntro(id);
+    }
+
+    private showIntro(id: FeatureId): void {
+        const T = FEATURE_INTRO[id];
+        void this.popupsLoad.then(() => this.dialogs.show({
+            title: T.title,
+            body: T.body,
+            bodyHeight: DIALOG_FRAME.bodyHeights.intro,
+            buttons: [{ text: FEATURE_INTRO_OK, primary: true }],
+        }));
+    }
+
+    // A newly opened system the player has not looked at: its button, for
+    // the guide hand, and the news line (config/featureQueue FEATURE_NEWS).
+    private featureGuide(): { key: string; text: string; node: Node | null } | null {
+        const id = featureToShow(this.game.state);
+        if (!id) return null;
+        const node = id === 'pass' || id === 'festival'
+            ? this.round.find(r => r.id === id)?.node
+            : this.menu.find(b => b.id === (id === 'dynasty' ? 'legacy' : id))?.node;
+        return { key: `feature:${id}`, text: FEATURE_NEWS[id], node: node?.active ? node : null };
     }
 
     // The next buying step; the rows show its prices at once.
@@ -1412,7 +1460,7 @@ export class MainScreen {
     private menuIds(): MenuId[] {
         const s = this.game.state;
         const open = (id: MenuId) => id === 'legacy'
-            ? s.perm.prestigeCount > 0 || this.game.prestigePreview().worthwhile
+            ? featureOpen(s, 'legacy')
             : this.entries.find(e => e.id === id)?.unlocked() ?? false;
         return menuShown(MENU.map(m => m.id), open, 'stall');
     }
@@ -1430,6 +1478,7 @@ export class MainScreen {
                 const visible = j >= 0;
                 b.node.active = visible;
                 b.icon.node.parent!.active = visible;
+                b.label.node.active = visible;
                 if (!visible) {
                     b.dot.active = false;
                     return;
@@ -1438,6 +1487,7 @@ export class MainScreen {
                 const t = MAIN_LAYOUT.tabs[i];
                 const r = this.at(on ? t.buttonOn : t.button);
                 setSprite(b.back, on ? MENU_STYLE.on : MENU_STYLE.off);
+                styleLabel(b.label, on ? MENU_STYLE.labelOn : MENU_STYLE.label);
                 placeNode(b.node, r);
                 resizeSprite(b.node, r.w, r.h);
                 const slot = this.at(t.icon);
@@ -1572,7 +1622,7 @@ export class MainScreen {
         }
         // Approved A1.
         this.dialogs.show({
-            elements: kitFramePage(V3_PAGES.giftbox, KIT_PAGES.giftbox),
+            elements: scalePage(kitFramePage(V3_PAGES.giftbox, { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }), PAGE_SCALE.giftbox, 360, KIT_PAGES.giftbox.panel),
             texts: { title: T.title, reward: T.reward[reward], watchLabel: T.watch, declineLabel: T.decline, fallbackIncome: T.consolation },
             taps: { decline: () => claim(false), watch },
         });
@@ -1601,8 +1651,9 @@ export class MainScreen {
             return;
         }
         const ad = this.adReady();
+        const page = ad ? V3_PAGES.boost : V3_PAGES.boost.map(e => (e.id === KIT_PAGES.boost.panel ? { ...e, rect: { ...e.rect, h: BOOST_NO_AD.panelBottom - e.rect.y } } : e));
         this.dialogs.show({
-            elements: kitFramePage(V3_PAGES.boost, KIT_PAGES.boost),
+            elements: scalePage(kitFramePage(page, { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost }), PAGE_SCALE.boost, 360, KIT_PAGES.boost.panel),
             texts: { boostTitle: T.title, boostEffect: T.effect, time: `${formatHms(left)} / ${formatHms(BOOST.maxSec)}`, boostWatchLabel: T.watch },
             hide: [...(left > 0 ? [] : ['bar_boost_fill']), ...(ad ? [] : ['boostWatch', 'boostTV', 'boostWatchLabel'])],
             widths: { bar_boost_fill: left / BOOST.maxSec },
@@ -1682,13 +1733,22 @@ export class MainScreen {
             again();
         };
         const roman = ['I', 'II', 'III'];
+        const locked: string[] = [];
+        const ownedGems: string[] = [];
         GEM_SHOP.licences.forEach((l, i) => {
             const id = `license${i + 1}`;
             texts[`${id}Name`] = T.licence(roman[i]);
             texts[`${id}Bonus`] = T.licenceBonus(Math.round((l.mult - 1) * 100));
             const owned = i < perm.licences;
             texts[`${id}Price`] = owned ? T.owned : formatNumber(l.gems);
-            if (owned || i > perm.licences) tint[`${id}Buy`] = DISABLED_TINT;
+            if (owned) {
+                tint[`${id}Buy`] = DISABLED_TINT;
+                // "Owned" takes the whole button; the gem ran into it.
+                ownedGems.push(`${id}Gem`);
+            }
+            // Not yet buyable (the one before it first): the row greys out
+            // and the lock badge takes the gem's place.
+            if (i > perm.licences) locked.push(id);
             if (i === perm.licences) taps[`${id}Buy`] = () => {
                 if (this.gemsOk(l.gems)) {
                     this.confirmSpend({ gems: l.gems, what: SPEND_CONFIRM_TEXT.what.licence(T.licence(roman[i])) }, () => {
@@ -1724,11 +1784,16 @@ export class MainScreen {
         // Only the X closes the page (audit P1: a stray tap on the frame shut it).
         taps.close = () => undefined;
         // 首版不带内购：付费区整块不显示，面板收到执照下方，页面自动居中。
-        const base = kitFramePage(V3_PAGES.shop, KIT_PAGES.shop);
-        const elements = IAP.enabled ? base : base
+        const base = kitFramePage(V3_PAGES.shop, { ...KIT_PAGES.shop, restyle: KIT_RESTYLE.shop });
+        const lockBadges = locked.map(id => lockBadge(`${id}Lock`, base.find(e => e.id === `${id}Gem`)!.rect));
+        // A locked row's button is the grey kit button, its badge where the gem was.
+        const lockedBuy = new Set(locked.map(id => `${id}Buy`));
+        const shown = [...base.map(e => (lockedBuy.has(e.id) && e.kind === 'sprite' ? { ...e, sprite: KIT_BUTTON.disabled } : e)), ...lockBadges];
+        const elements = IAP.enabled ? shown : shown
             .filter(e => !SHOP_NO_IAP.hidden.some(h => e.id.startsWith(h)))
             .map(e => e.id === SHOP_NO_IAP.panelId ? { ...e, rect: { ...e.rect, h: SHOP_NO_IAP.panelBottom - e.rect.y } } : e);
-        this.dialogs.show({ elements, texts, tint, taps });
+        const greyIds = locked.flatMap(id => ['Card', 'Icon', 'Divider', 'Name', 'Bonus'].map(part => id + part));
+        this.dialogs.show({ elements, texts, tint, taps, grey: greyIds, hide: [...locked.map(id => `${id}Gem`), ...ownedGems] });
     }
 
     // Daily login and tasks (approved T1).
@@ -1819,8 +1884,13 @@ export class MainScreen {
         for (const e of this.game.drainEvents()) this.onEvent(e);
         this.heritage.update();
         this.refreshMenu();
-        this.refreshGuide();
-        if (this.guidePoint) this.followGuideHand();
+        // Nothing of the guide over a popup or a page (狗腿子 2026-12-01): the
+        // hand was drawn above the full panels, which are made before it.
+        const covered = this.overlayOpen();
+        this.refreshGuide(covered);
+        if (covered) {
+            if (this.guideHand.active) this.guideHand.active = false;
+        } else if (this.guidePoint) this.followGuideHand();
 
         if (this.toastTimer > 0) this.toastTimer -= dt;
         this.newsTimer += dt;
@@ -1832,7 +1902,8 @@ export class MainScreen {
             const next = this.toastQueue.shift();
             if (next !== undefined) this.showToast(next);
             // The tutorial step stays up while it lasts; news lines now and then.
-            else if (this.guideText) this.showPill(this.guideText, Infinity, false);
+            else if (this.guideText && !covered) this.showPill(this.guideText, Infinity, false);
+            else if (this.guideText && covered && this.noticeLabel.string === this.guideText) this.hidePill();
             else if (this.pillLeft === Infinity) this.hidePill();
             else if (this.pillLeft <= 0 && this.newsTimer >= NEWS_ROTATE_SEC && !this.newsCovered()) {
                 // The next news line stays until something else comes.
@@ -1850,11 +1921,22 @@ export class MainScreen {
 
     // Android back: closes the top full-screen panel. Dialogs keep waiting
     // for their own buttons, since some must be answered (choices, gift box).
+    // Created in this order, so a later one draws above an earlier one.
+    private panels(): { readonly isOpen: boolean; close(): void }[] {
+        return [this.heritage, this.dynasty, this.achievements, this.collection, this.world, this.lab, this.pass, this.festival, this.pantry, this.tech];
+    }
+
+    // A popup, a full panel or a page over the stall.
+    private overlayOpen(): boolean {
+        return this.dialogs.isOpen || this.panels().some(p => p.isOpen);
+    }
+
     back(): void {
-        if (this.dialogs.isOpen) return;
-        // Created in this order, so a later one draws above an earlier one.
-        const panels = [this.heritage, this.dynasty, this.achievements, this.collection, this.world, this.lab, this.pass, this.festival, this.pantry, this.tech];
-        const top = panels.filter(p => p.isOpen).pop();
+        if (this.dialogs.isOpen) {
+            this.dialogs.back();
+            return;
+        }
+        const top = this.panels().filter(p => p.isOpen).pop();
         if (!top) return;
         this.fx.on('button');
         top.close();
@@ -1868,13 +1950,22 @@ export class MainScreen {
             return;
         }
         this.welcomeOpen = true;
+        const ev = offlineReturnEvent(r, this.game.rates(Platform.now()).baseCps);
+        Platform.track(ev.name, ev.params);
         // Wait for the popup art, which loads at start.
         void this.popupsLoad.then(ready => (ready ? this.showWelcome(r) : this.showOfflineFallback(r)));
     }
 
     private watchOfflineAd(): void {
         this.watchAd('offline_double', ok => {
-            if (!ok) return;
+            // A video that fails or is skipped still settles the welcome like
+            // Collect, and says why there is no double (it used to end silently,
+            // leaving the bonus pending; UI audit A#28).
+            if (!ok) {
+                if (this.game.adsLeft(Platform.now()) > 0) this.toast(BLAZE_TEXT.adFailed, 'now');
+                this.afterOffline();
+                return;
+            }
             this.toast(OFFLINE_TEXT.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
             this.adGranted('offline_double', 'coins');
             this.flyCoins(null);
@@ -1888,10 +1979,10 @@ export class MainScreen {
         const ad = this.adReady();
         if (ad) this.adOffered('offline_double');
         // Without an ad the one button moves to the middle.
-        const button = POPUP_PAGES.welcome.find(e => e.id === 'button_welcome_collect')!.rect;
+        const button = KIT_RESTYLE.welcomeAlone.button_welcome_collect.rect!;
         const centre = { x: 360 - (button.x + button.w / 2), y: 0 };
         this.dialogs.show({
-            elements: kitFramePage(POPUP_PAGES.welcome, KIT_PAGES.welcome),
+            elements: kitFramePage(POPUP_PAGES.welcome, { ...KIT_PAGES.welcome, restyle: ad ? KIT_RESTYLE.welcomeAd : KIT_RESTYLE.welcomeAlone }),
             texts: { title: T.title, offlineDuration: away, offlineSales: sold, collect: T.collect, adCopy: T.watchAd },
             hide: ad ? [] : ['button_welcome_ad', 'icon_ad', 'adCopy'],
             shift: ad ? {} : { button_welcome_collect: centre, collect: centre },
@@ -1922,7 +2013,17 @@ export class MainScreen {
                 },
             });
         }
-        this.dialogs.show({ title: T.title, body, bodyHeight: DIALOG_FRAME.bodyHeights.offline, buttons });
+        // What was earned, as a reward tile over the words (no empty card).
+        const F = DIALOG_FRAME;
+        const above = KIT_REWARD.h + KIT_REWARD.gap;
+        const tileAt = { x: F.body.x + (F.body.w - KIT_REWARD.w) / 2, y: F.body.y };
+        this.dialogs.show({
+            title: T.title, body, bodyHeight: above + F.bodyHeights.offline, bodyTop: above, buttons,
+            content: (sheet, at) => {
+                const box = at({ ...tileAt, w: KIT_REWARD.w, h: KIT_REWARD.h });
+                addRewardTile(sheet, 'Reward', box, STALL_ART.coin, formatNumber(r.coins));
+            },
+        });
     }
 
     // Back from offline: point at something worth buying now (gameplay.md 11.1).
@@ -1995,7 +2096,7 @@ export class MainScreen {
     // with the crown, the ribbon, the title won, confetti; Continue closes it.
     private showRankUp(name: string): void {
         const boss = this.rowIcon('tap');
-        const elements = kitFramePage(RANK_UP_PAGE, KIT_PAGES.rankUp).map(e => (e.id === RANK_UP_BOSS && e.kind === 'sprite' ? { ...e, sprite: boss, rect: fitRect(boss, e.rect) } : e));
+        const elements = scalePage(kitFramePage(RANK_UP_PAGE, KIT_PAGES.rankUp), PAGE_SCALE.rankUp, 360, KIT_PAGES.rankUp.panel).map(e => (e.id === RANK_UP_BOSS && e.kind === 'sprite' ? { ...e, sprite: boss, rect: fitRect(boss, e.rect) } : e));
         this.dialogs.show({
             elements,
             texts: { title: RANK_UP_TEXT.title, rank: name, continue: RANK_UP_TEXT.ok },
@@ -2104,8 +2205,13 @@ export class MainScreen {
             const body = this.choiceBody(choice, colored(price, POPUP_STYLE.price));
             // P2 holds two pictures; the newer events draw theirs in the first.
             const art = `popups/art_${choice}`;
+            const elements = scalePage(kitFramePage(POPUP_PAGES.news, { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }), CHOICE_SCALE, 360, KIT_PAGES.choice.panel);
+            // The surprise-event badge pinned over the frame's top-right corner.
+            const f = elements.find(e => e.id === KIT_PAGES.choice.panel)!.rect;
+            const B = EVENT_BADGE;
+            elements.push({ kind: 'sprite', id: 'event_badge', sprite: B.sprite, rect: { x: f.x + f.w + B.out.x - B.w, y: f.y - B.out.y, w: B.w, h: B.h } });
             this.dialogs.show({
-                elements: kitFramePage(POPUP_PAGES.news, KIT_PAGES.choice),
+                elements,
                 texts: { title: T.title, intro: '', accept: T.accept(price), decline: T.decline },
                 hide: [choice === 'poach' ? 'art_influencer' : 'art_poach', 'fee', 'consequence'],
                 taps: { button_news_accept: answer('accept'), button_news_decline: answer('decline') },
@@ -2267,6 +2373,48 @@ export class MainScreen {
 
     // Settings (approved R5): the three switches flip in place, the language
     // restarts the game in the next one, the portrait shows the next boss.
+    // The unlock build's debug API (tools/unlock/UnlockDebug.ts, ?debug=1 only;
+    // studio baseline 01 5.2): opens a page by id without tapping through.
+    debugOpen(id: string): boolean {
+        const menu = MENU.find(m => m.id === id);
+        if (menu) {
+            this.selectMenu(menu.id);
+            return true;
+        }
+        const others: Record<string, () => void> = {
+            pass: () => this.pass.open(this.popupsLoad),
+            festival: () => this.festival.open(this.popupsLoad),
+            dynasty: () => this.dynasty.open(this.popupsLoad),
+            collection: () => this.openCollection(),
+            achievements: () => this.openAchievements(),
+            settings: () => this.openSettings(),
+            age: () => this.askAge(),
+            // Popups for the 优化稿 checks (unlock build, ?debug=1 only).
+            tycoon: () => void this.popupsLoad.then(() => this.showTycoonDialog()),
+            rankup: () => void this.popupsLoad.then(() => this.showRankUp(RANKS[RANKS.length - 1].name)),
+            boost: () => this.showBoost(),
+            shop: () => this.showShop(),
+            daily: () => this.showDaily(),
+            reset: () => this.askReset(),
+            legal: () => this.openLegal(),
+            basic: () => this.openBasicSettings(),
+        };
+        // intro:<id> shows that system's first-look guide (优化稿 51–57).
+        if (id.startsWith('intro:') && id.slice(6) in FEATURE_INTRO) {
+            this.showIntro(id.slice(6) as FeatureId);
+            return true;
+        }
+        // choice:<id> shows that business choice (优化稿 33–38).
+        if (id.startsWith('choice:')) {
+            void this.popupsLoad.then(() => this.showChoiceDialog(id.slice(7) as ChoiceId));
+            return true;
+        }
+        const open = others[id];
+        if (!open) return false;
+        open();
+        return true;
+    }
+
     private openSettings(): void {
         if (!this.popupsReady) {
             this.openBasicSettings();
@@ -2311,7 +2459,7 @@ export class MainScreen {
             return false;
         };
         this.dialogs.show({
-            elements: V4_PAGES.settings,
+            elements: kitFramePage(V4_PAGES.settings.map(e => (e.id === KIT_PAGES.settings.panel ? { ...e, rect: { ...e.rect, h: SETTINGS_BOTTOM - e.rect.y } } : e)), KIT_PAGES.settings),
             texts: {
                 title: T.title, musicTitle: T.names.music, soundTitle: T.names.sfx, vibrationTitle: T.names.vibration,
                 languageTitle: T.languageTitle, locale: LOCALE_NAMES[LOCALE], avatarTitle: T.avatar, confirmText: T.done,
@@ -2349,6 +2497,8 @@ export class MainScreen {
         this.dialogs.show({
             title: T.title,
             bodyHeight: DIALOG_FRAME.bodyHeights.age,
+            dim: DIM.age,
+            noBack: true,
             content: (sheet, at) => {
                 addLabel(makeNode('Intro', sheet, at(A.intro)), T.intro, A.introStyle).enableWrapText = true;
                 AGE_BANDS.forEach((band, i) => {
@@ -2473,6 +2623,7 @@ export class MainScreen {
             title: T.resetTitle,
             body: T.resetBody,
             bodyHeight: DIALOG_FRAME.bodyHeights.reset,
+            cloth: 'green',
             buttons: [
                 { text: T.resetNo },
                 {
@@ -2559,7 +2710,8 @@ export class MainScreen {
         if (!target) return;
         this.followGuideHand();
         const mirror = this.guideHand.position.x + 360 > G.mirrorFromX;
-        this.guideHand.setScale(mirror ? -1 : 1, 1, 1);
+        const flip = this.guideHand.position.y + this.m.visibleHeight / 2 < G.flipBottom;
+        this.guideHand.setScale(mirror ? -1 : 1, flip ? -1 : 1, 1);
         const away = new Vec3(G.away.x, -G.away.y, 0);
         const ringOp = this.guideRing.getComponent(UIOpacity)!;
         const lift = (up: boolean) => {
@@ -2612,7 +2764,7 @@ export class MainScreen {
 
     // Shows the step's hint once in the news bar (and instead of rotating
     // news while it lasts), and pulses what to tap next.
-    private refreshGuide(): void {
+    private refreshGuide(covered = false): void {
         const step = tutorialStep(this.game.state);
         const progress = tutorialProgress(this.trackedStep, step, this.game.state);
         if (progress) {
@@ -2620,15 +2772,19 @@ export class MainScreen {
             for (const e of tutorialEvents(progress, this.game.state)) Platform.track(e.name, e.params);
         }
         this.trackedStep = step;
-        const guide = step ? this.guideFor(step) : null;
+        // Under a popup the guide waits; it picks up again once it closes.
+        if (covered) return;
+        // After the first-session steps: a newly opened system's button.
+        const feature = step ? null : this.featureGuide();
+        const guide = step ? this.guideFor(step) : feature;
         // Rows are rebuilt when the list changes, so key on the node itself.
-        const key = step ? `${step.kind}|${guide!.node?.uuid ?? ''}` : '';
+        const key = guide ? `${step ? step.kind : feature!.key}|${guide.node?.uuid ?? ''}` : '';
         if (key === this.guideKey) return;
         this.guideKey = key;
         this.guideNode = guide?.node ?? null;
         const changedText = (guide?.text ?? null) !== this.guideText;
         this.guideText = guide?.text ?? null;
-        if (guide && changedText && step!.kind !== 'tap') this.toast(guide.text, 'now');
+        if (guide && changedText && step?.kind !== 'tap') this.toast(guide.text, 'now');
         // Nothing pulses any more: the guide hand presses what to tap.
         this.pointGuideHand(this.guideNode);
     }
@@ -2697,7 +2853,7 @@ export class MainScreen {
         }
         this.gemLabel.string = formatNumber(s.perm.gems);
         this.scene.update(this.frameDt, s, now, rates.cps);
-        if (rates.rush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
+        if (rates.rush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush(rushMult(s)));
         this.wasMorning = rates.rush;
 
         this.refreshGoal();
@@ -2755,7 +2911,7 @@ export class MainScreen {
             {
                 id: 'world', unlockNews: WORLD_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.rank(RANKS[WORLD.unlockRank].name),
-                unlocked: () => worldUnlocked(s),
+                unlocked: () => featureOpen(s, 'world'),
                 // Something to build, or an order to hand to a branch.
                 alert: () => (!s.perm.world.building && CITIES.some(c => cityStatus(s, c) === 'available'))
                     || (Object.keys(s.perm.world.built).length > 0 && this.game.cityOrders(now()).some(o => !o.claimed && o.have >= o.target)),
@@ -2764,7 +2920,7 @@ export class MainScreen {
             {
                 id: 'lab', unlockNews: LAB_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.item(itemDef(LAB.unlockTool).name),
-                unlocked: () => labUnlocked(s),
+                unlocked: () => featureOpen(s, 'lab'),
                 // Nothing under way and a study to start.
                 alert: () => !s.run.study && RESEARCH.some(r => studyStatus(s, r) === 'available'),
                 open: () => this.lab.open(this.popupsLoad),
@@ -2772,7 +2928,7 @@ export class MainScreen {
             {
                 id: 'pantry', unlockNews: PANTRY_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.restarts(PANTRY.unlockRestarts),
-                unlocked: () => pantryUnlocked(s),
+                unlocked: () => featureOpen(s, 'pantry'),
                 alert: () => this.game.crateReady(now()) || INGREDIENTS.some(i => {
                     const cost = levelUpCost(s, i.id);
                     return cost !== null && (s.perm.pantry.shards[i.id] ?? 0) >= cost;
@@ -2782,7 +2938,7 @@ export class MainScreen {
             {
                 id: 'pass', unlockNews: PASS_TEXT.unlocked,
                 lockedHint: () => ENTRY_LOCKED.restarts(PASS.unlockRestarts),
-                unlocked: () => passUnlocked(s),
+                unlocked: () => featureOpen(s, 'pass'),
                 alert: () => {
                     this.game.passState(now());
                     return passClaimable(s) > 0;
@@ -2820,10 +2976,12 @@ export class MainScreen {
             button('pass', A.pass, () => {
                 Platform.track(EVENT.panelOpen, { panel: 'pass' });
                 pass.open();
+                this.introduce('pass');
             }),
             button('festival', A.festival, () => {
                 Platform.track(EVENT.panelOpen, { panel: 'festival' });
                 this.festival.open(this.popupsLoad);
+                this.introduce('festival');
             }),
         ];
         // The festival's time left, on a small plate under its button.
@@ -2843,7 +3001,7 @@ export class MainScreen {
     // and the festival while one is on. Red dots: something to do inside.
     private refreshEntries(): void {
         const now = Platform.now();
-        const festival = this.game.festivalState(now) !== null;
+        const festival = this.game.festivalState(now) !== null && featureOpen(this.game.state, 'festival');
         const open = this.entries.filter(e => e.unlocked()).map(e => e.id);
         const key = `${open.join(',')}|${festival}`;
         if (key !== this.entriesShown) {
@@ -2859,7 +3017,8 @@ export class MainScreen {
             for (const e of this.entries) {
                 if (open.includes(e.id) && before !== null && !before.includes(e.id)) {
                     Platform.track(EVENT.systemUnlock, { system: e.id });
-                    this.toast(e.unlockNews);
+                    // The guide says it in the news bar and points at the
+                    // button until the page is opened (refreshGuide).
                     const b = this.menu.find(x => x.id === e.id)?.node ?? this.round.find(x => x.id === e.id)?.node;
                     if (b) appear(b);
                 }
@@ -2915,7 +3074,9 @@ export class MainScreen {
     // it at; the dot stays until they start over.
     private refreshLegacy(): void {
         const p = this.game.prestigePreview();
-        this.legacyDot.active = p.worthwhile;
+        // Not before its button is up (the unlock queue may hold it a while).
+        this.legacyDot.active = p.worthwhile && featureOpen(this.game.state, 'legacy');
+        if (!this.legacyDot.active) return;
         const restarts = this.game.state.perm.prestigeCount;
         if (!p.worthwhile || this.legacyToldAt === restarts) return;
         this.legacyToldAt = restarts;

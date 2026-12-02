@@ -309,6 +309,9 @@ export interface VehicleDef {
     // Wheels drawn over the body (the rover) rather than under it.
     wheelsInFront?: boolean;
     cargo?: { x: number; y: number; w: number; h: number; states: string[] };
+    // A load put on at the door (the rover's boxes): it drives in empty and
+    // leaves with this (producer 2026-12-02: 过来是空车，到门前才装满).
+    load?: { x: number; y: number; w: number; h: number; sprite: string };
 }
 // Approved V1B / V3 / M1, measured in docs/work-log/stage-motion-slices/slices.md
 // (texture pixels there, design pixels here).
@@ -328,6 +331,8 @@ export const VEHICLES: Record<VehicleId, VehicleDef> = {
         body: 'stage-global/rover_body', wheel: 'stage-global/rover_wheel', w: 148, h: 47.3333,
         wheels: [{ x: 18, y: 44.6667 }, { x: 63.3333, y: 44.6667 }, { x: 106, y: 44.6667 }, { x: 132.6667, y: 44.6667 }], wheelSize: 15.3333,
         wheelsInFront: true,
+        // The box stack cut from the approved rover (texture 132,21 to 217,54).
+        load: { x: 88, y: 14, w: 56.6667, h: 22, sprite: 'stage-global/rover_cargo' },
     },
 };
 
@@ -360,6 +365,8 @@ export const TRAFFIC = {
     dip: 2.5, dipSec: 0.12,
     // A courier sets off this often (during a frenzy: this often).
     courierSec: 7, courierSecBusy: 2.6, courierWaitSec: 0.6, courierSpeed: 240,
+    // A courier's load drops onto it from this high, this fast, at the door.
+    loadDrop: 14, loadDropSec: 0.22,
     // A flyer crosses this slowly, this often, bobbing a little.
     flyerSec: 16, flyerEverySec: 24, flyerBob: 4, flyerBobSec: 1.6,
 };

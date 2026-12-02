@@ -88,7 +88,9 @@ export const COLLECTION_TEXT = t({
 // three (found ones with a button to put them on, the rest as a locked
 // silhouette with how to get them), Achievements and OK at the bottom.
 export const COLLECTION_PAGE = {
-    panel: { x: 18, y: 165.3, w: 683.3, h: 1072.7 },
+    // Ends 40 under the Achievements button: the bottom OK went for the kit
+    // close button on the rail (狗腿子 2026-12-01, one way out everywhere).
+    panel: { x: 18, y: 165.3, w: 683.3, h: 965.4 },
     plate: { x: 82, y: 118, w: 556.7, h: 92.7 },
     title: { x: 150, y: 126, w: 420, h: 72 },
     countPlate: { x: 64, y: 230, w: 592, h: 64.7 },
@@ -116,8 +118,6 @@ export const COLLECTION_PAGE = {
     gemText: { x: 72, y: 253, w: 100, h: 52 },
     achievements: { x: 117.3, y: 990.7, w: 482.7, h: 99.3 },
     achievementsText: { x: 125, y: 994, w: 467, h: 92 },
-    confirm: { x: 117.3, y: 1098.7, w: 480, h: 98.7 },
-    confirmText: { x: 125, y: 1102, w: 464, h: 91 },
 };
 
 export const COLLECTION_STYLE = {

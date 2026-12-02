@@ -20,6 +20,12 @@ export function trackedEvent(e: GameEvent, state: GameState): Tracked | null {
             return e.rank >= ANALYTICS.minRank ? { name: EVENT.rankUp, params: { rank: e.rank, restarts: perm.prestigeCount } } : null;
         case 'tycoon':
             return { name: EVENT.worldRichest, params: { restarts: perm.prestigeCount, branches: Object.keys(perm.world.built).length } };
+        case 'tycoonWaiting':
+            return { name: EVENT.tycoonWaiting, params: { branches_left: e.branchesLeft, restarts: perm.prestigeCount } };
+        case 'gems':
+            return e.delta > 0
+                ? { name: EVENT.earnCurrency, params: { virtual_currency_name: 'gems', value: e.delta, source: e.reason } }
+                : { name: EVENT.spendCurrency, params: { virtual_currency_name: 'gems', value: -e.delta, item_name: e.reason } };
         case 'branchOpened':
             return { name: EVENT.branchOpen, params: { city: e.city, branches: Object.keys(perm.world.built).length } };
         case 'studyDone':
@@ -42,6 +48,13 @@ export function tutorialEvents(progress: string | null, state: GameState): Track
     }
     if (progress === 'done') return [{ name: EVENT.tutorialComplete, params: {} }];
     return [];
+}
+
+// Back from offline with a payout: seconds paid, whether the cap cut it,
+// and the payout in minutes of production (the 8-hour target in
+// docs/work-log/sim-30d/report.md).
+export function offlineReturnEvent(r: { seconds: number; coins: number; capped: boolean }, baseCps: number): Tracked {
+    return { name: EVENT.offlineReturn, params: { away_sec: Math.round(r.seconds), capped: r.capped ? '1' : '0', cps_min: baseCps > 0 ? Math.round(r.coins / baseCps / 60) : 0 } };
 }
 
 // The level events when the business moves from stage `before` to `after`

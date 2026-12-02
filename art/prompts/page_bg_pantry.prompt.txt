@@ -1,0 +1,7 @@
+A full-bleed background illustration for the "Pantry" page of a cozy casual mobile idle game about running a pizza business: the inside of a warm wooden pantry seen straight on. Tall honey-coloured wooden shelves filled with jars of olives and peppers, wheels of cheese, strings of garlic and dried chillies, baskets of tomatoes and basil, a few wooden crates with straw, and soft light coming from a small window at the top. A worn wooden floor along the bottom.
+
+The picture is a background behind interface panels, so keep it calm: soft focus, gentle warm lighting, low contrast, no strong highlights, no busy small details. The top 20% and the bottom 20% hold only quiet surfaces (wall, ceiling, floor) because a title band and a menu will cover them; the middle is a softly lit scene with nothing that needs to be read.
+
+Match the painted rendering of the attached street scene: the same soft, clean, slightly glossy casual-game illustration style, warm cream, terracotta and mint palette, rounded friendly shapes.
+
+No people, no text, no letters, no numbers, no signs, no logos, no watermark, do not reference or imitate any existing game. Tall portrait image, aspect 2 : 3.

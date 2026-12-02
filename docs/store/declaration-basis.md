@@ -17,7 +17,7 @@
 |---|---|---|
 | INTERNET、ACCESS_NETWORK_STATE、ACCESS_WIFI_STATE | 引擎 / 广告 SDK | 广告、统计、崩溃报告 【已核实】 |
 | VIBRATE | 游戏 | 点击振动（设置可关）【已核实】 |
-| com.google.android.gms.permission.AD_ID | play-services-ads 合并 | 成人广告 【依据文档】【包内待核】 |
+| com.google.android.gms.permission.AD_ID | play-services-ads 合并 | 成人广告 【已核实：1.0.0(1) AAB 合并清单含此权限，同时有 ACCESS_ADSERVICES_AD_ID/ATTRIBUTION/TOPICS（同来自 play-services-ads）】 |
 - 没有内购：IAP.enabled=false，商店只用钻石，原生不接结算库，清单没有 BILLING 权限 【已核实】（config/shop.ts、monetization.test.ts）。
 - 启动时：清单删掉了 MobileAdsInitProvider（tools:node="remove"）【已核实】；FirebaseInitProvider 会初始化 Firebase 应用，但 firebase_analytics_collection_enabled=false、firebase_crashlytics_collection_enabled=false，收到年龄答案前不收集也不发送 【已核实】。
 - usesCleartextTraffic=false 【已核实】。

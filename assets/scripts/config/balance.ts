@@ -57,7 +57,9 @@ export const PRESTIGE = {
     // points takes 16x the sales) because daily earnings here respond to the
     // points' bonus with an elasticity above 3 (tools/sim), which a cube root
     // turns into a runaway.
-    divisor: 1.33e5,
+    // 7e5 (v1.1, 2026-12-01): first heritage at 40–60 online minutes for the
+    // normal player (5 seeds 40–60, median 48; docs/work-log/sim-30d/report-1.1.md).
+    divisor: 7e5,
     exponent: 1 / 4,
     // The heritage panel calls a restart worth it from this many points on
     // the first time, then once it adds this share of the points claimed.

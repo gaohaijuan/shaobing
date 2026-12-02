@@ -47,7 +47,8 @@ export function dynastyPerkDef(id: string): DynastyPerkDef | undefined {
 // Approved D3 (docs/work-log/v4-slices-b layout.json D3), design pixels on
 // the 720-wide sheet.
 export const DYNASTY_PAGE = {
-    panel: { x: 20.7, y: 101, w: 679.4, h: 1160.7 },
+    // Ends 40 under the last tiles: the bottom Close went for the kit close button.
+    panel: { x: 20.7, y: 101, w: 679.4, h: 1049.1 },
     clasps: [{ x: 17.6, y: 229.5, w: 32.9, h: 31.4 }, { x: 16.8, y: 1072.7, w: 33.7, h: 30.6 }, { x: 670.3, y: 1072.7, w: 32.1, h: 30.6 }],
     plate: { x: 133.9, y: 47.4, w: 453, h: 96.4 },
     title: { x: 230, y: 63.5, w: 260, h: 54.3 },
@@ -81,21 +82,22 @@ export const DYNASTY_PAGE = {
     // An owned bonus: a tick instead of the price; a row not open yet: a
     // lock in the tile's top-right corner and the tile darkened.
     check: { x: 103, y: 96, w: 50, h: 50 },
-    lock: { x: 200, y: 8, w: 44, h: 50 },
-    lockedTint: '#6E6A66',
-    close: { x: 176, y: 1137, w: 357.3, h: 92.6 },
-    closeLabel: { x: 200, y: 1153.1, w: 310, h: 54.3 },
+    // The kit lock badge at the tile's top right (2026-12-01, like the other locked rows).
+    lock: { x: 198, y: 8, w: 48, h: 48 },
+    // Locked tiles lose their colour and darken on the cream card (KIT_LOCK).
+    lockedTint: '#9C958E',
     disabledTint: '#A9A39C',
 };
 
 // The medal button on the legacy page (H4 sheet pixels), right of its title.
-export const DYNASTY_BUTTON = { x: 598, y: 44, w: 96, h: 110 };
+// Left of the kit close button at the rail's right end (2026-12-01).
+export const DYNASTY_BUTTON = { x: 511, y: 44, w: 96, h: 110 };
 
 export const DYNASTY_STYLE = {
     title: { size: 54, color: '#FFF6DD', bold: true, outline: '#391800', outlineWidth: 2 },
     medalsLabel: { size: 40, color: '#391909', bold: true },
     medalCount: { size: 76, color: '#391909', bold: true },
-    medalsNext: { size: 24, color: '#6A2C91', bold: true },
+    medalsNext: { size: 24, color: '#7A3E1C', bold: true },
     description: { size: 24, color: '#391909', bold: true },
     found: { size: 36, color: '#FFFAE7', bold: true, outline: '#391800', outlineWidth: 2 },
     help: { size: 34, color: '#391909', bold: true },
@@ -114,7 +116,9 @@ export const DYNASTY_TEXT = {
     close: t('关闭', 'Close'),
     helpText: t(
         '建立王朝：秘方点、秘方树和本轮店铺全部重来，按本王朝累计的秘方点换王朝勋章。勋章买的加成永久保留，一行买一项就开放下一行。图鉴、成就、分店、配料和钻石都不受影响。',
-        'Founding a dynasty starts your recipe points, recipe tree and shop over, and pays dynasty medals for the recipe points of this dynasty. Bonuses bought with medals last forever; owning one in a row opens the next row. Collection, achievements, branches, ingredients and gems stay.',
+        // Broken by hand, every line well inside the body: the engine's own wrap
+        // split "with" mid-word here (UI round 4, mock-up 46).
+        'Founding a dynasty starts your recipe points,\nrecipe tree and shop over, and pays dynasty\nmedals for this dynasty\'s recipe points.\nBonuses bought with medals last forever;\nowning one in a row opens the next row.\nCollection, achievements, branches,\ningredients and gems stay.',
     ),
     confirm: (n: number) => t(`建立王朝？秘方点和秘方树会清空，店铺重新开张，得到 ${n} 枚王朝勋章。`, `Found a dynasty? Recipe points and the recipe tree are cleared and the shop starts over, for ${n} dynasty medals.`),
     yes: t('建立', 'Found'),
