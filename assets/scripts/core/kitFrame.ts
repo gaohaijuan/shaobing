@@ -133,9 +133,13 @@ export function lockBadge(id: string, at: FrameRect): PageElement {
 // A whole popup drawn larger (UI restore 2026-12-02, 还原差异清单): every
 // rect grows by k about the screen's centre line (x 360) and the page's top,
 // text sizes and outlines with it. The dialog centres the result again.
-export function scalePage(elements: readonly PageElement[], k: number, cx = 360): PageElement[] {
+// With `panel`, the page is also moved so that element sits centred on the
+// screen (the choice card's art was 9 px left of centre).
+export function scalePage(elements: readonly PageElement[], k: number, cx = 360, panel?: string): PageElement[] {
+    const p = panel ? elements.find(e => e.id === panel) : undefined;
+    const from = p ? p.rect.x + p.rect.w / 2 : cx;
     const top = Math.min(...elements.map(e => e.rect.y));
-    const r = (x: { x: number; y: number; w: number; h: number }) => ({ x: cx + (x.x - cx) * k, y: top + (x.y - top) * k, w: x.w * k, h: x.h * k });
+    const r = (x: { x: number; y: number; w: number; h: number }) => ({ x: cx + (x.x - from) * k, y: top + (x.y - top) * k, w: x.w * k, h: x.h * k });
     return elements.map(e => e.kind === 'sprite'
         ? { ...e, rect: r(e.rect) }
         : { ...e, rect: r(e.rect), style: { ...e.style, size: e.style.size * k, ...(e.style.outlineWidth ? { outlineWidth: e.style.outlineWidth * k } : {}) } });

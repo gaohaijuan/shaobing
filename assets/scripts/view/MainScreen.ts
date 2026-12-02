@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BLAZE_NO_TRIAL, BOOST_NO_AD, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, CHOICE_SCALE, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, EVENT_BADGE, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BLAZE_NO_TRIAL, BOOST_NO_AD, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, CHOICE_SCALE, PAGE_SCALE, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, EVENT_BADGE, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -1169,7 +1169,7 @@ export class MainScreen {
             // Approved R7; with no video to offer, the panel ends under the words.
             const page = canTrial ? V4_PAGES.blaze : V4_PAGES.blaze.map(e => (e.id === KIT_PAGES.blaze.panel ? { ...e, rect: { ...e.rect, h: BLAZE_NO_TRIAL.panelBottom - e.rect.y } } : e));
             this.dialogs.show({
-                elements: kitFramePage(page, { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }),
+                elements: scalePage(kitFramePage(page, { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }), PAGE_SCALE.blaze, 360, KIT_PAGES.blaze.panel),
                 texts: { title: T.title, body: lines.join('\n'), watchText: T.watch },
                 hide: canTrial ? [] : ['watch', 'adIcon', 'watchText'],
                 taps: { dismiss: () => undefined, ...(canTrial ? { watch: () => this.watchBlazeTrial() } : {}) },
@@ -1618,7 +1618,7 @@ export class MainScreen {
         }
         // Approved A1.
         this.dialogs.show({
-            elements: kitFramePage(V3_PAGES.giftbox, { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }),
+            elements: scalePage(kitFramePage(V3_PAGES.giftbox, { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }), PAGE_SCALE.giftbox, 360, KIT_PAGES.giftbox.panel),
             texts: { title: T.title, reward: T.reward[reward], watchLabel: T.watch, declineLabel: T.decline, fallbackIncome: T.consolation },
             taps: { decline: () => claim(false), watch },
         });
@@ -1649,7 +1649,7 @@ export class MainScreen {
         const ad = this.adReady();
         const page = ad ? V3_PAGES.boost : V3_PAGES.boost.map(e => (e.id === KIT_PAGES.boost.panel ? { ...e, rect: { ...e.rect, h: BOOST_NO_AD.panelBottom - e.rect.y } } : e));
         this.dialogs.show({
-            elements: kitFramePage(page, { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost }),
+            elements: scalePage(kitFramePage(page, { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost }), PAGE_SCALE.boost, 360, KIT_PAGES.boost.panel),
             texts: { boostTitle: T.title, boostEffect: T.effect, time: `${formatHms(left)} / ${formatHms(BOOST.maxSec)}`, boostWatchLabel: T.watch },
             hide: [...(left > 0 ? [] : ['bar_boost_fill']), ...(ad ? [] : ['boostWatch', 'boostTV', 'boostWatchLabel'])],
             widths: { bar_boost_fill: left / BOOST.maxSec },
@@ -2082,7 +2082,7 @@ export class MainScreen {
     // with the crown, the ribbon, the title won, confetti; Continue closes it.
     private showRankUp(name: string): void {
         const boss = this.rowIcon('tap');
-        const elements = kitFramePage(RANK_UP_PAGE, KIT_PAGES.rankUp).map(e => (e.id === RANK_UP_BOSS && e.kind === 'sprite' ? { ...e, sprite: boss, rect: fitRect(boss, e.rect) } : e));
+        const elements = scalePage(kitFramePage(RANK_UP_PAGE, KIT_PAGES.rankUp), PAGE_SCALE.rankUp, 360, KIT_PAGES.rankUp.panel).map(e => (e.id === RANK_UP_BOSS && e.kind === 'sprite' ? { ...e, sprite: boss, rect: fitRect(boss, e.rect) } : e));
         this.dialogs.show({
             elements,
             texts: { title: RANK_UP_TEXT.title, rank: name, continue: RANK_UP_TEXT.ok },
@@ -2191,7 +2191,7 @@ export class MainScreen {
             const body = this.choiceBody(choice, colored(price, POPUP_STYLE.price));
             // P2 holds two pictures; the newer events draw theirs in the first.
             const art = `popups/art_${choice}`;
-            const elements = scalePage(kitFramePage(POPUP_PAGES.news, { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }), CHOICE_SCALE);
+            const elements = scalePage(kitFramePage(POPUP_PAGES.news, { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }), CHOICE_SCALE, 360, KIT_PAGES.choice.panel);
             // The surprise-event badge pinned over the frame's top-right corner.
             const f = elements.find(e => e.id === KIT_PAGES.choice.panel)!.rect;
             const B = EVENT_BADGE;
@@ -2375,6 +2375,15 @@ export class MainScreen {
             achievements: () => this.openAchievements(),
             settings: () => this.openSettings(),
             age: () => this.askAge(),
+            // Popups for the 优化稿 checks (unlock build, ?debug=1 only).
+            tycoon: () => void this.popupsLoad.then(() => this.showTycoonDialog()),
+            rankup: () => void this.popupsLoad.then(() => this.showRankUp(RANKS[RANKS.length - 1].name)),
+            boost: () => this.showBoost(),
+            shop: () => this.showShop(),
+            daily: () => this.showDaily(),
+            reset: () => this.askReset(),
+            legal: () => this.openLegal(),
+            basic: () => this.openBasicSettings(),
         };
         // choice:<id> shows that business choice (优化稿 33–38).
         if (id.startsWith('choice:')) {

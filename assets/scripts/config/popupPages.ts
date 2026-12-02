@@ -87,7 +87,10 @@ export const KIT_BUTTON = {
 export const SETTINGS_BOTTOM = 1062;
 // UI restore (优化稿 33–38, 还原差异清单 2026-12-02): the news choice card
 // drawn about 11% larger (frame 552 → 616 wide), its picture and buttons with it.
-export const CHOICE_SCALE = 1.11;
+// 优化稿 28/32/33/40/50 (2026-12-02): these cards are drawn larger, scaled
+// about the screen's centre line from their top (core/kitFrame scalePage).
+export const PAGE_SCALE = { choice: 1.11, rankUp: 1.08, blaze: 1.06, boost: 1.05, giftbox: 1.04 };
+export const CHOICE_SCALE = PAGE_SCALE.choice;
 export const KIT_PAGES = {
     // The rail ends where the art begins (it left an empty band under it).
     welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title', top: 428.67 - KIT_FRAME.railH },
@@ -134,9 +137,9 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'title', rect: { x: 235.14, y: 301.93, w: 248.95, h: 72.88 }, style: { size: 48, color: '#FFF9D8', bold: true, outline: '#A72E12', outlineWidth: 1.53 }, align: 'center' },
         { kind: 'sprite', id: 'art_influencer', sprite: 'popups/art_influencer', rect: { x: 105.33, y: 391.33, w: 487.33, h: 227.33 } },
         { kind: 'sprite', id: 'art_poach', sprite: 'popups/art_poach', rect: { x: 106.67, y: 392.67, w: 484, h: 224 } },
-        { kind: 'text', id: 'intro', rect: { x: 110.42, y: 624.38, w: 446.36, h: 45.01 }, style: { size: 25, color: '#50250F', bold: true }, align: 'left' },
-        { kind: 'text', id: 'fee', rect: { x: 110.42, y: 661.74, w: 281.09, h: 46.09 }, style: { size: 25, color: '#53280E', bold: true }, align: 'left', rich: true },
-        { kind: 'text', id: 'consequence', rect: { x: 110.42, y: 702.62, w: 485.38, h: 43.94 }, style: { size: 24, color: '#52280F', bold: true }, align: 'left' },
+        { kind: 'text', id: 'intro', rect: { x: 110.42, y: 624.38, w: 490, h: 45.01 }, style: { size: 27, color: '#50250F', bold: true }, align: 'left' },
+        { kind: 'text', id: 'fee', rect: { x: 110.42, y: 661.74, w: 490, h: 46.09 }, style: { size: 27, color: '#53280E', bold: true }, align: 'left', rich: true },
+        { kind: 'text', id: 'consequence', rect: { x: 110.42, y: 702.62, w: 490, h: 43.94 }, style: { size: 27, color: '#52280F', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'rule_news', sprite: 'popups/rule_news', rect: { x: 100.67, y: 747.33, w: 500.67, h: 6 } },
         { kind: 'sprite', id: 'button_news_accept', sprite: 'popups/button_news_accept', rect: { x: 97.33, y: 758.67, w: 326, h: 76 } },
         { kind: 'text', id: 'accept', rect: { x: 124.96, y: 768.46, w: 278.03, h: 54.66 }, style: { size: 28, color: '#FFF8E8', bold: true, outline: '#B02D12', outlineWidth: 0.92 }, align: 'center' },
@@ -326,7 +329,7 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'rule2', sprite: 'popups/route_rule', rect: { x: 480, y: 823, w: 153, h: 4 } },
         { kind: 'text', id: 'effect2', rect: { x: 468, y: 831, w: 176, h: 64 }, style: { size: 22, color: '#35150C', bold: true }, align: 'center', rich: true },
         // The first time there is no route to pick: what resets and what stays.
-        { kind: 'text', id: 'resetKeep', rect: { x: 90, y: 560, w: 540, h: 330 }, style: { size: 28, color: '#35150C', bold: true }, align: 'center', rich: true },
+        { kind: 'text', id: 'resetKeep', rect: { x: 90, y: 560, w: 540, h: 330 }, style: { size: 34, color: '#35150C', bold: true }, align: 'center', rich: true },
         { kind: 'sprite', id: 'later', sprite: 'popups/button_restore', rect: { x: 79, y: 937, w: 249, h: 88 }, sliced: true },
         { kind: 'text', id: 'laterText', rect: { x: 87, y: 940, w: 233, h: 81 }, style: { size: 40, color: '#34150A', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 331, y: 936, w: 312, h: 90 }, sliced: true },

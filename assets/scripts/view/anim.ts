@@ -66,6 +66,18 @@ export function isClosing(overlay: Node): boolean {
     return closing.has(overlay);
 }
 
+// Each dim's own darkness (Dialog.addDim sets it; the age question goes
+// darker than the rest), so fading in and settling keep it.
+const dimTarget = new WeakMap<Node, number>();
+function dimOpacity(dim: Node): number {
+    let v = dimTarget.get(dim);
+    if (v === undefined) {
+        v = dim.getComponent(UIOpacity)?.opacity ?? DIM.opacity;
+        dimTarget.set(dim, v);
+    }
+    return v;
+}
+
 function parts(overlay: Node): { dim: Node | null; body: Node[] } {
     const dim = overlay.getChildByName('Dim');
     return { dim, body: overlay.children.filter(c => c !== dim && c.name !== BLOCKER) };
@@ -77,10 +89,11 @@ export function overlayIn(overlay: Node, kind: 'dialog' | 'panel'): void {
     overlay.getChildByName(BLOCKER)?.destroy();
     const { dim, body } = parts(overlay);
     if (dim) {
+        const target = dimOpacity(dim);
         const op = opacityOf(dim);
         Tween.stopAllByTarget(op);
         op.opacity = 0;
-        tween(op).to(ANIM.dimInSec, { opacity: DIM.opacity }).start();
+        tween(op).to(ANIM.dimInSec, { opacity: target }).start();
     }
     const A = kind === 'dialog' ? ANIM.dialogIn : ANIM.panelIn;
     for (const n of body) {
@@ -128,7 +141,7 @@ export function overlayOut(overlay: Node, kind: 'dialog' | 'panel', done: () => 
         // At rest again for the next opening.
         overlay.getChildByName(BLOCKER)?.destroy();
         const p = parts(overlay);
-        if (p.dim) opacityOf(p.dim).opacity = DIM.opacity;
+        if (p.dim) opacityOf(p.dim).opacity = dimOpacity(p.dim);
         for (const n of p.body) {
             settle(n);
             const op = opacityOf(n);

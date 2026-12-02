@@ -266,6 +266,10 @@ export const PERK_STATE_SPRITES = {
 
 // Dim behind the panel and the dialog (a black-tinted dialog sprite, sized
 // past the screen edges so its rounded corners never show).
+// A recipe's detail dialog: its tile on top (优化稿 43: bigger, 100→132
+// tall), the words under it.
+export const PERK_DETAIL = { iconTop: 6, iconH: 132, bodyTop: 150 };
+
 // Checkered cloth over a frame's top-left corner (优化稿 20/26, Codex art
 // 2026-12-02): its place from the frame's top-left, in design pixels.
 export const CORNER_CLOTH = {

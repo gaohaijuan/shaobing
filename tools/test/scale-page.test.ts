@@ -18,4 +18,11 @@ describe('scalePage', () => {
         expect(t.kind === 'text' && t.style.size).toBeCloseTo(33);
         expect(t.kind === 'text' && t.style.outlineWidth).toBeCloseTo(2.2);
     });
+    it('moves the page so the named panel sits centred', async () => {
+        const { scalePage } = await import('../../assets/scripts/core/kitFrame');
+        const out = scalePage([
+            { kind: 'sprite', id: 'panel', sprite: 's', rect: { x: 50, y: 300, w: 600, h: 400 } },
+        ], 1, 360, 'panel');
+        expect(out[0].rect.x + out[0].rect.w / 2).toBeCloseTo(360);
+    });
 });
