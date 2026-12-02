@@ -143,6 +143,10 @@ export interface PageSpec {
     grey?: readonly string[];
     // How dark the screen behind goes (0–255; DIM.opacity when left out).
     dim?: number;
+    // The tap the Android back key runs, where the page's way out is not an
+    // element called close / button_close (Settings' Done, the restart
+    // dialog's Later; Codex test round 13).
+    backTap?: string;
 }
 
 type Spec = DialogSpec | PageSpec;
@@ -313,7 +317,7 @@ export class Dialogs {
             });
         }
         // Back works like the page's close button, where it has one.
-        const closeId = Object.keys(spec.taps).find(id => id === 'close' || id === 'button_close');
+        const closeId = spec.backTap ?? Object.keys(spec.taps).find(id => id === 'close' || id === 'button_close');
         this.backAction = closeId ? () => {
             if (spec.taps[closeId]() === false) return;
             this.close();
