@@ -57,5 +57,5 @@
 | 轮 | 内容 | 状态 |
 |---|---|---|
 | 第 1 轮 | 图标 A、图标 B、Logo | **图标定稿（制作人 2026-12-02）：手指点披萨、去掉皇冠**，见 docs/store/icon.md；**Logo 通过（制作人 2026-12-02：“logo2 可以”）**，原图 art/approved/logo/logo2_source.png，去底 logo2_keyed.png（四颗小星另存未用）。图标两张已交，Claude 验收合格；Logo 在画。制作人审：Windows 桌面「Pizza Baron 图标与Logo重做 第1轮」（制作人 2026-12-02 定的桌面规则：每批一个文件夹、图放根目录，审完不通过即删、通过用完即删） |
-| 第 2 轮 | 置顶大图（Codex 只画场景，左半留空，代码贴定稿 Logo；提示词 feature_v2）、芝士波浪带（promo_cheese_band） | 已派 Codex；置顶大图合成后交制作人审 |
+| 第 2 轮 | 置顶大图（Codex 只画场景，左半留空，代码贴定稿 Logo；提示词 feature_v2）、芝士波浪带（promo_cheese_band） | 2026-12-02 两张已交，Claude 验收合格（无字；场景金币堆从左下约 23% 起，Logo 下沿不压）。合成 art/candidates/promo/feature_graphic_1024x500.png（tools/art/make_feature_graphic.py），波浪带去底 promo_cheese_band_keyed.png。待制作人审：桌面「Pizza Baron 置顶大图 第2轮」；第 1 轮桌面文件夹已用完删除 |
 | 合成 | 5 张竖图（1.1 真实画面 + 波浪带 + 标语 + 冒出物件） | 1.1 UI 定版后 |
