@@ -62,7 +62,7 @@ import { cityStatus } from '../core/world';
 import { LAB, LAB_TEXT, RESEARCH, researchDef } from '../config/lab';
 import { studyStatus } from '../core/lab';
 import { PASS, PASS_TEXT } from '../config/pass';
-import { FEATURE_ART, FEATURE_ART_BOX, FEATURE_INTRO, FEATURE_INTRO_OK, FEATURE_NEWS, FeatureId } from '../config/featureQueue';
+import { FEATURE_INTRO, FEATURE_INTRO_OK, FEATURE_NEWS, FeatureId } from '../config/featureQueue';
 import { featureOpen, featureToShow } from '../core/featureQueue';
 import { passClaimable, seasonDef } from '../core/pass';
 import { FESTIVAL_TEXT } from '../config/festival';
@@ -1276,18 +1276,10 @@ export class MainScreen {
 
     private showIntro(id: FeatureId): void {
         const T = FEATURE_INTRO[id];
-        const B = FEATURE_ART_BOX;
-        const art = B.top + B.h + B.gap;
         void this.popupsLoad.then(() => this.dialogs.show({
             title: T.title,
             body: T.body,
-            bodyTop: art,
-            bodyHeight: DIALOG_FRAME.bodyHeights.intro + art,
-            content: (sheet, at) => {
-                const F = DIALOG_FRAME;
-                const slot = { x: F.body.x, y: F.body.y + B.top, w: F.body.w, h: B.h };
-                addSprite(makeNode('IntroArt', sheet, at(fitRect(FEATURE_ART[id], slot))), FEATURE_ART[id]);
-            },
+            bodyHeight: DIALOG_FRAME.bodyHeights.intro,
             buttons: [{ text: FEATURE_INTRO_OK, primary: true }],
         }));
     }

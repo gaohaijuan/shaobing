@@ -18,7 +18,7 @@ export const POPUP_STYLE = {
 export const CHOICE_BODY = {
     // 优化稿 33–38: the words fill the card's width (was 486 wide, 20 high).
     rect: { x: 0, y: -4, w: 544, h: 140 },
-    style: { size: 23, color: '#50250F', bold: true },
+    style: { size: 26, color: '#50250F', bold: true },
 };
 
 export const POPUP_FX = {

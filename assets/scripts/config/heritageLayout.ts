@@ -129,7 +129,8 @@ export const DIALOG_FRAME = {
     pair: [{ x: 88, w: 260 }, { x: 372, w: 260 }],
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy at 528 wide.
-    bodyHeights: { offline: 200, influencer: 230, poach: 320, tycoon: 480, settings: 440, perk: 400, help: 480, intro: 300, blaze: 240, age: 320, legal: 570, confirm: 120, reset: 260 },
+    // Text bodies about 15% taller with the 33 body size (2026-12-02).
+    bodyHeights: { offline: 230, influencer: 265, poach: 370, tycoon: 550, settings: 440, perk: 450, help: 550, intro: 320, blaze: 275, age: 320, legal: 570, confirm: 140, reset: 300 },
 };
 
 // The kit frame's parts and words (art/kit.json). The title sits in the
@@ -143,9 +144,9 @@ export const KIT_DIALOG = {
     // 优化稿: rail titles about a quarter bigger than before (40).
     titleStyle: { size: 48, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } },
     text: {
-        primary: { size: 32, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 },
-        secondary: { size: 30, color: '#29180F', bold: true, display: true },
-        danger: { size: 32, color: '#FFFFFF', bold: true, display: true, outline: '#8A2A0A', outlineWidth: 1.5 },
+        primary: { size: 38, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 },
+        secondary: { size: 36, color: '#29180F', bold: true, display: true },
+        danger: { size: 38, color: '#FFFFFF', bold: true, display: true, outline: '#8A2A0A', outlineWidth: 1.5 },
     },
 };
 
@@ -175,7 +176,8 @@ export const AGE_LAYOUT = {
     introStyle: { size: 24, color: '#512003', bold: true },
 };
 // The delete-save row's words.
-export const LEGAL_STYLE = { danger: '#B3261E' };
+// 优化稿 25: the delete-save row in a clear red.
+export const LEGAL_STYLE = { danger: '#D7261B' };
 export const LEGAL_LAYOUT = {
     // Kit row cards (art/kit.json row_card) across the 528-wide body.
     row: { x: 96, y: 446, w: 528, h: 70 },
@@ -218,7 +220,8 @@ export const HERITAGE_TEXT_STYLE = {
     perk: { size: 20, color: '#28160C', bold: true },
     dialogTitle: { size: 62, color: '#FDF5EA', bold: true, outline: '#993008', outlineWidth: 2.7 },
     instructions: { size: 33, color: '#522004', bold: true },
-    body: { size: 30, color: '#522004', bold: true },
+    // 优化稿: dialog words a size up (第 3 轮对照: smaller than the mock-ups).
+    body: { size: 33, color: '#522004', bold: true },
     routeName: { size: 33, color: '#531F04', bold: true },
     routeEffect: { size: 18, color: '#521F04', bold: true },
     cancel: { size: 44, color: '#512003', bold: true },
@@ -280,7 +283,7 @@ export const CORNER_CLOTH = {
 
 // Behind a popup (优化稿 21/33: the game still readable behind; 27: the age
 // question near black, it cannot be skipped).
-export const DIM = { opacity: 60, age: 215, overscan: 160 };
+export const DIM = { opacity: 40, age: 215, overscan: 160 };
 
 // Golden shaobing (J2): body size, and the halo spinning and breathing behind it.
 export const GOLDEN_FX = {

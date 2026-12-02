@@ -21,14 +21,6 @@ export const UNLOCK = {
 // there (shown once, over the page). Chinese lines stay within 16 characters:
 // the dialog fits that many per line. The guide hand points at its button
 // until then.
-// 优化稿 51–57: a picture over the words, the system's own button icon drawn
-// large (existing art, nothing new drawn); its place in the body area.
-export const FEATURE_ART: Record<FeatureId, string> = {
-    lab: 'ui/stall/icon_flask', pantry: 'ui/stall/icon_pantry', world: 'ui/stall/icon_globe', legacy: 'ui/stall/icon_scroll',
-    pass: 'ui/stall/icon_pass', festival: 'ui/stall/icon_festival', dynasty: 'ui/stall/icon_crown',
-};
-export const FEATURE_ART_BOX = { top: 4, h: 140, gap: 16 };
-
 export const FEATURE_INTRO: Record<FeatureId, { title: string; body: string }> = {
     lab: {
         title: t('研发厨房', 'Test Kitchen'),
