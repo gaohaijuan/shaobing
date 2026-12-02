@@ -119,7 +119,7 @@ export function stageFrames(stage: SceneStage): Record<string, string[]> {
     for (const t of stage.tools) keyed.push(...(SCENE_TOOLS[t]?.frames ?? []));
     for (const c of stage.customers ?? []) keyed.push(c.stand, ...c.steps);
     const vehicles = [...(stage.trucks ? [VEHICLES.truck] : []), ...(stage.courier ? [VEHICLES[stage.courier.vehicle]] : [])];
-    for (const v of vehicles) keyed.push(v.body, v.wheel, ...(v.cargo?.states ?? []));
+    for (const v of vehicles) keyed.push(v.body, v.wheel, ...(v.cargo?.states ?? []), ...(v.load ? [v.load.sprite] : []));
     if (stage.trucks) keyed.push(TRAFFIC.chuteSprite, TRAFFIC.crateSprite);
     if (stage.flyer) keyed.push(stage.flyer.sprite);
     const out: Record<string, string[]> = {};

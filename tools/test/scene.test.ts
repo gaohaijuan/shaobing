@@ -264,7 +264,7 @@ describe('street scene', () => {
         expect(solar['stage-factory']).not.toContain('bg_factory');
         expect(by('flagship')['stage-factory']).toEqual(expect.arrayContaining(['bg_flagship', 'scooter_body', 'scooter_wheel']));
         const moon = by('space');
-        expect(moon['stage-global']).toEqual(expect.arrayContaining(['bg_space', 'rover_body', 'customer_alien_green_stand']));
+        expect(moon['stage-global']).toEqual(expect.arrayContaining(['bg_space', 'rover_body', 'rover_cargo', 'customer_alien_green_stand']));
         for (const st of STAGES) for (const list of Object.values(stageFrames(st))) expect(new Set(list).size).toBe(list.length);
         // Every machine runs on three frames.
         for (const st of STAGES) for (const id of st.tools) expect(SCENE_TOOLS[id]!.frames.length, id).toBe(3);
