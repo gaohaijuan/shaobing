@@ -1,0 +1,45 @@
+{
+  "designWidth": 720,
+  "designHeight": 1560,
+  "textureSize": [1080, 2340],
+  "coordinates": "全景左上原点，向右、向下。rect 为 [x,y,w,h]（设计 px，纹理 = 设计 × 1.5）；sceneY = y − 210.4，即 scene.ts 里 G() 的换算。",
+  "measurement": "在成品 1080×2340 上逐行、逐列找颜色突变，容差约 1 设计 px。人物、机器位置是建议值，已写进 config/scene.ts；sprite 是完整画布，透明留白可越出柜台条。",
+  "pages": {
+    "shop2": {
+      "background": "stage-shop/bg_shop2",
+      "source": {"file": "art/approved/shop-depth/mid_a.png", "size": [830, 1896], "steps": "Lanczos 缩到 1080×2467，裁掉顶部 127 纹理行（84.667 设计 px，已是能裁的最大值），得 1080×2340"},
+      "opening": {"x": [130.7, 588], "awningBottomY": 553, "kitchenBackWallBaseY": 690},
+      "counter": {"x": [130, 590], "topY": 721.3333, "lipBottomY": 729.3, "frontY": [731.3, 758], "bottomY": 759.3},
+      "foreground": {"rect": [130, 721.3333, 340, 38.6667], "textureLTRB": [195, 1082, 705, 1140], "note": "柜台面到柜台脚，只取左半（机器和员工所在），盖在机器和员工上；顾客画在它前面。"},
+      "stations": {
+        "tunnel": {"sprite": [147, 669.18, 98, 78.12], "sceneY": 458.78, "mirrorX": true, "feetY": 734.5},
+        "line": {"sprite": [147, 658.805, 98, 96.495], "sceneY": 448.405, "mirrorX": true},
+        "masterPack": {"sprite": [243, 648.8, 121, 106], "sceneY": 438.4, "visibleBottomY": 735.8},
+        "masterToss": {"sprite": [254.5, 646.2, 83, 89.5674], "sceneY": 435.8},
+        "apprentice": {"sprite": [351, 656.8, 89.76, 103.53], "sceneY": 446.4, "waistY": 730.75},
+        "rule": "旧窗口的 x 不变，y 整体 +16.3（旧窗台 705 → 新柜台面 721.3）：员工腰部、机器脚仍在柜台面下 9–15。"
+      },
+      "queue": {"groundY": 772, "sceneY": 561.6, "customerScale": 0.8, "firstX": 470, "pitch": 32.96, "pickupX": 465.33, "crowd": {"min": 4, "max": 6, "rush": 9}},
+      "sky": {"foliageTextureX": [0, 159], "safeSkyDesignX": [120, 720]}
+    },
+    "diner": {
+      "background": "stage-shop/bg_diner",
+      "source": {"file": "art/approved/shop-depth/top1.png", "size": [852, 1846], "steps": "Lanczos 缩到 1080×2340，整幅上移 100 纹理行（66.667 设计 px）：原第 100–2339 行放到 0–2239，底下 100 行用原图最后 100 行上下翻转补齐（广场地砖，设计 y ≥ 1493，在面板下面）"},
+      "door": null,
+      "opening": {"x": [124, 706], "awningBottomY": 600, "kitchenBackWallBaseY": 705},
+      "ovens": [[272, 643, 73, 62], [349, 643, 71, 62], [422, 643, 70, 62]],
+      "fridges": {"x": [[127, 187], [638, 703]]},
+      "counter": {"x": [124, 706], "topY": 730.6667, "lipBottomY": 738.7, "bottomY": 759.3},
+      "foreground": {"rect": [124, 730.6667, 346, 29.3333], "textureLTRB": [186, 1096, 705, 1140]},
+      "stations": {
+        "masterToss": {"sprite": [260.6, 659.95, 78.85, 85.09], "sceneY": 449.55, "note": "左边炉子前"},
+        "apprentice": {"sprite": [352, 670.0, 85.27, 98.35], "sceneY": 459.6, "note": "中间炉子前"},
+        "rule": "员工按中档的 0.95 倍（顾客 0.76 / 0.8），离柜台面的距离同比缩放。"
+      },
+      "queue": {"groundY": 772, "sceneY": 561.6, "customerScale": 0.76, "firstX": 470, "pitch": 31.312, "pickupX": 465.33, "crowd": {"min": 5, "max": 7, "rush": 9}},
+      "courier": {"vehicle": "scooter", "startX": 140, "scale": 1, "body": [140, 696, 84, 68], "wheelBottomY": 772},
+      "sky": {"foliageTextureX": [0, 141], "safeSkyDesignX": [120, 720]}
+    }
+  },
+  "forecourtCompare": {"bg_shop 店脚": 752, "旧 bg_shop2 石基外沿": 741, "旧 bg_diner 路沿": 744, "新 shop2 柜台脚": 759.3, "新 diner 柜台脚": 759.3, "top1 直接缩放时柜台脚": 826}
+}
