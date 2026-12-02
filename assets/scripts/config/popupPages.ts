@@ -839,7 +839,9 @@ const WELCOME_COLLECT_TEXT: LocalRect = { x: 136, y: WELCOME_BUTTONS.y + 4, w: 1
 // 批次 1 续（经营加速、火力全开、选择事件）。
 // Boost: kit thick bar and green button; with no video the panel ends under
 // the bar instead of keeping the button's room empty.
-export const BOOST_NO_AD = { panelBottom: 783 };
+// 优化稿 28 (UI round 4): without the video the window sits 32 above the
+// screen's middle, not centred.
+export const BOOST_NO_AD = { panelBottom: 783, raise: 32 };
 const BOOST_RESTYLE: PageRestyle = {
     bar_boost_track: { sprite: 'ui/stall/track' },
     // Full width inside the track: the page shortens it to the time left (the
@@ -895,9 +897,11 @@ export const KIT_RESTYLE = {
         icon_ad: { rect: { x: 326, y: WELCOME_BUTTONS.y + 6, w: 52, h: 54 } },
         adCopy: { rect: { x: 380, y: WELCOME_BUTTONS.y + 4, w: 190, h: WELCOME_BUTTONS.h - 16 }, style: P.text.primary },
     } as PageRestyle,
+    // 优化稿 30 (UI round 4): alone, collect is wider and taller (183 x 72 ->
+    // 252 x 84), already in the middle.
     welcomeAlone: {
-        button_welcome_collect: { ...WELCOME_COLLECT, sprite: P.primary },
-        collect: { rect: WELCOME_COLLECT_TEXT, style: P.text.primary },
+        button_welcome_collect: { ...WELCOME_COLLECT, sprite: P.primary, rect: { x: 234, y: WELCOME_BUTTONS.y - 4, w: 252, h: 84 } },
+        collect: { rect: { x: 250, y: WELCOME_BUTTONS.y, w: 220, h: 68 }, style: P.text.primary },
     } as PageRestyle,
 };
 

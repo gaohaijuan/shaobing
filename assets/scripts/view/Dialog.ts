@@ -147,6 +147,9 @@ export interface PageSpec {
     // element called close / button_close (Settings' Done, the restart
     // dialog's Later; Codex test round 13).
     backTap?: string;
+    // Sits this many design px above the screen's middle (still kept inside
+    // the safe area), where the mock-up does not centre the window.
+    raise?: number;
 }
 
 type Spec = DialogSpec | PageSpec;
@@ -289,7 +292,7 @@ export class Dialogs {
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         const scale = Math.min(1, usable / box.h);
         const half = box.h * scale / 2;
-        const cy = Math.min(this.m.visibleHeight - this.m.safeBottom - half, Math.max(this.m.safeTop + half, this.m.visibleHeight / 2));
+        const cy = Math.min(this.m.visibleHeight - this.m.safeBottom - half, Math.max(this.m.safeTop + half, this.m.visibleHeight / 2 - (spec.raise ?? 0)));
         const sheet = addSheet(overlay, 'Sheet', box, 360, cy, scale);
 
         const nodes = new Map<string, Node>();

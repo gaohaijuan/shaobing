@@ -1657,6 +1657,7 @@ export class MainScreen {
             texts: { boostTitle: T.title, boostEffect: T.effect, time: `${formatHms(left)} / ${formatHms(BOOST.maxSec)}`, boostWatchLabel: T.watch },
             hide: [...(left > 0 ? [] : ['bar_boost_fill']), ...(ad ? [] : ['boostWatch', 'boostTV', 'boostWatchLabel'])],
             widths: { bar_boost_fill: left / BOOST.maxSec },
+            raise: ad ? 0 : BOOST_NO_AD.raise,
             taps: { button_close: () => undefined, boostWatch: add },
         });
     }

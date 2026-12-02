@@ -119,9 +119,11 @@ export const PASS_PAGE = {
     pageDot: { y: 1000, w: 19.1, h: 19.9, pitch: 34 },
     pageLeft: { x: 205.1, y: 987, w: 35.2, h: 43.6 },
     pageRight: { x: 478.2, y: 987, w: 35.2, h: 43.6 },
-    premiumButton: { x: 62.7, y: 1049.8, w: 592.2, h: 117.1 },
-    price: { x: 113.2, y: 1075.8, w: 492, h: 55.9 },
-    alternate: { x: 200, y: 1169.9, w: 320, h: 39.8 },
+    // 优化稿 16 (UI round 4): the button 24 wider and 20 lower, closer to the
+    // frame's foot; the gem line under it follows.
+    premiumButton: { x: 50.7, y: 1069.8, w: 616.2, h: 117.1 },
+    price: { x: 113.2, y: 1095.8, w: 492, h: 55.9 },
+    alternate: { x: 200, y: 1189.9, w: 320, h: 39.8 },
     // A drag this far (design px) turns the page.
     swipe: 60,
     disabledTint: '#A9A39C',
