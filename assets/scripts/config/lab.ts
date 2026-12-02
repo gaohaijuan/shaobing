@@ -47,8 +47,12 @@ export const RESEARCH: readonly ResearchDef[] = [
 ];
 
 export const LAB = {
-    // Opens once the central kitchen is owned.
-    unlockTool: 'kitchen' as ItemId,
+    // Ready once the delivery fleet is owned (about 27 minutes in for a
+    // normal player; the queue opens it after World, about 35 minutes). The
+    // central kitchen came only after the first restart; the pizza line (17
+    // minutes) brought the first restart under 40 minutes (docs/design/
+    // unlock-pacing.md).
+    unlockTool: 'fleet' as ItemId,
     // A known recipe (done in an earlier run) takes this share of the time
     // and the price.
     knownShare: 0.25,
@@ -143,6 +147,46 @@ export const LAB_TEXT = {
     done: (name: string, desc: string) => t(`研究完成：${name}！${desc}`, `Study done: ${name}! ${desc}`),
     noCoins: (cost: string) => t(`研究要 ${cost} 金币，钱不够。`, `This study costs ${cost} coins. Not enough.`),
     noGems: t('钻石不够', 'Not enough gems'),
+    // Full page (nav-pages-full.md 2b): what the hero card says to do now.
+    now: t('正在研究', 'Studying now'),
+    next: t('下一项研究，点开始', 'Next study: tap Start'),
+    left: (time: string) => t(`还剩 ${time}`, `${time} left`),
+    takes: (time: string) => t(`需要 ${time}`, `Takes ${time}`),
+    doneCount: (n: number, of: number) => `${n}/${of}`,
+};
+
+// The full-screen page (docs/design/nav-pages-full.md): the hero card shows
+// the study under way, or the next one to start; every study in a list
+// below. Design px; hero parts relative to the card, row parts to the row.
+export const LAB_FULL = {
+    heroH: 250,
+    hero: {
+        icon: { x: 30, y: 36, w: 168, h: 168 },
+        kicker: { x: 218, y: 24, w: 446, h: 34 },
+        name: { x: 218, y: 58, w: 446, h: 46 },
+        effect: { x: 218, y: 104, w: 446, h: 38 },
+        track: { x: 218, y: 160, w: 262, h: 24 },
+        time: { x: 218, y: 190, w: 262, h: 34 },
+        button: { x: 496, y: 148, w: 170, h: 84 },
+        buttonText: { x: 0, y: 6, w: 170, h: 38 },
+        buttonIcon: { x: 26, y: 44, w: 30, h: 30 },
+        buttonCost: { x: 58, y: 40, w: 100, h: 36 },
+    },
+    rowH: 128,
+    rowGap: 12,
+    row: {
+        icon: { x: 20, y: 20, w: 88, h: 88 },
+        name: { x: 138, y: 12, w: 366, h: 40 },
+        effect: { x: 138, y: 52, w: 366, h: 32 },
+        clock: { x: 138, y: 90, w: 26, h: 26 },
+        time: { x: 168, y: 86, w: 120, h: 34 },
+        coin: { x: 296, y: 90, w: 26, h: 26 },
+        cost: { x: 326, y: 86, w: 170, h: 34 },
+        start: { x: 518, y: 30, w: 150, h: 68 },
+        mark: { x: 584, y: 36, w: 56, h: 56 },
+    },
+    lockedTint: '#9A938C',
+    disabledTint: '#B8B2AA',
 };
 
 export const LAB_BUNDLE = 'lab';

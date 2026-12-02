@@ -156,6 +156,56 @@ export const WORLD_PAGE = {
     gateText: { x: 270, y: 532, w: 210, h: 50 },
 };
 
+// The world page full screen (docs/design/nav-pages-full.md 2c): the map
+// full width at the top of the list, the chosen city's card under it (what
+// to do now and the buttons), then today's city orders. Design px in the
+// list; map parts keep their F1 spots, scaled from mapFrom to the map's size.
+export const WORLD_FULL = {
+    map: { w: 688, h: 460 },
+    // Where the F1 map sat on the old sheet; CITY_MAP is measured on it.
+    mapFrom: { x: 34, y: 165.3, w: 652.7, h: 436 },
+    pillStyle: { size: 17, color: '#35150C', bold: true },
+    gap: 12,
+    cardH: 340,
+    card: {
+        name: { x: 30, y: 20, w: 360, h: 52 },
+        stars: { x: 404, y: 22, size: 48, pitch: 52 },
+        pizza: { x: 26, y: 80, w: 118, h: 112 },
+        pizzaName: { x: 152, y: 84, w: 196, h: 104 },
+        rule: { x: 356, y: 88, w: 4, h: 96 },
+        bonusFrame: { x: 372, y: 84, w: 104, h: 104 },
+        bonusIcon: { x: 382, y: 94, w: 84, h: 84 },
+        bonusName: { x: 484, y: 84, w: 180, h: 48 },
+        bonusValue: { x: 484, y: 134, w: 180, h: 52 },
+        buildLeft: { x: 26, y: 88, w: 322, h: 48 },
+        buildTrack: { x: 34, y: 146, w: 306, h: 28 },
+        now: { x: 26, y: 198, w: 636, h: 36 },
+        speed: { x: 24, y: 242, w: 316, h: 78 },
+        build: { x: 348, y: 242, w: 316, h: 78 },
+        coinStep: { x: 348, y: 242, w: 154, h: 78 },
+        coinMax: { x: 510, y: 242, w: 154, h: 78 },
+        // Inside a button: the words, then an icon and a price beside them.
+        text: { x: 12, y: 4, w: 170, h: 70 },
+        icon: { x: 186, y: 22, w: 36, h: 36 },
+        cost: { x: 224, y: 4, w: 84, h: 70 },
+        coinLine: { x: 4, y: 2, w: 146, h: 38 },
+        coinIcon: { x: 14, y: 42, w: 30, h: 30 },
+        coinCost: { x: 46, y: 38, w: 100, h: 36 },
+    },
+    sectionGap: 18,
+    stripH: 58,
+    stripGap: 10,
+    noteH: 44,
+    rowH: 104,
+    rowGap: 10,
+    row: {
+        icon: { x: 18, y: 14, w: 84, h: 76 },
+        title: { x: 126, y: 10, w: 240, h: 84 },
+        value: { x: 380, y: 10, w: 284, h: 38 },
+        track: { x: 380, y: 56, w: 284, h: 30 },
+    },
+};
+
 // Each city on the F1 map: where its marker stands, its name tag, and the
 // gold leader line and point where the art has one.
 export const CITY_MAP: Record<string, { marker: { x: number; y: number }; pill: { x: number; y: number; w: number; h: number }; leader?: { x: number; y: number; w: number; h: number }; point?: { x: number; y: number; w: number; h: number } }> = {
@@ -229,6 +279,17 @@ export const WORLD_TEXT = {
     star: (city: string, stars: number) => t(`${city}分店升到 ${stars} 星！`, `${city} branch reached ${stars} stars!`),
     // The map's gate note, two lines.
     gate: (open: number, all: number) => t(`分店已开 ${open}/${all}\n全部开张才能登顶世界首富`, `Branches open: ${open}/${all}\nOpen all for World's Richest`),
+    // The city card's line saying what to do now (nav-pages-full.md 2b).
+    nowLocked: (amount: string) => t(`身价到 ${amount} 就能在这里开分店`, `Reach ${amount} in sales to build here`),
+    nowBuild: t('在这里开分店：加成永久保留，重开也不丢', 'Build here: the bonus lasts, even after a restart'),
+    nowBusy: t('另一家分店在建，一次只能建一家', 'Another branch is building; one at a time'),
+    nowBuilding: t('建造中，可以用视频、金币或钻石加速', 'Building: speed it up with a video, coins or gems'),
+    nowStars: t('完成下面的城市订单，给分店升星', 'Finish the city orders below to add stars'),
+    nowMax: t('五星分店，加成已满', 'Five stars: this branch is maxed'),
+    ordersHead: t('今日城市订单', "Today's city orders"),
+    ordersNote: t('每单 +1 城市点，攒够升一星', 'Each gives a city point toward a star'),
+    // Header chip: branches open.
+    chip: (open: number, all: number) => `${open}/${all}`,
     // News when the sales are there but branches are not.
     waiting: (left: number) => t(`身价够当世界首富了！还差 ${left} 家全球分店开张。`, `Rich enough for World's Richest! Open ${left} more world ${left === 1 ? 'branch' : 'branches'} first.`),
 };

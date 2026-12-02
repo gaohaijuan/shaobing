@@ -4,6 +4,7 @@ import { ITEMS, ItemId } from '../config/items';
 import { LookId } from '../config/pass';
 import { RouteId } from '../config/routes';
 import { TaskKind } from '../config/shop';
+import { FeatureId } from '../config/featureQueue';
 
 // Save structure. Field names are persisted: never rename them, only add
 // fields and bump SAVE_VERSION with a migration in save.ts.
@@ -30,6 +31,20 @@ export interface RunState {
     // Test kitchen studies finished this run, and the one under way.
     research: string[];
     study: { id: string; startedAt: number; endsAt: number } | null;
+}
+
+// The unlock queue (core/featureQueue, config/featureQueue).
+export interface UnlockState {
+    // Seconds the game has been open (ticks only; time away is not counted).
+    playSec: number;
+    // When each system opened, in playSec.
+    opened: Partial<Record<FeatureId, number>>;
+    // Systems whose page the player has opened (their intro shown).
+    seen: FeatureId[];
+}
+
+export function newUnlocks(): UnlockState {
+    return { playSec: 0, opened: {}, seen: [] };
 }
 
 export interface PermanentState {
@@ -76,6 +91,8 @@ export interface PermanentState {
     // Store purchases.
     vip: boolean;
     starter: boolean;
+    // The unlock queue: when each system opened, which were looked at.
+    unlocks: UnlockState;
 }
 
 // The day's login reward and tasks (config/shop). `day` is the local day the
@@ -262,6 +279,7 @@ export function newPermanent(): PermanentState {
         licences: 0,
         vip: false,
         starter: false,
+        unlocks: newUnlocks(),
     };
 }
 

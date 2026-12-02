@@ -19,7 +19,7 @@ const AUTOSAVE_SEC = 5;
 // 正式包和 QA 包里没人注册，这里取到的是 undefined，什么也不做。
 interface DebugHook {
     seed(now: number): void;
-    attach(ctx: { root: Node; game: Game; save: () => void }): void;
+    attach(ctx: { root: Node; game: Game; save: () => void; open: (id: string) => boolean }): void;
 }
 const debugHook = (): DebugHook | undefined => (globalThis as unknown as { __pizzaDebug?: DebugHook }).__pizzaDebug;
 
@@ -62,7 +62,7 @@ export class Boot extends Component {
         if (DISPLAY_FONT.locales.includes(LOCALE) && !(await loadDisplayFont(DISPLAY_FONT.path))) console.warn(`MISSING_FONT ${DISPLAY_FONT.path}`);
 
         this.buildScreen();
-        debugHook()?.attach({ root: this.node, game, save: () => this.save() });
+        debugHook()?.attach({ root: this.node, game, save: () => this.save(), open: id => this.screen?.debugOpen(id) ?? false });
         if (offline) this.screen!.showOfflineReport(offline);
         input.on(Input.EventType.KEY_DOWN, this.onKey, this);
         Platform.onResize(() => {

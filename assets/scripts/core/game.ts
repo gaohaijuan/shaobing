@@ -1,3 +1,5 @@
+import { FeatureId } from '../config/featureQueue';
+import { advanceUnlocks, markSeen } from './featureQueue';
 import { ItemId } from '../config/items';
 import { ACHIEVEMENT_CHECK_SEC, CHOICE, GOLDEN, TYCOON_AT } from '../config/balance';
 import { SHAOBING_KINDS } from '../config/collection';
@@ -61,7 +63,9 @@ export type GameEvent =
     | { type: 'achievement'; id: string }
     | { type: 'choice'; choice: ChoiceId }
     // 火力全开 tapped the shaobing.
-    | { type: 'autoTap'; tap: TapResult };
+    | { type: 'autoTap'; tap: TapResult }
+    // The unlock queue opened a system (core/featureQueue).
+    | { type: 'featureOpened'; id: FeatureId };
 
 export interface PassGrant {
     reward: PassReward;
@@ -289,6 +293,11 @@ export class Game {
         this.state.lastActiveAt = now;
         this.rollDay(now);
         this.tickBlaze(now, dt / 1000);
+        const opened = advanceUnlocks(this.state, dt / 1000, () => ({
+            restartWorthwhile: this.prestigePreview().worthwhile,
+            festivalOn: this.festivalState(now) !== null,
+        }));
+        if (opened) this.events.push({ type: 'featureOpened', id: opened });
 
         const kept: Buff[] = [];
         const ended: Buff[] = [];
@@ -318,6 +327,12 @@ export class Game {
             this.goldenBox = this.rng.next() < AD_BOX.share ? 'ad' : 'plain';
             this.events.push({ type: 'goldenSpawn', until: this.goldenVisibleUntil, box: this.goldenBox });
         }
+    }
+
+    // The player opened a system's page: its intro is behind them and the
+    // queue may move on (core/featureQueue). True the first time only.
+    seeFeature(id: FeatureId): boolean {
+        return markSeen(this.state, id);
     }
 
     // ---- Achievements ----

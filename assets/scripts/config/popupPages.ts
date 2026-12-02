@@ -654,6 +654,12 @@ export const LEGACY_LIST = {
     thumb: { kind: 'sprite', id: 'scrollThumb', sprite: 'popups/scroll_legacy_thumb', rect: { x: 645.33, y: 713.33, w: 20, h: 70.67 }, sliced: true } as PageElement,
 };
 
+// The surprise-event badge (producer 2026-12-01: the old clipped newspaper,
+// redrawn for the kit frame): a folded newspaper with a red starburst, pinned
+// over the frame's top-right corner. `w`, `h` in design px; `out` is how far
+// it stands past the frame's right edge and above its top.
+export const EVENT_BADGE = { sprite: 'popups/event_badge', w: 124, h: 116, out: { x: 34, y: 46 } };
+
 export const POPUP_FRAMES: readonly string[] = [
     'art_giftbox',
     'art_influencer',

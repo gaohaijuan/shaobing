@@ -379,6 +379,103 @@
       "scale": 1.5,
       "nine": null,
       "note": "王朝 8 个加成格：奶油格 + 金边、图标居中偏上、底部留给勋章价签；锁定由代码去色压暗 + 右上 lock_badge。原图 art/prompts/dynasty_tiles_b / dynasty_tiles_a2.prompt.txt（a 为第 1 版，图标偏小已重画），定稿 art/approved/kit3/。2026-12-01 狗腿子批。"
+    },
+    "event_badge": {
+      "status": "library",
+      "file": "popups/event_badge.png",
+      "size": [
+        180,
+        169
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "note": "突发事件徽章：折起的报纸 + 红色星芒白闪电，斜贴在抉择事件弹窗外框右上角（config/popupPages EVENT_BADGE，设计尺寸 124×116）。代替旧报纸框的金色夹子（制作人 2026-12-01）。原图 art/prompts/event_badge_a.prompt.txt；b（闪电圆章，像顶栏加速图标）、c（卷报纸丝带，像传承卷轴）落选。定稿 art/approved/event-badge/，Claude 选定，待狗腿子确认。"
+    },
+    "page_header": {
+      "status": "library",
+      "file": "ui/kit/page_header.png",
+      "size": [
+        1080,
+        136
+      ],
+      "scale": 1.5,
+      "nine": [
+        60,
+        90,
+        60,
+        90
+      ],
+      "note": "全屏页页头带：薄荷绿 + 金边 + 两端小金饰，左侧写页名、右侧压数字胶囊（config/fullPage FULL_PAGE.header）。 原图 art/prompts/page_parts.prompt.txt（Codex 第 1 轮，Claude 选定，待狗腿子随页面截图确认）；定稿 art/approved/nav-pages/。"
+    },
+    "page_hero": {
+      "status": "library",
+      "file": "ui/kit/page_hero.png",
+      "size": [
+        915,
+        388
+      ],
+      "scale": 1.5,
+      "nine": [
+        90,
+        90,
+        90,
+        90
+      ],
+      "note": "全屏页主卡：大奶油卡 + 金边 + 浅凹井，放“现在该做什么”。 原图 art/prompts/page_parts.prompt.txt（Codex 第 1 轮，Claude 选定，待狗腿子随页面截图确认）；定稿 art/approved/nav-pages/。"
+    },
+    "page_row": {
+      "status": "library",
+      "file": "ui/kit/page_row.png",
+      "size": [
+        926,
+        190
+      ],
+      "scale": 1.5,
+      "nine": [
+        60,
+        60,
+        60,
+        190
+      ],
+      "note": "全屏页列表行：左端方形图标井不拉伸，其余写字。 原图 art/prompts/page_parts.prompt.txt（Codex 第 1 轮，Claude 选定，待狗腿子随页面截图确认）；定稿 art/approved/nav-pages/。"
+    },
+    "page_tile": {
+      "status": "library",
+      "file": "ui/kit/page_tile.png",
+      "size": [
+        330,
+        344
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "note": "全屏页格子卡：上 2/3 凹井放图标，下 1/3 写名字（配料格）。 原图 art/prompts/page_parts.prompt.txt（Codex 第 1 轮，Claude 选定，待狗腿子随页面截图确认）；定稿 art/approved/nav-pages/。"
+    },
+    "page_chip": {
+      "status": "library",
+      "file": "ui/kit/page_chip.png",
+      "size": [
+        300,
+        98
+      ],
+      "scale": 1.5,
+      "nine": [
+        40,
+        50,
+        40,
+        100
+      ],
+      "note": "数字胶囊：焦糖色 + 金边，左端奶油圆座放小图标；也压暗当说明行底板。 原图 art/prompts/page_parts.prompt.txt（Codex 第 1 轮，Claude 选定，待狗腿子随页面截图确认）；定稿 art/approved/nav-pages/。"
+    },
+    "page_bg": {
+      "status": "library",
+      "file": "ui/page/bg_<page>.jpg",
+      "size": [
+        1024,
+        1536
+      ],
+      "scale": null,
+      "nine": null,
+      "note": "四页背景插画（研发试验厨房、配料木架储藏室；全球、传承第 2 轮），铺满页面区、居中裁切、轻微压色。原图 art/prompts/page_bg_<page>.prompt.txt。"
     }
   }
 }

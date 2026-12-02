@@ -5,8 +5,15 @@ import { GameState } from './state';
 // Test kitchen (config/lab): which studies can start, what they cost and
 // take, and what the finished ones add. Pure; Game calls these.
 
-export function labUnlocked(state: GameState): boolean {
+// The tool is owned this run: the lab is ready to open (core/featureQueue).
+export function labReady(state: GameState): boolean {
     return state.run.levels[LAB.unlockTool] > 0;
+}
+
+// Once opened it stays open across restarts (the tool is bought again each
+// run, and the button must not go away meanwhile).
+export function labUnlocked(state: GameState): boolean {
+    return labReady(state) || state.perm.unlocks.opened.lab !== undefined;
 }
 
 export type StudyStatus = 'done' | 'active' | 'available' | 'locked';

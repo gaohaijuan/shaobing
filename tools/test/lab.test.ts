@@ -10,17 +10,17 @@ const HOUR = 3_600_000;
 function game(): Game {
     const g = new Game({ now: T0, hourOf: () => 10 });
     g.state.run.levels.oven = 20;
-    g.state.run.levels.kitchen = 1;
+    g.state.run.levels[LAB.unlockTool] = 1;
     g.state.run.coins = 1e30;
     return g;
 }
 
 describe('test kitchen', () => {
-    it('opens with the central kitchen, studies in order', () => {
+    it('opens with its tool, studies in order', () => {
         const g = game();
-        g.state.run.levels.kitchen = 0;
+        g.state.run.levels[LAB.unlockTool] = 0;
         expect(g.startStudy(T0, RESEARCH[0].id)).toBe(false);
-        g.state.run.levels.kitchen = 1;
+        g.state.run.levels[LAB.unlockTool] = 1;
         expect(studyStatus(g.state, RESEARCH[0])).toBe('available');
         expect(studyStatus(g.state, RESEARCH[1])).toBe('locked');
         expect(g.startStudy(T0, RESEARCH[1].id)).toBe(false);
@@ -71,10 +71,11 @@ describe('test kitchen', () => {
         g.startStudy(T0, first.id);
         g.tick(T0 + first.hours * HOUR);
         g.state.run.earned = 1e12;
+        g.state.perm.lifetimeEarned = 1e12;
         g.prestige(T0 + first.hours * HOUR, null);
         expect(g.state.run.research).toEqual([]);
         expect(g.state.perm.recipes).toEqual([first.id]);
-        g.state.run.levels.kitchen = 1;
+        g.state.run.levels[LAB.unlockTool] = 1;
         g.state.run.levels.oven = 20;
         expect(studyMs(g.state, first)).toBeCloseTo(full * LAB.knownShare);
         expect(g.studyCost(T0, first.id)).toBe(Math.ceil(g.rates(T0).baseCps * first.costCpsSec * LAB.knownShare));
