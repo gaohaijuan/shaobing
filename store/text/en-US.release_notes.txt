@@ -1,3 +1,4 @@
+New: Lab, Pantry, World and Legacy are now full-screen pages that show what to do next.
 New: speed up world branch builds with coins or a short video.
-Fresh look for menus and windows, with one close button everywhere.
-Smoother pacing in the late game, plus bug fixes.
+Refreshed windows across the game: clearer text, bigger buttons, one close button everywhere.
+Smoother late-game pacing, plus bug fixes.
