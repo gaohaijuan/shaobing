@@ -41,6 +41,8 @@ const steps = JSON.parse(process.argv[3] || '[]');
   }
   await page.waitForFunction(() => (window).__game, null, { timeout: 60000 });
   for (const s of steps) {
+    // 截图统一按 720x1280 设计尺寸（和优化稿、历轮对照图同一套坐标），不改窗口本身大小。
+    if (s.emulate) await cdp.send('Emulation.setDeviceMetricsOverride', { width: s.emulate[0], height: s.emulate[1], deviceScaleFactor: 1, mobile: false });
     if (s.eval) console.log('EVAL', s.eval, JSON.stringify(await page.evaluate(s.eval)));
     if (s.open) console.log('OPEN', s.open, await page.evaluate(id => (window).__game.openPage(id), s.open));
     if (s.wait) await page.waitForTimeout(s.wait);

@@ -288,7 +288,7 @@ export const HERITAGE_TEXT = t({
     after: (now: string, next: string) => `After: all production ${now} → ${next}`,
     help: '?',
     helpTitle: 'About Legacy',
-    helpBody: (pct: number) => `Pass on your legacy to reopen with your family recipe.\n\n<color=#E22418>Reset:</color> coins, craft, ovens, staff\n<color=#0C750B>Keep:</color> recipe points, recipes, achievements, career stats\n\nEach recipe point claimed adds +${pct}%\nto all production for good, even once\nspent. Recipes level up again and\nagain, each one dearer.`,
+    helpBody: (pct: number) => `Pass on your legacy to reopen with your family recipe.\n\n<color=#E22418>Reset:</color> coins, craft, ovens, staff\n<color=#0C750B>Keep:</color> recipe points, recipes, achievements, career stats\n\nEach recipe point claimed\nadds +${pct}% to all production\nfor good, even once spent.\nRecipes level up again and\nagain, each one dearer.`,
     perkLabel: (name: string, cost: number) => `${name} · ${cost} pts`,
     perkLevel: (level: number, max: number) => `Lv.${level}/${max}`,
     perkMax: 'MAX',

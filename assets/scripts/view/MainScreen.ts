@@ -2406,6 +2406,12 @@ export class MainScreen {
             this.showIntro(id.slice(6) as FeatureId);
             return true;
         }
+        // giftbox:<reward> shows the gift box offer (优化稿 40) for coins, rush,
+        // blazeReady or gems, for looking only (no box is waiting to be claimed).
+        if (id.startsWith('giftbox:')) {
+            void this.popupsLoad.then(() => this.showAdBox(id.slice(8) as AdReward));
+            return true;
+        }
         // choice:<id> shows that business choice (优化稿 33–38).
         if (id.startsWith('choice:')) {
             void this.popupsLoad.then(() => this.showChoiceDialog(id.slice(7) as ChoiceId));

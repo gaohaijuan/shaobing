@@ -116,9 +116,10 @@ export const DYNASTY_TEXT = {
     close: t('关闭', 'Close'),
     helpText: t(
         '建立王朝：秘方点、秘方树和本轮店铺全部重来，按本王朝累计的秘方点换王朝勋章。勋章买的加成永久保留，一行买一项就开放下一行。图鉴、成就、分店、配料和钻石都不受影响。',
-        // Broken by hand, every line well inside the body: the engine's own wrap
-        // split "with" mid-word here (UI round 4, mock-up 46).
-        'Founding a dynasty starts your recipe points,\nrecipe tree and shop over, and pays dynasty\nmedals for this dynasty\'s recipe points.\nBonuses bought with medals last forever;\nowning one in a row opens the next row.\nCollection, achievements, branches,\ningredients and gems stay.',
+        // Broken by hand at 28 characters or fewer: the body holds about 29 at
+        // size 33, and the engine's own wrap split "with" mid-word here (UI
+        // rounds 4 and 6, mock-up 46).
+        'Founding a dynasty starts\nyour recipe points, recipe\ntree and shop over, and pays\ndynasty medals for this\ndynasty\'s recipe points.\nBonuses bought with medals\nlast forever; one owned in a\nrow opens the next row.\nCollection, achievements,\nbranches, ingredients and\ngems stay.',
     ),
     confirm: (n: number) => t(`建立王朝？秘方点和秘方树会清空，店铺重新开张，得到 ${n} 枚王朝勋章。`, `Found a dynasty? Recipe points and the recipe tree are cleared and the shop starts over, for ${n} dynasty medals.`),
     yes: t('建立', 'Found'),
