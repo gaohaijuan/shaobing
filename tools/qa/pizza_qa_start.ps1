@@ -12,9 +12,10 @@ $args = @("--app=http://127.0.0.1:8766/?debug=1", '--mute-audio', "--remote-debu
     # 不让 Edge 拿 Windows 账号自动登录、弹“正在同步浏览数据”挡主人屏幕（基准 01，2026-12-02）。
     '--disable-sync', '--disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent')
 # 直接以最小化启动：Edge 不会成为前台窗口，不抢主人的键盘焦点（狗腿子 2026-12-02，基准 01）。
-# 最小化的窗口 Cocos 不出帧，操控前用 showwin.ps1 -Cmd 4 不抢焦点地显示，测完 -Cmd 7。
+# 最小化时 Cocos 不出帧：252 上 drive.js 先注入 keepalive 再刷新页面，窗口全程保持最小化（基准 01，2026-12-02）。
+Add-Type -Namespace QA -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c); [DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h);'
+$prevFg = [QA.Win]::GetForegroundWindow()
 Start-Process -FilePath $edge -ArgumentList $args -WindowStyle Minimized | Out-Null
-Add-Type -Namespace QA -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c);'
 $hwnd = [IntPtr]::Zero
 for ($i = 0; $i -lt 60 -and $hwnd -eq [IntPtr]::Zero; $i++) {
     Start-Sleep -Milliseconds 250
@@ -23,7 +24,11 @@ for ($i = 0; $i -lt 60 -and $hwnd -eq [IntPtr]::Zero; $i++) {
     if ($w) { $hwnd = $w.MainWindowHandle; $title = $w.MainWindowTitle }
 }
 if ($hwnd -eq [IntPtr]::Zero) { 'QA_ERROR no edge window'; exit 1 }
-[void][QA.Win]::ShowWindow($hwnd, 7)
+# 6 = SW_MINIMIZE：最小化并把前台交给下一个窗口；7 只最小化、前台仍是 Edge（2026-12-02 实测抢了焦点）。
+[void][QA.Win]::ShowWindow($hwnd, 6)
+Start-Sleep -Milliseconds 200
+if ([QA.Win]::GetForegroundWindow() -eq $hwnd -and $prevFg -ne [IntPtr]::Zero) { [void][QA.Win]::SetForegroundWindow($prevFg) }
+"FOREGROUND_IS_EDGE=" + ([QA.Win]::GetForegroundWindow() -eq $hwnd)
 "EDGE_MINIMIZED hwnd=$hwnd title=$title"
 # 调试端口转到 252（后台，不开窗口）。
 # 参数要写成一整串、用 ssh 全路径：数组形式在 Start-Process 里起不来（2026-12-02 实测 TUNNEL_PID 为空）。
