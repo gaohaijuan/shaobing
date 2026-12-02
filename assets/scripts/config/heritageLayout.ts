@@ -140,7 +140,8 @@ export const KIT_DIALOG = {
     secondary: 'ui/stall/batch',
     danger: 'ui/kit/btn_danger',
     title: { x: 40, y: 14, w: 528, h: 64 },
-    titleStyle: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } },
+    // 优化稿: rail titles about a quarter bigger than before (40).
+    titleStyle: { size: 48, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } },
     text: {
         primary: { size: 32, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 },
         secondary: { size: 30, color: '#29180F', bold: true, display: true },
@@ -279,7 +280,7 @@ export const CORNER_CLOTH = {
 
 // Behind a popup (优化稿 21/33: the game still readable behind; 27: the age
 // question near black, it cannot be skipped).
-export const DIM = { opacity: 90, age: 215, overscan: 160 };
+export const DIM = { opacity: 60, age: 215, overscan: 160 };
 
 // Golden shaobing (J2): body size, and the halo spinning and breathing behind it.
 export const GOLDEN_FX = {

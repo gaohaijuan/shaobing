@@ -33,7 +33,7 @@ export const RANK_UP_PAGE: readonly PageElement[] = [
     { kind: 'sprite', id: 'crown', sprite: 'ui/icon_crown', rect: { x: 314.5, y: 404.8, w: 90.3, h: 68.1 } },
     { kind: 'sprite', id: 'ribbon', sprite: 'popups/rank_ribbon', rect: { x: 137.7, y: 622.1, w: 443, h: 109.4 } },
     { kind: 'text', id: 'title', rect: { x: 228, y: 628.9, w: 264, h: 57.4 }, style: { size: 45, color: '#FFF0B8', bold: true, outline: '#572007', outlineWidth: 2 }, align: 'center' },
-    { kind: 'text', id: 'rank', rect: { x: 192.7, y: 715.4, w: 334.6, h: 65.8 }, style: { size: 51, color: '#361706', bold: true }, align: 'center' },
+    { kind: 'text', id: 'rank', rect: { x: 168, y: 708, w: 384, h: 80 }, style: { size: 60, color: '#361706', bold: true }, align: 'center' },
     { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 234.9, y: 788.9, w: 250.2, h: 68.9 }, sliced: true },
     { kind: 'text', id: 'continue', rect: { x: 257.9, y: 798, w: 205.1, h: 49 }, style: { size: 39, color: '#FFFDF2', bold: true, outline: '#29200E', outlineWidth: 2 }, align: 'center' },
 ];

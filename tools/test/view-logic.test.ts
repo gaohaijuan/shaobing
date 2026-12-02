@@ -531,7 +531,7 @@ describe('kit parts on the batch-1 pages', () => {
             { name: 'welcome', els: POPUP_PAGES.welcome, ids: { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAlone }, apart: ['welcomeCopyBacking', 'button_welcome_collect'], green: ['button_welcome_collect'], cream: [] },
             { name: 'boost', els: V3_PAGES.boost, ids: { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost }, apart: ['art_rocket', 'bar_boost_track', 'boostWatch'], green: ['boostWatch'], cream: [] },
             { name: 'blaze', els: V4_PAGES.blaze, ids: { ...KIT_PAGES.blaze, restyle: KIT_RESTYLE.blaze }, apart: ['art', 'body', 'watch'], green: ['watch'], cream: [] },
-            { name: 'choice', els: POPUP_PAGES.news, ids: { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }, apart: ['art_influencer', 'rule_news', 'button_news_accept', 'button_news_decline'], green: ['button_news_accept'], cream: ['button_news_decline'] },
+            { name: 'choice', els: POPUP_PAGES.news, ids: { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }, apart: ['art_influencer', 'button_news_accept', 'button_news_decline'], green: ['button_news_accept'], cream: ['button_news_decline'] },
         ];
         for (const c of cases) {
             const out = kitFramePage(c.els, c.ids);

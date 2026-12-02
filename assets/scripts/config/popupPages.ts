@@ -41,7 +41,8 @@ export const KIT_FRAME = {
     sprite: 'ui/kit/dialog_frame',
     railH: 92,
     title: { side: 40, top: 14, h: 64 },
-    titleStyle: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } } as PageTextStyle,
+    // 优化稿: rail titles about a quarter bigger than before (40).
+    titleStyle: { size: 48, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } } as PageTextStyle,
 };
 
 // 公共组件第 1 轮（art/kit.json，狗腿子 2026-11-30 批）。设计稿像素 = 纹理 ÷ 1.5。
@@ -94,7 +95,8 @@ export const CHOICE_SCALE = PAGE_SCALE.choice;
 export const KIT_PAGES = {
     // The rail ends where the art begins (it left an empty band under it).
     welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title', top: 428.67 - KIT_FRAME.railH },
-    choice: { panel: 'panel_news', plate: 'plate_news', title: 'title', top: 391.33 - KIT_FRAME.railH },
+    // 优化稿 33: no rule above the buttons.
+    choice: { panel: 'panel_news', plate: 'plate_news', title: 'title', top: 391.33 - KIT_FRAME.railH, drop: ['rule_news'] },
     shop: { panel: 'panel_shop', plate: 'plate_shop', title: 'title', close: 'close', railRight: [['balancePill', 'balanceGem', 'balance']] },
     daily: { panel: 'pageFrame', plate: 'plate_daily', title: 'title', close: 'close' },
     giftbox: { panel: 'panel_giftbox', plate: 'plate_giftbox', title: 'title', railAbove: true },
@@ -137,9 +139,9 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'title', rect: { x: 235.14, y: 301.93, w: 248.95, h: 72.88 }, style: { size: 48, color: '#FFF9D8', bold: true, outline: '#A72E12', outlineWidth: 1.53 }, align: 'center' },
         { kind: 'sprite', id: 'art_influencer', sprite: 'popups/art_influencer', rect: { x: 105.33, y: 391.33, w: 487.33, h: 227.33 } },
         { kind: 'sprite', id: 'art_poach', sprite: 'popups/art_poach', rect: { x: 106.67, y: 392.67, w: 484, h: 224 } },
-        { kind: 'text', id: 'intro', rect: { x: 110.42, y: 624.38, w: 490, h: 45.01 }, style: { size: 27, color: '#50250F', bold: true }, align: 'left' },
-        { kind: 'text', id: 'fee', rect: { x: 110.42, y: 661.74, w: 490, h: 46.09 }, style: { size: 27, color: '#53280E', bold: true }, align: 'left', rich: true },
-        { kind: 'text', id: 'consequence', rect: { x: 110.42, y: 702.62, w: 490, h: 43.94 }, style: { size: 27, color: '#52280F', bold: true }, align: 'left' },
+        { kind: 'text', id: 'intro', rect: { x: 110.42, y: 624.38, w: 490, h: 45.01 }, style: { size: 27, color: '#50250F', bold: true, display: true }, align: 'left' },
+        { kind: 'text', id: 'fee', rect: { x: 110.42, y: 661.74, w: 490, h: 46.09 }, style: { size: 27, color: '#53280E', bold: true, display: true }, align: 'left', rich: true },
+        { kind: 'text', id: 'consequence', rect: { x: 110.42, y: 702.62, w: 490, h: 43.94 }, style: { size: 27, color: '#52280F', bold: true, display: true }, align: 'left' },
         { kind: 'sprite', id: 'rule_news', sprite: 'popups/rule_news', rect: { x: 100.67, y: 747.33, w: 500.67, h: 6 } },
         { kind: 'sprite', id: 'button_news_accept', sprite: 'popups/button_news_accept', rect: { x: 97.33, y: 758.67, w: 326, h: 76 } },
         { kind: 'text', id: 'accept', rect: { x: 124.96, y: 768.46, w: 278.03, h: 54.66 }, style: { size: 28, color: '#FFF8E8', bold: true, outline: '#B02D12', outlineWidth: 0.92 }, align: 'center' },
@@ -892,7 +894,8 @@ export const LEGACY_TABS = {
     rail: { kind: 'sprite', id: 'branchRail', sprite: KIT_SECTION.sprite, rect: { x: 52, y: 626, w: 616, h: 86 }, sliced: true } as PageElement,
     onSprite: SEG_LAYOUT.onSprite,
     offSprite: SEG_LAYOUT.offSprite,
-    on: SEG_LAYOUT.on as PageTextStyle,
+    // 优化稿 15: the picked branch in dark brown (the stall tabs keep red).
+    on: { ...SEG_LAYOUT.on, color: '#35150C' } as PageTextStyle,
     off: SEG_LAYOUT.off as PageTextStyle,
 };
 const LEGACY_RESTYLE: PageRestyle = {
