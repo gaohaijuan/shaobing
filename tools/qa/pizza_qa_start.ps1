@@ -1,4 +1,4 @@
-﻿# 披萨本机测试（基准 01 第 5.2 节）：起本机服务 8766，Edge 应用窗口静音打开全解锁包 ?debug=1，
+﻿# 披萨本机测试（基准 01 第 5.2 节）：起本机服务 18766，Edge 应用窗口静音打开全解锁包 ?debug=1，
 # 调试端口 9334，窗口最小化（不隐藏、不抢焦点），再用 ssh -R 把 9334 转到 252。
 $ErrorActionPreference = 'Stop'
 $port = 9334
@@ -6,9 +6,10 @@ $profile = 'C:\work\_qa-profile\pizza'
 & C:/work/shaobing-play/launch_unlock.ps1 -ServerOnly | Out-Host
 $edge = @('C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', 'C:\Program Files\Microsoft\Edge\Application\msedge.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
 New-Item -ItemType Directory -Force $profile | Out-Null
-$args = @("--app=http://127.0.0.1:8766/?debug=1", '--mute-audio', "--remote-debugging-port=$port", "--user-data-dir=$profile",
+$args = @("--app=http://127.0.0.1:18766/?debug=1", '--mute-audio', "--remote-debugging-port=$port", "--user-data-dir=$profile",
     '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
-    '--window-size=430,932', '--no-first-run', '--no-default-browser-check',
+    # 4K 200% 屏上统一 340x736 逻辑像素（约占屏高 70%），不加 --force-device-scale-factor（主人 2026-12-02，基准 01 第 5.2 节）。
+    '--window-size=340,736', '--no-first-run', '--no-default-browser-check',
     # 不让 Edge 拿 Windows 账号自动登录、弹“正在同步浏览数据”挡主人屏幕（基准 01，2026-12-02）。
     '--disable-sync', '--disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent')
 # 直接以最小化启动：Edge 不会成为前台窗口，不抢主人的键盘焦点（狗腿子 2026-12-02，基准 01）。
