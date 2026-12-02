@@ -52,7 +52,8 @@ describe('ad boxes', () => {
     it('offers exactly what the box pays', () => {
         expect(AD_BOX.rewards[0].cpsSec).toBe(1800);
         expect(DRONE_TEXT.reward.coins).toBe('+30 min of sales');
-        expect(DRONE_TEXT.reward.rush).toBe('All production ×2 for 10 min');
+        // Broken by hand so ×2 stays together in the gift box's two lines.
+        expect(DRONE_TEXT.reward.rush).toBe('All production ×2\nfor 10 min');
         expect(DRONE_TEXT.reward.gems).toBe('+5 gems');
         expect(DRONE_TEXT.consolation).toBe('(+5 min of sales)');
     });

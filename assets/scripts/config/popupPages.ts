@@ -819,7 +819,7 @@ const GIFTBOX_RESTYLE: PageRestyle = {
     // 优化稿 40: no divider; the reward in big bold words beside the purse,
     // two lines when long ("All production ×2 for 10 min" used to shrink to
     // about 15 px in the old one-line box; UI round 4).
-    reward: { rect: { x: 312, y: 664, w: 240, h: 84 }, style: { size: 30, color: '#411C0C', bold: true }, wrap: true },
+    reward: { rect: { x: 312, y: 664, w: 222, h: 84 }, style: { size: 30, color: '#411C0C', bold: true }, wrap: true },
     // 优化稿 40: the video button wider and taller (316 x 76 on screen).
     watch: { sprite: P.primary, rect: { x: 206.67, y: 756, w: 304, h: 74 } },
     watchTV: { rect: { x: 236, y: 763, w: 52, h: 51 } },

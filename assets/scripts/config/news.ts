@@ -82,7 +82,7 @@ export const NEWS_EVENTS = t({
 // Gift drone ad boxes and the business boost (monetization.md 1-2).
 export const DRONE_TEXT = t({
     title: '礼物盒！',
-    reward: { coins: `${span(AD_COINS_SEC, true)}的营业额`, rush: `全部产量 ×${AD_RUSH.mult}，${span(AD_RUSH.durationSec, true)}`, blazeReady: '火力全开立刻冷却', gems: `${AD_GEMS} 颗钻石` } as Record<string, string>,
+    reward: { coins: `${span(AD_COINS_SEC, true)}的营业额`, rush: `全部产量 ×${AD_RUSH.mult}\n${span(AD_RUSH.durationSec, true)}`, blazeReady: '火力全开立刻冷却', gems: `${AD_GEMS} 颗钻石` } as Record<string, string>,
     watch: '看广告领取',
     decline: '算了',
     consolation: `（不看也有 ${span(AD_BOX.consolationCpsSec, true)}营业额）`,
@@ -90,7 +90,7 @@ export const DRONE_TEXT = t({
     noAds: '今天的广告次数用完了，明天再来。',
 }, {
     title: 'Gift Box!',
-    reward: { coins: `+${span(AD_COINS_SEC, false)} of sales`, rush: `All production ×${AD_RUSH.mult} for ${span(AD_RUSH.durationSec, false)}`, blazeReady: 'Full Blast ready now', gems: `+${AD_GEMS} gems` } as Record<string, string>,
+    reward: { coins: `+${span(AD_COINS_SEC, false)} of sales`, rush: `All production ×${AD_RUSH.mult}\nfor ${span(AD_RUSH.durationSec, false)}`, blazeReady: 'Full Blast ready now', gems: `+${AD_GEMS} gems` } as Record<string, string>,
     watch: 'Watch ad',
     decline: 'No thanks',
     consolation: `(+${span(AD_BOX.consolationCpsSec, false)} of sales)`,
@@ -288,7 +288,7 @@ export const HERITAGE_TEXT = t({
     after: (now: string, next: string) => `After: all production ${now} → ${next}`,
     help: '?',
     helpTitle: 'About Legacy',
-    helpBody: (pct: number) => `Pass on your legacy to reopen with your family recipe.\n\n<color=#E22418>Reset:</color> coins, craft, ovens, staff\n<color=#0C750B>Keep:</color> recipe points, recipes, achievements, career stats\n\nEach recipe point claimed adds +${pct}% to all\nproduction for good, even once spent. Recipes\nlevel up again and again, each one dearer.`,
+    helpBody: (pct: number) => `Pass on your legacy to reopen with your family recipe.\n\n<color=#E22418>Reset:</color> coins, craft, ovens, staff\n<color=#0C750B>Keep:</color> recipe points, recipes, achievements, career stats\n\nEach recipe point claimed adds +${pct}%\nto all production for good, even once\nspent. Recipes level up again and\nagain, each one dearer.`,
     perkLabel: (name: string, cost: number) => `${name} · ${cost} pts`,
     perkLevel: (level: number, max: number) => `Lv.${level}/${max}`,
     perkMax: 'MAX',
