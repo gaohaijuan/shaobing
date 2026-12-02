@@ -1,0 +1,14 @@
+The complete game logo badge for our own casual idle tycoon mobile game "Pizza Baron", as one finished emblem, not a plain row of letters.
+
+Wording, exactly two words on two lines, spelled exactly: top line "PIZZA" (P-I-Z-Z-A), bottom line "BARON" (B-A-R-O-N), both in capitals.
+- "PIZZA": huge chunky rounded cartoon letters that look baked like a golden pizza crust: warm golden-orange #FFB12B to #F07A12 fill with light toasted speckles and a few tiny darker blistered spots, a thick glossy highlight along the top of each letter. The dot-like top of the letter "I" is replaced by one small fresh green basil leaf, and the letter "A" at the end holds one small round red tomato slice in its counter.
+- "BARON": slightly smaller, bold rounded letters in shiny polished gold #FFD54A to #E0A21A with a bright jelly highlight; a small gold crown with three red gems sits tilted on the top-left corner of the "B".
+- Both lines have a thick light cream inner outline and a deep teal #08735F outer outline, and a soft drop shadow, like our game's title text.
+
+The base plate: both lines sit on one thick plate shaped like a puddle of melted mozzarella cheese, creamy white #FFF6DC with soft pale-yellow shading, with rounded drips running down its bottom edge and a few stretchy cheese strands, glossy and wet-looking, with real thickness and a soft shadow under it. A thin deep teal rim follows the outside of the cheese plate. A few tiny white sparkles around it.
+
+Match the rendering of the attached reference images exactly (the first is our style anchor sheet, the second our current store banner with our title colours, the third our in-game pizza for the crust and basil materials): smooth glossy soft-3D casual game style, top-left lighting, one small white highlight per part, rich saturated colours, crisp clean edges, no fuzzy or ragged borders.
+
+Centered, the whole badge fills about 80 percent of the image width, wide empty margins on every side. Background: one flat pure magenta #FF00FF everywhere around the badge, with no gradient, no vignette, no floor and no shadow on the background. Landscape 3:2, 1536x1024.
+
+The two words are the only text; spell them exactly. No other letters or numbers, no watermark, no other logos. Do not reference or imitate any existing game, brand or known character.
