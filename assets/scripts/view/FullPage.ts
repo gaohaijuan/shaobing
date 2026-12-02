@@ -1,10 +1,11 @@
-import { BlockInputEvents, EventTouch, Label, Mask, Node, Sprite, UIOpacity, UITransform } from 'cc';
+import { BlockInputEvents, EventTouch, Label, Mask, Node, Sprite, UITransform } from 'cc';
 import { FULL_PAGE, PAGE_ART } from '../config/fullPage';
 import { TextStyle, addLabel, addSprite, frame, hex, loadFrames, makeNode, placeNode, Rect } from './ui';
 
 // The frame of a full-screen bottom-menu page (docs/design/nav-pages-full.md):
-// the page picture, the header band with the name and a number chip, the line
-// saying what the page is for. The page lays its own content under `top`.
+// the page picture and the header band with the name and a number chip. The
+// page lays its own content under `top`; its hero card says what the page is
+// for (狗腿子 2026-12-02: no separate line repeating it).
 export interface FullPageFrame {
     root: Node;
     // The page area, in its parent's space.
@@ -14,7 +15,6 @@ export interface FullPageFrame {
     title: Label;
     chipIcon: Sprite;
     chipText: Label;
-    about: Label;
 }
 
 export function loadPageArt(page: string): Promise<string[]> {
@@ -22,7 +22,7 @@ export function loadPageArt(page: string): Promise<string[]> {
     return bg ? loadFrames([bg]) : Promise.resolve([]);
 }
 
-export function buildFullPage(parent: Node, area: Rect, page: string, title: string, about: string, chipIcon: string): FullPageFrame {
+export function buildFullPage(parent: Node, area: Rect, page: string, title: string, chipIcon: string): FullPageFrame {
     const F = FULL_PAGE;
     const root = makeNode('Page', parent, area);
     root.addComponent(BlockInputEvents);
@@ -44,13 +44,7 @@ export function buildFullPage(parent: Node, area: Rect, page: string, title: str
     addSprite(chip, PAGE_ART.chip);
     const icon = addSprite(makeNode('Icon', chip, F.chipIcon), chipIcon);
     const chipText = label(chip, 'Value', F.chipText, F.style.chip, '');
-
-    // A soft dark plate keeps the line readable over any picture.
-    const plate = makeNode('AboutPlate', root, F.about);
-    addSprite(plate, PAGE_ART.chip).color = hex(F.aboutPlate);
-    plate.addComponent(UIOpacity).opacity = F.aboutOpacity;
-    const aboutLabel = label(root, 'About', { ...F.about, x: F.about.x + 16, w: F.about.w - 32 }, F.style.about, about);
-    return { root, area, top: F.contentTop, title: titleLabel, chipIcon: icon, chipText, about: aboutLabel };
+    return { root, area, top: F.contentTop, title: titleLabel, chipIcon: icon, chipText };
 }
 
 export function label(parent: Node, name: string, r: Rect, style: TextStyle, text: string, align: 'left' | 'center' | 'right' = 'center'): Label {

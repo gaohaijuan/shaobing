@@ -1,5 +1,3 @@
-import { t } from './locale';
-
 // The four bottom-menu pages full screen (docs/design/nav-pages-full.md,
 // producer 2026-12-01): a picture behind the whole page area, a header band
 // with the page's name and one key number, a line saying what the page is
@@ -14,12 +12,14 @@ export const FULL_PAGE = {
     chip: { x: 492, y: 16, w: 186, h: 60 },
     chipIcon: { x: 8, y: 7, w: 46, h: 46 },
     chipText: { x: 58, y: 4, w: 118, h: 52 },
-    // What the page is for, on a soft plate under the header.
-    about: { x: 24, y: 104, w: 672, h: 48 },
+    // A soft dark plate (the chip darkened) keeps a line readable over the
+    // picture: the legacy loop, hint lines.
     aboutPlate: '#3B1E0E',
     aboutOpacity: 150,
-    // Where the page's content starts and its side margins.
-    contentTop: 160,
+    // Where the page's content starts (under the header band) and its side
+    // margins. No line under the header repeating the hero card (狗腿子
+    // 2026-12-02): the hero card and the list move up.
+    contentTop: 106,
     margin: 16,
     // Gaps between the hero card and the list, and under the list.
     gap: 12,
@@ -50,12 +50,4 @@ export const PAGE_ART = {
     button: 'ui/stall/price_on',
     buttonOff: 'ui/stall/price_off',
     bg: { lab: 'ui/page/bg_lab', pantry: 'ui/page/bg_pantry', world: 'ui/page/bg_world', legacy: 'ui/page/bg_legacy' } as Record<string, string>,
-};
-
-// One line per page: what it gives the player (nav-pages-full.md 2b).
-export const PAGE_ABOUT = {
-    lab: t('研究新技术，这一轮的披萨卖得更快', 'Study new tricks so pizza sells faster this run'),
-    pantry: t('每天开箱集配料，加成永久保留，重开也不丢', 'Open a crate daily; ingredient bonuses last for good'),
-    world: t('在世界各地开分店，开满 12 家才能当世界首富', 'Open branches worldwide; all 12 make you the World\'s Richest'),
-    legacy: t('重新开张换秘方点，秘方永久加成，每轮更快', 'Start over for recipe points; recipes make every run faster'),
 };

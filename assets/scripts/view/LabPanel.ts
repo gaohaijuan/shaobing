@@ -3,7 +3,7 @@ import { SPEND_CONFIRM_TEXT } from '../config/news';
 import { ConfirmSpend } from './confirm';
 import { FeedbackId } from '../config/audio';
 import { LAB_BUNDLE, LAB_FRAMES, LAB_FULL, LAB_TEXT, RESEARCH, ResearchDef } from '../config/lab';
-import { FULL_PAGE, PAGE_ABOUT, PAGE_ART } from '../config/fullPage';
+import { FULL_PAGE, PAGE_ART } from '../config/fullPage';
 import { formatCountdown, formatDuration, formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { studyGems, studyMs, studyStatus } from '../core/lab';
@@ -95,7 +95,7 @@ export class LabPanel {
         const H = L.hero;
         const S = F.style;
         const area = this.area();
-        this.page = buildFullPage(this.root, area, 'lab', LAB_TEXT.title, PAGE_ABOUT.lab, `${LAB_BUNDLE}/icon_check`);
+        this.page = buildFullPage(this.root, area, 'lab', LAB_TEXT.title, `${LAB_BUNDLE}/icon_check`);
         const root = this.page.root;
 
         const hero = makeNode('Hero', root, { x: F.margin, y: this.page.top, w: area.w - 2 * F.margin, h: L.heroH });

@@ -203,7 +203,7 @@ export const PANTRY_TEXT = {
     // Full page (nav-pages-full.md 2b).
     ready: t('今天的免费箱子还没开', 'Today\'s free crate is waiting'),
     tomorrow: t('今天已经开过了，明天再来', 'Opened today. Come back tomorrow'),
-    hint: t('碎片攒够了，点配料格就能升级', 'Enough shards? Tap an ingredient to level it up'),
+    hint: t('配料加成永久保留；碎片攒够，点格子升级', 'Bonuses last for good; tap an ingredient to level up'),
     find: t('开箱或市场获得', 'From crates or the market'),
     oddsShort: (c: number, r: number, l: number) => t(`普通 ${c}% · 稀有 ${r}% · 传奇 ${l}%`, `Common ${c}% · Rare ${r}% · Legendary ${l}%`),
     shardsQty: (n: number) => t(`碎片 ×${n}`, `Shards ×${n}`),

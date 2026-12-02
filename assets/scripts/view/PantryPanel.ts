@@ -3,7 +3,7 @@ import { SPEND_CONFIRM_TEXT } from '../config/news';
 import { ConfirmSpend } from './confirm';
 import { FeedbackId } from '../config/audio';
 import { INGREDIENT_KIND_TEXT, INGREDIENTS, IngredientDef, PANTRY, PANTRY_BUNDLE, PANTRY_FRAMES, PANTRY_FULL, PANTRY_TEXT, RARITIES, RARITY_NAME } from '../config/pantry';
-import { FULL_PAGE, PAGE_ABOUT, PAGE_ART } from '../config/fullPage';
+import { FULL_PAGE, PAGE_ART } from '../config/fullPage';
 import { formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { levelUpCost, PantryDrop } from '../core/pantry';
@@ -94,7 +94,7 @@ export class PantryPanel {
         const S = F.style;
         const T = PANTRY_TEXT;
         const area = this.host.page ?? { x: 0, y: 0, w: 720, h: this.m.visibleHeight };
-        this.page = buildFullPage(this.root, area, 'pantry', T.title, PAGE_ABOUT.pantry, 'popups/icon_gem');
+        this.page = buildFullPage(this.root, area, 'pantry', T.title, 'popups/icon_gem');
         const root = this.page.root;
 
         const hero = makeNode('Hero', root, { x: F.margin, y: this.page.top, w: area.w - 2 * F.margin, h: P.heroH });

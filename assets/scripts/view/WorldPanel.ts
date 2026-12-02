@@ -6,7 +6,7 @@ import { FeedbackId } from '../config/audio';
 import { kindById } from '../core/collection';
 import { INGREDIENT_KIND_NAME, IngredientKind } from '../config/pantry';
 import { CITIES, CITY_MAP, CityDef, WORLD, WORLD_BUNDLE, WORLD_FRAMES, WORLD_FULL, WORLD_PAGE, WORLD_SPEED_UI, WORLD_STYLE, WORLD_TEXT } from '../config/world';
-import { FULL_PAGE, PAGE_ABOUT, PAGE_ART } from '../config/fullPage';
+import { FULL_PAGE, PAGE_ART } from '../config/fullPage';
 import { KIT_SECTION } from '../config/popupPages';
 import { formatCountdown, formatDuration, formatNumber } from '../core/format';
 import { Game } from '../core/game';
@@ -167,7 +167,7 @@ export class WorldPanel {
         const S = F.style;
         const T = WORLD_TEXT;
         const area = this.host.page ?? { x: 0, y: 0, w: 720, h: this.m.visibleHeight };
-        this.page = buildFullPage(this.root, area, 'world', T.title, PAGE_ABOUT.world, `${WORLD_BUNDLE}/marker_open`);
+        this.page = buildFullPage(this.root, area, 'world', T.title, `${WORLD_BUNDLE}/marker_open`);
         const top = this.page.top;
         this.list = new ScrollList(this.page.root, { x: F.margin, y: top, w: area.w - 2 * F.margin, h: area.h - top - F.bottomPad });
         const content = this.list.content;

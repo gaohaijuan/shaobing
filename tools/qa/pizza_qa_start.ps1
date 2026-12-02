@@ -8,7 +8,9 @@ $edge = @('C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', 'C:\Pr
 New-Item -ItemType Directory -Force $profile | Out-Null
 $args = @("--app=http://127.0.0.1:8766/?debug=1", '--mute-audio', "--remote-debugging-port=$port", "--user-data-dir=$profile",
     '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
-    '--window-size=430,932', '--no-first-run', '--no-default-browser-check')
+    '--window-size=430,932', '--no-first-run', '--no-default-browser-check',
+    # 不让 Edge 拿 Windows 账号自动登录、弹“正在同步浏览数据”挡主人屏幕（基准 01，2026-12-02）。
+    '--disable-sync', '--disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent')
 Start-Process -FilePath $edge -ArgumentList $args -WindowStyle Minimized | Out-Null
 Add-Type -Namespace QA -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c);'
 $hwnd = [IntPtr]::Zero

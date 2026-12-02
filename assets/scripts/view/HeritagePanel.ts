@@ -2,7 +2,7 @@ import { Label, Node, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { DIALOG_FRAME, HERITAGE_COLORS, HERITAGE_TEXT_STYLE, KIT_DIALOG, LEGACY_FULL, LEGACY_STYLE, LEGACY_TEXT } from '../config/heritageLayout';
 import { HERITAGE_TEXT } from '../config/news';
 import { KIT_SECTION, LEGACY_TABS, ROUTE_ART, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
-import { FULL_PAGE, PAGE_ABOUT, PAGE_ART } from '../config/fullPage';
+import { FULL_PAGE, PAGE_ART } from '../config/fullPage';
 import { RouteId } from '../config/routes';
 import { PERK_TILE_ASPECT, perkTile } from '../config/slices';
 import { PRESTIGE } from '../config/balance';
@@ -119,7 +119,7 @@ export class HeritagePanel {
         const S = F.style;
         const T = HERITAGE_TEXT;
         const area = this.host.page ?? { x: 0, y: 0, w: 720, h: this.m.visibleHeight };
-        this.page = buildFullPage(this.root, area, 'legacy', T.title, PAGE_ABOUT.legacy, 'popups/icon_recipe_price');
+        this.page = buildFullPage(this.root, area, 'legacy', T.title, 'popups/icon_recipe_price');
         const root = this.page.root;
         const width = area.w - 2 * F.margin;
         const tap = (n: Node, f: () => void) => onTap(n, () => {
