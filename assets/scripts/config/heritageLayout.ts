@@ -125,12 +125,13 @@ export const DIALOG_FRAME = {
     buttonHeight: 84,
     bottomMargin: 34,
     // One button centred; two side by side (secondary, primary).
-    singleButton: { x: 200, w: 320 },
+    // 优化稿 42、51–57: the single button is 352 wide (UI round 4: "确认键较稿窄").
+    singleButton: { x: 184, w: 352 },
     pair: [{ x: 88, w: 260 }, { x: 372, w: 260 }],
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy at 528 wide.
     // Text bodies about 15% taller with the 33 body size (2026-12-02).
-    bodyHeights: { offline: 230, influencer: 265, poach: 370, tycoon: 550, settings: 440, perk: 450, help: 550, intro: 320, blaze: 275, age: 320, legal: 570, confirm: 140, reset: 300 },
+    bodyHeights: { offline: 230, influencer: 265, poach: 370, tycoon: 550, settings: 440, perk: 420, help: 550, intro: 320, blaze: 275, age: 320, legal: 570, confirm: 124, reset: 300 },
 };
 
 // The kit frame's parts and words (art/kit.json). The title sits in the

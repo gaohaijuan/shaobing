@@ -29,6 +29,7 @@ export interface PagePatch {
     rect?: LocalRect;
     style?: PageTextStyle;
     align?: 'left' | 'center';
+    wrap?: boolean;
 }
 export type PageRestyle = Readonly<Record<string, PagePatch>>;
 
@@ -99,7 +100,7 @@ export const KIT_PAGES = {
     choice: { panel: 'panel_news', plate: 'plate_news', title: 'title', top: 391.33 - KIT_FRAME.railH, drop: ['rule_news'] },
     shop: { panel: 'panel_shop', plate: 'plate_shop', title: 'title', close: 'close', railRight: [['balancePill', 'balanceGem', 'balance']] },
     daily: { panel: 'pageFrame', plate: 'plate_daily', title: 'title', close: 'close' },
-    giftbox: { panel: 'panel_giftbox', plate: 'plate_giftbox', title: 'title', railAbove: true },
+    giftbox: { panel: 'panel_giftbox', plate: 'plate_giftbox', title: 'title', railAbove: true, drop: ['rewardDivider'] },
     // The rail ends where the rocket begins; the kit close button on it.
     boost: { panel: 'panel_boost', title: 'boostTitle', top: 573.33 - KIT_FRAME.railH, close: 'button_close' },
     // OK became the kit close button on the rail (one way out, 2026-12-01).
@@ -815,14 +816,17 @@ function shopRestyle(): PageRestyle {
 // consolation line moves out from under it.
 const GIFTBOX_RESTYLE: PageRestyle = {
     icon_reward_coins: { rect: { x: 201.33, y: 668.67, w: 106, h: 76.67 } },
-    rewardDivider: { rect: { x: 321.33, y: 682.67, w: 5.33, h: 51.33 } },
-    reward: { rect: { x: 325.43, y: 678.72, w: 203.81, h: 55.73 } },
-    watch: { sprite: P.primary, rect: { x: 220.67, y: 760, w: 276, h: 64 } },
-    watchTV: { rect: { x: 250, y: 765, w: 48, h: 47 } },
-    watchLabel: { rect: { x: 300, y: 764, w: 180, h: 48 }, style: P.text.primary },
-    decline: { sprite: P.secondary, rect: { x: 260.67, y: 834, w: 196, h: 46 } },
-    declineLabel: { rect: { x: 272.67, y: 836, w: 172, h: 38 }, style: { ...P.text.secondary, size: 24 } },
-    fallbackIncome: { rect: { x: 176.67, y: 886, w: 364, h: 30 }, style: { size: 20, color: '#6B4A2E', bold: true } },
+    // 优化稿 40: no divider; the reward in big bold words beside the purse,
+    // two lines when long ("All production ×2 for 10 min" used to shrink to
+    // about 15 px in the old one-line box; UI round 4).
+    reward: { rect: { x: 312, y: 664, w: 240, h: 84 }, style: { size: 30, color: '#411C0C', bold: true }, wrap: true },
+    // 优化稿 40: the video button wider and taller (316 x 76 on screen).
+    watch: { sprite: P.primary, rect: { x: 206.67, y: 756, w: 304, h: 74 } },
+    watchTV: { rect: { x: 236, y: 763, w: 52, h: 51 } },
+    watchLabel: { rect: { x: 292, y: 762, w: 200, h: 54 }, style: P.text.primary },
+    decline: { sprite: P.secondary, rect: { x: 258.67, y: 838, w: 200, h: 48 } },
+    declineLabel: { rect: { x: 270.67, y: 840, w: 176, h: 40 }, style: { ...P.text.secondary, size: 26 } },
+    fallbackIncome: { rect: { x: 176.67, y: 890, w: 364, h: 30 }, style: { size: 22, color: '#6B4A2E', bold: true } },
 };
 
 // The welcome back: with a video, collect is the cream button and the
@@ -858,8 +862,19 @@ const BLAZE_RESTYLE: PageRestyle = {
     watchText: { rect: { x: 323.5, y: BLAZE_BUTTONS.y + 4, w: 124, h: BLAZE_BUTTONS.h - 16 }, style: P.text.primary },
 };
 // A choice event: accept is the green button, decline the cream one.
-const CHOICE_BUTTONS = { y: 760, h: 72 };
+// 优化稿 33–38 (UI round 4: buttons ~40 too low, body crammed into five
+// lines): the picture at 92% leaves room for four lines of words with air
+// above and below, and the buttons and the frame's foot move up 26.
+const CHOICE_BUTTONS = { y: 734, h: 72 };
+const CHOICE_ART = 0.92;
+const choiceArt = (x: number, y: number, w: number, h: number) =>
+    ({ rect: { x: x + (w * (1 - CHOICE_ART)) / 2, y, w: w * CHOICE_ART, h: h * CHOICE_ART } });
 const CHOICE_RESTYLE: PageRestyle = {
+    // The kit frame as kitFramePage builds it (top under KIT_PAGES.choice.top),
+    // its foot 26 higher than the old panel's 862.
+    panel_news: { rect: { x: 67.33, y: 391.33 - KIT_FRAME.railH, w: 566.67, h: 836 - (391.33 - KIT_FRAME.railH) } },
+    art_influencer: choiceArt(105.33, 391.33, 487.33, 227.33),
+    art_poach: choiceArt(106.67, 392.67, 484, 224),
     // The stall rows' thin rule in place of the old divider.
     rule_news: { sprite: 'ui/stall/row_rule', rect: { x: 100.67, y: 748, w: 500.67, h: 3 } },
     button_news_accept: { sprite: P.primary, sliced: true, rect: { x: 97.33, y: CHOICE_BUTTONS.y, w: 326, h: CHOICE_BUTTONS.h } },
