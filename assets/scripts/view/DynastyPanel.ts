@@ -138,12 +138,7 @@ export class DynastyPanel {
         tap(this.found.node.parent!, () => this.onFound());
         const help = sprite('Help', P.help, 'popups/button_help').node.parent!;
         label('HelpLabel', P.helpLabel, S.help).string = T.help;
-        tap(help, () => this.host.dialogs.show({
-            title: T.title,
-            body: T.helpText,
-            bodyHeight: DIALOG_FRAME.bodyHeights.help,
-            buttons: [{ text: HERITAGE_TEXT.ok, primary: true }],
-        }));
+        tap(help, () => this.showHelp());
 
         P.links.forEach((r, i) => sprite(`Link${i}`, r, `${DYNASTY_BUNDLE}/link_gold`));
         DYNASTY_PERKS.forEach((def, i) => {
@@ -204,6 +199,24 @@ export class DynastyPanel {
         this.host.toast(`${what} (${why})`, 'now');
     }
 
+    private showHelp(): void {
+        this.host.dialogs.show({
+            title: DYNASTY_TEXT.title,
+            body: DYNASTY_TEXT.helpText,
+            bodyHeight: DIALOG_FRAME.bodyHeights.help,
+            buttons: [{ text: HERITAGE_TEXT.ok, primary: true }],
+        });
+    }
+
+    // Unlock build checks (优化稿 45, 46): the help, and the founding ask
+    // as if medals were owed.
+    debugOpen(what: string): boolean {
+        if (what === 'help') this.showHelp();
+        else if (what === 'found') this.askFound(Math.max(1, this.game.medalsOwed()));
+        else return false;
+        return true;
+    }
+
     private onFound(): void {
         const T = DYNASTY_TEXT;
         const owed = this.game.medalsOwed();
@@ -211,6 +224,11 @@ export class DynastyPanel {
             this.host.toast(T.notYet(formatNumber(pointsForMedals(1))), 'now');
             return;
         }
+        this.askFound(owed);
+    }
+
+    private askFound(owed: number): void {
+        const T = DYNASTY_TEXT;
         this.host.dialogs.show({
             title: T.found,
             body: T.confirm(owed),

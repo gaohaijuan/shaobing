@@ -26,7 +26,7 @@ import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
 import { collectionCards, kindById, kindPrice } from '../core/collection';
 import { formatClock, formatCountdown, formatDuration, formatHms, formatNumber, unitMeaning } from '../core/format';
-import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
+import { AdReward, BlazeStatus, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOutcome, OfflineReport, TapResult } from '../core/game';
 import { offlineReturnEvent, stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
@@ -1158,6 +1158,11 @@ export class MainScreen {
             this.save();
             return;
         }
+        this.showBlazeDialog(st);
+    }
+
+    // Full blast not castable: why, and the video trial when one is free.
+    private showBlazeDialog(st: BlazeStatus): void {
         const T = BLAZE_TEXT;
         const lines = [st.level > 0 ? T.cooling(formatHms(st.cooldownSec)) : T.learn];
         const canTrial = this.adReady() && st.trialCooldownSec === 0;
@@ -2406,6 +2411,13 @@ export class MainScreen {
             reset: () => this.askReset(),
             legal: () => this.openLegal(),
             basic: () => this.openBasicSettings(),
+            // 优化稿 50/59/64: full blast cooling (level 1, 3 min left).
+            blaze: () => this.showBlazeDialog({ ...this.game.blazeStatus(Platform.now()), level: Math.max(1, this.game.blazeStatus(Platform.now()).level), runningSec: 0, cooldownSec: 180 }),
+            tech: () => this.tech.open(null),
+            offline: () => this.showOfflineFallback({ seconds: 7200, coins: 1.5e9, capped: false, rate: 0.5 }),
+            spend: () => this.confirmSpend({ gems: 500, what: '24 h of sales' }, () => undefined),
+            // The basic dialogs (优化稿 24, 31, 60–64), as when the popup bundle failed to load.
+            nopopups: () => { this.popupsReady = false; },
             welcome: () => void this.popupsLoad.then(() => this.showWelcome({ seconds: 7200, coins: 1.5e9, capped: false, rate: 0.5 })),
             noads: () => { this.debugNoAds = !this.debugNoAds; },
         };
@@ -2414,6 +2426,9 @@ export class MainScreen {
             this.showIntro(id.slice(6) as FeatureId);
             return true;
         }
+        // heritage:<help|perk|restart|first>, dynasty:<help|found> (优化稿 42–46, 58).
+        if (id.startsWith('heritage:')) return this.heritage.debugOpen(id.slice(9));
+        if (id.startsWith('dynasty:')) return this.dynasty.debugOpen(id.slice(8));
         // giftbox:<reward> shows the gift box offer (优化稿 40) for coins, rush,
         // blazeReady or gems, for looking only (no box is waiting to be claimed).
         if (id.startsWith('giftbox:')) {

@@ -338,6 +338,17 @@ export class HeritagePanel {
         });
     }
 
+    // Unlock build checks (优化稿 42–44, 58): help, the first recipe's
+    // dialog, and the start-over dialog with routes or (first) the lists.
+    debugOpen(what: string): boolean {
+        const v = heritageView(this.game.state);
+        if (what === 'help') this.showHelp();
+        else if (what === 'perk') this.onPerkTap(v.columns[0].perks[0].id);
+        else if (what === 'restart' || what === 'first') this.openDialog({ ...v, choosesRoute: what === 'restart' });
+        else return false;
+        return true;
+    }
+
     private onAction(): void {
         const v = heritageView(this.game.state);
         if (!v.canPrestige) {
