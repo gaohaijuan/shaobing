@@ -10,7 +10,7 @@ const steps = JSON.parse(process.argv[3] || '[]');
   const page = ctx.pages().find(p => p.url().includes('8766')) || ctx.pages()[0];
   const logs = [];
   page.on('console', m => { if (/error|warn/i.test(m.type()) || /MISSING|ERROR/.test(m.text())) logs.push(`${m.type()}: ${m.text()}`.slice(0, 300)); });
-  page.on('pageerror', e => logs.push(`pageerror: ${e.message}`.slice(0, 300)));
+  page.on('pageerror', e => logs.push(`pageerror: ${e.message} @ ${(e.stack || '').split('\n').slice(1, 4).join(' | ')}`.slice(0, 600)));
   const cdp = await ctx.newCDPSession(page);
   const shot = async name => {
     const t = Date.now();
