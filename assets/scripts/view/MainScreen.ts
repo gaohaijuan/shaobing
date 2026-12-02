@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BLAZE_NO_TRIAL, BOOST_NO_AD, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, EVENT_BADGE, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BLAZE_NO_TRIAL, BOOST_NO_AD, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, CHOICE_SCALE, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, EVENT_BADGE, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -30,7 +30,7 @@ import { AdReward, ChoiceId, ChoiceOutcome, DroneBox, Game, GameEvent, GoldenOut
 import { offlineReturnEvent, stageEvents, trackedEvent, tutorialEvents, tutorialProgress } from '../core/analytics';
 import { currentGoal, currentTask } from '../core/goal';
 import { sceneStage, stageFrames, stageSprite } from '../core/scene';
-import { kitFramePage, lockBadge } from '../core/kitFrame';
+import { kitFramePage, lockBadge, scalePage } from '../core/kitFrame';
 import { backgroundTop, listWindowH, mainLifts, menuShown, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
 import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
@@ -2191,7 +2191,7 @@ export class MainScreen {
             const body = this.choiceBody(choice, colored(price, POPUP_STYLE.price));
             // P2 holds two pictures; the newer events draw theirs in the first.
             const art = `popups/art_${choice}`;
-            const elements = kitFramePage(POPUP_PAGES.news, { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice });
+            const elements = scalePage(kitFramePage(POPUP_PAGES.news, { ...KIT_PAGES.choice, restyle: KIT_RESTYLE.choice }), CHOICE_SCALE);
             // The surprise-event badge pinned over the frame's top-right corner.
             const f = elements.find(e => e.id === KIT_PAGES.choice.panel)!.rect;
             const B = EVENT_BADGE;
@@ -2374,7 +2374,13 @@ export class MainScreen {
             collection: () => this.openCollection(),
             achievements: () => this.openAchievements(),
             settings: () => this.openSettings(),
+            age: () => this.askAge(),
         };
+        // choice:<id> shows that business choice (优化稿 33–38).
+        if (id.startsWith('choice:')) {
+            void this.popupsLoad.then(() => this.showChoiceDialog(id.slice(7) as ChoiceId));
+            return true;
+        }
         const open = others[id];
         if (!open) return false;
         open();

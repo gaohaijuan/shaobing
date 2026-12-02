@@ -85,6 +85,9 @@ export const KIT_BUTTON = {
 // in the first 30 minutes (大总管 2026-11-30); later pages keep the old frame
 // until an update.
 export const SETTINGS_BOTTOM = 1062;
+// UI restore (优化稿 33–38, 还原差异清单 2026-12-02): the news choice card
+// drawn about 11% larger (frame 552 → 616 wide), its picture and buttons with it.
+export const CHOICE_SCALE = 1.11;
 export const KIT_PAGES = {
     // The rail ends where the art begins (it left an empty band under it).
     welcome: { panel: 'panel_welcome', plate: 'plate_welcome', title: 'title', top: 428.67 - KIT_FRAME.railH },
@@ -239,37 +242,37 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         // row, Privacy & Help, the panel and OK moved down one row for it.
         // Dialog-family A (producer 2026-11-30): the kit frame, its mint rail
         // holding the title, kit row cards, no dividers, the green kit button.
-        { kind: 'sprite', id: 'panel', sprite: 'ui/kit/dialog_frame', rect: { x: 73, y: 290, w: 576, h: 864 }, sliced: true },
+        { kind: 'sprite', id: 'panel', sprite: 'ui/kit/dialog_frame', rect: { x: 65, y: 290, w: 592, h: 868 }, sliced: true },
         { kind: 'text', id: 'title', rect: { x: 113, y: 302, w: 496, h: 64 }, style: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } }, align: 'center' },
-        { kind: 'sprite', id: 'musicRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 386, w: 498, h: 94 }, sliced: true },
+        { kind: 'sprite', id: 'musicRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 386, w: 514, h: 94 }, sliced: true },
         { kind: 'sprite', id: 'musicIcon', sprite: 'popups/setting_music', rect: { x: 146.1, y: 399.4, w: 65.0, h: 68.1 } },
-        { kind: 'text', id: 'musicTitle', rect: { x: 256, y: 397, w: 194, h: 68 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'musicTitle', rect: { x: 256, y: 397, w: 200, h: 68 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'musicSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 405, w: 137, h: 57 } },
         { kind: 'text', id: 'musicState', rect: { x: 468, y: 412, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
-        { kind: 'sprite', id: 'soundRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 487, w: 498, h: 94 }, sliced: true },
+        { kind: 'sprite', id: 'soundRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 487, w: 514, h: 94 }, sliced: true },
         { kind: 'sprite', id: 'soundIcon', sprite: 'popups/setting_sound', rect: { x: 140.8, y: 503.5, w: 80.3, h: 64.3 } },
-        { kind: 'text', id: 'soundTitle', rect: { x: 256, y: 498, w: 194, h: 68 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'soundTitle', rect: { x: 256, y: 498, w: 200, h: 68 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'soundSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 508, w: 137, h: 57 } },
         { kind: 'text', id: 'soundState', rect: { x: 468, y: 515, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
-        { kind: 'sprite', id: 'vibrationRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 589, w: 498, h: 91 }, sliced: true },
+        { kind: 'sprite', id: 'vibrationRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 589, w: 514, h: 91 }, sliced: true },
         { kind: 'sprite', id: 'vibrationIcon', sprite: 'popups/setting_vibration', rect: { x: 133.9, y: 600.6, w: 90.3, h: 65.8 } },
-        { kind: 'text', id: 'vibrationTitle', rect: { x: 256, y: 600, w: 194, h: 65 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'vibrationTitle', rect: { x: 256, y: 600, w: 200, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'vibrationSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 609, w: 137, h: 57 } },
         { kind: 'text', id: 'vibrationState', rect: { x: 468, y: 616, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
-        { kind: 'sprite', id: 'languageRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 689, w: 498, h: 91 }, sliced: true },
+        { kind: 'sprite', id: 'languageRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 689, w: 514, h: 91 }, sliced: true },
         { kind: 'sprite', id: 'languageIcon', sprite: 'popups/setting_language', rect: { x: 140.8, y: 700.1, w: 71.2, h: 70.4 } },
-        { kind: 'text', id: 'languageTitle', rect: { x: 256, y: 700, w: 194, h: 65 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'languageTitle', rect: { x: 256, y: 700, w: 200, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         { kind: 'text', id: 'locale', rect: { x: 440, y: 706, w: 134, h: 50 }, style: { size: 30, color: '#35150C', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'localeArrow', sprite: 'ui/arrow_right', rect: { x: 579, y: 719, w: 19, h: 29 } },
-        { kind: 'sprite', id: 'avatarRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 789, w: 498, h: 137 }, sliced: true },
+        { kind: 'sprite', id: 'avatarRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 789, w: 514, h: 137 }, sliced: true },
         { kind: 'sprite', id: 'avatarIcon', sprite: 'popups/setting_avatar', rect: { x: 135.4, y: 819.5, w: 84.9, h: 71.9 } },
-        { kind: 'text', id: 'avatarTitle', rect: { x: 256, y: 800, w: 190, h: 111 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'avatarTitle', rect: { x: 256, y: 800, w: 190, h: 111 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         // The chosen boss, fitted in R5's portrait slot; tapping shows the next.
         { kind: 'sprite', id: 'portrait', sprite: 'icons/tap', rect: { x: 451.4, y: 803, w: 128, h: 104 } },
         { kind: 'sprite', id: 'portraitArrow', sprite: 'ui/arrow_right', rect: { x: 583, y: 840, w: 19, h: 29 } },
-        { kind: 'sprite', id: 'privacyRow', sprite: 'ui/stall/plate', rect: { x: 114, y: 935, w: 498, h: 91 }, sliced: true },
+        { kind: 'sprite', id: 'privacyRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 935, w: 514, h: 91 }, sliced: true },
         { kind: 'sprite', id: 'privacyIcon', sprite: 'popups/setting_privacy', rect: { x: 145.5, y: 946.5, w: 62.3, h: 68 } },
-        { kind: 'text', id: 'privacyTitle', rect: { x: 256, y: 946, w: 310, h: 65 }, style: { size: 33, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'privacyTitle', rect: { x: 256, y: 946, w: 310, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'privacyArrow', sprite: 'ui/arrow_right', rect: { x: 579, y: 965, w: 19, h: 29 } },
         { kind: 'sprite', id: 'confirm', sprite: 'ui/stall/price_on', rect: { x: 221, y: 1046, w: 280, h: 80 }, sliced: true },
         { kind: 'text', id: 'confirmText', rect: { x: 239, y: 1050, w: 244, h: 62 }, style: { size: 40, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 }, align: 'center' },

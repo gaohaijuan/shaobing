@@ -129,3 +129,14 @@ export function lockBadge(id: string, at: FrameRect): PageElement {
     const n = KIT_LOCK.size;
     return { kind: 'sprite', id, sprite: KIT_LOCK.sprite, rect: { x: at.x + at.w / 2 - n / 2, y: at.y + at.h / 2 - n / 2, w: n, h: n } };
 }
+
+// A whole popup drawn larger (UI restore 2026-12-02, 还原差异清单): every
+// rect grows by k about the screen's centre line (x 360) and the page's top,
+// text sizes and outlines with it. The dialog centres the result again.
+export function scalePage(elements: readonly PageElement[], k: number, cx = 360): PageElement[] {
+    const top = Math.min(...elements.map(e => e.rect.y));
+    const r = (x: { x: number; y: number; w: number; h: number }) => ({ x: cx + (x.x - cx) * k, y: top + (x.y - top) * k, w: x.w * k, h: x.h * k });
+    return elements.map(e => e.kind === 'sprite'
+        ? { ...e, rect: r(e.rect) }
+        : { ...e, rect: r(e.rect), style: { ...e.style, size: e.style.size * k, ...(e.style.outlineWidth ? { outlineWidth: e.style.outlineWidth * k } : {}) } });
+}
