@@ -59,8 +59,12 @@ def fit(text: str, size: int, width: int) -> ImageFont.FreeTypeFont:
 def compose(raw: Image.Image, pop: Image.Image | None, line1: str, line2: str) -> Image.Image:
     if raw.width != W or not RAW_MIN_H <= raw.height <= H:
         raise SystemExit(f'raw frame must be {W} wide and {RAW_MIN_H}-{H} high, got {raw.size}')
-    page = Image.new('RGBA', (W, H), (255, 246, 220, 255))
+    page = Image.new('RGBA', (W, H))
     page.alpha_composite(raw.convert('RGBA'), (0, 0))
+    if raw.height < H:
+        # 矮画面下面露在带子波谷里的那一截：拉伸画面最底下几行补上，不留平直的米色条。
+        edge = raw.convert('RGBA').crop((0, raw.height - 6, W, raw.height))
+        page.alpha_composite(edge.resize((W, H - raw.height)), (0, raw.height))
     band = Image.open(BAND).convert('RGBA')
     band = band.resize((W, round(band.height * W / band.width)), Image.LANCZOS)
     page.alpha_composite(band, (0, H - band.height))  # 带高约 360，顶边约 y=1560
