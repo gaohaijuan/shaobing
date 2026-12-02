@@ -1581,6 +1581,7 @@ export class MainScreen {
 
     // A rewarded offer can be shown: a video is ready, or the player is VIP.
     private adReady(): boolean {
+        if (this.debugNoAds) return false;
         return this.game.state.perm.vip || Platform.rewardedAdAvailable();
     }
 
@@ -2378,6 +2379,10 @@ export class MainScreen {
     // restarts the game in the next one, the portrait shows the next boss.
     // The unlock build's debug API (tools/unlock/UnlockDebug.ts, ?debug=1 only;
     // studio baseline 01 5.2): opens a page by id without tapping through.
+    // Set by debugOpen('noads'): video buttons hidden, for the 优化稿 no-ad
+    // states (28, 30, 50) without changing consent.
+    private debugNoAds = false;
+
     debugOpen(id: string): boolean {
         const menu = MENU.find(m => m.id === id);
         if (menu) {
@@ -2401,6 +2406,8 @@ export class MainScreen {
             reset: () => this.askReset(),
             legal: () => this.openLegal(),
             basic: () => this.openBasicSettings(),
+            welcome: () => void this.popupsLoad.then(() => this.showWelcome({ seconds: 7200, coins: 1.5e9, capped: false, rate: 0.5 })),
+            noads: () => { this.debugNoAds = !this.debugNoAds; },
         };
         // intro:<id> shows that system's first-look guide (优化稿 51–57).
         if (id.startsWith('intro:') && id.slice(6) in FEATURE_INTRO) {
