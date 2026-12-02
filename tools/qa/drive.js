@@ -18,6 +18,27 @@ const steps = JSON.parse(process.argv[3] || '[]');
     fs.writeFileSync(`${out}/${name}.jpg`, Buffer.from(r.data, 'base64'));
     return Date.now() - t;
   };
+  // keepalive（基准 01 第 5.2 节，2026-12-02）：窗口全程最小化时浏览器几乎不调 requestAnimationFrame，Cocos 主循环不走。
+  // 页面加载前换掉它：每帧同时排一个浏览器帧和一个 16 毫秒定时器，谁先到用谁。win-orca 上最小化时
+  // document.hidden 仍是 false（只看 hidden 切换的写法在这里不起作用），所以不按 hidden 判断。
+  if (process.env.QA_NO_KEEPALIVE !== '1') {
+    await cdp.send('Page.enable');
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+      const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window);
+      const live = new Map(); let seq = 0;
+      window.requestAnimationFrame = (cb) => {
+        const id = ++seq;
+        const fire = (t) => { const e = live.get(id); if (!e) return; live.delete(id); caf(e.r); clearTimeout(e.t); cb(t ?? performance.now()); };
+        live.set(id, { r: raf(fire), t: setTimeout(() => fire(performance.now()), 16) });
+        return id;
+      };
+      window.cancelAnimationFrame = (id) => { const e = live.get(id); if (!e) return; live.delete(id); caf(e.r); clearTimeout(e.t); };
+    })();` });
+    const t0 = Date.now();
+    await page.reload();
+    await page.waitForFunction(() => (window).__game, null, { timeout: 60000 });
+    console.log('KEEPALIVE_OK ' + (Date.now() - t0) + 'ms');
+  }
   await page.waitForFunction(() => (window).__game, null, { timeout: 60000 });
   for (const s of steps) {
     if (s.eval) console.log('EVAL', s.eval, JSON.stringify(await page.evaluate(s.eval)));
@@ -25,6 +46,7 @@ const steps = JSON.parse(process.argv[3] || '[]');
     if (s.wait) await page.waitForTimeout(s.wait);
     if (s.shot) console.log('SHOT', s.shot, (await shot(s.shot)) + 'ms');
     if (s.tap) { const k = await page.evaluate(() => window.innerWidth) / s.tap[2]; await page.mouse.click(s.tap[0] * k, s.tap[1] * k); }
+    if (s.fps) { const f = () => page.evaluate(() => cc.director.getTotalFrames()); const a = await f(); await page.waitForTimeout(1000); console.log('FPS', (await f()) - a); }
     if (s.reload) { await page.reload(); await page.waitForFunction(() => (window).__game, null, { timeout: 60000 }); await page.waitForTimeout(1500); }
   }
   console.log('STATE', JSON.stringify(await page.evaluate(() => (window).__game.state())));
