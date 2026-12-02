@@ -125,8 +125,9 @@ export const DIALOG_FRAME = {
     buttonHeight: 84,
     bottomMargin: 34,
     // One button centred; two side by side (secondary, primary).
-    // 优化稿 42、51–57: the single button is 352 wide (UI round 4: "确认键较稿窄").
-    singleButton: { x: 184, w: 352 },
+    // 优化稿 42 draws the single button 352 wide, 51–57 about 300–337 (UI
+    // rounds 4–5): one width for all, between the two.
+    singleButton: { x: 192, w: 336 },
     pair: [{ x: 88, w: 260 }, { x: 372, w: 260 }],
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy at 528 wide.

@@ -33,9 +33,10 @@ export const RANK_UP_PAGE: readonly PageElement[] = [
     { kind: 'sprite', id: 'crown', sprite: 'ui/icon_crown', rect: { x: 314.5, y: 404.8, w: 90.3, h: 68.1 } },
     { kind: 'sprite', id: 'ribbon', sprite: 'popups/rank_ribbon', rect: { x: 137.7, y: 622.1, w: 443, h: 109.4 } },
     { kind: 'text', id: 'title', rect: { x: 228, y: 628.9, w: 264, h: 57.4 }, style: { size: 45, color: '#FFF0B8', bold: true, outline: '#572007', outlineWidth: 2 }, align: 'center' },
-    { kind: 'text', id: 'rank', rect: { x: 184, y: 712, w: 352, h: 72 }, style: { size: 54, color: '#361706', bold: true }, align: 'center' },
-    { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 234.9, y: 788.9, w: 250.2, h: 68.9 }, sliced: true },
-    { kind: 'text', id: 'continue', rect: { x: 257.9, y: 798, w: 205.1, h: 49 }, style: { size: 39, color: '#FFFDF2', bold: true, outline: '#29200E', outlineWidth: 2 }, align: 'center' },
+    // 优化稿 32: the rank in the title face (display), the button a little larger.
+    { kind: 'text', id: 'rank', rect: { x: 184, y: 712, w: 352, h: 72 }, style: { size: 58, color: '#361706', bold: true, display: true }, align: 'center' },
+    { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 226.6, y: 784, w: 266.7, h: 78 }, sliced: true },
+    { kind: 'text', id: 'continue', rect: { x: 248, y: 794, w: 224, h: 54 }, style: { size: 42, color: '#FFFDF2', bold: true, outline: '#29200E', outlineWidth: 2 }, align: 'center' },
 ];
 
 export const RANK_UP_TEXT = t({ title: '新称号！', ok: '继续' }, { title: 'New Title!', ok: 'Continue' });
