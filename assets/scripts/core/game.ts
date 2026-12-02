@@ -967,6 +967,9 @@ export class Game {
             out.drop = addDrop(this.state, ingredientDef(reward.ingredient)!, reward.shards);
         } else if (!this.state.perm.looks.includes(reward.look)) {
             this.state.perm.looks.push(reward.look);
+        } else {
+            out.gems = PASS.ownedLookGems;
+            this.addGems(out.gems, 'pass');
         }
         return out;
     }

@@ -3,6 +3,7 @@ import { Game, Rng } from '../../assets/scripts/core/game';
 import { AD_BOX, ADS, BOOST } from '../../assets/scripts/config/ads';
 import { GOLDEN, OFFLINE } from '../../assets/scripts/config/balance';
 import { formatHms } from '../../assets/scripts/core/format';
+import { DRONE_TEXT } from '../../assets/scripts/config/news';
 import { DAILY_TASKS, GEM_SHOP, LOGIN_REWARDS, PRODUCTS, WEEKLY } from '../../assets/scripts/config/shop';
 
 // Gift-drone ad boxes, the daily ad cap and the business boost
@@ -45,6 +46,15 @@ describe('ad boxes', () => {
         const cps = g.rates(T0).baseCps;
         const got = g.claimAdBox(T0, false);
         expect(got).toEqual({ kind: 'consolation', coins: cps * AD_BOX.consolationCpsSec });
+    });
+
+    // 1.1 cut the coin box 2 h -> 30 min while the offer still said 2 h.
+    it('offers exactly what the box pays', () => {
+        expect(AD_BOX.rewards[0].cpsSec).toBe(1800);
+        expect(DRONE_TEXT.reward.coins).toBe('+30 min of sales');
+        expect(DRONE_TEXT.reward.rush).toBe('All production ×2 for 10 min');
+        expect(DRONE_TEXT.reward.gems).toBe('+5 gems');
+        expect(DRONE_TEXT.consolation).toBe('(+5 min of sales)');
     });
 
     it('gives gems, a production rush, or Full Blast only once learned', () => {

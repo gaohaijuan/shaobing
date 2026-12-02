@@ -116,6 +116,9 @@ export interface DialogSpec {
     dim?: number;
     // A checkered cloth over the frame's top-left corner.
     cloth?: keyof typeof CORNER_CLOTH;
+    // The Android back key leaves a one-button dialog as its button does;
+    // set this where an answer is required (the age question).
+    noBack?: boolean;
 }
 
 // A popup drawn from measured art (config/popupPages): sprites and Label
@@ -148,6 +151,8 @@ export class Dialogs {
     private readonly root: Node;
     private current: Node | null = null;
     private queue: Spec[] = [];
+    // What the Android back key does in the open dialog, if anything.
+    private backAction: (() => void) | null = null;
 
     constructor(parent: Node, private readonly m: ScreenMetrics, private readonly feedback: (id: FeedbackId) => void) {
         this.root = makeNode('Dialogs', parent, { x: 0, y: 0, w: 720, h: m.visibleHeight });
@@ -155,6 +160,16 @@ export class Dialogs {
 
     get isOpen(): boolean {
         return this.current !== null;
+    }
+
+    // Android back key: closes the open dialog the way its close button or
+    // single button would (UI audit P1: back did nothing on the shop, daily,
+    // settings and info dialogs). Returns false where an answer is required.
+    back(): boolean {
+        if (!this.current || !this.backAction) return false;
+        this.feedback('button');
+        this.backAction();
+        return true;
     }
 
     show(spec: Spec): void {
@@ -188,6 +203,7 @@ export class Dialogs {
     close(): void {
         const old = this.current;
         this.current = null;
+        this.backAction = null;
         if (old) overlayOut(old, 'dialog', () => old.destroy());
         const next = this.queue.shift();
         if (next) this.open(next);
@@ -238,6 +254,11 @@ export class Dialogs {
                 this.close();
             });
         });
+        const only = spec.buttons.length === 1 && !spec.noBack ? spec.buttons[0] : null;
+        this.backAction = only ? () => {
+            if (only.onTap?.() === false) return;
+            this.close();
+        } : null;
 
         if (this.instant) return;
         this.feedback('dialog');
@@ -291,6 +312,12 @@ export class Dialogs {
                 this.close();
             });
         }
+        // Back works like the page's close button, where it has one.
+        const closeId = Object.keys(spec.taps).find(id => id === 'close' || id === 'button_close');
+        this.backAction = closeId ? () => {
+            if (spec.taps[closeId]() === false) return;
+            this.close();
+        } : null;
         // Text tints, for greyed-out rows.
         for (const [id, color] of Object.entries(spec.tint ?? {})) {
             const n = nodes.get(id);

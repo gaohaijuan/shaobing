@@ -27,6 +27,10 @@ export const PASS = {
     // Season XP for each source.
     xp: { login: 10, task: 15, weekly: 100, order: 10, festivalStage: 60 },
     premiumGems: 600,
+    // A look already owned pays this many gems instead: with one season theme
+    // so far, season 2 (from 2026-11-30) offers season 1's looks again, which
+    // used to give nothing.
+    ownedLookGems: 30,
 };
 
 // One theme a season, in turn.
@@ -159,6 +163,7 @@ export const PASS_TEXT = {
     gotIngredient: (name: string, n: number) => t(`获得 ${name} ×${n}`, `Got ${name} ×${n}`),
     newIngredient: (name: string) => t(`新配料：${name}！`, `New ingredient: ${name}!`),
     gotLook: (name: string) => t(`获得外观：${name}`, `New look: ${name}`),
+    ownedLook: (name: string, gems: number) => t(`已有外观「${name}」，换成 ${gems} 钻石`, `Already own ${name}: ${gems} gems instead`),
     levelUp: (n: number) => t(`季票升到 ${n} 级，有奖励可以领！`, `Season Pass Lv.${n}! A reward is ready.`),
     newSeason: (name: string) => t(`新的一季开始了：${name}`, `A new season begins: ${name}`),
 };

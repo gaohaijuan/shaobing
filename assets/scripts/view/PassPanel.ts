@@ -367,5 +367,5 @@ export function rewardText(got: PassGrant): string {
         const name = ingredientDef(r.ingredient)!.name;
         return got.drop?.isNew ? T.newIngredient(name) : T.gotIngredient(name, r.shards);
     }
-    return T.gotLook(LOOKS[r.look].name);
+    return got.gems > 0 ? T.ownedLook(LOOKS[r.look].name, got.gems) : T.gotLook(LOOKS[r.look].name);
 }

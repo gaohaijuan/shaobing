@@ -96,6 +96,12 @@ function perkEffects(state: GameState): PerkEffect[] {
 }
 
 // A recipe's level, 0 when it has none.
+// The lunch and dinner rush multiplier, recipes included (Rush Hour Pro and
+// Legendary Line add to it).
+export function rushMult(state: GameState): number {
+    return RUSH_HOURS.mult + perkEffectsOf(state, 'rush').reduce((a, e) => a + e.add, 0);
+}
+
 export function perkLevel(state: GameState, id: string): number {
     return state.perm.perkLevels[id] ?? 0;
 }
@@ -267,7 +273,7 @@ export function computeRates(state: GameState, ctx: RateContext): Rates {
     if (boost) online *= BOOST.mult;
     const tapBuff = activeBuffMult(state, 'livestream', ctx.now);
     const rush = isRushHour(ctx.hour);
-    if (rush) online *= RUSH_HOURS.mult + perkEffectsOf(state, 'rush').reduce((a, e) => a + e.add, 0);
+    if (rush) online *= rushMult(state);
     const cps = baseCps * online;
 
     const L = state.run.tapLevel;

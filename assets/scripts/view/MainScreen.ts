@@ -33,7 +33,7 @@ import { sceneStage, stageFrames, stageSprite } from '../core/scene';
 import { kitFramePage, lockBadge, scalePage } from '../core/kitFrame';
 import { backgroundTop, listWindowH, mainLifts, menuShown, resolveRect, ScreenMetrics } from '../core/layout';
 import { breakthroughsCrossed, buildPanel, Panel, PanelRow, PanelTab, TechFamily, techFamilies } from '../core/panel';
-import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, storyRank, Target, tapTraits } from '../core/rules';
+import { affordableLevels, BUY_MODES, BuyMode, buyQty, currentLevel, levelCost, nextBreakthrough, rankProgress, rushMult, storyRank, Target, tapTraits } from '../core/rules';
 import { Buff } from '../core/state';
 import { tutorialDone, tutorialStep, TutorialStep } from '../core/tutorial';
 import { addRewardTile, bold, Dialogs } from './Dialog';
@@ -1932,7 +1932,10 @@ export class MainScreen {
     }
 
     back(): void {
-        if (this.dialogs.isOpen) return;
+        if (this.dialogs.isOpen) {
+            this.dialogs.back();
+            return;
+        }
         const top = this.panels().filter(p => p.isOpen).pop();
         if (!top) return;
         this.fx.on('button');
@@ -1955,7 +1958,14 @@ export class MainScreen {
 
     private watchOfflineAd(): void {
         this.watchAd('offline_double', ok => {
-            if (!ok) return;
+            // A video that fails or is skipped still settles the welcome like
+            // Collect, and says why there is no double (it used to end silently,
+            // leaving the bonus pending; UI audit A#28).
+            if (!ok) {
+                if (this.game.adsLeft(Platform.now()) > 0) this.toast(BLAZE_TEXT.adFailed, 'now');
+                this.afterOffline();
+                return;
+            }
             this.toast(OFFLINE_TEXT.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
             this.adGranted('offline_double', 'coins');
             this.flyCoins(null);
@@ -2488,6 +2498,7 @@ export class MainScreen {
             title: T.title,
             bodyHeight: DIALOG_FRAME.bodyHeights.age,
             dim: DIM.age,
+            noBack: true,
             content: (sheet, at) => {
                 addLabel(makeNode('Intro', sheet, at(A.intro)), T.intro, A.introStyle).enableWrapText = true;
                 AGE_BANDS.forEach((band, i) => {
@@ -2842,7 +2853,7 @@ export class MainScreen {
         }
         this.gemLabel.string = formatNumber(s.perm.gems);
         this.scene.update(this.frameDt, s, now, rates.cps);
-        if (rates.rush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush);
+        if (rates.rush && !this.wasMorning) this.toast(NEWS_EVENTS.morningRush(rushMult(s)));
         this.wasMorning = rates.rush;
 
         this.refreshGoal();

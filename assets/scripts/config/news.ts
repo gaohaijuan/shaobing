@@ -1,6 +1,17 @@
 // News ticker lines. Rank lines rotate while the player is at that story rank
 // or later (never earlier, so space jokes do not show up at the street stall).
 import { t } from './locale';
+import { AD_BOX } from './ads';
+
+// Gift box wording follows config/ads, so the offer never promises more than
+// the box pays (1.1 cut coins 2 h -> 30 min while the text still said 2 h).
+const adReward = <K extends string>(kind: K) => AD_BOX.rewards.find(r => r.kind === kind)!;
+const AD_COINS_SEC = (adReward('coins') as { cpsSec: number }).cpsSec;
+const AD_RUSH = adReward('rush') as { mult: number; durationSec: number };
+const AD_GEMS = (adReward('gems') as { amount: number }).amount;
+const span = (sec: number, zh: boolean): string => sec >= 3600 && sec % 3600 === 0
+    ? (zh ? `${sec / 3600} 小时` : `${sec / 3600} h`)
+    : (zh ? `${Math.round(sec / 60)} 分钟` : `${Math.round(sec / 60)} min`);
 
 export const NEWS_BY_RANK: readonly string[][] = t([
     // 路边小摊
@@ -32,7 +43,8 @@ export const NEWS_BY_RANK: readonly string[][] = t([
 
 export const NEWS_EVENTS = t({
     firstOven: '你终于腾出了双手，可以认真研究怎么赚更多钱。',
-    morningRush: '午饭高峰到了！上班族排起长队，全部产量×2。',
+    // The multiplier counts the rush recipes (it used to say ×2 whatever they added).
+    morningRush: (mult: number) => `饭点高峰到了！顾客排起长队，全部产量×${+mult.toFixed(2)}。`,
     newUnit: (unit: string, meaning: string) => `财务第一次见到「${unit}」这个单位：${meaning}。`,
     rankUp: (name: string) => `恭喜晋升：${name}！`,
     offline: (duration: string, amount: string) => `你离开的${duration}里，店里卖出了${amount}张披萨。`,
@@ -50,7 +62,7 @@ export const NEWS_EVENTS = t({
     legacyReady: (points: string) => `可以传承了！现在重新开张能领${points}点秘方，产量永久提高。点下方“传承”看看。`,
 }, {
     firstOven: 'Your hands are finally free to work out how to make more money.',
-    morningRush: 'Lunch rush! Office workers line up. All production ×2.',
+    morningRush: (mult: number) => `Rush hour! Customers line up. All production ×${+mult.toFixed(2)}.`,
     newUnit: (unit: string, meaning: string) => `Accounting just met a new unit: ${meaning}.`,
     rankUp: (name: string) => `Promoted: ${name}!`,
     offline: (duration: string, amount: string) => `While you were away for ${duration}, the shop sold ${amount} pizzas.`,
@@ -70,19 +82,19 @@ export const NEWS_EVENTS = t({
 // Gift drone ad boxes and the business boost (monetization.md 1-2).
 export const DRONE_TEXT = t({
     title: '礼物盒！',
-    reward: { coins: '2 小时的营业额', rush: '全部产量 ×2，10 分钟', blazeReady: '火力全开立刻冷却', gems: '5 颗钻石' } as Record<string, string>,
+    reward: { coins: `${span(AD_COINS_SEC, true)}的营业额`, rush: `全部产量 ×${AD_RUSH.mult}，${span(AD_RUSH.durationSec, true)}`, blazeReady: '火力全开立刻冷却', gems: `${AD_GEMS} 颗钻石` } as Record<string, string>,
     watch: '看广告领取',
     decline: '算了',
-    consolation: '（不看也有 5 分钟营业额）',
-    got: { coins: (n: string) => `礼物盒：进账 ${n}！`, rush: '礼物盒：全部产量 ×2，持续 10 分钟！', blazeReady: '礼物盒：火力全开可以再开了！', gems: (n: number) => `礼物盒：获得 ${n} 颗钻石！`, consolation: (n: string) => `礼物盒：进账 ${n}。` },
+    consolation: `（不看也有 ${span(AD_BOX.consolationCpsSec, true)}营业额）`,
+    got: { coins: (n: string) => `礼物盒：进账 ${n}！`, rush: `礼物盒：全部产量 ×${AD_RUSH.mult}，持续 ${span(AD_RUSH.durationSec, true)}！`, blazeReady: '礼物盒：火力全开可以再开了！', gems: (n: number) => `礼物盒：获得 ${n} 颗钻石！`, consolation: (n: string) => `礼物盒：进账 ${n}。` },
     noAds: '今天的广告次数用完了，明天再来。',
 }, {
     title: 'Gift Box!',
-    reward: { coins: '+2 h of sales', rush: 'All production ×2 for 10 min', blazeReady: 'Full Blast ready now', gems: '+5 gems' } as Record<string, string>,
+    reward: { coins: `+${span(AD_COINS_SEC, false)} of sales`, rush: `All production ×${AD_RUSH.mult} for ${span(AD_RUSH.durationSec, false)}`, blazeReady: 'Full Blast ready now', gems: `+${AD_GEMS} gems` } as Record<string, string>,
     watch: 'Watch ad',
     decline: 'No thanks',
-    consolation: '(+5 min of sales)',
-    got: { coins: (n: string) => `Gift box: +${n}!`, rush: 'Gift box: all production ×2 for 10 min!', blazeReady: 'Gift box: Full Blast is ready again!', gems: (n: number) => `Gift box: +${n} gems!`, consolation: (n: string) => `Gift box: +${n}.` },
+    consolation: `(+${span(AD_BOX.consolationCpsSec, false)} of sales)`,
+    got: { coins: (n: string) => `Gift box: +${n}!`, rush: `Gift box: all production ×${AD_RUSH.mult} for ${span(AD_RUSH.durationSec, false)}!`, blazeReady: 'Gift box: Full Blast is ready again!', gems: (n: number) => `Gift box: +${n} gems!`, consolation: (n: string) => `Gift box: +${n}.` },
     noAds: 'No more ads today. Come back tomorrow.',
 });
 
