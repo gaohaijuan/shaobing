@@ -7,7 +7,7 @@ describe('scalePage', () => {
         const { scalePage } = await import('../../assets/scripts/core/kitFrame');
         const out = scalePage([
             { kind: 'sprite', id: 'frame', sprite: 's', rect: { x: 60, y: 300, w: 600, h: 400 } },
-            { kind: 'text', id: 't', rect: { x: 160, y: 400, w: 400, h: 50 }, style: { size: 30, color: '#000', outlineWidth: 2 }, align: 'center' },
+            { kind: 'text', id: 't', rect: { x: 160, y: 400, w: 400, h: 50 }, style: { size: 30, color: '#000', bold: true, outlineWidth: 2 }, align: 'center' },
         ], 1.1);
         expect(out[0].rect.x).toBeCloseTo(30);
         expect(out[0].rect.y).toBeCloseTo(300);

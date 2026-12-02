@@ -107,6 +107,9 @@ export const KIT_PAGES = {
     // The rank-up card (first shown about a minute in, so the first
     // impression): the rail ends just above the crown, the ribbon goes.
     rankUp: { panel: 'panel', title: 'title', top: 306, drop: ['ribbon'] },
+    // 优化稿 44/58 (2026-12-02): starting over takes the shared frame, its
+    // title on the mint rail instead of the dark green laurel plate.
+    reopen: { panel: 'panel', plate: 'plate', title: 'title', railAbove: true, drop: ['sideClasp1', 'sideClasp2'] },
 };
 
 export const POPUP_PAGES: Record<string, PageElement[]> = {
@@ -142,25 +145,27 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
     ],
     tycoon: [
         { kind: 'sprite', id: 'veil_tycoon', sprite: 'popups/veil_tycoon', rect: { x: -74, y: 222, w: 868.67, h: 964 } },
-        { kind: 'sprite', id: 'rays_tycoon', sprite: 'popups/rays_tycoon', rect: { x: -38, y: 229.33, w: 785.33, h: 783.33 } },
-        { kind: 'sprite', id: 'ribbon_tycoon_left', sprite: 'popups/ribbon_tycoon_left', rect: { x: 8.67, y: 476.67, w: 164.67, h: 394.67 } },
-        { kind: 'sprite', id: 'ribbon_tycoon_right', sprite: 'popups/ribbon_tycoon_right', rect: { x: 536, y: 476, w: 186, h: 401.33 } },
-        { kind: 'sprite', id: 'trophy_tycoon', sprite: 'popups/trophy_tycoon', rect: { x: 128.67, y: 439.33, w: 447.33, h: 368.67 } },
-        { kind: 'sprite', id: 'plate_tycoon', sprite: 'popups/plate_tycoon', rect: { x: -1.33, y: 297.33, w: 722.67, h: 195.33 } },
-        { kind: 'text', id: 'title', rect: { x: 189.23, y: 290.76, w: 340.77, h: 135.04 }, style: { size: 72, color: '#FFE882', bold: true, outline: '#922808', outlineWidth: 3.06 }, align: 'center' },
-        { kind: 'sprite', id: 'fallCoin1', sprite: 'popups/coin_fall', rect: { x: 128.67, y: 479.33, w: 40, h: 39.33 } },
-        { kind: 'sprite', id: 'fallCoin2', sprite: 'popups/coin_fall', rect: { x: 547.33, y: 476.67, w: 46.67, h: 45.33 }, mirrorX: true },
-        { kind: 'sprite', id: 'fallCoin3', sprite: 'popups/coin_fall', rect: { x: 117.33, y: 659.33, w: 58.67, h: 52.67 }, mirrorX: true },
-        { kind: 'sprite', id: 'fallCoin4', sprite: 'popups/coin_fall', rect: { x: 180.67, y: 725.33, w: 38.67, h: 34.67 }, mirrorX: true },
-        { kind: 'sprite', id: 'fallCoin5', sprite: 'popups/coin_fall', rect: { x: 515.33, y: 699.33, w: 68.67, h: 65.33 } },
-        { kind: 'sprite', id: 'fallCoin6', sprite: 'popups/coin_fall', rect: { x: 506, y: 678.67, w: 32.67, h: 30 } },
-        { kind: 'sprite', id: 'fallCoin7', sprite: 'popups/coin_fall', rect: { x: 91.33, y: 799.33, w: 50, h: 44 } },
-        { kind: 'text', id: 'narrative', rect: { x: 130, y: 806, w: 460, h: 128 }, style: { size: 28, color: '#FFF0BF', bold: true, outline: '#74360B', outlineWidth: 1 }, align: 'center', wrap: true },
-        { kind: 'sprite', id: 'plate_tycoon_reward', sprite: 'popups/plate_tycoon_reward', rect: { x: 109.33, y: 958, w: 500.67, h: 104.67 } },
-        { kind: 'text', id: 'reward', rect: { x: 149.44, y: 971.48, w: 422.64, h: 37.51 }, style: { size: 21, color: '#4E2716', bold: true }, align: 'center' },
-        { kind: 'text', id: 'bonus', rect: { x: 198.41, y: 1006.85, w: 326.23, h: 47.16 }, style: { size: 30, color: '#B4150C', bold: true }, align: 'center' },
-        { kind: 'sprite', id: 'button_tycoon', sprite: 'popups/button_tycoon', rect: { x: 174.67, y: 1087.33, w: 369.33, h: 104.67 } },
-        { kind: 'text', id: 'continue', rect: { x: 246.62, y: 1099.02, w: 229.06, h: 71.81 }, style: { size: 45, color: '#FFF0A8', bold: true, outline: '#A53110', outlineWidth: 2.3 }, align: 'center' },
+        // 优化稿 29 (2026-12-02): the shared cream frame behind the trophy, its
+        // mint rail holding the title; dark words, the green kit button.
+        { kind: 'sprite', id: 'frame_tycoon', sprite: 'ui/kit/dialog_frame', rect: { x: 17, y: 380, w: 686, h: 862 }, sliced: true },
+        { kind: 'sprite', id: 'rays_tycoon', sprite: 'popups/rays_tycoon', rect: { x: -38, y: 273.33, w: 785.33, h: 783.33 } },
+        { kind: 'sprite', id: 'ribbon_tycoon_left', sprite: 'popups/ribbon_tycoon_left', rect: { x: 8.67, y: 520.67, w: 164.67, h: 394.67 } },
+        { kind: 'sprite', id: 'ribbon_tycoon_right', sprite: 'popups/ribbon_tycoon_right', rect: { x: 536, y: 520, w: 186, h: 401.33 } },
+        { kind: 'sprite', id: 'trophy_tycoon', sprite: 'popups/trophy_tycoon', rect: { x: 128.67, y: 483.33, w: 447.33, h: 368.67 } },
+        { kind: 'text', id: 'title', rect: { x: 96, y: 394, w: 528, h: 64 }, style: { size: 50, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } }, align: 'center' },
+        { kind: 'sprite', id: 'fallCoin1', sprite: 'popups/coin_fall', rect: { x: 128.67, y: 523.33, w: 40, h: 39.33 } },
+        { kind: 'sprite', id: 'fallCoin2', sprite: 'popups/coin_fall', rect: { x: 547.33, y: 520.67, w: 46.67, h: 45.33 }, mirrorX: true },
+        { kind: 'sprite', id: 'fallCoin3', sprite: 'popups/coin_fall', rect: { x: 117.33, y: 703.33, w: 58.67, h: 52.67 }, mirrorX: true },
+        { kind: 'sprite', id: 'fallCoin4', sprite: 'popups/coin_fall', rect: { x: 180.67, y: 769.33, w: 38.67, h: 34.67 }, mirrorX: true },
+        { kind: 'sprite', id: 'fallCoin5', sprite: 'popups/coin_fall', rect: { x: 515.33, y: 743.33, w: 68.67, h: 65.33 } },
+        { kind: 'sprite', id: 'fallCoin6', sprite: 'popups/coin_fall', rect: { x: 506, y: 722.67, w: 32.67, h: 30 } },
+        { kind: 'sprite', id: 'fallCoin7', sprite: 'popups/coin_fall', rect: { x: 91.33, y: 843.33, w: 50, h: 44 } },
+        { kind: 'text', id: 'narrative', rect: { x: 100, y: 868, w: 520, h: 124 }, style: { size: 30, color: '#4A2108', bold: true }, align: 'center', wrap: true },
+        { kind: 'sprite', id: 'plate_tycoon_reward', sprite: 'popups/plate_tycoon_reward', rect: { x: 109.33, y: 1002, w: 500.67, h: 104.67 } },
+        { kind: 'text', id: 'reward', rect: { x: 149.44, y: 1015.48, w: 422.64, h: 37.51 }, style: { size: 21, color: '#4E2716', bold: true }, align: 'center' },
+        { kind: 'text', id: 'bonus', rect: { x: 198.41, y: 1050.85, w: 326.23, h: 47.16 }, style: { size: 30, color: '#B4150C', bold: true }, align: 'center' },
+        { kind: 'sprite', id: 'button_tycoon', sprite: 'ui/stall/price_on', rect: { x: 140, y: 1124, w: 440, h: 104 }, sliced: true },
+        { kind: 'text', id: 'continue', rect: { x: 170, y: 1134, w: 380, h: 76 }, style: { size: 48, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 2 }, align: 'center' },
     ],
     achievements: [
         { kind: 'sprite', id: 'panel_achievements', sprite: 'popups/panel_achievements', rect: { x: 91.33, y: 280.67, w: 515.33, h: 883.33 }, sliced: true },
@@ -244,6 +249,8 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         // holding the title, kit row cards, no dividers, the green kit button.
         { kind: 'sprite', id: 'panel', sprite: 'ui/kit/dialog_frame', rect: { x: 65, y: 290, w: 592, h: 868 }, sliced: true },
         { kind: 'text', id: 'title', rect: { x: 113, y: 302, w: 496, h: 64 }, style: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } }, align: 'center' },
+        // 优化稿 21: the chef hat with a tomato over the rail's left end.
+        { kind: 'sprite', id: 'chefHat', sprite: 'popups/settings_chef_hat', rect: { x: 86, y: 264, w: 124, h: 106 } },
         { kind: 'sprite', id: 'musicRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 386, w: 514, h: 94 }, sliced: true },
         { kind: 'sprite', id: 'musicIcon', sprite: 'popups/setting_music', rect: { x: 146.1, y: 399.4, w: 65.0, h: 68.1 } },
         { kind: 'text', id: 'musicTitle', rect: { x: 256, y: 397, w: 200, h: 68 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
@@ -261,8 +268,8 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'vibrationState', rect: { x: 468, y: 616, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
         { kind: 'sprite', id: 'languageRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 689, w: 514, h: 91 }, sliced: true },
         { kind: 'sprite', id: 'languageIcon', sprite: 'popups/setting_language', rect: { x: 140.8, y: 700.1, w: 71.2, h: 70.4 } },
-        { kind: 'text', id: 'languageTitle', rect: { x: 256, y: 700, w: 200, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
-        { kind: 'text', id: 'locale', rect: { x: 440, y: 706, w: 134, h: 50 }, style: { size: 30, color: '#35150C', bold: true }, align: 'center' },
+        { kind: 'text', id: 'languageTitle', rect: { x: 256, y: 700, w: 178, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'locale', rect: { x: 448, y: 706, w: 126, h: 50 }, style: { size: 30, color: '#35150C', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'localeArrow', sprite: 'ui/arrow_right', rect: { x: 579, y: 719, w: 19, h: 29 } },
         { kind: 'sprite', id: 'avatarRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 789, w: 514, h: 137 }, sliced: true },
         { kind: 'sprite', id: 'avatarIcon', sprite: 'popups/setting_avatar', rect: { x: 135.4, y: 819.5, w: 84.9, h: 71.9 } },

@@ -1,7 +1,8 @@
 import { Label, Node, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { DIALOG_FRAME, HERITAGE_COLORS, HERITAGE_TEXT_STYLE, KIT_DIALOG, LEGACY_FULL, LEGACY_STYLE, LEGACY_TEXT } from '../config/heritageLayout';
 import { HERITAGE_TEXT } from '../config/news';
-import { KIT_SECTION, LEGACY_TABS, ROUTE_ART, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
+import { KIT_PAGES, KIT_SECTION, LEGACY_TABS, ROUTE_ART, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
+import { kitFramePage } from '../core/kitFrame';
 import { FULL_PAGE, PAGE_ART } from '../config/fullPage';
 import { RouteId } from '../config/routes';
 import { PERK_TILE_ASPECT, perkTile } from '../config/slices';
@@ -149,9 +150,10 @@ export class HeritagePanel {
         label(help, 'Text', { x: 0, y: 0, w: H.help.w, h: H.help.h }, { size: 30, color: '#41200F', bold: true }, T.help);
         tap(help, () => this.showHelp());
         const start = makeNode('Start', hero, H.start);
-        this.start = addSprite(start, KIT_DIALOG.danger);
+        // 优化稿 15: the main green button; the red one stays for deleting.
+        this.start = addSprite(start, KIT_DIALOG.primary);
         this.start.type = Sprite.Type.SLICED;
-        label(start, 'Text', { x: 10, y: 0, w: H.start.w - 20, h: H.start.h - 6 }, { ...KIT_DIALOG.text.danger, size: 32 }, T.start);
+        label(start, 'Text', { x: 10, y: 0, w: H.start.w - 20, h: H.start.h - 6 }, { ...KIT_DIALOG.text.primary, size: 32 }, T.start);
         tap(start, () => this.onAction());
 
         // The loop, so starting over makes sense at a glance.
@@ -381,7 +383,7 @@ export class HeritagePanel {
         });
         const cardIds = routes.flatMap((_, i) => [`card${i}`, `name${i}`, `art${i}`, `rule${i}`, `effect${i}`]);
         this.host.dialogs.show({
-            elements: V4_PAGES.reopen,
+            elements: kitFramePage(V4_PAGES.reopen, KIT_PAGES.reopen),
             texts,
             hide: v.choosesRoute ? ['resetKeep'] : [...cardIds, 'pick'],
             taps,

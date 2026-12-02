@@ -116,19 +116,20 @@ export const DIALOG_LAYOUT = {
 // 528 wide now (the frame is 600). The body area takes the height its
 // content needs; the buttons and the frame's bottom follow.
 export const DIALOG_FRAME = {
-    left: 60,
+    // 优化稿 24-26/30/39/42 (2026-12-02): the frame 8 wider, buttons bigger.
+    left: 56,
     top: 335.8,
-    width: 600,
+    width: 608,
     body: { x: 96, y: 445.8, w: 528 },
     bodyToButtons: 24,
-    buttonHeight: 72,
+    buttonHeight: 84,
     bottomMargin: 34,
     // One button centred; two side by side (secondary, primary).
-    singleButton: { x: 220, w: 280 },
-    pair: [{ x: 114, w: 228 }, { x: 378, w: 228 }],
+    singleButton: { x: 200, w: 320 },
+    pair: [{ x: 88, w: 260 }, { x: 372, w: 260 }],
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy at 528 wide.
-    bodyHeights: { offline: 200, influencer: 230, poach: 320, tycoon: 480, settings: 440, perk: 400, help: 420, intro: 300, blaze: 240, age: 320, legal: 570, confirm: 120, reset: 260 },
+    bodyHeights: { offline: 200, influencer: 230, poach: 320, tycoon: 480, settings: 440, perk: 400, help: 480, intro: 300, blaze: 240, age: 320, legal: 570, confirm: 120, reset: 260 },
 };
 
 // The kit frame's parts and words (art/kit.json). The title sits in the
@@ -138,7 +139,7 @@ export const KIT_DIALOG = {
     primary: 'ui/stall/price_on',
     secondary: 'ui/stall/batch',
     danger: 'ui/kit/btn_danger',
-    title: { x: 40, y: 14, w: 520, h: 64 },
+    title: { x: 40, y: 14, w: 528, h: 64 },
     titleStyle: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } },
     text: {
         primary: { size: 32, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 },
@@ -227,7 +228,9 @@ export const HERITAGE_TEXT_STYLE = {
 export const HERITAGE_COLORS = { bonus: '#0A6D12', gain: '#078D03', need: '#FD5403', bodyReset: '#E22418', bodyKeep: '#0C750B' };
 
 export const HERITAGE_SPRITES = {
-    dim: 'ui/panel_dialog',
+    // A plain opaque white tinted black (UI restore 2026-12-02): panel_dialog
+    // is mostly see-through, so the old dim barely darkened the screen.
+    dim: 'ui/white',
     panel: 'ui/panel_heritage',
     ribbon: 'ui/ribbon_title',
     scroll: 'ui/icon_scroll',
@@ -263,7 +266,16 @@ export const PERK_STATE_SPRITES = {
 
 // Dim behind the panel and the dialog (a black-tinted dialog sprite, sized
 // past the screen edges so its rounded corners never show).
-export const DIM = { opacity: 150, overscan: 160 };
+// Checkered cloth over a frame's top-left corner (优化稿 20/26, Codex art
+// 2026-12-02): its place from the frame's top-left, in design pixels.
+export const CORNER_CLOTH = {
+    red: { sprite: 'popups/deco_cloth_red', x: -14, y: -10, w: 108, h: 100 },
+    green: { sprite: 'popups/deco_cloth_green', x: -14, y: -8, w: 100, h: 84 },
+};
+
+// Behind a popup (优化稿 21/33: the game still readable behind; 27: the age
+// question near black, it cannot be skipped).
+export const DIM = { opacity: 90, age: 215, overscan: 160 };
 
 // Golden shaobing (J2): body size, and the halo spinning and breathing behind it.
 export const GOLDEN_FX = {

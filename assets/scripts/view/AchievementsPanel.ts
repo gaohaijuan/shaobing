@@ -7,7 +7,7 @@ import { achievementsView } from '../core/achievements';
 import { kitFrameRects } from '../core/kitFrame';
 import { ScreenMetrics } from '../core/layout';
 import { GameState } from '../core/state';
-import { addDim, addKitFrame, addSheet, rel } from './Dialog';
+import { addCornerCloth, addDim, addKitFrame, addSheet, rel } from './Dialog';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, makeNode, onTap, placeNode, resizeSprite } from './ui';
 
@@ -70,6 +70,7 @@ export class AchievementsPanel {
         const at = (r: LocalRect) => rel(r, this.box);
 
         const { close } = addKitFrame(sheet, at, kit, T.title, true);
+        addCornerCloth(sheet, at, kit.frame, 'red');
         onTap(close, () => {
             this.feedback('button');
             this.close();

@@ -1,5 +1,5 @@
 import { BlockInputEvents, Label, LabelOutline, Node, Sprite, Tween, UIOpacity } from 'cc';
-import { DIALOG_FRAME, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, KIT_DIALOG, PAGE_BACK } from '../config/heritageLayout';
+import { CORNER_CLOTH, DIALOG_FRAME, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, KIT_DIALOG, PAGE_BACK } from '../config/heritageLayout';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
 import { KIT_CLOSE, KIT_FRAME, KIT_LOCK, KIT_REWARD, PageElement } from '../config/popupPages';
@@ -16,11 +16,19 @@ export function rel(r: LocalRect, origin: LocalRect): Rect {
     return { x: r.x - origin.x, y: r.y - origin.y, w: r.w, h: r.h };
 }
 
-export function addDim(parent: Node, rect: Rect): Node {
+// A checkered cloth draped over a frame's top-left corner.
+export function addCornerCloth(sheet: Node, at: (r: LocalRect) => Rect, frameRect: LocalRect, kind: keyof typeof CORNER_CLOTH): Node {
+    const c = CORNER_CLOTH[kind];
+    const node = makeNode('Cloth', sheet, at({ x: frameRect.x + c.x, y: frameRect.y + c.y, w: c.w, h: c.h }));
+    addSprite(node, c.sprite);
+    return node;
+}
+
+export function addDim(parent: Node, rect: Rect, opacity = DIM.opacity): Node {
     const o = DIM.overscan;
     const dim = makeNode('Dim', parent, { x: rect.x - o, y: rect.y, w: rect.w + 2 * o, h: rect.h });
     addSprite(dim, HERITAGE_SPRITES.dim).color = hex('#000000');
-    dim.addComponent(UIOpacity).opacity = DIM.opacity;
+    dim.addComponent(UIOpacity).opacity = opacity;
     dim.addComponent(BlockInputEvents);
     return dim;
 }
@@ -104,6 +112,10 @@ export interface DialogSpec {
     content?: (sheet: Node, at: (r: LocalRect) => Rect) => void;
     // One button, or [secondary, primary] as in R2.
     buttons: DialogButton[];
+    // How dark the screen behind goes (0–255; DIM.opacity when left out).
+    dim?: number;
+    // A checkered cloth over the frame's top-left corner.
+    cloth?: keyof typeof CORNER_CLOTH;
 }
 
 // A popup drawn from measured art (config/popupPages): sprites and Label
@@ -126,6 +138,8 @@ export interface PageSpec {
     // A row not open yet: its sprites lose their colour and darken, its
     // words go grey (with core/kitFrame lockBadge beside them).
     grey?: readonly string[];
+    // How dark the screen behind goes (0–255; DIM.opacity when left out).
+    dim?: number;
 }
 
 type Spec = DialogSpec | PageSpec;
@@ -188,7 +202,7 @@ export class Dialogs {
 
         const overlay = makeNode('Dialog', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         this.current = overlay;
-        addDim(overlay, { x: 0, y: -DIM.overscan, w: 720, h: this.m.visibleHeight + 2 * DIM.overscan });
+        addDim(overlay, { x: 0, y: -DIM.overscan, w: 720, h: this.m.visibleHeight + 2 * DIM.overscan }, spec.dim);
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         const scale = Math.min(1, usable / box.h);
         const half = box.h * scale / 2;
@@ -199,6 +213,7 @@ export class Dialogs {
 
         const K = KIT_DIALOG;
         addSprite(makeNode('Panel', sheet, at(box)), K.frame);
+        if (spec.cloth) addCornerCloth(sheet, at, box, spec.cloth);
         addLabel(makeNode('Title', sheet, at({ ...K.title, x: F.left + K.title.x, y: F.top + K.title.y })), spec.title, K.titleStyle);
         if (spec.body !== undefined) {
             const top = spec.bodyTop ?? 0;
@@ -245,7 +260,7 @@ export class Dialogs {
 
         const overlay = makeNode('Dialog', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         this.current = overlay;
-        addDim(overlay, { x: 0, y: -DIM.overscan, w: 720, h: this.m.visibleHeight + 2 * DIM.overscan });
+        addDim(overlay, { x: 0, y: -DIM.overscan, w: 720, h: this.m.visibleHeight + 2 * DIM.overscan }, spec.dim);
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         const scale = Math.min(1, usable / box.h);
         const half = box.h * scale / 2;

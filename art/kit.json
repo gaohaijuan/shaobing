@@ -185,6 +185,39 @@
       ],
       "content": "icon_only"
     },
+    "settings_chef_hat": {
+      "status": "library",
+      "file": "popups/settings_chef_hat.png",
+      "size": [
+        186,
+        159
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "content": "icon_only",
+      "note": "设置弹窗左上角的厨师帽配番茄，压在薄荷横栏左端（优化稿 21，2026-12-02 Codex 出图，Claude 验收去底）"
+    },
+    "corner_cloth": {
+      "status": "library",
+      "files": [
+        "popups/deco_cloth_red.png",
+        "popups/deco_cloth_green.png"
+      ],
+      "size": [
+        [
+          162,
+          150
+        ],
+        [
+          150,
+          126
+        ]
+      ],
+      "scale": 1.5,
+      "nine": null,
+      "content": "icon_only",
+      "note": "格子布角：搭在框的左上角（红白：成就等；绿白：删除存档确认），位置见 config/heritageLayout CORNER_CLOTH；需要右上角时水平翻转。优化稿 20/26，2026-12-02 Codex 出图，Claude 验收去底"
+    },
     "close_btn": {
       "status": "library",
       "file": "ui/kit/close_btn.png",

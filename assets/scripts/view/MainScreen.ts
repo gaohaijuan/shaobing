@@ -8,7 +8,7 @@ import { CHOICE_BODY, POPUP_FX, POPUP_STYLE } from '../config/popups';
 import { CHOICE, OFFLINE, RANKS, TYCOON_AT, TYCOON_REWARD } from '../config/balance';
 import { COLLECTION_BUNDLE, COLLECTION_FRAMES, COLLECTION_TEXT, SHAOBING_KINDS } from '../config/collection';
 import { BLAZE, isSkillId, skillDef, SKILL_ICON } from '../config/craft';
-import { AGE_LAYOUT, DIALOG_FRAME, HERITAGE_TEXT_STYLE, LEGAL_LAYOUT, LEGAL_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
+import { AGE_LAYOUT, DIALOG_FRAME, DIM, HERITAGE_TEXT_STYLE, LEGAL_LAYOUT, LEGAL_STYLE, SETTINGS_LAYOUT } from '../config/heritageLayout';
 import { itemDef, TAP } from '../config/items';
 import { LOCALE, LOCALE_KEY, LOCALE_NAMES, LOCALES, t } from '../config/locale';
 import { BACKGROUND, DISABLED_TINT, EFFECT_COLORS, GUIDE_HAND, LayoutRect, LOCKED_TINT, MAIN_LAYOUT, MENU, MENU_STYLE, MenuId, NEWS_LAYOUT, ROUND_LAYOUT, ROW_LAYOUT, SEG_LAYOUT, skillSlot, STALL_ART, stallTop, TABS, TEXT_STYLE } from '../config/mainLayout';
@@ -2469,6 +2469,7 @@ export class MainScreen {
         this.dialogs.show({
             title: T.title,
             bodyHeight: DIALOG_FRAME.bodyHeights.age,
+            dim: DIM.age,
             content: (sheet, at) => {
                 addLabel(makeNode('Intro', sheet, at(A.intro)), T.intro, A.introStyle).enableWrapText = true;
                 AGE_BANDS.forEach((band, i) => {
@@ -2593,6 +2594,7 @@ export class MainScreen {
             title: T.resetTitle,
             body: T.resetBody,
             bodyHeight: DIALOG_FRAME.bodyHeights.reset,
+            cloth: 'green',
             buttons: [
                 { text: T.resetNo },
                 {
