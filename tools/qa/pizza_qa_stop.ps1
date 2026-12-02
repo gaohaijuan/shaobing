@@ -1,4 +1,4 @@
-# 测完：关 Edge 测试窗口、转发和本次起的 8766 服务。
+﻿# 测完：关 Edge 测试窗口、转发和本次起的 8766 服务。
 # Edge 的子进程会晚一点退出：反复关到一个不剩（最多约 5 秒）。
 for ($i = 0; $i -lt 10; $i++) {
     $left = @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*_qa-profile\pizza*' })
