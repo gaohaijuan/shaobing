@@ -20,11 +20,15 @@ SHOTS = [
     ('raw_2.png', 'store_pop_2_oven.png', 'BUILD A PIZZA', 'EMPIRE'),
     ('raw_3.png', 'store_pop_3_chef.png', 'HIRE A', 'DREAM TEAM'),
     ('raw_4.png', 'store_pop_4_globe.png', 'OPEN SHOPS', 'WORLDWIDE'),
-    ('raw_5.png', 'store_pop_5_trophy.png', 'BECOME THE', "WORLD'S RICHEST"),
+    # 第 5 张画面里的首富弹窗已有大奖杯，不再叠物件（第 1 次合成时重复且压住继续键）。
+    ('raw_5.png', None, 'BECOME THE', "WORLD'S RICHEST"),
 ]
 BROWN, GOLD = (74, 32, 12), (255, 184, 0)
-TEXT_BOX = (44, 1662, 620, 1890)   # 标语区：左、上、右、下
-POP_BOX = (612, 1440, 1064, 1904)  # 物件区：压住带子右端和画面右下
+TEXT_BOX = (44, 1662, 640, 1890)   # 标语区：左、上、右、下（无物件时右边放宽到 1036）
+POP_BOX = (648, 1510, 1064, 1906)  # 物件区：压住带子右端，尽量不压列表里的价格键
+# 画面可以比 1920 矮（贴顶放，底下由芝士带盖住）：弹窗居中的页面用矮一点的视口截，
+# 按钮就不会压在带子的波峰上。
+RAW_MIN_H = 1665
 LINE1_MAX, LINE2_MAX = 76, 108
 
 
@@ -52,16 +56,19 @@ def fit(text: str, size: int, width: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(FONT), size)
 
 
-def compose(raw: Image.Image, pop: Image.Image, line1: str, line2: str) -> Image.Image:
-    if raw.size != (W, H):
-        raise SystemExit(f'raw frame must be {W}x{H}, got {raw.size}')
-    page = raw.convert('RGBA')
+def compose(raw: Image.Image, pop: Image.Image | None, line1: str, line2: str) -> Image.Image:
+    if raw.width != W or not RAW_MIN_H <= raw.height <= H:
+        raise SystemExit(f'raw frame must be {W} wide and {RAW_MIN_H}-{H} high, got {raw.size}')
+    page = Image.new('RGBA', (W, H), (255, 246, 220, 255))
+    page.alpha_composite(raw.convert('RGBA'), (0, 0))
     band = Image.open(BAND).convert('RGBA')
     band = band.resize((W, round(band.height * W / band.width)), Image.LANCZOS)
     page.alpha_composite(band, (0, H - band.height))  # 带高约 360，顶边约 y=1560
 
     d = ImageDraw.Draw(page)
     left, top, right, bottom = TEXT_BOX
+    if pop is None:
+        right = W - left
     width = right - left
     f1, f2 = fit(line1, LINE1_MAX, width), fit(line2, LINE2_MAX, width)
     h1 = f1.getbbox(line1)[3]
@@ -72,6 +79,8 @@ def compose(raw: Image.Image, pop: Image.Image, line1: str, line2: str) -> Image
     d.text((cx, y), line1, font=f1, fill=BROWN, anchor='mt')
     d.text((cx, y + h1 + gap), line2, font=f2, fill=GOLD, anchor='mt', stroke_width=5, stroke_fill=BROWN)
 
+    if pop is None:
+        return page.convert('RGB')
     pl, pt, pr, pb = POP_BOX
     k = min((pr - pl) / pop.width, (pb - pt) / pop.height)
     p = pop.resize((round(pop.width * k), round(pop.height * k)), Image.LANCZOS)
@@ -86,8 +95,10 @@ def compose(raw: Image.Image, pop: Image.Image, line1: str, line2: str) -> Image
 
 sheet = Image.new('RGB', (W // 4 * 5 + 60, H // 4 + 20), (40, 40, 48))
 for i, (raw_name, pop_name, l1, l2) in enumerate(SHOTS, 1):
-    pop = key_magenta(Image.open(POP / pop_name))
-    pop.save(OUT / pop_name.replace('.png', '_keyed.png'))
+    pop = None
+    if pop_name:
+        pop = key_magenta(Image.open(POP / pop_name))
+        pop.save(OUT / pop_name.replace('.png', '_keyed.png'))
     out = compose(Image.open(RAW / raw_name), pop, l1, l2)
     out.save(OUT / f'store_shot_{i}_en.png')
     sheet.paste(out.resize((W // 4, H // 4)), (10 + (i - 1) * (W // 4 + 10), 10))
