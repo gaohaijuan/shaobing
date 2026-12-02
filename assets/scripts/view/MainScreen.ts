@@ -1962,8 +1962,9 @@ export class MainScreen {
             // Collect, and says why there is no double (it used to end silently,
             // leaving the bonus pending; UI audit A#28).
             if (!ok) {
-                if (this.game.adsLeft(Platform.now()) > 0) this.toast(BLAZE_TEXT.adFailed, 'now');
+                // Settle first: its "you can afford…" hint would cover this one.
                 this.afterOffline();
+                if (this.game.adsLeft(Platform.now()) > 0) this.toast(BLAZE_TEXT.adFailed, 'now');
                 return;
             }
             this.toast(OFFLINE_TEXT.adBonus(formatNumber(this.game.claimOfflineBonus(ADS.offlineBonusMult))), 'now');
@@ -2101,6 +2102,7 @@ export class MainScreen {
             elements,
             texts: { title: RANK_UP_TEXT.title, rank: name, continue: RANK_UP_TEXT.ok },
             taps: { confirm: () => undefined },
+            backTap: 'confirm',
             decorate: nodes => this.celebrateRank(nodes),
         });
     }
@@ -2475,6 +2477,7 @@ export class MainScreen {
                 privacyRow: () => this.openLegal(),
                 privacyArrow: () => this.openLegal(),
             },
+            backTap: 'confirm',
             decorate: n => {
                 nodes = n;
                 show();

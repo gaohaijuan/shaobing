@@ -388,6 +388,7 @@ export class HeritagePanel {
             texts,
             hide: v.choosesRoute ? ['resetKeep'] : [...cardIds, 'pick'],
             taps,
+            backTap: 'later',
             decorate: n => {
                 nodes = n;
                 routes.forEach((r, i) => {
