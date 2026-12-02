@@ -262,7 +262,7 @@ export class HeritagePanel {
             view.level.string = T.perkLevel(p.level, p.maxLevel);
             // What it does, in plain words: what the next level gives, or
             // what it gives now once maxed; a locked one says what comes first.
-            view.effect.string = locked ? T.perkLocked(p.requiresName ?? '') : maxed ? T.perkNow(p.now) : T.perkNext(p.next, p.level === 0);
+            view.effect.string = locked ? T.perkLocked(p.unlockAt) : maxed ? T.perkNow(p.now) : T.perkNext(p.next, p.level === 0);
             view.effect.color = hex(locked ? FULL_PAGE.style.rowNote.color : FULL_PAGE.style.rowText.color);
             view.lock.active = locked;
             view.price.node.parent!.active = !locked;
@@ -294,7 +294,7 @@ export class HeritagePanel {
         const points = this.game.state.perm.prestigePoints;
         const first = p.level === 0;
         const status = p.state === 'maxed' ? colored(T.perkMax, HERITAGE_COLORS.bodyKeep)
-            : p.state === 'locked' ? T.perkLocked(p.requiresName ?? '')
+            : p.state === 'locked' ? T.perkLocked(p.unlockAt)
             : p.state === 'short' ? colored(T.perkShort(formatNumber(p.cost), formatNumber(p.cost - points)), HERITAGE_COLORS.bodyReset)
             : T.perkAsk(formatNumber(p.cost), formatNumber(points), first);
         const lines = [T.perkLevel(p.level, p.maxLevel), ...(p.now ? [T.perkNow(p.now)] : []), ...(p.next ? [T.perkNext(p.next, first)] : [])];

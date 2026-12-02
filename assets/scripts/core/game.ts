@@ -28,7 +28,7 @@ import { kindPrice, kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
     blazeRate, blazeSeconds, computeRates, dronesUnlocked, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
-    offlineTerms, tapTraits, perkEffectsOf, perkLevel, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, recipeEarned, storyRank, Target,
+    offlineTerms, tapTraits, perkEffectsOf, perkLevel, perkUnlocked, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, recipeEarned, storyRank, Target,
 } from './rules';
 import { Buff, emptyCounts, FestivalState, GameState, newFestival, newGame, newPass, newRun } from './state';
 
@@ -1359,7 +1359,7 @@ export class Game {
         if (!def) return false;
         const level = perkLevel(this.state, id);
         if (level >= def.maxLevel) return false;
-        if (def.requires && perkLevel(this.state, def.requires) === 0) return false;
+        if (!perkUnlocked(this.state, def)) return false;
         const cost = perkCost(def, level);
         if (cost > perm.prestigePoints) return false;
         perm.prestigePoints -= cost;
