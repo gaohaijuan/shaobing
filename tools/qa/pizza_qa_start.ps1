@@ -11,9 +11,9 @@ $args = @("--app=http://127.0.0.1:8766/?debug=1", '--mute-audio', "--remote-debu
     '--window-size=430,932', '--no-first-run', '--no-default-browser-check',
     # 不让 Edge 拿 Windows 账号自动登录、弹“正在同步浏览数据”挡主人屏幕（基准 01，2026-12-02）。
     '--disable-sync', '--disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent')
-# 先正常起窗口、出来后再 ShowWindow(7) 最小化（基准做法）。一开始就最小化启动（-WindowStyle Minimized）
-# 渲染进程从没显示过，最小化后每秒只出 1–2 帧，游戏启动卡在黑屏（2026-12-02 实测）。
-Start-Process -FilePath $edge -ArgumentList $args | Out-Null
+# 直接以最小化启动：Edge 不会成为前台窗口，不抢主人的键盘焦点（狗腿子 2026-12-02，基准 01）。
+# 最小化的窗口 Cocos 不出帧，操控前用 showwin.ps1 -Cmd 4 不抢焦点地显示，测完 -Cmd 7。
+Start-Process -FilePath $edge -ArgumentList $args -WindowStyle Minimized | Out-Null
 Add-Type -Namespace QA -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c);'
 $hwnd = [IntPtr]::Zero
 for ($i = 0; $i -lt 60 -and $hwnd -eq [IntPtr]::Zero; $i++) {
