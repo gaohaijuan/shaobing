@@ -20,8 +20,9 @@ SHOTS = [
     ('raw_2.png', 'store_pop_2_oven.png', 'BUILD A PIZZA', 'EMPIRE'),
     ('raw_3.png', 'store_pop_3_chef.png', 'HIRE A', 'DREAM TEAM'),
     ('raw_4.png', 'store_pop_4_globe.png', 'OPEN SHOPS', 'WORLDWIDE'),
-    # 第 5 张画面里的首富弹窗已有大奖杯，不再叠物件（第 1 次合成时重复且压住继续键）。
-    ('raw_5.png', None, 'BECOME THE', "WORLD'S RICHEST"),
+    # 第 5 张用月球阶段经营页（顶栏是世界首富称号）配首富奖杯。首富弹窗那版：
+    # 标准视口下继续键压在波峰上，矮视口下游戏两侧出黑边，都不能用。
+    ('raw_5.png', 'store_pop_5_trophy.png', 'BECOME THE', "WORLD'S RICHEST"),
 ]
 BROWN, GOLD = (74, 32, 12), (255, 184, 0)
 TEXT_BOX = (44, 1662, 640, 1890)   # 标语区：左、上、右、下（无物件时右边放宽到 1036）
