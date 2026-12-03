@@ -386,12 +386,21 @@ export class WorldPanel {
                 stepBtn.cost.string = formatNumber(one.cost);
                 setSprite(stepBtn.sprite, one.cost <= s.run.coins ? PAGE_ART.button : PAGE_ART.buttonOff);
             }
-            if (all && can) {
-                // Not all affordable: as many steps as the coins pay for.
-                const some = !can.done && can.steps > 0;
-                maxBtn.line.string = some ? T.coinCut(formatCountdown(can.cutMs / 1000)) : T.coinAll(formatCountdown(all.cutMs / 1000));
+            if (all && can && all.steps > 0) {
+                // Not all affordable: as many steps as the coins pay for. Up to
+                // the coin limit (all not done) the line is the cut, not "to done".
+                const some = can.steps > 0 && can.steps < all.steps;
+                maxBtn.line.string = some ? T.coinCut(formatCountdown(can.cutMs / 1000)) : all.done ? T.coinAll(formatCountdown(all.cutMs / 1000)) : T.coinCut(formatCountdown(all.cutMs / 1000));
                 maxBtn.cost.string = formatNumber(some ? can.cost : all.cost);
                 setSprite(maxBtn.sprite, can.steps > 0 ? PAGE_ART.button : PAGE_ART.buttonOff);
+            }
+            // Coins have cut all they may: both buttons grey, the video and gem button goes on.
+            if (!one) {
+                for (const c of this.coinBtns) {
+                    c.line.string = T.coinCapped;
+                    c.cost.string = '-';
+                    setSprite(c.sprite, PAGE_ART.buttonOff);
+                }
             }
         }
         const buildable = status === 'available' && !b;
@@ -461,7 +470,10 @@ export class WorldPanel {
     private coinBuy(say: boolean): boolean {
         const now = Platform.now();
         const offer = this.game.coinSpeedOffer(now);
-        if (!offer) return false;
+        if (!offer) {
+            if (say && this.game.state.perm.world.building) this.host.toast(WORLD_TEXT.coinCappedToast, 'now');
+            return false;
+        }
         const before = this.shownLeft(now);
         if (!this.game.speedUpBuildCoins(now)) {
             if (say) this.host.toast(WORLD_TEXT.noCoinsSpeed(formatNumber(offer.cost)), 'now');
@@ -474,6 +486,10 @@ export class WorldPanel {
     private coinMax(): void {
         const now = Platform.now();
         const one = this.game.coinSpeedOffer(now);
+        if (!one) {
+            if (this.game.state.perm.world.building) this.host.toast(WORLD_TEXT.coinCappedToast, 'now');
+            return;
+        }
         const before = this.shownLeft(now);
         if (!this.game.speedUpBuildCoinsBatch(now)) {
             if (one) this.host.toast(WORLD_TEXT.noCoinsSpeed(formatNumber(one.cost)), 'now');

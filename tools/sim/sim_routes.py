@@ -22,7 +22,7 @@ LIMIT = 0.15
 
 
 def name(tag):
-    return LABEL.get(tag[2:] if tag.startswith('r-') else tag, tag)
+    return LABEL.get(tag[2:] if len(tag) > 2 and tag[1] == '-' else tag, tag)
 
 
 def load(tag):

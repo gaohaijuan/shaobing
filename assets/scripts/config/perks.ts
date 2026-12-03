@@ -99,7 +99,10 @@ export const PERKS: readonly PerkDef[] = [
     p('ind_globe', 'industry', '环球物流', 'Global Logistics', 3e6, 2.5, 10, plus('worldBonus', 0.1), 55),
 
     p('ven_open', 'venture', '开张大吉', 'Grand Opening', 5, 2, 10, start(10, ['oven', 'apprentice'], true)),
-    p('ven_regulars', 'venture', '老客户', 'Regulars', 20, 2.5, 10, cheaper(0.03)),
+    // All production, not cheaper upgrades (sim-routes report 4, 2026-12-03):
+    // a player putting every point into Venture had no early production
+    // bonus and needed over twice as long for World's Richest money.
+    p('ven_regulars', 'venture', '老客户', 'Regulars', 20, 2.5, 10, plus('global', 0.1)),
     p('ven_manual', 'venture', '传家手册', 'Family Handbook', 50, 2.5, 9, n => ({ kind: 'keepTapLevel', share: 0.1 * n }), 3),
     p('ven_staff', 'venture', '员工培训', 'Staff Training', 60, 2, 25, plus('staff', 0.25), 3),
     p('ven_reopen', 'venture', '老店新开', 'Fresh Start', 100, 2, 10, start(10, ['doubleOven', 'mixer', 'master']), 4),

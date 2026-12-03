@@ -1,6 +1,6 @@
 // v1.1 branch speed-ups (docs/design/branch-speedup.md) and the analytics
 // events added with them.
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RANKS } from '../../assets/scripts/config/balance';
 import { ADS } from '../../assets/scripts/config/ads';
 import { EVENT } from '../../assets/scripts/config/analytics';
@@ -61,6 +61,11 @@ describe('coin speed-up', () => {
 });
 
 describe('coin speed-up to done', () => {
+    // The price arithmetic with no coin limit; the limit has its own tests below.
+    const shipped = WORLD.coinSpeed.maxShare;
+    beforeEach(() => { (WORLD.coinSpeed as { maxShare: number }).maxShare = 1; });
+    afterEach(() => { (WORLD.coinSpeed as { maxShare: number }).maxShare = shipped; });
+
     it('prices the rest of the build as the sum of the single steps', () => {
         const g = building();
         const all = g.coinSpeedBatch(T0, Infinity)!;
@@ -103,6 +108,14 @@ describe('coin speed-up to done', () => {
 });
 
 describe('coin speed-up limit (WORLD.coinSpeed.maxShare)', () => {
+    it('ships at 70%: coins alone leave 30% of the build (sim-routes report 3)', () => {
+        expect(WORLD.coinSpeed.maxShare).toBe(0.7);
+        const g = building();
+        const all = g.coinSpeedBatch(T0, Infinity)!;
+        expect(all.cutMs).toBeCloseTo(full * 0.7, -1);
+        expect(all.done).toBe(false);
+    });
+
     it('stops coins once the build is down to 1 - maxShare of its time; videos still cut', () => {
         const saved = WORLD.coinSpeed.maxShare;
         try {

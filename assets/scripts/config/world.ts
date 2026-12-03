@@ -68,9 +68,11 @@ export const WORLD = {
     // down to minMin near the end, so it is always within reach.
     // maxShare: coins cut at most this share of a branch's build (the build
     // lasts at least 1 - maxShare of it from its start; videos and gems still
-    // finish it). 1 = no limit. sim-routes report: late coins are plentiful,
-    // so the price alone barely slows long sessions.
-    coinSpeed: { stepHours: 0.05, maxMin: 5, minMin: 1, maxShare: 1 },
+    // finish it). 1 = no limit. 0.7 (docs/work-log/sim-routes/report.md 3,
+    // producer left it to Claude 2026-12-03): heavy players bought most of
+    // the build time with spare coins and reached World's Richest on day 9;
+    // the price alone barely slowed them.
+    coinSpeed: { stepHours: 0.05, maxMin: 5, minMin: 1, maxShare: 0.7 },
     // One rewarded video cuts this share of the time left (counts toward ADS.dailyCap).
     adSpeedShare: 0.1,
     // Daily city orders: each done order gives one city point to a branch.
@@ -274,6 +276,9 @@ export const WORLD_TEXT = {
     coinCut: (cut: string) => t(`-${cut}`, `-${cut}`),
     coinAll: (left: string) => t(left, left),
     noCoinsSpeed: (cost: string) => t(`加速要 ${cost} 金币，钱不够。`, `Speeding up costs ${cost} coins. Not enough.`),
+    // Coins have cut all they may (WORLD.coinSpeed.maxShare): the buttons' line, and the tap's toast.
+    coinCapped: t('金币已加速到顶', 'Coin limit reached'),
+    coinCappedToast: t('金币只能加速到这里，看视频或用钻石继续加速', 'Coins can speed it up no further. Watch a video or use gems.'),
     orders: { taps: t('点披萨', 'Tap pizzas'), levels: t('升级', 'Buy upgrades'), drones: t('接无人机', 'Catch drones') } as Record<'taps' | 'levels' | 'drones', string>,
     claim: t('领取', 'Claim'),
     claimed: t('已领', 'Done'),

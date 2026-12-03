@@ -169,6 +169,22 @@ function installApi(ctx: Ctx): void {
         },
         // 读当前进度（测试断言用）。
         state: () => ({ stage: sceneStage(s()).id, rank: rankIndexOf(s()), coins: s().run.coins, gems: s().perm.gems, points: s().perm.prestigePoints, speed, skippedSec: clockShift / 1000 }),
+        // 把最后一家已开的分店改成在建，再用金币加速到上限（WORLD.coinSpeed.maxShare），看“金币已加速到顶”的样子。
+        capBuild: () => {
+            const st = s();
+            const now = Platform.now();
+            const city = Object.keys(st.perm.world.built).pop();
+            if (!city) return false;
+            delete st.perm.world.built[city];
+            const coins = st.run.coins;
+            st.run.coins = 1e300;
+            const ok = ctx.game.startBuild(now, city);
+            if (ok) ctx.game.speedUpBuildCoinsBatch(now);
+            st.run.coins = coins;
+            ctx.save();
+            if (!ok) return false;
+            return st.perm.world.building !== null && ctx.game.coinSpeedOffer(now) === null;
+        },
         unlockAll: () => writeAndReload(ctx, unlockedState(Platform.now())),
         reset: () => writeAndReload(ctx, new Game({ now: Platform.now() }).state),
     };
