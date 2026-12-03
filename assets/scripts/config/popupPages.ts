@@ -10,8 +10,9 @@ export interface PageTextStyle {
     size: number;
     color: string;
     bold: boolean;
-    // The display font, and a drop shadow (as view/ui TextStyle).
+    // The display font or the text font, and a drop shadow (as view/ui TextStyle).
     display?: boolean;
+    textFont?: boolean;
     outline?: string;
     outlineWidth?: number;
     shadow?: string;
@@ -153,7 +154,9 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'veil_tycoon', sprite: 'popups/veil_tycoon', rect: { x: -74, y: 222, w: 868.67, h: 964 } },
         // 优化稿 29 (2026-12-02): the shared cream frame behind the trophy, its
         // mint rail holding the title; dark words, the green kit button.
-        { kind: 'sprite', id: 'frame_tycoon', sprite: 'ui/kit/dialog_frame', rect: { x: 17, y: 380, w: 686, h: 862 }, sliced: true },
+        // UI round 8: the words, reward and button closer under the trophy (the
+        // button sat about 40 low), the words in the text font.
+        { kind: 'sprite', id: 'frame_tycoon', sprite: 'ui/kit/dialog_frame', rect: { x: 17, y: 380, w: 686, h: 814 }, sliced: true },
         { kind: 'sprite', id: 'rays_tycoon', sprite: 'popups/rays_tycoon', rect: { x: -38, y: 273.33, w: 785.33, h: 783.33 } },
         { kind: 'sprite', id: 'ribbon_tycoon_left', sprite: 'popups/ribbon_tycoon_left', rect: { x: 8.67, y: 520.67, w: 164.67, h: 394.67 } },
         { kind: 'sprite', id: 'ribbon_tycoon_right', sprite: 'popups/ribbon_tycoon_right', rect: { x: 536, y: 520, w: 186, h: 401.33 } },
@@ -166,12 +169,12 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'fallCoin5', sprite: 'popups/coin_fall', rect: { x: 515.33, y: 743.33, w: 68.67, h: 65.33 } },
         { kind: 'sprite', id: 'fallCoin6', sprite: 'popups/coin_fall', rect: { x: 506, y: 722.67, w: 32.67, h: 30 } },
         { kind: 'sprite', id: 'fallCoin7', sprite: 'popups/coin_fall', rect: { x: 91.33, y: 843.33, w: 50, h: 44 } },
-        { kind: 'text', id: 'narrative', rect: { x: 100, y: 868, w: 520, h: 124 }, style: { size: 30, color: '#4A2108', bold: true }, align: 'center', wrap: true },
-        { kind: 'sprite', id: 'plate_tycoon_reward', sprite: 'popups/plate_tycoon_reward', rect: { x: 109.33, y: 1002, w: 500.67, h: 104.67 } },
-        { kind: 'text', id: 'reward', rect: { x: 149.44, y: 1015.48, w: 422.64, h: 37.51 }, style: { size: 21, color: '#4E2716', bold: true }, align: 'center' },
-        { kind: 'text', id: 'bonus', rect: { x: 198.41, y: 1050.85, w: 326.23, h: 47.16 }, style: { size: 30, color: '#B4150C', bold: true }, align: 'center' },
-        { kind: 'sprite', id: 'button_tycoon', sprite: 'ui/stall/price_on', rect: { x: 140, y: 1124, w: 440, h: 104 }, sliced: true },
-        { kind: 'text', id: 'continue', rect: { x: 170, y: 1134, w: 380, h: 76 }, style: { size: 48, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 2 }, align: 'center' },
+        { kind: 'text', id: 'narrative', rect: { x: 100, y: 846, w: 520, h: 124 }, style: { size: 31, color: '#3A1608', bold: true, textFont: true }, align: 'center', wrap: true },
+        { kind: 'sprite', id: 'plate_tycoon_reward', sprite: 'popups/plate_tycoon_reward', rect: { x: 109.33, y: 962, w: 500.67, h: 104.67 } },
+        { kind: 'text', id: 'reward', rect: { x: 149.44, y: 975.48, w: 422.64, h: 37.51 }, style: { size: 22, color: '#3A1608', bold: true, textFont: true }, align: 'center' },
+        { kind: 'text', id: 'bonus', rect: { x: 198.41, y: 1010.85, w: 326.23, h: 47.16 }, style: { size: 30, color: '#B4150C', bold: true, textFont: true }, align: 'center' },
+        { kind: 'sprite', id: 'button_tycoon', sprite: 'ui/stall/price_on', rect: { x: 140, y: 1076, w: 440, h: 104 }, sliced: true },
+        { kind: 'text', id: 'continue', rect: { x: 170, y: 1086, w: 380, h: 76 }, style: { size: 48, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 2 }, align: 'center' },
     ],
     achievements: [
         { kind: 'sprite', id: 'panel_achievements', sprite: 'popups/panel_achievements', rect: { x: 91.33, y: 280.67, w: 515.33, h: 883.33 }, sliced: true },
@@ -259,33 +262,33 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'chefHat', sprite: 'popups/settings_chef_hat', rect: { x: 86, y: 264, w: 124, h: 106 } },
         { kind: 'sprite', id: 'musicRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 386, w: 514, h: 94 }, sliced: true },
         { kind: 'sprite', id: 'musicIcon', sprite: 'popups/setting_music', rect: { x: 146.1, y: 399.4, w: 65.0, h: 68.1 } },
-        { kind: 'text', id: 'musicTitle', rect: { x: 256, y: 397, w: 200, h: 68 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'musicTitle', rect: { x: 256, y: 397, w: 200, h: 68 }, style: { size: 40, color: '#35150C', bold: true, textFont: true }, align: 'left' },
         { kind: 'sprite', id: 'musicSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 405, w: 137, h: 57 } },
         { kind: 'text', id: 'musicState', rect: { x: 468, y: 412, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
         { kind: 'sprite', id: 'soundRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 487, w: 514, h: 94 }, sliced: true },
         { kind: 'sprite', id: 'soundIcon', sprite: 'popups/setting_sound', rect: { x: 140.8, y: 503.5, w: 80.3, h: 64.3 } },
-        { kind: 'text', id: 'soundTitle', rect: { x: 256, y: 498, w: 200, h: 68 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'soundTitle', rect: { x: 256, y: 498, w: 200, h: 68 }, style: { size: 40, color: '#35150C', bold: true, textFont: true }, align: 'left' },
         { kind: 'sprite', id: 'soundSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 508, w: 137, h: 57 } },
         { kind: 'text', id: 'soundState', rect: { x: 468, y: 515, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
         { kind: 'sprite', id: 'vibrationRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 589, w: 514, h: 91 }, sliced: true },
         { kind: 'sprite', id: 'vibrationIcon', sprite: 'popups/setting_vibration', rect: { x: 133.9, y: 600.6, w: 90.3, h: 65.8 } },
-        { kind: 'text', id: 'vibrationTitle', rect: { x: 256, y: 600, w: 200, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'vibrationTitle', rect: { x: 256, y: 600, w: 200, h: 65 }, style: { size: 40, color: '#35150C', bold: true, textFont: true }, align: 'left' },
         { kind: 'sprite', id: 'vibrationSwitch', sprite: 'ui/toggle_on', rect: { x: 455, y: 609, w: 137, h: 57 } },
         { kind: 'text', id: 'vibrationState', rect: { x: 468, y: 616, w: 67, h: 39 }, style: { size: 27, color: '#FFF9E5', bold: true, outline: '#42210C', outlineWidth: 1.5 }, align: 'center' },
         { kind: 'sprite', id: 'languageRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 689, w: 514, h: 91 }, sliced: true },
         { kind: 'sprite', id: 'languageIcon', sprite: 'popups/setting_language', rect: { x: 140.8, y: 700.1, w: 71.2, h: 70.4 } },
-        { kind: 'text', id: 'languageTitle', rect: { x: 256, y: 700, w: 178, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
-        { kind: 'text', id: 'locale', rect: { x: 448, y: 706, w: 126, h: 50 }, style: { size: 30, color: '#35150C', bold: true }, align: 'center' },
+        { kind: 'text', id: 'languageTitle', rect: { x: 256, y: 700, w: 178, h: 65 }, style: { size: 40, color: '#35150C', bold: true, textFont: true }, align: 'left' },
+        { kind: 'text', id: 'locale', rect: { x: 448, y: 706, w: 126, h: 50 }, style: { size: 30, color: '#35150C', bold: true, textFont: true }, align: 'center' },
         { kind: 'sprite', id: 'localeArrow', sprite: 'ui/arrow_right', rect: { x: 579, y: 719, w: 19, h: 29 } },
         { kind: 'sprite', id: 'avatarRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 789, w: 514, h: 137 }, sliced: true },
         { kind: 'sprite', id: 'avatarIcon', sprite: 'popups/setting_avatar', rect: { x: 135.4, y: 819.5, w: 84.9, h: 71.9 } },
-        { kind: 'text', id: 'avatarTitle', rect: { x: 256, y: 800, w: 190, h: 111 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'avatarTitle', rect: { x: 256, y: 800, w: 190, h: 111 }, style: { size: 40, color: '#35150C', bold: true, textFont: true }, align: 'left' },
         // The chosen boss, fitted in R5's portrait slot; tapping shows the next.
         { kind: 'sprite', id: 'portrait', sprite: 'icons/tap', rect: { x: 451.4, y: 803, w: 128, h: 104 } },
         { kind: 'sprite', id: 'portraitArrow', sprite: 'ui/arrow_right', rect: { x: 583, y: 840, w: 19, h: 29 } },
         { kind: 'sprite', id: 'privacyRow', sprite: 'ui/stall/plate', rect: { x: 106, y: 935, w: 514, h: 91 }, sliced: true },
         { kind: 'sprite', id: 'privacyIcon', sprite: 'popups/setting_privacy', rect: { x: 145.5, y: 946.5, w: 62.3, h: 68 } },
-        { kind: 'text', id: 'privacyTitle', rect: { x: 256, y: 946, w: 310, h: 65 }, style: { size: 40, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'privacyTitle', rect: { x: 256, y: 946, w: 310, h: 65 }, style: { size: 40, color: '#35150C', bold: true, textFont: true }, align: 'left' },
         { kind: 'sprite', id: 'privacyArrow', sprite: 'ui/arrow_right', rect: { x: 579, y: 965, w: 19, h: 29 } },
         { kind: 'sprite', id: 'confirm', sprite: 'ui/stall/price_on', rect: { x: 221, y: 1046, w: 280, h: 80 }, sliced: true },
         { kind: 'text', id: 'confirmText', rect: { x: 239, y: 1050, w: 244, h: 62 }, style: { size: 40, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 }, align: 'center' },
@@ -314,7 +317,7 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'pointsRow', sprite: 'popups/row_settings', rect: { x: 74, y: 394, w: 575, h: 129 }, sliced: true },
         { kind: 'sprite', id: 'pointsIcon', sprite: 'popups/icon_recipe_points', rect: { x: 101, y: 402, w: 109, h: 113 } },
         { kind: 'sprite', id: 'pointsDivider', sprite: 'popups/setting_divider', rect: { x: 230, y: 415, w: 4, h: 86 } },
-        { kind: 'text', id: 'points', rect: { x: 247, y: 404, w: 381, h: 60 }, style: { size: 44, color: '#35150C', bold: true }, align: 'left' },
+        { kind: 'text', id: 'points', rect: { x: 247, y: 404, w: 381, h: 60 }, style: { size: 44, color: '#35150C', bold: true, display: true }, align: 'left' },
         { kind: 'text', id: 'pick', rect: { x: 247, y: 462, w: 381, h: 44 }, style: { size: 24, color: '#35150C', bold: true }, align: 'left' },
         { kind: 'sprite', id: 'card0', sprite: 'popups/card_reopen', rect: { x: 69, y: 541, w: 192, h: 365 }, sliced: true },
         { kind: 'text', id: 'name0', rect: { x: 77, y: 550, w: 176, h: 72 }, style: { size: 33, color: '#35150C', bold: true }, align: 'center' },
@@ -339,6 +342,32 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'confirmText', rect: { x: 345, y: 939, w: 284, h: 83 }, style: { size: 42, color: '#FFF6E2', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
     ],
 };
+
+// 优化稿 23 (UI round 8): the task names and day labels in the text font,
+// the names a size up (they read thin and small beside the mock-up).
+export const DAILY_TEXT_UP = { taskTitle: 3, dayTitle: 1 };
+export function dailyTextPage(page: readonly PageElement[]): PageElement[] {
+    return page.map((e): PageElement => {
+        if (e.kind !== 'text') return e;
+        const up = /^task\d+Title$/.test(e.id) ? DAILY_TEXT_UP.taskTitle : /^day\d+Title$/.test(e.id) ? DAILY_TEXT_UP.dayTitle : /^task\d+Progress$/.test(e.id) ? 0 : null;
+        return up === null ? e : { ...e, style: { ...e.style, size: e.style.size + up, textFont: true } };
+    });
+}
+
+// The first start-over (优化稿 58, UI round 8): no route cards, so the
+// window is shorter (the buttons and the foot 64 higher), the points sit in
+// the middle of their row, the lists in the text font.
+export const REOPEN_FIRST = { lift: 64, points: { y: 428 }, resetKeep: { x: 90, y: 548, w: 540, h: 262 } };
+export function reopenFirstPage(page: readonly PageElement[]): PageElement[] {
+    const R = REOPEN_FIRST;
+    return page.map((e): PageElement => {
+        if (e.id === 'panel') return { ...e, rect: { ...e.rect, h: e.rect.h - R.lift } };
+        if (['later', 'laterText', 'confirm', 'confirmText'].includes(e.id)) return { ...e, rect: { ...e.rect, y: e.rect.y - R.lift } };
+        if (e.id === 'points') return { ...e, rect: { ...e.rect, y: R.points.y } };
+        if (e.id === 'resetKeep' && e.kind === 'text') return { ...e, rect: R.resetKeep, style: { ...e.style, size: 33, color: '#3A1608', textFont: true } };
+        return e;
+    });
+}
 
 // R8 route art by route id, and the chosen card's frame.
 export const ROUTE_ART: Record<string, string> = { takeout: 'popups/route_delivery', heritage: 'popups/route_classic', export: 'popups/route_global' };
@@ -814,19 +843,24 @@ function shopRestyle(): PageRestyle {
 // The gift box: the old title plate's room goes to the reward row, the watch
 // button takes the green kit button and the decline the cream one, and the
 // consolation line moves out from under it.
+// 优化稿 40 (UI round 8): everything under the title sits closer, the
+// window 36 shorter (GIFTBOX_FOOT), the purse and the words further left.
+export const GIFTBOX_FOOT = { panelBottom: 890 };
 const GIFTBOX_RESTYLE: PageRestyle = {
-    icon_reward_coins: { rect: { x: 201.33, y: 668.67, w: 106, h: 76.67 } },
+    art_giftbox: { rect: { x: 231.33, y: 510, w: 246.67, h: 149.33 } },
+    icon_reward_coins: { rect: { x: 184, y: 649, w: 106, h: 76.67 } },
     // 优化稿 40: no divider; the reward in big bold words beside the purse,
     // two lines when long ("All production ×2 for 10 min" used to shrink to
-    // about 15 px in the old one-line box; UI round 4).
-    reward: { rect: { x: 312, y: 664, w: 222, h: 84 }, style: { size: 30, color: '#411C0C', bold: true }, wrap: true },
+    // about 15 px in the old one-line box; UI round 4). The text font keeps
+    // "+30 min of sales" on one line.
+    reward: { rect: { x: 294, y: 648, w: 252, h: 78 }, style: { size: 31, color: '#3A1608', bold: true, textFont: true }, wrap: true },
     // 优化稿 40: the video button wider and taller (316 x 76 on screen).
-    watch: { sprite: P.primary, rect: { x: 206.67, y: 756, w: 304, h: 74 } },
-    watchTV: { rect: { x: 236, y: 763, w: 52, h: 51 } },
-    watchLabel: { rect: { x: 292, y: 762, w: 200, h: 54 }, style: P.text.primary },
-    decline: { sprite: P.secondary, rect: { x: 258.67, y: 838, w: 200, h: 48 } },
-    declineLabel: { rect: { x: 270.67, y: 840, w: 176, h: 40 }, style: { ...P.text.secondary, size: 26 } },
-    fallbackIncome: { rect: { x: 176.67, y: 890, w: 364, h: 30 }, style: { size: 22, color: '#6B4A2E', bold: true } },
+    watch: { sprite: P.primary, rect: { x: 206.67, y: 727, w: 304, h: 74 } },
+    watchTV: { rect: { x: 236, y: 734, w: 52, h: 51 } },
+    watchLabel: { rect: { x: 292, y: 733, w: 200, h: 54 }, style: P.text.primary },
+    decline: { sprite: P.secondary, rect: { x: 258.67, y: 806, w: 200, h: 48 } },
+    declineLabel: { rect: { x: 270.67, y: 808, w: 176, h: 40 }, style: { ...P.text.secondary, size: 26 } },
+    fallbackIncome: { rect: { x: 176.67, y: 854, w: 364, h: 30 }, style: { size: 22, color: '#6B4A2E', bold: true, textFont: true } },
 };
 
 // The welcome back: with a video, collect is the cream button and the

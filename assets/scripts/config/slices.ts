@@ -15,6 +15,10 @@ export const TEXTURE_SCALE = 1.5;
 // written in its letters: Chinese keeps the system's bold throughout rather
 // than heavy Latin figures beside thin fallback characters.
 export const DISPLAY_FONT = { path: 'fonts/LilitaOne-Regular', locales: ['en'] as readonly Locale[] };
+// Dialog words and list rows (优化稿 21–64 set them in a humanist bold, not
+// the system sans; UI round 8). Fira Sans Bold, SIL OFL (docs/licenses).
+// It has no Chinese, so Chinese keeps the system font.
+export const TEXT_FONT = { path: 'fonts/FiraSans-Bold', locales: ['en'] as readonly Locale[] };
 
 export interface SliceBorder {
     top: number;

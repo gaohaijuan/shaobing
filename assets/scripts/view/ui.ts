@@ -1,4 +1,4 @@
-import { assetManager, Color, Font, Label, LabelOutline, LabelShadow, Node, Rect as TextureRect, resources, RichText, Size, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
+import { assetManager, Color, Font, Label, LabelOutline, LabelShadow, Node, Rect as TextureRect, resources, RichText, Size, Sprite, SpriteFrame, TTFFont, UITransform, Vec2, Vec3 } from 'cc';
 import { ICON_ASPECT, SLICED, TEXTURE_SCALE } from '../config/slices';
 
 // Small helpers for building UI from code. Rectangles are top-left based in
@@ -18,6 +18,9 @@ export interface TextStyle {
     // Set in the display font (config/slices DISPLAY_FONT: headings,
     // figures, buttons) rather than the system's.
     display?: boolean;
+    // Set in the text font (config/slices TEXT_FONT: dialog words, list
+    // rows) where the language has it; the system font otherwise.
+    textFont?: boolean;
     outline?: string;
     outlineWidth?: number;
     // A drop shadow (white words on the green rail), offset in design px
@@ -35,23 +38,39 @@ const frames = new Map<string, SpriteFrame>();
 // The display font, once loaded. Characters it lacks (Chinese, arrows) fall
 // back to the system font.
 let displayFont: Font | null = null;
+let textFont: Font | null = null;
 
-// Resolves with whether the font loaded; without it labels keep the system font.
-export function loadDisplayFont(path: string): Promise<boolean> {
+function loadFont(path: string, done: (font: Font) => void): Promise<boolean> {
     return new Promise(resolve => {
         resources.load(path, Font, (err, font) => {
-            if (!err && font) displayFont = font;
+            if (!err && font) done(font);
             resolve(!err && !!font);
         });
     });
 }
 
+// Resolve with whether the font loaded; without it labels keep the system font.
+export const loadDisplayFont = (path: string) => loadFont(path, f => { displayFont = f; });
+export const loadTextFont = (path: string) => loadFont(path, f => { textFont = f; });
+
+// The font a style is set in, or null for the system font.
+function fontFor(style: TextStyle): Font | null {
+    if (style.display && displayFont) return displayFont;
+    if (style.textFont && textFont) return textFont;
+    return null;
+}
+
 function setFont(l: Label, style: TextStyle): void {
-    const display = !!style.display && displayFont !== null;
-    l.useSystemFont = !display;
-    if (display) l.font = displayFont;
-    // The display font is heavy already; faux bold would smear it.
-    l.isBold = !!style.bold && !display;
+    const font = fontFor(style);
+    l.useSystemFont = font === null;
+    if (font) l.font = font;
+    // Both fonts are heavy already; faux bold would smear them.
+    l.isBold = !!style.bold && font === null;
+}
+
+// Rich text in bold, unless its style's own font is bold already.
+export function richBold(style: TextStyle, text: string): string {
+    return fontFor(style) ? text : `<b>${text}</b>`;
 }
 
 // Loads every listed sprite frame; resolves with the paths that failed so the
@@ -268,8 +287,14 @@ export function addRichText(n: Node, style: TextStyle, align: 'left' | 'center' 
     // content, and wrapping at that width split every line into fragments.
     const width = n.getComponent(UITransform)!.width;
     const r = n.addComponent(RichText);
+    const font = fontFor(style);
+    if (font) {
+        r.useSystemFont = false;
+        r.font = font as TTFFont; // both fonts are TTF
+    }
     r.fontSize = style.size;
-    r.lineHeight = Math.round(style.size * 1.25);
+    // 优化稿: the text font's lines sit closer (about 1.17 of the size).
+    r.lineHeight = Math.round(style.size * (font ? 1.18 : 1.25));
     r.fontColor = hex(style.color);
     r.maxWidth = width;
     r.horizontalAlign = align === 'left' ? Label.HorizontalAlign.LEFT : Label.HorizontalAlign.CENTER;

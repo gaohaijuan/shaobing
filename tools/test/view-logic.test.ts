@@ -524,9 +524,11 @@ describe('kit parts on the batch-1 pages', () => {
 
     it('gift box and welcome: kit buttons, nothing overlapping, all inside the frame', async () => {
         const { kitFramePage } = await import('../../assets/scripts/core/kitFrame');
-        const { KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, POPUP_PAGES, V3_PAGES, V4_PAGES } = await import('../../assets/scripts/config/popupPages');
+        const { GIFTBOX_FOOT, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, POPUP_PAGES, V3_PAGES, V4_PAGES } = await import('../../assets/scripts/config/popupPages');
+        // The gift box as shown: its panel ends at GIFTBOX_FOOT.
+        const giftbox = V3_PAGES.giftbox.map(e => (e.id === KIT_PAGES.giftbox.panel ? { ...e, rect: { ...e.rect, h: GIFTBOX_FOOT.panelBottom - e.rect.y } } : e));
         const cases = [
-            { name: 'giftbox', els: V3_PAGES.giftbox, ids: { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }, apart: ['icon_reward_coins', 'reward', 'watch', 'decline', 'fallbackIncome'], green: ['watch'], cream: ['decline'] },
+            { name: 'giftbox', els: giftbox, ids: { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }, apart: ['icon_reward_coins', 'reward', 'watch', 'decline', 'fallbackIncome'], green: ['watch'], cream: ['decline'] },
             { name: 'welcome+ad', els: POPUP_PAGES.welcome, ids: { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAd }, apart: ['welcomeCopyBacking', 'button_welcome_collect', 'button_welcome_ad'], green: ['button_welcome_ad'], cream: ['button_welcome_collect'] },
             { name: 'welcome', els: POPUP_PAGES.welcome, ids: { ...KIT_PAGES.welcome, restyle: KIT_RESTYLE.welcomeAlone }, apart: ['welcomeCopyBacking', 'button_welcome_collect'], green: ['button_welcome_collect'], cream: [] },
             { name: 'boost', els: V3_PAGES.boost, ids: { ...KIT_PAGES.boost, restyle: KIT_RESTYLE.boost }, apart: ['art_rocket', 'bar_boost_track', 'boostWatch'], green: ['boostWatch'], cream: [] },

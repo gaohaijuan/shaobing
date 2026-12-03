@@ -6,7 +6,7 @@ import { KIT_CLOSE, KIT_FRAME, KIT_LOCK, KIT_REWARD, PageElement } from '../conf
 import { KitFrameRects } from '../core/kitFrame';
 import { ScreenMetrics } from '../core/layout';
 import { overlayIn, overlayOut } from './anim';
-import { addLabel, addRichText, addSprite, hex, makeNode, onTap, Rect } from './ui';
+import { addLabel, addRichText, addSprite, hex, makeNode, onTap, Rect, richBold } from './ui';
 
 // Modal dialogs in the kit frame (dialog-family A: mint title rail, cream
 // card, one or two buttons). One shows at a time; later ones wait in a queue.
@@ -241,7 +241,7 @@ export class Dialogs {
         if (spec.body !== undefined) {
             const top = spec.bodyTop ?? 0;
             const body = addRichText(makeNode('Body', sheet, at({ ...F.body, y: F.body.y + top, h: spec.bodyHeight - top })), T.body, 'center');
-            body.string = bold(spec.body);
+            body.string = richBold(T.body, spec.body);
         }
         spec.content?.(sheet, at);
 
@@ -301,7 +301,7 @@ export class Dialogs {
             nodes.set(e.id, node);
             const text = spec.texts[e.id];
             if (e.kind === 'text') {
-                if (e.rich) addRichText(node, e.style, e.align).string = bold(text ?? '');
+                if (e.rich) addRichText(node, e.style, e.align).string = richBold(e.style, text ?? '');
                 // A wrapping block shrinks as a whole, so its lines share one size.
                 else addLabel(node, text ?? '', e.style, e.align).enableWrapText = !!e.wrap;
                 continue;

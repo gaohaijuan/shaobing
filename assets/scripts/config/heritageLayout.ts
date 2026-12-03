@@ -132,7 +132,7 @@ export const DIALOG_FRAME = {
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy at 528 wide.
     // Text bodies about 15% taller with the 33 body size (2026-12-02).
-    bodyHeights: { offline: 230, influencer: 265, poach: 370, tycoon: 550, settings: 440, perk: 420, help: 550, intro: 320, blaze: 275, age: 320, legal: 570, confirm: 124, reset: 300 },
+    bodyHeights: { offline: 230, influencer: 265, poach: 370, tycoon: 550, settings: 440, perk: 420, help: 550, intro: 320, blaze: 275, age: 320, legal: 570, confirm: 124, reset: 300, found: 190 },
 };
 
 // The kit frame's parts and words (art/kit.json). The title sits in the
@@ -158,7 +158,8 @@ export const KIT_DIALOG = {
 export const LEGACY_STYLE = { cost: '#4A2108', owned: '#2E7D32', link: '#E2A83A' };
 
 export const SETTINGS_LAYOUT = {
-    row: { x: 199.6, y: 455, w: 320, h: 93.5 },
+    // 优化稿 24 (UI round 8): rows about 374 wide.
+    row: { x: 173, y: 455, w: 374, h: 93.5 },
     rowStep: 108,
 };
 
@@ -190,8 +191,9 @@ export const LEGAL_LAYOUT = {
     rule: { x: 84, y: 12, w: 3, h: 46 },
     text: { x: 98, y: 6, w: 370, h: 58 },
     arrow: { x: 494, y: 21, w: 19, h: 29 },
-    textStyle: { size: 30, color: '#35150C', bold: true },
+    textStyle: { size: 32, color: '#35150C', bold: true, textFont: true },
     version: { x: 160, y: 0, w: 400, h: 40 },
+    versionStyle: { size: 32, color: '#35150C', bold: true, textFont: true },
     // Room under the rows for the version line.
     bottom: 56,
 };
@@ -222,8 +224,11 @@ export const HERITAGE_TEXT_STYLE = {
     perk: { size: 20, color: '#28160C', bold: true },
     dialogTitle: { size: 62, color: '#FDF5EA', bold: true, outline: '#993008', outlineWidth: 2.7 },
     instructions: { size: 33, color: '#522004', bold: true },
-    // 优化稿: dialog words a size up (第 3 轮对照: smaller than the mock-ups).
-    body: { size: 33, color: '#522004', bold: true },
+    // 优化稿: dialog words in the text font, darker (UI round 8: about 30 px
+    // Fira Sans Bold, #3A1608, in the mock-ups).
+    body: { size: 31, color: '#3A1608', bold: true, textFont: true },
+    // Rows of the basic settings (优化稿 24).
+    row: { size: 40, color: '#35150C', bold: true, textFont: true },
     routeName: { size: 33, color: '#531F04', bold: true },
     routeEffect: { size: 18, color: '#521F04', bold: true },
     cancel: { size: 44, color: '#512003', bold: true },

@@ -26,17 +26,19 @@ export const RANK_UP_BOSS = 'boss';
 
 export const RANK_UP_PAGE: readonly PageElement[] = [
     { kind: 'sprite', id: 'rays', sprite: 'popups/rays_tycoon', rect: { x: 149.2, y: 325.2, w: 422.4, h: 422.4 } },
-    { kind: 'sprite', id: 'panel', sprite: 'popups/rank_panel', rect: { x: 159.2, y: 470.6, w: 400.9, h: 419.3 }, sliced: true },
+    { kind: 'sprite', id: 'panel', sprite: 'popups/rank_panel', rect: { x: 159.2, y: 470.6, w: 400.9, h: 382 }, sliced: true },
     ...CONFETTI.map(([sprite, x, y, w, h], i): PageElement => ({ kind: 'sprite', id: `confetti${i}`, sprite: `popups/${sprite}`, rect: { x, y, w, h } })),
     { kind: 'sprite', id: RANK_UP_BOSS, sprite: 'icons/tap', rect: { x: 261.2, y: 466.7, w: 197, h: 157.6 } },
     { kind: 'sprite', id: 'portrait', sprite: 'popups/rank_portrait', rect: { x: 204.3, y: 444.5, w: 309.9, h: 220.4 } },
     { kind: 'sprite', id: 'crown', sprite: 'ui/icon_crown', rect: { x: 314.5, y: 404.8, w: 90.3, h: 68.1 } },
     { kind: 'sprite', id: 'ribbon', sprite: 'popups/rank_ribbon', rect: { x: 137.7, y: 622.1, w: 443, h: 109.4 } },
     { kind: 'text', id: 'title', rect: { x: 228, y: 628.9, w: 264, h: 57.4 }, style: { size: 45, color: '#FFF0B8', bold: true, outline: '#572007', outlineWidth: 2 }, align: 'center' },
-    // 优化稿 32: the rank in the title face (display), the button a little larger.
-    { kind: 'text', id: 'rank', rect: { x: 184, y: 712, w: 352, h: 72 }, style: { size: 58, color: '#361706', bold: true, display: true }, align: 'center' },
-    { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 226.6, y: 784, w: 266.7, h: 78 }, sliced: true },
-    { kind: 'text', id: 'continue', rect: { x: 248, y: 794, w: 224, h: 54 }, style: { size: 42, color: '#FFFDF2', bold: true, outline: '#29200E', outlineWidth: 2 }, align: 'center' },
+    // 优化稿 32: the rank in the title face (display), the button a little larger;
+    // both right under the portrait and the panel's foot 37 higher (UI round 8:
+    // the name sat about 45 and the button 50 lower than the mock-up's).
+    { kind: 'text', id: 'rank', rect: { x: 184, y: 674, w: 352, h: 72 }, style: { size: 58, color: '#361706', bold: true, display: true }, align: 'center' },
+    { kind: 'sprite', id: 'confirm', sprite: 'popups/button_confirm', rect: { x: 226.6, y: 742, w: 266.7, h: 78 }, sliced: true },
+    { kind: 'text', id: 'continue', rect: { x: 248, y: 752, w: 224, h: 54 }, style: { size: 42, color: '#FFFDF2', bold: true, outline: '#29200E', outlineWidth: 2 }, align: 'center' },
 ];
 
 export const RANK_UP_TEXT = t({ title: '新称号！', ok: '继续' }, { title: 'New Title!', ok: 'Continue' });

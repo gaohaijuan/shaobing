@@ -20,7 +20,7 @@ import {
 } from '../config/news';
 import { APP, legalUrl, supportMail } from '../config/app';
 import { AGE_BANDS, AgeBand, eligibility, shouldAskAge } from '../core/consent';
-import { BLAZE_NO_TRIAL, BOOST_NO_AD, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, CHOICE_SCALE, PAGE_SCALE, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, EVENT_BADGE, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
+import { BLAZE_NO_TRIAL, BOOST_NO_AD, dailyTextPage, GIFTBOX_FOOT, BOSS_AVATARS, SETTINGS_BOTTOM, BREAKTHROUGH_FX, DAILY_CLAIM, CHOICE_SCALE, PAGE_SCALE, KIT_BUTTON, KIT_PAGES, KIT_RESTYLE, KIT_REWARD, EVENT_BADGE, PageElement, POPUP_BUNDLE, POPUP_FRAMES, POPUP_PAGES, SETTINGS_SWITCH, V3_PAGES, V4_PAGES } from '../config/popupPages';
 import { GEM_SHOP, IAP, PRODUCTS, SHOP_NO_IAP, WEEKLY } from '../config/shop';
 import { SceneStage, STAGES } from '../config/scene';
 import { CARD_ICON, EXTRA_POPUP_FRAMES, ITEM_ICON, LOCKED_ICON, PERK_TILE_FRAMES } from '../config/slices';
@@ -1628,7 +1628,7 @@ export class MainScreen {
         }
         // Approved A1.
         this.dialogs.show({
-            elements: scalePage(kitFramePage(V3_PAGES.giftbox, { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }), PAGE_SCALE.giftbox, 360, KIT_PAGES.giftbox.panel),
+            elements: scalePage(kitFramePage(V3_PAGES.giftbox.map(e => (e.id === KIT_PAGES.giftbox.panel ? { ...e, rect: { ...e.rect, h: GIFTBOX_FOOT.panelBottom - e.rect.y } } : e)), { ...KIT_PAGES.giftbox, restyle: KIT_RESTYLE.giftbox }), PAGE_SCALE.giftbox, 360, KIT_PAGES.giftbox.panel),
             texts: { title: T.title, reward: T.reward[reward], watchLabel: T.watch, declineLabel: T.decline, fallbackIncome: T.consolation },
             taps: { decline: () => claim(false), watch },
         });
@@ -1799,7 +1799,7 @@ export class MainScreen {
         const elements = IAP.enabled ? shown : shown
             .filter(e => !SHOP_NO_IAP.hidden.some(h => e.id.startsWith(h)))
             .map(e => e.id === SHOP_NO_IAP.panelId ? { ...e, rect: { ...e.rect, h: SHOP_NO_IAP.panelBottom - e.rect.y } } : e);
-        const greyIds = locked.flatMap(id => ['Card', 'Icon', 'Divider', 'Name', 'Bonus'].map(part => id + part));
+        const greyIds = locked.flatMap(id => ['Card', 'Icon', 'Divider'].map(part => id + part));
         this.dialogs.show({ elements, texts, tint, taps, grey: greyIds, hide: [...locked.map(id => `${id}Gem`), ...ownedGems] });
     }
 
@@ -1871,7 +1871,7 @@ export class MainScreen {
             return gems > 0 ? again() : false;
         };
         taps.close = () => undefined;
-        const page = { elements: kitFramePage(V3_PAGES.daily, KIT_PAGES.daily), texts, hide, widths, taps, shift };
+        const page = { elements: kitFramePage(dailyTextPage(V3_PAGES.daily), KIT_PAGES.daily), texts, hide, widths, taps, shift };
         if (inPlace) this.dialogs.replace(page);
         else this.dialogs.show(page);
     }
@@ -2627,7 +2627,7 @@ export class MainScreen {
                     });
                 });
                 const y = L.row.y + items.length * L.rowStep + 6;
-                addLabel(makeNode('Version', sheet, at({ ...L.version, y })), T.version(APP.version), HERITAGE_TEXT_STYLE.cancel);
+                addLabel(makeNode('Version', sheet, at({ ...L.version, y })), T.version(APP.version), L.versionStyle);
             },
             buttons: [{ text: T.back, primary: true }],
         });
@@ -2684,7 +2684,7 @@ export class MainScreen {
                     const r = at({ ...SETTINGS_LAYOUT.row, y: SETTINGS_LAYOUT.row.y + i * SETTINGS_LAYOUT.rowStep });
                     const node = makeNode(`Setting_${key}`, sheet, r);
                     const sprite = addSprite(node, 'ui/button_secondary');
-                    const label = addLabel(makeNode('Text', node, { x: 24, y: 6, w: r.w - 48, h: r.h - 18 }), '', HERITAGE_TEXT_STYLE.cancel);
+                    const label = addLabel(makeNode('Text', node, { x: 24, y: 6, w: r.w - 48, h: r.h - 18 }), '', HERITAGE_TEXT_STYLE.row);
                     const show = () => {
                         const on = this.fx.settings[key];
                         label.string = T.row(T.names[key], on);
@@ -2701,7 +2701,7 @@ export class MainScreen {
                 const r = at({ ...SETTINGS_LAYOUT.row, y: SETTINGS_LAYOUT.row.y + keys.length * SETTINGS_LAYOUT.rowStep });
                 const node = makeNode('Setting_language', sheet, r);
                 addSprite(node, 'ui/button_secondary');
-                addLabel(makeNode('Text', node, { x: 24, y: 6, w: r.w - 48, h: r.h - 18 }), T.language(LOCALE_NAMES[LOCALE]), HERITAGE_TEXT_STYLE.cancel);
+                addLabel(makeNode('Text', node, { x: 24, y: 6, w: r.w - 48, h: r.h - 18 }), T.language(LOCALE_NAMES[LOCALE]), HERITAGE_TEXT_STYLE.row);
                 onTap(node, () => {
                     this.fx.on('button');
                     const next = LOCALES[(LOCALES.indexOf(LOCALE) + 1) % LOCALES.length];

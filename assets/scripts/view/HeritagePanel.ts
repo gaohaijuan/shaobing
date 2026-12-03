@@ -1,7 +1,7 @@
 import { Label, Node, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { DIALOG_FRAME, PERK_DETAIL, HERITAGE_COLORS, HERITAGE_TEXT_STYLE, KIT_DIALOG, LEGACY_FULL, LEGACY_STYLE, LEGACY_TEXT } from '../config/heritageLayout';
 import { HERITAGE_TEXT } from '../config/news';
-import { KIT_PAGES, KIT_SECTION, LEGACY_TABS, ROUTE_ART, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
+import { KIT_PAGES, KIT_SECTION, LEGACY_TABS, ROUTE_ART, reopenFirstPage, ROUTE_CARD, V4_PAGES } from '../config/popupPages';
 import { kitFramePage } from '../core/kitFrame';
 import { FULL_PAGE, PAGE_ART } from '../config/fullPage';
 import { RouteId } from '../config/routes';
@@ -16,10 +16,10 @@ import { ScreenMetrics } from '../core/layout';
 import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { FeedbackId } from '../config/audio';
-import { bold, Dialogs } from './Dialog';
+import { Dialogs } from './Dialog';
 import { buildFullPage, FullPageFrame, label, loadPageArt, ScrollList } from './FullPage';
 import { isClosing, pageIn, pageOut } from './anim';
-import { addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, styleLabel } from './ui';
+import { addRichText, addSprite, colored, hex, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, richBold, setSprite, styleLabel } from './ui';
 
 // The legacy (传承) page full screen (docs/design/nav-pages-full.md 2b, 2c):
 // a tight hero card says what starting over gives now and draws the loop
@@ -310,7 +310,7 @@ export class HeritagePanel {
                 const w = Math.round(D.iconH * PERK_TILE_ASPECT);
                 addSprite(makeNode('PerkIcon', sheet, at({ x: 360 - w / 2, y: F.body.y + D.iconTop, w, h: D.iconH })), perkTile(p.id)).grayscale = p.state === 'locked';
                 const body = addRichText(makeNode('PerkBody', sheet, at({ ...F.body, y: F.body.y + D.bodyTop, h: F.bodyHeights.perk - D.bodyTop })), HERITAGE_TEXT_STYLE.body, 'center');
-                body.string = bold(`${lines.join('\n')}\n\n${status}`);
+                body.string = richBold(HERITAGE_TEXT_STYLE.body, `${lines.join('\n')}\n\n${status}`);
             },
             buttons,
         });
@@ -395,7 +395,7 @@ export class HeritagePanel {
         });
         const cardIds = routes.flatMap((_, i) => [`card${i}`, `name${i}`, `art${i}`, `rule${i}`, `effect${i}`]);
         this.host.dialogs.show({
-            elements: kitFramePage(V4_PAGES.reopen, KIT_PAGES.reopen),
+            elements: kitFramePage(v.choosesRoute ? V4_PAGES.reopen : reopenFirstPage(V4_PAGES.reopen), KIT_PAGES.reopen),
             texts,
             hide: v.choosesRoute ? ['resetKeep'] : [...cardIds, 'pick'],
             taps,

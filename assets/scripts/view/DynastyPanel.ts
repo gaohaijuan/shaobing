@@ -232,7 +232,7 @@ export class DynastyPanel {
         this.host.dialogs.show({
             title: T.found,
             body: T.confirm(owed),
-            bodyHeight: DIALOG_FRAME.bodyHeights.help,
+            bodyHeight: DIALOG_FRAME.bodyHeights.found,
             buttons: [
                 { text: T.no },
                 {
