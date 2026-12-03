@@ -1,6 +1,6 @@
 import { BlockInputEvents, EventTouch, Label, Mask, Node, Sprite, UITransform } from 'cc';
 import { FULL_PAGE, PAGE_ART } from '../config/fullPage';
-import { TextStyle, addLabel, addSprite, frame, hex, loadFrames, makeNode, placeNode, Rect } from './ui';
+import { TextStyle, addLabel, addSprite, fitRect, frame, hex, loadFrames, makeNode, placeNode, Rect } from './ui';
 
 // The frame of a full-screen bottom-menu page (docs/design/nav-pages-full.md):
 // the page picture and the header band with the name and a number chip. The
@@ -42,7 +42,7 @@ export function buildFullPage(parent: Node, area: Rect, page: string, title: str
     const titleLabel = label(header, 'Title', F.title, F.style.title, title, 'left');
     const chip = makeNode('Chip', header, F.chip);
     addSprite(chip, PAGE_ART.chip);
-    const icon = addSprite(makeNode('Icon', chip, F.chipIcon), chipIcon);
+    const icon = addSprite(makeNode('Icon', chip, fitRect(chipIcon, F.chipIcon)), chipIcon);
     const chipText = label(chip, 'Value', F.chipText, F.style.chip, '');
     return { root, area, top: F.contentTop, title: titleLabel, chipIcon: icon, chipText };
 }

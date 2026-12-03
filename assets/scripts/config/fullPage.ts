@@ -10,7 +10,11 @@ export const FULL_PAGE = {
     // Inside the header band: the name on the left, the number chip on the right.
     title: { x: 46, y: 6, w: 420, h: 80 },
     chip: { x: 492, y: 16, w: 186, h: 60 },
-    chipIcon: { x: 8, y: 7, w: 46, h: 46 },
+    // The chip's cream seat is a circle about 40 x 33 centred at (34, 30) at
+    // this size; the icon keeps its own shape inside it (it was squeezed
+    // into 46 x 46, 3 px left of the seat and over its rim; producer
+    // 2026-12-03 on the Lab page: 图标要居中).
+    chipIcon: { x: 16, y: 14, w: 36, h: 32 },
     chipText: { x: 58, y: 4, w: 118, h: 52 },
     // A soft dark plate (the chip darkened) keeps a line readable over the
     // picture: the legacy loop, hint lines.

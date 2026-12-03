@@ -160,17 +160,21 @@ export const LAB_TEXT = {
 // below. Design px; hero parts relative to the card, row parts to the row.
 export const LAB_FULL = {
     heroH: 250,
+    // The card's inner bevel runs from about y 27 to 223: everything sits
+    // inside it (the "now studying" line touched the top bevel; producer
+    // 2026-12-03: 字不要压线).
     hero: {
-        icon: { x: 30, y: 36, w: 168, h: 168 },
-        kicker: { x: 218, y: 24, w: 446, h: 34 },
-        name: { x: 218, y: 58, w: 446, h: 46 },
-        effect: { x: 218, y: 104, w: 446, h: 38 },
-        track: { x: 218, y: 160, w: 262, h: 24 },
-        time: { x: 218, y: 190, w: 262, h: 34 },
-        button: { x: 496, y: 148, w: 170, h: 84 },
-        buttonText: { x: 0, y: 6, w: 170, h: 38 },
-        buttonIcon: { x: 26, y: 44, w: 30, h: 30 },
-        buttonCost: { x: 58, y: 40, w: 100, h: 36 },
+        icon: { x: 30, y: 41, w: 168, h: 168 },
+        kicker: { x: 218, y: 36, w: 446, h: 30 },
+        name: { x: 218, y: 66, w: 446, h: 44 },
+        effect: { x: 218, y: 110, w: 446, h: 36 },
+        track: { x: 218, y: 156, w: 252, h: 22 },
+        time: { x: 218, y: 180, w: 252, h: 32 },
+        // One line on the button: the word, the coin or gem, the amount,
+        // centred together (the gem and number sat small under the word).
+        button: { x: 484, y: 138, w: 182, h: 76 },
+        buttonIcon: 34,
+        buttonGap: 6,
     },
     rowH: 128,
     rowGap: 12,
@@ -178,6 +182,8 @@ export const LAB_FULL = {
         icon: { x: 20, y: 20, w: 88, h: 88 },
         name: { x: 138, y: 12, w: 366, h: 40 },
         effect: { x: 138, y: 52, w: 366, h: 32 },
+        // A finished study shows two lines: lowered to the row's middle.
+        doneDrop: 18,
         clock: { x: 138, y: 90, w: 26, h: 26 },
         time: { x: 168, y: 86, w: 120, h: 34 },
         coin: { x: 296, y: 90, w: 26, h: 26 },

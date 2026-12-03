@@ -12,7 +12,7 @@ import { EVENT } from '../config/analytics';
 import { Platform } from '../platform/Platform';
 import { buildFullPage, FullPageFrame, label, loadPageArt, ScrollList } from './FullPage';
 import { isClosing, pageIn, pageOut } from './anim';
-import { addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
+import { addSprite, fitRect, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
 export interface LabHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
@@ -111,9 +111,12 @@ export class LabPanel {
         this.time = label(hero, 'Time', H.time, S.heroText, '', 'left');
         const button = makeNode('Button', hero, H.button);
         this.button = addSprite(button, PAGE_ART.button);
-        this.buttonText = label(button, 'Text', H.buttonText, S.button, '');
-        this.buttonIcon = addSprite(makeNode('Icon', button, H.buttonIcon), 'ui/icon_coin');
-        this.buttonCost = label(button, 'Cost', H.buttonCost, S.button, '', 'left');
+        const full = { x: 0, y: 0, w: H.button.w, h: H.button.h };
+        this.buttonText = label(button, 'Text', full, S.button, '');
+        this.buttonIcon = addSprite(makeNode('Icon', button, { x: 0, y: 0, w: H.buttonIcon, h: H.buttonIcon }), 'ui/icon_coin');
+        this.buttonCost = label(button, 'Cost', full, S.button, '');
+        // Sized to their words so the three can be centred as one line.
+        for (const l of [this.buttonText, this.buttonCost]) l.overflow = Label.Overflow.NONE;
         onTap(button, () => {
             this.host.feedback('button');
             this.onHeroButton();
@@ -174,6 +177,7 @@ export class LabPanel {
             this.buttonCost.string = formatNumber(cost);
             setSprite(this.button, cost <= s.run.coins ? PAGE_ART.button : PAGE_ART.buttonOff);
         }
+        if (def) this.layoutButton();
 
         // The list changes when a study starts or finishes, or a Start button
         // becomes affordable (or stops being).
@@ -184,6 +188,32 @@ export class LabPanel {
             this.listKey = key;
             this.rebuildList();
         }
+    }
+
+    // The word, the coin or gem and the amount in one line across the button,
+    // centred together and scaled down only when they would not fit.
+    private layoutButton(): void {
+        const H = LAB_FULL.hero;
+        const B = H.button;
+        const width = (l: Label): number => {
+            l.updateRenderData(true);
+            return l.node.getComponent(UITransform)!.width;
+        };
+        const tw = width(this.buttonText);
+        const cw = width(this.buttonCost);
+        const total = tw + H.buttonGap + H.buttonIcon + H.buttonGap / 2 + cw;
+        const k = Math.min(1, (B.w - 24) / total);
+        let x = (B.w - total * k) / 2;
+        const at = (n: Node, w: number) => {
+            n.setScale(k, k, 1);
+            n.setPosition(x + (w * k) / 2 - B.w / 2, 0);
+        };
+        at(this.buttonText.node, tw);
+        x += (tw + H.buttonGap) * k;
+        const icon = this.buttonIcon.node.parent!;
+        at(icon, H.buttonIcon);
+        x += (H.buttonIcon + H.buttonGap / 2) * k;
+        at(this.buttonCost.node, cw);
     }
 
     private rebuildList(): void {
@@ -206,7 +236,7 @@ export class LabPanel {
             const row = makeNode(`Study_${def.id}`, this.list.content, { x: 0, y: k * pitch, w: width, h: L.rowH });
             addSprite(row, PAGE_ART.row);
             const icon = addSprite(makeNode('Icon', row, R.icon), `${LAB_BUNDLE}/research_${def.id}`);
-            label(row, 'Name', R.name, S.rowName, def.name, 'left');
+            if (status !== 'done') label(row, 'Name', R.name, S.rowName, def.name, 'left');
             if (status === 'locked') {
                 icon.grayscale = true;
                 icon.color = hex(L.lockedTint);
@@ -215,11 +245,13 @@ export class LabPanel {
                 addSprite(makeNode('Lock', row, R.mark), 'ui/kit/lock_badge');
                 return;
             }
-            label(row, 'Effect', R.effect, S.rowText, def.desc, 'left');
             if (status === 'done') {
-                addSprite(makeNode('Check', row, R.mark), `${LAB_BUNDLE}/icon_check`);
+                label(row, 'Name', { ...R.name, y: R.name.y + R.doneDrop }, S.rowName, def.name, 'left');
+                label(row, 'Effect', { ...R.effect, y: R.effect.y + R.doneDrop }, S.rowText, def.desc, 'left');
+                addSprite(makeNode('Check', row, fitRect(`${LAB_BUNDLE}/icon_check`, R.mark)), `${LAB_BUNDLE}/icon_check`);
                 return;
             }
+            label(row, 'Effect', R.effect, S.rowText, def.desc, 'left');
             addSprite(makeNode('Clock', row, R.clock), `${LAB_BUNDLE}/icon_clock`);
             label(row, 'Time', R.time, S.rowNote, formatDuration(studyMs(s, def) / 1000), 'left');
             addSprite(makeNode('Coin', row, R.coin), 'ui/icon_coin');
