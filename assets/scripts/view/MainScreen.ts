@@ -53,7 +53,7 @@ import { placeCost } from './rowCost';
 import { TechPanel } from './TechPanel';
 import { StallScene } from './StallScene';
 import { SpendAsk } from './confirm';
-import { addLabel, addRichText, addSprite, bundleFramesLoaded, colored, cropFrame, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, setSpriteFitted, styleLabel } from './ui';
+import { addLabel, addRichText, addSprite, bundleFramesLoaded, richBold, colored, cropFrame, fitRect, frame, hex, loadBundleFrames, makeNode, ONE, onTap, placeNode, Rect, resizeSprite, setSprite, setSpriteFitted, styleLabel } from './ui';
 import { Platform } from '../platform/Platform';
 import { INGREDIENTS, PANTRY, PANTRY_TEXT } from '../config/pantry';
 import { levelUpCost } from '../core/pantry';
@@ -2228,7 +2228,7 @@ export class MainScreen {
                     const picture = nodes.get('art_influencer')?.getComponentInChildren(Sprite);
                     if (picture && choice !== 'influencer' && choice !== 'poach' && frame(art)) setSprite(picture, art);
                     const intro = nodes.get('intro');
-                    if (intro) addRichText(makeNode('Body', intro, CHOICE_BODY.rect), CHOICE_BODY.style).string = bold(body);
+                    if (intro) addRichText(makeNode('Body', intro, CHOICE_BODY.rect), CHOICE_BODY.style).string = richBold(CHOICE_BODY.style, body);
                 },
             });
             return;
@@ -2394,6 +2394,9 @@ export class MainScreen {
             this.selectMenu(menu.id);
             return true;
         }
+        // The festival panel opens only while one runs; say so instead of
+        // returning true over the stall (UI round 6 counted it as opened).
+        if (id === 'festival' && this.game.festivalState(Platform.now()) === null) return false;
         const others: Record<string, () => void> = {
             pass: () => this.pass.open(this.popupsLoad),
             festival: () => this.festival.open(this.popupsLoad),
@@ -3501,10 +3504,12 @@ export class MainScreen {
         back.setSiblingIndex(this.shaobing.getSiblingIndex());
         const backFade = back.addComponent(UIOpacity);
         BREAKTHROUGH_FX.bread.forEach((e, i) => {
-            const holder = makeNode(e.id, back, { x: bread.x + e.rect.x, y: bread.y + e.rect.y, w: e.rect.w, h: e.rect.h });
-            holder.setScale(1, e.rect.h / e.rect.w, 1);
-            const spin = makeNode('Spin', holder, { x: 0, y: (e.rect.h - e.rect.w) / 2, w: e.rect.w, h: e.rect.w });
-            if (e.kind === 'sprite') addSprite(spin, e.sprite);
+            const w = bread.w * e.w;
+            const h = bread.h * e.h;
+            const holder = makeNode(e.id, back, { x: bread.x + (bread.w - w) / 2, y: bread.y + (bread.h - h) / 2, w, h });
+            holder.setScale(1, h / w, 1);
+            const spin = makeNode('Spin', holder, { x: 0, y: (h - w) / 2, w, h: w });
+            addSprite(spin, e.sprite);
             tween(spin).by(POPUP_FX.breakthroughSec, { angle: i ? 90 : -90 }).start();
         });
         if (row) {

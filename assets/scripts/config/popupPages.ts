@@ -126,8 +126,8 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'title', rect: { x: 235.14, y: 342.51, w: 248.19, h: 78.24 }, style: { size: 50, color: '#FFF0B8', bold: true, outline: '#8D2C0E', outlineWidth: 2.3 }, align: 'center' },
         { kind: 'sprite', id: 'art_welcome', sprite: 'popups/art_welcome', rect: { x: 130.67, y: 428.67, w: 450, h: 293.33 } },
         { kind: 'sprite', id: 'welcomeCopyBacking', sprite: 'popups/row_achievement', rect: { x: 132.67, y: 721.33, w: 447.33, h: 116 }, sliced: true },
-        { kind: 'text', id: 'offlineDuration', rect: { x: 157.1, y: 729.72, w: 401.22, h: 52.52 }, style: { size: 30, color: '#52290F', bold: true }, align: 'center' },
-        { kind: 'text', id: 'offlineSales', rect: { x: 147.15, y: 775.81, w: 421.11, h: 51.44 }, style: { size: 30, color: '#49230D', bold: true }, align: 'center' },
+        { kind: 'text', id: 'offlineDuration', rect: { x: 157.1, y: 729.72, w: 401.22, h: 52.52 }, style: { size: 30, color: '#52290F', bold: true, textFont: true }, align: 'center' },
+        { kind: 'text', id: 'offlineSales', rect: { x: 147.15, y: 775.81, w: 421.11, h: 51.44 }, style: { size: 30, color: '#49230D', bold: true, textFont: true }, align: 'center' },
         { kind: 'sprite', id: 'button_welcome_collect', sprite: 'popups/button_welcome_collect', rect: { x: 120, y: 844, w: 183.33, h: 77.33 } },
         { kind: 'text', id: 'collect', rect: { x: 161.69, y: 854.2, w: 100.51, h: 54.66 }, style: { size: 35, color: '#FFF9ED', bold: true, outline: '#AC2208', outlineWidth: 1.53 }, align: 'center' },
         { kind: 'sprite', id: 'button_welcome_ad', sprite: 'popups/button_welcome_ad', rect: { x: 308, y: 844, w: 280, h: 76 } },
@@ -158,8 +158,10 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
         // button sat about 40 low), the words in the text font.
         { kind: 'sprite', id: 'frame_tycoon', sprite: 'ui/kit/dialog_frame', rect: { x: 17, y: 380, w: 686, h: 814 }, sliced: true },
         { kind: 'sprite', id: 'rays_tycoon', sprite: 'popups/rays_tycoon', rect: { x: -38, y: 273.33, w: 785.33, h: 783.33 } },
-        { kind: 'sprite', id: 'ribbon_tycoon_left', sprite: 'popups/ribbon_tycoon_left', rect: { x: 8.67, y: 520.67, w: 164.67, h: 394.67 } },
-        { kind: 'sprite', id: 'ribbon_tycoon_right', sprite: 'popups/ribbon_tycoon_right', rect: { x: 536, y: 520, w: 186, h: 401.33 } },
+        // UI round 6: the left tail crossed the Y of the words' first line; both
+        // ribbons up 60 and out 14 (they may bleed past the frame).
+        { kind: 'sprite', id: 'ribbon_tycoon_left', sprite: 'popups/ribbon_tycoon_left', rect: { x: -5.33, y: 460.67, w: 164.67, h: 394.67 } },
+        { kind: 'sprite', id: 'ribbon_tycoon_right', sprite: 'popups/ribbon_tycoon_right', rect: { x: 550, y: 460, w: 186, h: 401.33 } },
         { kind: 'sprite', id: 'trophy_tycoon', sprite: 'popups/trophy_tycoon', rect: { x: 128.67, y: 483.33, w: 447.33, h: 368.67 } },
         { kind: 'text', id: 'title', rect: { x: 96, y: 394, w: 528, h: 64 }, style: { size: 50, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } }, align: 'center' },
         { kind: 'sprite', id: 'fallCoin1', sprite: 'popups/coin_fall', rect: { x: 128.67, y: 523.33, w: 40, h: 39.33 } },
@@ -228,22 +230,32 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
 };
 
 // Breakthrough effect: around the upgrade row (relative to its top-left)
-// and behind the big shaobing (relative to its top-left).
-export const BREAKTHROUGH_FX: { row: PageElement[]; bread: PageElement[] } = {
+// and behind the big pizza. The banner (emblem, word, ticks) sits over the
+// row's own middle: the mock-up put it above the row, which only had room
+// there because that row was the list's first; any lower row's banner
+// covered the row above (UI round 6, mock-up 47).
+export const BREAKTHROUGH_BANNER_DROP = 100;
+// Behind the pizza: centred on it and sized from its width, so a pizza moved
+// or resized keeps the glow round it (the old rects assumed a 629-wide bread
+// and sat 130 to the right of the 362-wide pizza).
+// w and h are fractions of the pizza's width and height.
+export interface PizzaGlow { id: string; sprite: string; w: number; h: number }
+export const BREAKTHROUGH_FX: { row: PageElement[]; bread: PizzaGlow[] } = {
     row: [
         { kind: 'sprite', id: 'glow_row', sprite: 'popups/glow_row', rect: { x: -10.92, y: -17.23, w: 718.91, h: 139.29 }, sliced: true },
         { kind: 'sprite', id: 'corner_tl', sprite: 'popups/halo_corner', rect: { x: -8.25, y: -26.29, w: 61.41, h: 55.22 } },
         { kind: 'sprite', id: 'corner_tr', sprite: 'popups/halo_corner', rect: { x: 638.57, y: -26.29, w: 66.08, h: 56.87 }, mirrorX: true },
         { kind: 'sprite', id: 'corner_bl', sprite: 'popups/halo_corner', rect: { x: -8.25, y: 72.61, w: 62.75, h: 56.87 }, mirrorY: true },
         { kind: 'sprite', id: 'corner_br', sprite: 'popups/halo_corner', rect: { x: 637.9, y: 70.96, w: 68.75, h: 56.04 }, mirrorX: true, mirrorY: true },
-        { kind: 'sprite', id: 'ticks_left', sprite: 'popups/ticks_breakthrough', rect: { x: 116.57, y: -33.71, w: 47.39, h: 32.14 } },
-        { kind: 'sprite', id: 'ticks_right', sprite: 'popups/ticks_breakthrough', rect: { x: 508.4, y: -33.71, w: 48.06, h: 32.14 }, mirrorX: true },
-        { kind: 'sprite', id: 'emblem_breakthrough', sprite: 'popups/emblem_breakthrough', rect: { x: 228.72, y: -94.7, w: 92.78, h: 92.31 } },
-        { kind: 'text', id: 'breakthrough', rect: { x: 324.32, y: -88.78, w: 158.07, h: 84.8 }, style: { size: 43, color: '#FFE898', bold: true, outline: '#873600', outlineWidth: 3.06 }, align: 'center' },
+        { kind: 'sprite', id: 'ticks_left', sprite: 'popups/ticks_breakthrough', rect: { x: 96, y: -33.71 + BREAKTHROUGH_BANNER_DROP, w: 47.39, h: 32.14 } },
+        { kind: 'sprite', id: 'ticks_right', sprite: 'popups/ticks_breakthrough', rect: { x: 577, y: -33.71 + BREAKTHROUGH_BANNER_DROP, w: 48.06, h: 32.14 }, mirrorX: true },
+        { kind: 'sprite', id: 'emblem_breakthrough', sprite: 'popups/emblem_breakthrough', rect: { x: 150, y: -94.7 + BREAKTHROUGH_BANNER_DROP, w: 92.78, h: 92.31 } },
+        // Was 158 wide: the word shrank to about half its size to fit.
+        { kind: 'text', id: 'breakthrough', rect: { x: 246, y: -88.78 + BREAKTHROUGH_BANNER_DROP, w: 330, h: 84.8 }, style: { size: 46, color: '#FFE898', bold: true, display: true, outline: '#873600', outlineWidth: 3.06 }, align: 'center' },
     ],
     bread: [
-        { kind: 'sprite', id: 'rays_breakthrough', sprite: 'popups/rays_breakthrough', rect: { x: -20.23, y: -117.42, w: 669.2, h: 363.53 } },
-        { kind: 'sprite', id: 'ring_breakthrough', sprite: 'popups/ring_breakthrough', rect: { x: -58, y: -6.65, w: 739.36, h: 150.52 } },
+        { id: 'rays_breakthrough', sprite: 'popups/rays_breakthrough', w: 1.4, h: 1.76 },
+        { id: 'ring_breakthrough', sprite: 'popups/ring_breakthrough', w: 1.175, h: 1.1 },
     ],
 };
 
@@ -299,7 +311,7 @@ export const V4_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'plate', sprite: 'popups/plate_heading', rect: { x: 185, y: 449, w: 350, h: 62 }, sliced: true },
         { kind: 'text', id: 'title', rect: { x: 276, y: 455, w: 168, h: 45 }, style: { size: 32, color: '#FFF3D8', bold: true, outline: '#42210C', outlineWidth: 2 }, align: 'center' },
         { kind: 'sprite', id: 'art', sprite: 'popups/art_full_blast', rect: { x: 236.4, y: 521.8, w: 242.6, h: 130.8 } },
-        { kind: 'text', id: 'body', rect: { x: 180, y: 648, w: 360, h: 74 }, style: { size: 22, color: '#35150C', bold: true }, align: 'center', rich: true },
+        { kind: 'text', id: 'body', rect: { x: 180, y: 648, w: 360, h: 74 }, style: { size: 22, color: '#35150C', bold: true, textFont: true }, align: 'center', rich: true },
         { kind: 'sprite', id: 'dismiss', sprite: 'popups/button_restore', rect: { x: 183, y: 730, w: 146, h: 65 }, sliced: true },
         { kind: 'text', id: 'dismissText', rect: { x: 191, y: 733, w: 130, h: 58 }, style: { size: 31, color: '#34150A', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'watch', sprite: 'popups/button_confirm', rect: { x: 334, y: 729, w: 203, h: 67 }, sliced: true },
@@ -408,7 +420,7 @@ export const V3_PAGES: Record<string, PageElement[]> = {
         { kind: 'text', id: 'boostEffect', rect: { x: 193.06, y: 656.69, w: 333.88, h: 54.66 }, style: { size: 32, color: '#411C0C', bold: true }, align: 'center' },
         { kind: 'sprite', id: 'bar_boost_track', sprite: 'popups/bar_boost_track', rect: { x: 173.33, y: 709.33, w: 376, h: 44 }, sliced: true },
         { kind: 'sprite', id: 'bar_boost_fill', sprite: 'popups/bar_boost_fill', rect: { x: 176, y: 712.67, w: 79.33, h: 35.33 }, sliced: true },
-        { kind: 'text', id: 'time', rect: { x: 249.68, y: 711.96, w: 229.06, h: 37.51 }, style: { size: 22, color: '#411C0C', bold: true }, align: 'center' },
+        { kind: 'text', id: 'time', rect: { x: 249.68, y: 711.96, w: 229.06, h: 37.51 }, style: { size: 22, color: '#411C0C', bold: true, textFont: true }, align: 'center' },
         { kind: 'sprite', id: 'boostWatch', sprite: 'popups/button_gem', rect: { x: 188.67, y: 762, w: 345.33, h: 70.67 }, sliced: true },
         { kind: 'sprite', id: 'boostTV', sprite: 'popups/icon_ad', rect: { x: 224, y: 761.33, w: 62.67, h: 65.33 } },
         { kind: 'text', id: 'boostWatchLabel', rect: { x: 279.52, y: 763.41, w: 244.36, h: 63.23 }, style: { size: 29, color: '#FFFFFF', bold: true, outline: '#3B220C', outlineWidth: 2.3 }, align: 'center' },
@@ -881,7 +893,8 @@ const BOOST_RESTYLE: PageRestyle = {
     // Full width inside the track: the page shortens it to the time left (the
     // mock-up's fill was measured at a quarter, so a full boost showed a quarter).
     bar_boost_fill: { sprite: 'ui/stall/fill', rect: { x: 176.67, y: 712.67, w: 370.67, h: 37.33 } },
-    boostEffect: { style: { size: 34, color: '#2E7D32', bold: true } },
+    // UI round 6: the words in the text font like the other dialogs (were Arial).
+    boostEffect: { style: { size: 34, color: '#2E7D32', bold: true, textFont: true } },
     boostWatch: { sprite: P.primary, rect: { x: 188.67, y: 762, w: 345.33, h: 72 } },
     boostTV: { rect: { x: 222, y: 768, w: 54, h: 52 } },
     boostWatchLabel: { rect: { x: 280, y: 766, w: 240, h: 56 }, style: P.text.primary },

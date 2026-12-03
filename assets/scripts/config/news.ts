@@ -9,6 +9,8 @@ const adReward = <K extends string>(kind: K) => AD_BOX.rewards.find(r => r.kind 
 const AD_COINS_SEC = (adReward('coins') as { cpsSec: number }).cpsSec;
 const AD_RUSH = adReward('rush') as { mult: number; durationSec: number };
 const AD_GEMS = (adReward('gems') as { amount: number }).amount;
+// A count of one reads singular ("1 dynasty medals" showed in UI round 6).
+const one = (n: string | number, word: string): string => `${n} ${String(n) === '1' ? word : word + 's'}`;
 const span = (sec: number, zh: boolean): string => sec >= 3600 && sec % 3600 === 0
     ? (zh ? `${sec / 3600} 小时` : `${sec / 3600} h`)
     : (zh ? `${Math.round(sec / 60)} 分钟` : `${Math.round(sec / 60)} min`);
@@ -76,7 +78,7 @@ export const NEWS_EVENTS = t({
     frenzy: (mult: number) => `Everyone suddenly decides it is pizza for lunch today. All production ×${mult}!`,
     livestream: (mult: number) => `The livestream chat demands: one more! Tap output ×${mult}!`,
     bulkOrder: (amount: string) => `Mystery bulk order: a whole truckload! +${amount}.`,
-    legacyReady: (points: string) => `Time to pass on! Start over now for ${points} recipe points and a permanent boost. Tap Legacy below.`,
+    legacyReady: (points: string) => `Time to pass on! Start over now for ${one(points, 'recipe point')} and a permanent boost. Tap Legacy below.`,
 });
 
 // Gift drone ad boxes and the business boost (monetization.md 1-2).
@@ -294,21 +296,21 @@ export const HERITAGE_TEXT = t({
     perkMax: 'MAX',
     perkNow: (text: string) => `Now: ${text}`,
     perkNext: (text: string, first: boolean) => `${first ? 'Once learned' : 'Next level'}: ${text}`,
-    perkAsk: (cost: string, points: string, first: boolean) => `${first ? 'Learn' : 'Level up'} for ${cost} recipe points (you have ${points})`,
-    perkShort: (cost: string, short: string) => `Needs ${cost} recipe points, ${short} short`,
+    perkAsk: (cost: string, points: string, first: boolean) => `${first ? 'Learn' : 'Level up'} for ${one(cost, 'recipe point')} (you have ${points})`,
+    perkShort: (cost: string, short: string) => `Needs ${one(cost, 'recipe point')}, ${short} short`,
     perkLocked: (u?: { need: number; have: number; branch: string }) => u ? `Opens at ${u.need} ${u.branch} levels (${u.have}/${u.need})` : '',
     perkBought: (name: string, level: number, now: string) => `${name} is now Lv.${level}! ${now}`,
     perkBuy: (first: boolean) => (first ? 'Learn' : 'Level up'),
     ok: 'OK',
     dialogTitle: 'Grand Reopening',
-    chooseRoute: (n: string) => `You earned ${n} recipe points. Pick a route for the new shop:`,
-    confirmFirst: (n: string) => `You earned ${n} recipe points. Reopen now?`,
+    chooseRoute: (n: string) => `You earned ${one(n, 'recipe point')}. Pick a route for the new shop:`,
+    confirmFirst: (n: string) => `You earned ${one(n, 'recipe point')}. Reopen now?`,
     pickRouteFirst: 'Pick a route first, then reopen',
-    pointsGain: (n: string) => `+${n} recipe points`,
+    pointsGain: (n: string) => `+${one(n, 'recipe point')}`,
     pickRoute: 'Pick a route for the new shop',
     cancel: 'Not yet',
     confirm: "Let's do it",
-    done: (n: number, pct: number) => `Grand reopening! Starting over with ${n} recipe points, all production +${pct}%`,
+    done: (n: number, pct: number) => `Grand reopening! Starting over with ${one(n, 'recipe point')}, all production +${pct}%`,
 });
 
 // First-session guidance (core/tutorial).
@@ -592,7 +594,7 @@ export const SPEND_CONFIRM_TEXT = t({
 }, {
     title: 'Confirm',
     gems: (n: string, what: string) => `Spend ${n} gems: ${what}?`,
-    medals: (n: string, what: string) => `Spend ${n} medals: ${what}?`,
+    medals: (n: string, what: string) => `Spend ${one(n, 'medal')}: ${what}?`,
     coins: (n: string, what: string) => `Spend ${n} coins: ${what}?`,
     yes: 'Yes',
     no: 'Cancel',

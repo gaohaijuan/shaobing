@@ -105,10 +105,13 @@ export const DYNASTY_STYLE = {
     close: { size: 50, color: '#FFFAE7', bold: true, outline: '#391800', outlineWidth: 2 },
 };
 
+// "1 dynasty medals" showed on a founding worth one medal (UI round 6, 45).
+const medals = (n: number): string => `${n} dynasty ${n === 1 ? 'medal' : 'medals'}`;
+
 export const DYNASTY_TEXT = {
     title: t('王朝', 'Dynasty'),
     medals: t('王朝勋章', 'Dynasty Medals'),
-    next: (n: number) => t(`现在建立王朝可得 ${n} 枚勋章`, `Found now for ${n} medals`),
+    next: (n: number) => t(`现在建立王朝可得 ${n} 枚勋章`, `Found now for ${n} ${n === 1 ? 'medal' : 'medals'}`),
     notYet: (points: string) => t(`秘方点累计 ${points} 时可得第一枚勋章`, `First medal at ${points} recipe points`),
     description: t('重置秘方点与秘方树，换永久加成。', 'Reset recipe points for permanent bonuses.'),
     found: t('建立王朝', 'Found a Dynasty'),
@@ -121,12 +124,12 @@ export const DYNASTY_TEXT = {
         // rounds 4 and 6, mock-up 46).
         'Founding a dynasty starts\nyour recipe points, recipe\ntree and shop over, and pays\ndynasty medals for this\ndynasty\'s recipe points.\nBonuses bought with medals\nlast forever; one owned in a\nrow opens the next row.\nCollection, achievements,\nbranches, ingredients and\ngems stay.',
     ),
-    confirm: (n: number) => t(`建立王朝？秘方点和秘方树会清空，店铺重新开张，得到 ${n} 枚王朝勋章。`, `Found a dynasty? Recipe points and the recipe tree are cleared and the shop starts over, for ${n} dynasty medals.`),
+    confirm: (n: number) => t(`建立王朝？秘方点和秘方树会清空，店铺重新开张，得到 ${n} 枚王朝勋章。`, `Found a dynasty? Recipe points and the recipe tree are cleared and the shop starts over, for ${medals(n)}.`),
     yes: t('建立', 'Found'),
     no: t('再想想', 'Not yet'),
-    founded: (n: number) => t(`王朝建立了！获得 ${n} 枚王朝勋章。`, `Your dynasty is founded! ${n} dynasty medals.`),
+    founded: (n: number) => t(`王朝建立了！获得 ${n} 枚王朝勋章。`, `Your dynasty is founded! ${medals(n)}.`),
     bought: (name: string) => t(`王朝加成：${name}`, `Dynasty bonus: ${name}`),
-    short: (n: number) => t(`还差 ${n} 枚勋章`, `${n} more medals needed`),
+    short: (n: number) => t(`还差 ${n} 枚勋章`, `${n} more ${n === 1 ? 'medal' : 'medals'} needed`),
     lockedRow: t('先买上一行的一项', 'Buy one in the row above first'),
     owned: t('已拥有', 'Owned'),
     unlocked: t('王朝开放了！在传承页右上角进入。', 'Dynasty is open! Find it at the top right of the Legacy page.'),

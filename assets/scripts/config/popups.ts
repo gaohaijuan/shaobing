@@ -19,7 +19,7 @@ export const CHOICE_BODY = {
     // 优化稿 33–38: the words fill the card's width in four lines, from just
     // under the (92%) picture to just above the buttons (intro sits at 624).
     rect: { x: 0, y: -12, w: 544, h: 114 },
-    style: { size: 22, color: '#50250F', bold: true },
+    style: { size: 22, color: '#50250F', bold: true, textFont: true },
 };
 
 export const POPUP_FX = {

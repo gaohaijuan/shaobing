@@ -132,7 +132,7 @@ export const DIALOG_FRAME = {
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy at 528 wide.
     // Text bodies about 15% taller with the 33 body size (2026-12-02).
-    bodyHeights: { offline: 230, influencer: 265, poach: 370, tycoon: 550, settings: 440, perk: 420, help: 550, intro: 320, blaze: 275, age: 320, legal: 570, confirm: 124, reset: 300, found: 190 },
+    bodyHeights: { offline: 230, influencer: 265, poach: 370, tycoon: 550, settings: 440, perk: 380, help: 550, intro: 320, blaze: 275, age: 320, legal: 570, confirm: 124, reset: 300, found: 190 },
 };
 
 // The kit frame's parts and words (art/kit.json). The title sits in the
@@ -176,7 +176,7 @@ export const AGE_LAYOUT = {
     confirmOn: 'popups/age_confirm_on',
     // Without the popups' art: plain buttons, a picked one tinted.
     pickedTint: '#9BE07A',
-    introStyle: { size: 24, color: '#512003', bold: true },
+    introStyle: { size: 24, color: '#512003', bold: true, textFont: true },
 };
 // The delete-save row's words.
 // 优化稿 25: the delete-save row in a clear red.
