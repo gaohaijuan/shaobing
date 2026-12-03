@@ -27,7 +27,24 @@ import { UNLOCK } from '../../assets/scripts/config/featureQueue';
 
 process.env.SIM_LIB = '1';
 const lib = await import('./run');
-const { tend, spendPoints, nameOf } = lib;
+const { tend, spendPoints, nameOf, setPickWeight, setPerkFocus, weightOf, catOf } = lib;
+
+// ---- 路线对比（docs/work-log/sim-routes）----
+// SIM_STRAT='buy=tool,perk=craft,route=export'：
+//   buy  = all（默认）| tap（手艺与技能优先）| tool（设备优先）| staff（员工优先）| nocards（不买升级卡）
+//   perk = cheap（默认：哪支便宜加哪支）| craft | industry | venture（只加这一支）
+//   route = heritage（默认：老字号）| takeout（外卖）| export（全球扩张）| cycle（三条轮流）
+// 偏好类按原价比较，其余类比较时价格或回本时间 ×BUY_BIAS。
+const BUY_BIAS = 4;
+const STRAT = { buy: 'all', perk: 'cheap', route: 'heritage', ...Object.fromEntries((process.env.SIM_STRAT ?? '').split(',').filter(Boolean).map(kv => kv.split('='))) } as { buy: string; perk: string; route: string };
+const ROUTE_CYCLE = ['takeout', 'heritage', 'export'] as const;
+if (STRAT.buy === 'nocards') setPickWeight(cat => (cat === 'card' ? Infinity : 1));
+else if (STRAT.buy !== 'all') setPickWeight(cat => (cat === STRAT.buy ? 1 : BUY_BIAS));
+if (STRAT.perk !== 'cheap') setPerkFocus(STRAT.perk as 'craft' | 'industry' | 'venture');
+function routeFor(prestigeCount: number): 'takeout' | 'heritage' | 'export' | null {
+    if (prestigeCount === 0) return null; // 第一次重新开张不选路线
+    return STRAT.route === 'cycle' ? ROUTE_CYCLE[(prestigeCount - 1) % 3] : (STRAT.route as 'takeout' | 'heritage' | 'export');
+}
 const PERF = { pick: 0, pickMs: 0, tick: 0, tickMs: 0, probeMs: 0, tendMs: 0 };
 const pickTarget: typeof lib.pickTarget = (...a) => {
     const t = performance.now();
@@ -94,7 +111,7 @@ const FEATURES: [string, (g: Game) => boolean][] = [
 // ---- 统计结构 ----
 interface Gap { day: number; onlineMin: number; stage: string; sec: number; waitedFor: string; cost: number }
 interface Result {
-    kind: string; policy: string; seed: number; patch: Record<string, unknown>;
+    kind: string; policy: string; seed: number; patch: Record<string, unknown>; strat: { buy: string; perk: string; route: string };
     tycoonDay: number | null;
     moneyReadyDay: number | null; // 生涯经营额达到 TYCOON_AT 的那天（之后只差分店）
     branchDays: number[]; // 每家全球分店开张在第几天
@@ -143,11 +160,14 @@ function buyOne(g: Game, pick: { target: Target; cost: number } | { card: string
 function cheapestPick(g: Game): ({ target: Target; cost: number } | { card: string; cost: number }) | null {
     const s = g.state;
     let best: ({ target: Target; cost: number } | { card: string; cost: number }) | null = null;
-    for (const c of availableCards(s)) if (!best || c.price < best.cost) best = { card: c.id, cost: c.price };
+    let bestW = Infinity; // 加权后的价格（买法偏好），不偏时就是价格
+    const cw = weightOf('card');
+    if (isFinite(cw)) for (const c of availableCards(s)) if (c.price * cw < bestW) { best = { card: c.id, cost: c.price }; bestW = c.price * cw; }
     const targets: Target[] = ['tap', ...ITEMS.filter(d => isItemVisible(s, d)).map(d => d.id), ...SKILLS.filter(d => isSkillVisible(s, d)).map(d => d.id)];
     for (const t of targets) {
         const cost = levelCost(s, t, 1);
-        if (isFinite(cost) && (!best || cost < best.cost)) best = { target: t, cost };
+        const w = weightOf(catOf(t));
+        if (isFinite(cost) && isFinite(w) && cost * w < bestW) { best = { target: t, cost }; bestW = cost * w; }
     }
     return best;
 }
@@ -165,7 +185,7 @@ export function run(kindId: string, policy: 'payback' | 'afford', seed: number, 
     const firstStart = START + k.hours[0] * HOUR;
     const g = new Game({ now: firstStart, rng, hourOf });
     const res: Result = {
-        kind: k.name, policy, seed, patch, tycoonDay: null, moneyReadyDay: null, branchDays: [], gemSpeed: { gems: 0, hours: 0 }, gemsMode: GEM_MODE, coinSpeed: { n: 0, hours: 0, presses: 0 }, adSpeedHours: 0, stageArrive: {}, stageDwellMin: {}, day1Stages: 0,
+        kind: k.name, policy, seed, patch, strat: STRAT, tycoonDay: null, moneyReadyDay: null, branchDays: [], gemSpeed: { gems: 0, hours: 0 }, gemsMode: GEM_MODE, coinSpeed: { n: 0, hours: 0, presses: 0 }, adSpeedHours: 0, stageArrive: {}, stageDwellMin: {}, day1Stages: 0,
         firstPrestigeMin: null, firstPrestigeDay: null, prestiges: 0, gaps: [], maxGapEarly: 0, maxGapLate: 0, sessions: [], day1Moments: 0, day1OnlineMin: 0,
         offline8h: [], returnBuys: [], dailyLogEarn: [], plateaus: [], adDaily: [], iap: [], unlockAt: {}, elapsedSec: 0,
     };
@@ -431,7 +451,7 @@ export function run(kindId: string, policy: 'payback' | 'afford', seed: number, 
                 // ---- 传承 ----
                 // 传承页开放后才能重新开张（解锁队列可能让它晚几分钟）。
                 if (featureOpen(g.state, 'legacy') && g.prestigePreview().worthwhile) {
-                    g.prestige(now, g.state.perm.prestigeCount === 0 ? null : 'heritage');
+                    g.prestige(now, routeFor(g.state.perm.prestigeCount));
                     spendPoints(g);
                     res.prestiges++;
                     session.moments++;

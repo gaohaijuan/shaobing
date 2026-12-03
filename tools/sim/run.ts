@@ -9,7 +9,7 @@ import { cityStatus } from '../../assets/scripts/core/world';
 import { Game } from '../../assets/scripts/core/game';
 import { ITEMS, STAFF, TOOLS } from '../../assets/scripts/config/items';
 import { SKILLS } from '../../assets/scripts/config/craft';
-import { perkCost, PERKS } from '../../assets/scripts/config/perks';
+import { perkCost, PERKS, PerkBranch } from '../../assets/scripts/config/perks';
 import { RANKS } from '../../assets/scripts/config/balance';
 import { currentLevel, isItemVisible, isSkillVisible, levelCost, nextWorthwhileAt, perkUnlocked, previewCard, previewRates, Target, tapIncomePerSec } from '../../assets/scripts/core/rules';
 import { availableCards, reviewStars } from '../../assets/scripts/core/cards';
@@ -40,14 +40,38 @@ export function nameOf(t: Target): string {
     return ITEMS.find(i => i.id === t)?.name ?? SKILLS.find(s => s.id === t)?.name ?? '老板手艺';
 }
 
+// 路线对比（docs/work-log/sim-routes）：sim30 按 SIM_STRAT 设置买法偏好和秘方专攻；
+// 不设时和原来完全一样（权重 1、不专攻）。
+// 买法偏好：比较时把非偏好类的价格或回本时间乘一个系数（Infinity = 不买这一类），
+// 真实价格不变。
+export type PickCat = 'tap' | 'tool' | 'staff' | 'card';
+let pickWeight: ((cat: PickCat) => number) | null = null;
+export function setPickWeight(f: ((cat: PickCat) => number) | null): void {
+    pickWeight = f;
+}
+export function weightOf(cat: PickCat): number {
+    return pickWeight ? pickWeight(cat) : 1;
+}
+export function catOf(t: Target): PickCat {
+    if (t === 'tap' || SKILLS.some(s => s.id === t)) return 'tap';
+    return STAFF.some(d => d.id === t) ? 'staff' : 'tool';
+}
+// 秘方专攻：只往这一支加点（买不起就攒着），这一支开放的都满了才花到别的支。
+let perkFocus: PerkBranch | null = null;
+export function setPerkFocus(b: PerkBranch | null): void {
+    perkFocus = b;
+}
+
 // Recipe points go to the cheapest next level on offer, again and again.
 export function spendPoints(g: Game): void {
     for (;;) {
         const offers = PERKS.map(def => ({ def, level: g.state.perm.perkLevels[def.id] ?? 0 }))
             .filter(({ def, level }) => level < def.maxLevel && perkUnlocked(g.state, def))
-            .map(({ def, level }) => ({ id: def.id, cost: perkCost(def, level) }))
+            .map(({ def, level }) => ({ id: def.id, branch: def.branch, cost: perkCost(def, level) }))
             .sort((a, b) => a.cost - b.cost);
-        if (offers.length === 0 || !g.buyPerk(offers[0].id)) return;
+        const focus = perkFocus ? offers.filter(o => o.branch === perkFocus) : [];
+        const list = focus.length > 0 ? focus : offers;
+        if (list.length === 0 || !g.buyPerk(list[0].id)) return;
     }
 }
 
@@ -87,6 +111,8 @@ export function pickTarget(g: Game, now: number, taps: number, droneWait = true)
     const base = income(g, now, taps);
     let best: (Pick & { score: number }) | null = null;
     for (const c of availableCards(s)) {
+        const cw = weightOf('card');
+        if (!isFinite(cw)) continue;
         if (c.effect.kind === 'drone') {
             if (c.price <= base * DRONE_CARD_SEC && (droneWait || c.price <= s.run.coins)) return { card: c.id, cost: c.price };
             continue;
@@ -96,13 +122,14 @@ export function pickTarget(g: Game, now: number, taps: number, droneWait = true)
         const gain = r.cps + tapIncomePerSec(s, r, taps) - base;
         s.run.cards.pop();
         if (gain <= 0) continue;
-        const score = Math.max(0, c.price - s.run.coins) / Math.max(base, 1e-9) + c.price / gain;
+        const score = (Math.max(0, c.price - s.run.coins) / Math.max(base, 1e-9) + c.price / gain) * cw;
         if (!best || score < best.score) best = { card: c.id, cost: c.price, score };
     }
     const targets: Target[] = ['tap', ...ITEMS.filter(d => isItemVisible(s, d)).map(d => d.id), ...SKILLS.filter(d => isSkillVisible(s, d)).map(d => d.id)];
     for (const t of targets) {
         const cost = levelCost(s, t, 1);
-        if (!isFinite(cost)) continue;
+        const tw = weightOf(catOf(t));
+        if (!isFinite(cost) || !isFinite(tw)) continue;
         const r = previewRates(s, ctx, t, 1);
         const skills = s.run.skills as Record<string, number>;
         if (t in skills) skills[t]++;
@@ -110,7 +137,7 @@ export function pickTarget(g: Game, now: number, taps: number, droneWait = true)
         if (t in skills) skills[t]--;
         if (gain <= 0) continue;
         const wait = Math.max(0, cost - s.run.coins) / Math.max(base, 1e-9);
-        const score = wait + cost / gain;
+        const score = (wait + cost / gain) * tw;
         if (!best || score < best.score) best = { target: t, cost, score };
     }
     return best;

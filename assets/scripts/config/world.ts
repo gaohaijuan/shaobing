@@ -66,7 +66,11 @@ export const WORLD = {
     // v1.1 (docs/design/branch-speedup.md): coins cut stepHours off the build;
     // the price is minutes of current production, maxMin when just started
     // down to minMin near the end, so it is always within reach.
-    coinSpeed: { stepHours: 0.05, maxMin: 5, minMin: 1 },
+    // maxShare: coins cut at most this share of a branch's build (the build
+    // lasts at least 1 - maxShare of it from its start; videos and gems still
+    // finish it). 1 = no limit. sim-routes report: late coins are plentiful,
+    // so the price alone barely slows long sessions.
+    coinSpeed: { stepHours: 0.05, maxMin: 5, minMin: 1, maxShare: 1 },
     // One rewarded video cuts this share of the time left (counts toward ADS.dailyCap).
     adSpeedShare: 0.1,
     // Daily city orders: each done order gives one city point to a branch.

@@ -102,6 +102,26 @@ describe('coin speed-up to done', () => {
     });
 });
 
+describe('coin speed-up limit (WORLD.coinSpeed.maxShare)', () => {
+    it('stops coins once the build is down to 1 - maxShare of its time; videos still cut', () => {
+        const saved = WORLD.coinSpeed.maxShare;
+        try {
+            (WORLD.coinSpeed as { maxShare: number }).maxShare = 0.5;
+            const g = building();
+            const all = g.coinSpeedBatch(T0, Infinity)!;
+            expect(all.cutMs).toBe(full / 2);
+            expect(all.done).toBe(false);
+            g.state.run.coins = all.cost;
+            expect(g.speedUpBuildCoinsBatch(T0)).toBe(true);
+            expect(g.state.perm.world.building!.endsAt).toBe(T0 + full / 2);
+            expect(g.coinSpeedOffer(T0)).toBeNull();
+            expect(g.adSpeedUpBuild(T0)).toBe(true);
+        } finally {
+            (WORLD.coinSpeed as { maxShare: number }).maxShare = saved;
+        }
+    });
+});
+
 describe('video speed-up', () => {
     it('cuts adSpeedShare of the time left, and finishes under a minute left', () => {
         const g = building();

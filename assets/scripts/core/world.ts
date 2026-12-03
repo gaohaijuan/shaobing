@@ -46,8 +46,16 @@ export function coinSpeedOffer(state: GameState, now: number, baseCps: number): 
     const full = buildHours(c) * 3_600_000;
     const share = Math.min(1, left / full);
     const S = WORLD.coinSpeed;
+    const room = coinRoom(b, full);
+    if (room <= 0) return null;
     const minutes = S.minMin + (S.maxMin - S.minMin) * share;
-    return { cost: Math.ceil(baseCps * 60 * minutes), cutMs: Math.min(left, S.stepHours * 3_600_000) };
+    return { cost: Math.ceil(baseCps * 60 * minutes), cutMs: Math.min(left, room, S.stepHours * 3_600_000) };
+}
+
+// How much earlier coins may still pull the end (WORLD.coinSpeed.maxShare:
+// the build lasts at least 1 - maxShare of its full time from its start).
+function coinRoom(b: { startedAt: number; endsAt: number }, full: number): number {
+    return b.endsAt - (b.startedAt + full * (1 - WORLD.coinSpeed.maxShare));
 }
 
 // Several coin steps bought at once, each priced at the time left when it is
@@ -61,16 +69,18 @@ export function coinSpeedBatch(state: GameState, now: number, baseCps: number, c
     const S = WORLD.coinSpeed;
     const stepMs = S.stepHours * 3_600_000;
     let left = b.endsAt - now;
+    let room = coinRoom(b, full);
     let steps = 0;
     let cost = 0;
     let cutMs = 0;
-    while (left > 0) {
+    while (left > 0 && room > 0) {
         const share = Math.min(1, left / full);
         const price = Math.ceil(baseCps * 60 * (S.minMin + (S.maxMin - S.minMin) * share));
         if (cost + price > coins) break;
         cost += price;
-        const cut = Math.min(left, stepMs);
+        const cut = Math.min(left, room, stepMs);
         left -= cut;
+        room -= cut;
         cutMs += cut;
         steps++;
     }
