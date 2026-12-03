@@ -2409,6 +2409,8 @@ export class MainScreen {
             tycoon: () => void this.popupsLoad.then(() => this.showTycoonDialog()),
             rankup: () => void this.popupsLoad.then(() => this.showRankUp(RANKS[RANKS.length - 1].name)),
             boost: () => this.showBoost(),
+            // The Lv.10 flash on the third visible row (优化稿 47 is hard to catch).
+            breakthrough: () => { const r = this.rows[2] ?? this.rows[0]; if (r) this.showBreakthrough(r.target); },
             shop: () => this.showShop(),
             daily: () => this.showDaily(),
             reset: () => this.askReset(),

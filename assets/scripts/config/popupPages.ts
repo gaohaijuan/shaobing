@@ -170,7 +170,8 @@ export const POPUP_PAGES: Record<string, PageElement[]> = {
         { kind: 'sprite', id: 'fallCoin4', sprite: 'popups/coin_fall', rect: { x: 180.67, y: 769.33, w: 38.67, h: 34.67 }, mirrorX: true },
         { kind: 'sprite', id: 'fallCoin5', sprite: 'popups/coin_fall', rect: { x: 515.33, y: 743.33, w: 68.67, h: 65.33 } },
         { kind: 'sprite', id: 'fallCoin6', sprite: 'popups/coin_fall', rect: { x: 506, y: 722.67, w: 32.67, h: 30 } },
-        { kind: 'sprite', id: 'fallCoin7', sprite: 'popups/coin_fall', rect: { x: 91.33, y: 843.33, w: 50, h: 44 } },
+        // Up 46 so it clears the first line's Y (UI round 6).
+        { kind: 'sprite', id: 'fallCoin7', sprite: 'popups/coin_fall', rect: { x: 80, y: 797, w: 50, h: 44 } },
         { kind: 'text', id: 'narrative', rect: { x: 100, y: 846, w: 520, h: 124 }, style: { size: 31, color: '#3A1608', bold: true, textFont: true }, align: 'center', wrap: true },
         { kind: 'sprite', id: 'plate_tycoon_reward', sprite: 'popups/plate_tycoon_reward', rect: { x: 109.33, y: 962, w: 500.67, h: 104.67 } },
         { kind: 'text', id: 'reward', rect: { x: 149.44, y: 975.48, w: 422.64, h: 37.51 }, style: { size: 22, color: '#3A1608', bold: true, textFont: true }, align: 'center' },
