@@ -48,7 +48,7 @@ Claude 不再做新开发；检查和测试只派 Codex，Claude 最后验收；
 |---|---|---|
 | 页面细节复查第 7 轮（字压线、图标居中、钻石金额太小/错层、格子内容居中、出框；中英文全部页面） | Codex 在跑（dispatch ctx_26e4f793d015，用 Claude 打好的 65cf083 网页版，不再打包） | 交付到桌面「Pizza Baron 页面细节复查 2026-12-03」细节清单.md → Claude 按清单改 → 再派 Codex 复测 |
 | 研发页细节（制作人截图） | 已改并自测（65cf083）：正在研究不压线、加速“加速 钻石 数字”一排、胶囊图标居中、已完成行垂直居中 | 已完成行居中没截到，Codex 第 7 轮会看 |
-| 旗舰店、工厂、太阳烤场太空旷、建筑小（制作人截图） | 定方案：按高屏重画背景，建筑放大约 2.5 倍、铺满宽度、背后加景物，地面线 1154 不变（提示词 art/prompts/stage_*_close.prompt.txt）。旗舰店、工厂已画（桌面「Pizza Baron 场景重画 2026-12-03」）；太阳烤场派 Codex 画（ctx_7960ce411ff7，交到 /tmp/pizza_art8/） | 三张给制作人选 → 选中后把 1536×1024 图缩到 1080×720 拼回 1080×2340 背景第 480–1199 行（地面 ≥1216 行不动）→ 重量门位置（旗舰店 door、工厂/烤场 trucks.loadX、chute）改 config/scene.ts → Codex 截图复测 16:9 与高屏 |
+| 旗舰店、工厂、太阳烤场太空旷、建筑小（制作人截图） | 定方案：按高屏重画背景，建筑放大约 2.5 倍、铺满宽度、背后加景物，地面线 1154 不变（提示词 art/prompts/stage_*_close.prompt.txt）。旗舰店、工厂已画（桌面「Pizza Baron 场景重画 2026-12-03」）；太阳烤场派 Codex 画（ctx_7960ce411ff7，交到 /tmp/pizza_art8/） | 制作人 2026-12-03 看过三张，无问题（定稿；原图 Windows C:/work/pizza-art/art/raw/stage_*_close.png 和制作人桌面同名文件夹）。按冻结规则暂不接入，等上架成功通知后 → 选中后把 1536×1024 图缩到 1080×720 拼回 1080×2340 背景第 480–1199 行（地面 ≥1216 行不动）→ 重量门位置（旗舰店 door、工厂/烤场 trucks.loadX、chute）改 config/scene.ts → Codex 截图复测 16:9 与高屏 |
 | 构建锁 | 12-03 Codex 打包卡住留下 C:\work\_build.lock（pizza），已清 | 以后打包卡住先看 `C:\work\_tools\buildlock.ps1 status` |
 | 1.1 正式 AAB、Drive 备份、Redmi 抽样（要先问） | 未做 | 等界面收尾后，打包交 Codex 跑脚本 |
 
