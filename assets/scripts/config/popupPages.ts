@@ -255,7 +255,7 @@ export const BREAKTHROUGH_FX: { row: PageElement[]; bread: PizzaGlow[] } = {
         { kind: 'text', id: 'breakthrough', rect: { x: 246, y: -88.78 + BREAKTHROUGH_BANNER_DROP, w: 330, h: 84.8 }, style: { size: 46, color: '#FFE898', bold: true, display: true, outline: '#873600', outlineWidth: 3.06 }, align: 'center' },
     ],
     bread: [
-        { id: 'rays_breakthrough', sprite: 'popups/rays_breakthrough', w: 1.4, h: 1.76 },
+        { id: 'rays_breakthrough', sprite: 'popups/rays_breakthrough', w: 1.9, h: 2.5 },
         { id: 'ring_breakthrough', sprite: 'popups/ring_breakthrough', w: 1.175, h: 1.1 },
     ],
 };
