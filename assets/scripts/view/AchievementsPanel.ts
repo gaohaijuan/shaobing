@@ -7,7 +7,7 @@ import { achievementsView } from '../core/achievements';
 import { kitFrameRects } from '../core/kitFrame';
 import { ScreenMetrics } from '../core/layout';
 import { GameState } from '../core/state';
-import { addDim, addSheet, rel } from './Dialog';
+import { addCornerCloth, addDim, addKitFrame, addSheet, rel } from './Dialog';
 import { closePanel, isClosing, overlayIn } from './anim';
 import { addLabel, addSprite, hex, makeNode, onTap, placeNode, resizeSprite } from './ui';
 
@@ -63,14 +63,18 @@ export class AchievementsPanel {
         // 薄荷绿标题条以旧标题牌为中心，旧牌去掉。
         const kit = kitFrameRects(P.panel, { plate: P.plate });
         const top = Math.min(P.plate.y, kit.frame.y);
-        this.box = { x: 0, y: top, w: 720, h: P.ok.y + P.ok.h - top };
+        this.box = { x: 0, y: top, w: 720, h: P.panel.y + P.panel.h - top };
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         const scale = Math.min(1, usable / this.box.h);
         const sheet = addSheet(this.root, 'Sheet', this.box, 360, this.m.safeTop + usable / 2, scale);
         const at = (r: LocalRect) => rel(r, this.box);
 
-        addSprite(makeNode('Panel', sheet, at(kit.frame)), KIT_FRAME.sprite).type = Sprite.Type.SLICED;
-        addLabel(makeNode('Title', sheet, at(kit.title)), T.title, KIT_FRAME.titleStyle);
+        const { close } = addKitFrame(sheet, at, kit, T.title, true);
+        addCornerCloth(sheet, at, kit.frame, 'red');
+        onTap(close, () => {
+            this.feedback('button');
+            this.close();
+        });
 
         addSprite(makeNode('InfoBar', sheet, at(P.infoBar)), 'popups/row_achievement').type = Sprite.Type.SLICED;
         addSprite(makeNode('BigStar', sheet, at(P.bigStar)), 'ui/star_big');
@@ -103,14 +107,6 @@ export class AchievementsPanel {
         addSprite(makeNode('BonusRule', sheet, at(P.bonusRule)), 'ui/divider');
         this.bonus = addLabel(makeNode('Bonus', sheet, at(P.bonusText)), '', S.bonus, 'left');
         this.bonus.overflow = Label.Overflow.SHRINK;
-
-        const ok = makeNode('Ok', sheet, at(P.ok));
-        addSprite(ok, 'popups/button_achievements');
-        addLabel(makeNode('OkText', sheet, at(P.okText)), T.ok, S.ok);
-        onTap(ok, () => {
-            this.feedback('button');
-            this.close();
-        });
     }
 
     // Badges and the header from the current state; the grid scrolls back

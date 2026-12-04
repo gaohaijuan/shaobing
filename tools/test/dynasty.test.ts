@@ -19,13 +19,18 @@ function game(): Game {
 }
 
 describe('recipe tree of 36', () => {
-    it('has twelve recipes a branch, three of them legacy slots, each needing one listed above it', () => {
+    it('has twelve recipes a branch, three of them legacy slots, opening by levels owned in the branch', () => {
         expect(PERKS).toHaveLength(36);
         for (const b of ['craft', 'industry', 'venture']) expect(PERKS.filter(p => p.branch === b)).toHaveLength(12);
         expect(PERKS.filter(p => p.at(1).kind === 'legacySlot')).toHaveLength(3);
         expect(new Set(PERKS.map(p => p.id)).size).toBe(36);
         PERKS.forEach((p, i) => {
-            if (p.requires) expect(PERKS.findIndex(q => q.id === p.requires)).toBeLessThan(i);
+            // Thresholds never drop going down a branch, and each one can be
+            // reached with the recipes listed above it.
+            const above = PERKS.slice(0, i).filter(q => q.branch === p.branch);
+            const prev = above.length ? above[above.length - 1].unlockLevels ?? 0 : 0;
+            expect(p.unlockLevels ?? 0, p.id).toBeGreaterThanOrEqual(prev);
+            expect(above.reduce((s, q) => s + q.maxLevel, 0), p.id).toBeGreaterThanOrEqual(p.unlockLevels ?? 0);
         });
         // Every recipe has its own tile (perk-tiles-v5, 2026-11-28), and the
         // art is in the popups bundle.

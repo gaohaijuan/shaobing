@@ -15,6 +15,10 @@ export const TEXTURE_SCALE = 1.5;
 // written in its letters: Chinese keeps the system's bold throughout rather
 // than heavy Latin figures beside thin fallback characters.
 export const DISPLAY_FONT = { path: 'fonts/LilitaOne-Regular', locales: ['en'] as readonly Locale[] };
+// Dialog words and list rows (优化稿 21–64 set them in a humanist bold, not
+// the system sans; UI round 8). Fira Sans Bold, SIL OFL (docs/licenses).
+// It has no Chinese, so Chinese keeps the system font.
+export const TEXT_FONT = { path: 'fonts/FiraSans-Bold', locales: ['en'] as readonly Locale[] };
 
 export interface SliceBorder {
     top: number;
@@ -50,6 +54,17 @@ export const SLICED: Record<string, SliceBorder> = {
     // Kit dialog parts (art/kit.json): the frame's top border holds the whole mint rail.
     'ui/kit/dialog_frame': b(150, 54, 54, 54),
     'ui/kit/btn_danger': b(21, 21, 48, 48),
+    // 公共组件第 1 轮（狗腿子 2026-11-30 批）：分区标题条左右圆头不拉伸。
+    'ui/kit/section_strip': b(36, 36, 52, 52),
+    // 公共组件第 2 轮小部件（狗腿子 2026-12-01 批）：同形的蓝、金分区条，金色标签。
+    'ui/kit/strip_blue': b(36, 36, 54, 54),
+    'ui/kit/strip_gold': b(36, 36, 54, 54),
+    'ui/kit/pill_gold': b(30, 36, 60, 60),
+    // 底部菜单四页全屏（nav-pages 第 1 轮）：页头带圆头、主卡和列表行的金边与凹井、数字胶囊左端图标座不拉伸。
+    'ui/kit/page_header': b(60, 60, 90, 90),
+    'ui/kit/page_hero': b(90, 90, 90, 90),
+    'ui/kit/page_row': b(60, 60, 190, 60),
+    'ui/kit/page_chip': b(40, 40, 100, 50),
     'ui/stall/price_off': b(21, 21, 48, 48),
     'ui/stall/level_track': b(6, 6, 12, 12),
     'ui/stall/level_fill': b(3, 3, 6, 6),
@@ -151,7 +166,7 @@ export const FRAMES: readonly string[] = [
     'ui/card_restart', 'ui/box_keep', 'ui/box_reset', 'ui/button_primary', 'ui/button_secondary', 'ui/panel_tree',
     'ui/chip_column', 'ui/header_craft', 'ui/header_industry', 'ui/header_venture', 'ui/tree_link',
     'ui/node_owned', 'ui/node_buyable', 'ui/node_locked', 'ui/badge_check', 'ui/badge_plus', 'ui/badge_lock',
-    'ui/panel_dialog', 'ui/plate_title', 'ui/card_route', 'ui/card_route_selected', 'ui/badge_corner_check', 'ui/pill_route_name',
+    'ui/panel_dialog', 'ui/white', 'ui/plate_title', 'ui/card_route', 'ui/card_route_selected', 'ui/badge_corner_check', 'ui/pill_route_name',
     'perks/craft_hands', 'perks/craft_luck', 'perks/craft_long', 'perks/craft_zone',
     'perks/ind_stove', 'perks/ind_night', 'perks/ind_late', 'perks/ind_allday',
     'perks/ven_open', 'perks/ven_regulars', 'perks/ven_manual', 'perks/ven_reopen',
@@ -167,6 +182,9 @@ export const FRAMES: readonly string[] = [
     'ui/guide/hand_up', 'ui/guide/tap_ring',
     // Kit dialog parts (dialog-family A).
     'ui/kit/dialog_frame', 'ui/kit/btn_danger',
+    'ui/kit/close_btn', 'ui/kit/section_strip', 'ui/kit/reward_tile', 'ui/kit/lock_badge',
+    'ui/kit/strip_blue', 'ui/kit/strip_gold', 'ui/kit/level_badge', 'ui/kit/pill_gold',
+    'ui/kit/page_header', 'ui/kit/page_hero', 'ui/kit/page_row', 'ui/kit/page_tile', 'ui/kit/page_chip',
     // Street scene (approved S3).
     ...SCENE_FRAMES,
 ];
@@ -249,10 +267,10 @@ export const LETTERBOX_COLOR = '#1F1611';
 // Popups-bundle sprites drawn by code rather than by a generated page
 // (docs/work-log/v4-slices-a): loaded with the rest of the bundle.
 export const EXTRA_POPUP_FRAMES: readonly string[] = [
-    'art_critic', 'art_rain', 'art_gamenight', 'art_streetfest', 'art_full_blast',
+    'art_critic', 'art_rain', 'art_gamenight', 'art_streetfest', 'art_full_blast', 'event_badge',
     'panel_green_gold', 'panel_clasp', 'plate_heading', 'row_settings', 'setting_divider', 'button_confirm', 'button_deep_green',
     'card_collection', 'collection_locked', 'card_reopen', 'card_reopen_active', 'route_classic', 'route_delivery', 'route_global', 'route_rule',
-    'setting_music', 'setting_sound', 'setting_vibration', 'setting_language', 'setting_avatar', 'setting_portrait',
+    'settings_chef_hat', 'deco_cloth_red', 'deco_cloth_green', 'setting_music', 'setting_sound', 'setting_vibration', 'setting_language', 'setting_avatar', 'setting_portrait',
     'setting_privacy', 'legal_options', 'legal_policy', 'legal_terms', 'legal_contact', 'legal_restore', 'legal_delete',
     'age_row', 'age_row_picked', 'age_confirm_off', 'age_confirm_on',
     'tech_panel', 'tech_close', 'tech_owned', 'tech_row', 'tech_icon_tile',

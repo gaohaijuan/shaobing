@@ -1,4 +1,5 @@
 import { LocalRect } from './mainLayout';
+import { t } from './locale';
 
 // Heritage (传承) panel, start-over dialog and golden shaobing, measured on
 // the approved H3 / R2 / J2 (docs/work-log/heritage-slices/layout.json).
@@ -115,19 +116,23 @@ export const DIALOG_LAYOUT = {
 // 528 wide now (the frame is 600). The body area takes the height its
 // content needs; the buttons and the frame's bottom follow.
 export const DIALOG_FRAME = {
-    left: 60,
+    // 优化稿 24-26/30/39/42 (2026-12-02): the frame 8 wider, buttons bigger.
+    left: 56,
     top: 335.8,
-    width: 600,
+    width: 608,
     body: { x: 96, y: 445.8, w: 528 },
     bodyToButtons: 24,
-    buttonHeight: 72,
+    buttonHeight: 84,
     bottomMargin: 34,
     // One button centred; two side by side (secondary, primary).
-    singleButton: { x: 220, w: 280 },
-    pair: [{ x: 114, w: 228 }, { x: 378, w: 228 }],
+    // 优化稿 42 draws the single button 352 wide, 51–57 about 300–337 (UI
+    // rounds 4–5): one width for all, between the two.
+    singleButton: { x: 192, w: 336 },
+    pair: [{ x: 88, w: 260 }, { x: 372, w: 260 }],
     centreOffset: 3.5,
     // Body heights of the text-only dialogs, sized for their copy at 528 wide.
-    bodyHeights: { offline: 200, influencer: 230, poach: 320, tycoon: 480, settings: 440, perk: 400, help: 420, blaze: 240, age: 320, legal: 570, confirm: 120, reset: 260 },
+    // Text bodies about 15% taller with the 33 body size (2026-12-02).
+    bodyHeights: { offline: 230, influencer: 265, poach: 370, tycoon: 550, settings: 440, perk: 380, help: 550, intro: 320, blaze: 275, age: 320, legal: 570, confirm: 124, reset: 300, found: 190 },
 };
 
 // The kit frame's parts and words (art/kit.json). The title sits in the
@@ -137,12 +142,13 @@ export const KIT_DIALOG = {
     primary: 'ui/stall/price_on',
     secondary: 'ui/stall/batch',
     danger: 'ui/kit/btn_danger',
-    title: { x: 40, y: 14, w: 520, h: 64 },
-    titleStyle: { size: 40, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } },
+    title: { x: 40, y: 14, w: 528, h: 64 },
+    // 优化稿: rail titles about a quarter bigger than before (40).
+    titleStyle: { size: 48, color: '#FFFFFF', bold: true, display: true, shadow: '#08735F', shadowOffset: { x: 0, y: -3 } },
     text: {
-        primary: { size: 32, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 },
-        secondary: { size: 30, color: '#29180F', bold: true, display: true },
-        danger: { size: 32, color: '#FFFFFF', bold: true, display: true, outline: '#8A2A0A', outlineWidth: 1.5 },
+        primary: { size: 38, color: '#FFFFFF', bold: true, display: true, outline: '#0B3324', outlineWidth: 1.5 },
+        secondary: { size: 36, color: '#29180F', bold: true, display: true },
+        danger: { size: 38, color: '#FFFFFF', bold: true, display: true, outline: '#8A2A0A', outlineWidth: 1.5 },
     },
 };
 
@@ -152,7 +158,8 @@ export const KIT_DIALOG = {
 export const LEGACY_STYLE = { cost: '#4A2108', owned: '#2E7D32', link: '#E2A83A' };
 
 export const SETTINGS_LAYOUT = {
-    row: { x: 199.6, y: 455, w: 320, h: 93.5 },
+    // 优化稿 24 (UI round 8): rows about 374 wide.
+    row: { x: 173, y: 455, w: 374, h: 93.5 },
     rowStep: 108,
 };
 
@@ -169,10 +176,11 @@ export const AGE_LAYOUT = {
     confirmOn: 'popups/age_confirm_on',
     // Without the popups' art: plain buttons, a picked one tinted.
     pickedTint: '#9BE07A',
-    introStyle: { size: 24, color: '#512003', bold: true },
+    introStyle: { size: 24, color: '#512003', bold: true, textFont: true },
 };
 // The delete-save row's words.
-export const LEGAL_STYLE = { danger: '#B3261E' };
+// 优化稿 25: the delete-save row in a clear red.
+export const LEGAL_STYLE = { danger: '#D7261B' };
 export const LEGAL_LAYOUT = {
     // Kit row cards (art/kit.json row_card) across the 528-wide body.
     row: { x: 96, y: 446, w: 528, h: 70 },
@@ -183,8 +191,9 @@ export const LEGAL_LAYOUT = {
     rule: { x: 84, y: 12, w: 3, h: 46 },
     text: { x: 98, y: 6, w: 370, h: 58 },
     arrow: { x: 494, y: 21, w: 19, h: 29 },
-    textStyle: { size: 30, color: '#35150C', bold: true },
+    textStyle: { size: 32, color: '#35150C', bold: true, textFont: true },
     version: { x: 160, y: 0, w: 400, h: 40 },
+    versionStyle: { size: 32, color: '#35150C', bold: true, textFont: true },
     // Room under the rows for the version line.
     bottom: 56,
 };
@@ -215,7 +224,11 @@ export const HERITAGE_TEXT_STYLE = {
     perk: { size: 20, color: '#28160C', bold: true },
     dialogTitle: { size: 62, color: '#FDF5EA', bold: true, outline: '#993008', outlineWidth: 2.7 },
     instructions: { size: 33, color: '#522004', bold: true },
-    body: { size: 30, color: '#522004', bold: true },
+    // 优化稿: dialog words in the text font, darker (UI round 8: about 30 px
+    // Fira Sans Bold, #3A1608, in the mock-ups).
+    body: { size: 31, color: '#3A1608', bold: true, textFont: true },
+    // Rows of the basic settings (优化稿 24).
+    row: { size: 40, color: '#35150C', bold: true, textFont: true },
     routeName: { size: 33, color: '#531F04', bold: true },
     routeEffect: { size: 18, color: '#521F04', bold: true },
     cancel: { size: 44, color: '#512003', bold: true },
@@ -226,7 +239,9 @@ export const HERITAGE_TEXT_STYLE = {
 export const HERITAGE_COLORS = { bonus: '#0A6D12', gain: '#078D03', need: '#FD5403', bodyReset: '#E22418', bodyKeep: '#0C750B' };
 
 export const HERITAGE_SPRITES = {
-    dim: 'ui/panel_dialog',
+    // A plain opaque white tinted black (UI restore 2026-12-02): panel_dialog
+    // is mostly see-through, so the old dim barely darkened the screen.
+    dim: 'ui/white',
     panel: 'ui/panel_heritage',
     ribbon: 'ui/ribbon_title',
     scroll: 'ui/icon_scroll',
@@ -262,7 +277,20 @@ export const PERK_STATE_SPRITES = {
 
 // Dim behind the panel and the dialog (a black-tinted dialog sprite, sized
 // past the screen edges so its rounded corners never show).
-export const DIM = { opacity: 150, overscan: 160 };
+// A recipe's detail dialog: its tile on top (优化稿 43: bigger, 100→132
+// tall), the words under it.
+export const PERK_DETAIL = { iconTop: 6, iconH: 132, bodyTop: 150 };
+
+// Checkered cloth over a frame's top-left corner (优化稿 20/26, Codex art
+// 2026-12-02): its place from the frame's top-left, in design pixels.
+export const CORNER_CLOTH = {
+    red: { sprite: 'popups/deco_cloth_red', x: -14, y: -10, w: 108, h: 100 },
+    green: { sprite: 'popups/deco_cloth_green', x: -14, y: -8, w: 100, h: 84 },
+};
+
+// Behind a popup (优化稿 21/33: the game still readable behind; 27: the age
+// question near black, it cannot be skipped).
+export const DIM = { opacity: 40, age: 215, overscan: 160 };
 
 // Golden shaobing (J2): body size, and the halo spinning and breathing behind it.
 export const GOLDEN_FX = {
@@ -283,4 +311,52 @@ export const GOLDEN_FX = {
     sparks: [{ x: 140, y: 38, w: 34, h: 36 }, { x: 34, y: 120, w: 24, h: 26 }],
     sparkSec: 0.7,
     sparkGapSec: 0.5,
+};
+
+// The legacy page full screen (docs/design/nav-pages-full.md 2b, 2c): a tight
+// hero card (what starting over gives now, the button, and the loop drawn as
+// four steps), the three branch tabs, then the recipe tree taking the rest
+// (more than half the page with the tabs). Design px in the page area.
+export const LEGACY_FULL = {
+    heroH: 246,
+    hero: {
+        kicker: { x: 28, y: 14, w: 440, h: 32 },
+        icon: { x: 28, y: 50, w: 56, h: 60 },
+        gain: { x: 94, y: 44, w: 370, h: 70 },
+        bonus: { x: 28, y: 114, w: 440, h: 34 },
+        track: { x: 28, y: 156, w: 250, h: 24 },
+        next: { x: 288, y: 150, w: 186, h: 36 },
+        help: { x: 614, y: 12, w: 54, h: 54 },
+        start: { x: 480, y: 70, w: 188, h: 92 },
+        // The loop: a dark plate with four steps and arrows between them.
+        loop: { x: 16, y: 192, w: 656, h: 44 },
+        step: { w: 146, arrow: 22 },
+    },
+    // Recipe points chip's dynasty medal, left of the chip in the header.
+    dynasty: { x: 410, y: 8, w: 68, h: 78 },
+    tabsH: 78,
+    tab: { y: 12, w: 200, h: 54, gap: 10 },
+    treeGap: 8,
+    rowH: 124,
+    rowGap: 14,
+    row: {
+        icon: { x: 18, y: 17, w: 104, h: 90 },
+        name: { x: 136, y: 8, w: 350, h: 40 },
+        effect: { x: 136, y: 48, w: 350, h: 34 },
+        level: { x: 136, y: 84, w: 350, h: 30 },
+        price: { x: 500, y: 28, w: 168, h: 68 },
+        priceIcon: { x: 14, y: 12, w: 44, h: 44 },
+        priceText: { x: 58, y: 4, w: 102, h: 60 },
+        // From one row's icon down to the next.
+        link: { x: 59, y: 118, w: 22, h: 26 },
+    },
+    loopStyle: { size: 20, color: '#FFF6E2', bold: true },
+    gainStyle: { size: 50, color: '#391909', bold: true, display: true },
+};
+
+export const LEGACY_TEXT = {
+    kicker: t('现在重新开张能得', 'Start over now and get'),
+    gain: (n: string) => t(`+${n} 秘方点`, `+${n} recipe pts`),
+    bonus: (now: number, after: number) => t(`全部产量 +${now}% → +${after}%`, `All production +${now}% → +${after}%`),
+    loop: [t('重新开张', 'Start over'), t('得秘方点', 'Get points'), t('点秘方', 'Buy recipes'), t('下一轮更快', 'Next run faster')],
 };

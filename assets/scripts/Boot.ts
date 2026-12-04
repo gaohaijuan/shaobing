@@ -1,14 +1,14 @@
 import { _decorator, Camera, Component, EventKeyboard, Input, input, KeyCode, Node } from 'cc';
 import { LOCALE } from './config/locale';
 import { SCREEN_FIT } from './config/mainLayout';
-import { DISPLAY_FONT, FRAMES, LETTERBOX_COLOR } from './config/slices';
+import { DISPLAY_FONT, FRAMES, LETTERBOX_COLOR, TEXT_FONT } from './config/slices';
 import { Game } from './core/game';
 import { eligibility } from './core/consent';
 import { recoverSave, SAVE_KEYS, serialize } from './core/save';
 import { Platform } from './platform/Platform';
 import { loadSettings } from './platform/Settings';
 import { MainScreen } from './view/MainScreen';
-import { hex, loadBundleFrames, loadDisplayFont, loadFrames } from './view/ui';
+import { hex, loadBundleFrames, loadDisplayFont, loadFrames, loadTextFont } from './view/ui';
 import { sceneStage, stageFrames } from './core/scene';
 
 const { ccclass } = _decorator;
@@ -19,7 +19,7 @@ const AUTOSAVE_SEC = 5;
 // 正式包和 QA 包里没人注册，这里取到的是 undefined，什么也不做。
 interface DebugHook {
     seed(now: number): void;
-    attach(ctx: { root: Node; game: Game; save: () => void }): void;
+    attach(ctx: { root: Node; game: Game; save: () => void; open: (id: string) => boolean }): void;
 }
 const debugHook = (): DebugHook | undefined => (globalThis as unknown as { __pizzaDebug?: DebugHook }).__pizzaDebug;
 
@@ -60,9 +60,10 @@ export class Boot extends Component {
         }
         if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
         if (DISPLAY_FONT.locales.includes(LOCALE) && !(await loadDisplayFont(DISPLAY_FONT.path))) console.warn(`MISSING_FONT ${DISPLAY_FONT.path}`);
+        if (TEXT_FONT.locales.includes(LOCALE) && !(await loadTextFont(TEXT_FONT.path))) console.warn(`MISSING_FONT ${TEXT_FONT.path}`);
 
         this.buildScreen();
-        debugHook()?.attach({ root: this.node, game, save: () => this.save() });
+        debugHook()?.attach({ root: this.node, game, save: () => this.save(), open: id => this.screen?.debugOpen(id) ?? false });
         if (offline) this.screen!.showOfflineReport(offline);
         input.on(Input.EventType.KEY_DOWN, this.onKey, this);
         Platform.onResize(() => {

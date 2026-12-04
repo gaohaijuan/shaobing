@@ -47,8 +47,12 @@ export const RESEARCH: readonly ResearchDef[] = [
 ];
 
 export const LAB = {
-    // Opens once the central kitchen is owned.
-    unlockTool: 'kitchen' as ItemId,
+    // Ready once the delivery fleet is owned (about 27 minutes in for a
+    // normal player; the queue opens it after World, about 35 minutes). The
+    // central kitchen came only after the first restart; the pizza line (17
+    // minutes) brought the first restart under 40 minutes (docs/design/
+    // unlock-pacing.md).
+    unlockTool: 'fleet' as ItemId,
     // A known recipe (done in an earlier run) takes this share of the time
     // and the price.
     knownShare: 0.25,
@@ -107,8 +111,11 @@ export const LAB_PAGE = {
     check: { x: 479.3, y: 37, w: 80, h: 67.3 },
     lock: { x: 496.7, y: 23.4, w: 64, h: 76.7 },
     lockedTint: '#8A8580',
-    close: { x: 177.3, y: 1151.3, w: 365.3, h: 84.7 },
-    closeText: { x: 200, y: 1160, w: 320, h: 60 },
+    // 狗腿子 2026-12-01: the big card shows only a study under way; with none
+    // it goes and the list starts at its top. The bottom Close went (the kit
+    // close button on the rail instead), so the list runs down to here.
+    listTopIdle: 170,
+    listBottom: 1232,
     disabledTint: '#A9A39C',
 };
 
@@ -140,6 +147,52 @@ export const LAB_TEXT = {
     done: (name: string, desc: string) => t(`研究完成：${name}！${desc}`, `Study done: ${name}! ${desc}`),
     noCoins: (cost: string) => t(`研究要 ${cost} 金币，钱不够。`, `This study costs ${cost} coins. Not enough.`),
     noGems: t('钻石不够', 'Not enough gems'),
+    // Full page (nav-pages-full.md 2b): what the hero card says to do now.
+    now: t('正在研究', 'Studying now'),
+    next: t('下一项研究，点开始', 'Next study: tap Start'),
+    left: (time: string) => t(`还剩 ${time}`, `${time} left`),
+    takes: (time: string) => t(`需要 ${time}`, `Takes ${time}`),
+    doneCount: (n: number, of: number) => `${n}/${of}`,
+};
+
+// The full-screen page (docs/design/nav-pages-full.md): the hero card shows
+// the study under way, or the next one to start; every study in a list
+// below. Design px; hero parts relative to the card, row parts to the row.
+export const LAB_FULL = {
+    heroH: 250,
+    // The card's inner bevel runs from about y 27 to 223: everything sits
+    // inside it (the "now studying" line touched the top bevel; producer
+    // 2026-12-03: 字不要压线).
+    hero: {
+        icon: { x: 30, y: 41, w: 168, h: 168 },
+        kicker: { x: 218, y: 36, w: 446, h: 30 },
+        name: { x: 218, y: 66, w: 446, h: 44 },
+        effect: { x: 218, y: 110, w: 446, h: 36 },
+        track: { x: 218, y: 156, w: 252, h: 22 },
+        time: { x: 218, y: 180, w: 252, h: 32 },
+        // One line on the button: the word, the coin or gem, the amount,
+        // centred together (the gem and number sat small under the word).
+        button: { x: 484, y: 138, w: 182, h: 76 },
+        buttonIcon: 34,
+        buttonGap: 6,
+    },
+    rowH: 128,
+    rowGap: 12,
+    row: {
+        icon: { x: 20, y: 20, w: 88, h: 88 },
+        name: { x: 138, y: 12, w: 366, h: 40 },
+        effect: { x: 138, y: 52, w: 366, h: 32 },
+        // A finished study shows two lines: lowered to the row's middle.
+        doneDrop: 18,
+        clock: { x: 138, y: 90, w: 26, h: 26 },
+        time: { x: 168, y: 86, w: 120, h: 34 },
+        coin: { x: 296, y: 90, w: 26, h: 26 },
+        cost: { x: 326, y: 86, w: 170, h: 34 },
+        start: { x: 518, y: 30, w: 150, h: 68 },
+        mark: { x: 584, y: 36, w: 56, h: 56 },
+    },
+    lockedTint: '#9A938C',
+    disabledTint: '#B8B2AA',
 };
 
 export const LAB_BUNDLE = 'lab';

@@ -1,0 +1,11 @@
+A square mobile app icon for our own casual idle tycoon game about selling pizza to become the richest person in the world. One single hero object, nothing else: our margherita pizza from the first attached reference image, seen from slightly above at a three-quarter angle so its thick golden crust shows, so big that it fills about 90 percent of the icon and its crust almost touches the left and right edges.
+
+On the pizza: bright red tomato sauce, glossy melted mozzarella pools, exactly three large green basil leaves, and a small shiny gold crown with three red gems sitting slightly tilted on the top of the pizza like a king's crown (the same crown as the third reference image), so the icon reads "the pizza king, getting rich". From the centre of the pizza, as if it was just tapped, three or four shiny gold coins pop up and fly outward, and three bold white "+" signs float up with them as tap feedback. The plus signs are simple thick rounded crosses, the only symbols in the image.
+
+Background: a bright turquoise-mint sunburst, light mint #7FF0D8 in the centre fading to deep teal #0A9C8A at the corners, with soft radial rays, so the warm red-orange-gold pizza pops against the cool complementary background. No scene, no street, no table, no character.
+
+Match the rendering of the attached reference images exactly (the first is our in-game pizza, the second our style anchor sheet, the third our crown icon): smooth glossy soft-3D casual game style, top-left lighting, one small white highlight per object, a soft rim light around the crust, rich saturated colours, tactile materials (crisp blistered crust, wet glossy sauce, stretchy melted cheese, polished metal coins). A clean slightly darker warm-brown edge on the crust for a strong silhouette, no thick black outlines.
+
+Full-bleed square 1:1, 1024x1024, close-up; keep the crown and the coins away from the four corners (the store rounds them). It must still read as "a pizza with a crown and coins" at 48 by 48 pixels.
+
+No text, no letters, no numbers, no watermark, no logos, no UI, no frame, no border. Do not reference or imitate any existing game, brand or known character.

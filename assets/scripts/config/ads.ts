@@ -11,7 +11,7 @@ export const ADS = {
     simulateInBrowser: true,
     simulatedAdMs: 800,
     // Rewarded ads per day, all placements together (UTC day).
-    dailyCap: 25,
+    dailyCap: 12,
 };
 
 // Gift drones carrying an ad box (monetization.md 1): tapping one offers a
@@ -20,7 +20,7 @@ export const AD_BOX = {
     share: 1 / 3,
     rewards: [
         // Coins: this many seconds of production per second.
-        { kind: 'coins', weight: 50, cpsSec: 7200 },
+        { kind: 'coins', weight: 50, cpsSec: 1800 },
         // All production x mult for a while (stacks with a frenzy).
         { kind: 'rush', weight: 30, mult: 2, durationSec: 600 },
         // Full Blast ready again; only offered once it is learned.

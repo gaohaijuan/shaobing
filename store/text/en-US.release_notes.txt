@@ -1,1 +1,4 @@
-First release: grow a street pizza stall into a pizza empire.
+New: Lab, Pantry, World and Legacy are now full-screen pages that show what to do next.
+New: speed up world branch builds with coins or a short video.
+Refreshed windows across the game: clearer text, bigger buttons, one close button everywhere.
+Smoother late-game pacing, plus bug fixes.

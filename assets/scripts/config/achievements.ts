@@ -113,7 +113,8 @@ export const ACHIEVEMENT_LIST_TEXT = {
 // the 720-wide screen: every achievement as a badge in a scrolling grid of
 // four, the review stars on top and what they add at the bottom.
 export const ACHIEVEMENTS_PAGE = {
-    panel: { x: 20.1, y: 158.8, w: 679.1, h: 1050.6 },
+    // Ends 36 under the bonus bar: the bottom OK went for the kit close button.
+    panel: { x: 20.1, y: 158.8, w: 679.1, h: 944 },
     plate: { x: 122.8, y: 116.4, w: 473.6, h: 85 },
     // Between the plate's laurels.
     title: { x: 262, y: 122, w: 196, h: 72 },
@@ -141,8 +142,6 @@ export const ACHIEVEMENTS_PAGE = {
     bonusStarPitch: 32.9,
     bonusRule: { x: 251, y: 1003.5, w: 3.1, h: 46 },
     bonusText: { x: 260.1, y: 996, w: 387.2, h: 64 },
-    ok: { x: 195.1, y: 1078.5, w: 325.3, h: 93.5 },
-    okText: { x: 214, y: 1086, w: 288, h: 72 },
 };
 
 export const ACHIEVEMENTS_STYLE = {

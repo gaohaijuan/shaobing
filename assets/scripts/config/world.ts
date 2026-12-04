@@ -50,7 +50,9 @@ export const WORLD = {
     costCpsSec: 1800,
     // Every build takes this many times its city's hours. Live hours are in
     // CITIES; this stays 1 and is only for pacing experiments.
-    buildHoursMult: 1,
+    // 1.5 (v1.1): with the coin and video speed-ups the normal player still
+    // reaches World's Richest on day 28 (docs/work-log/sim-30d/report-1.1.md).
+    buildHoursMult: 1.5,
     // World's Richest also waits for this many branches open (0: no gate).
     // All of them (docs/work-log/pacing-compare/report.md, N-gate4).
     tycoonBranches: CITIES.length,
@@ -61,6 +63,18 @@ export const WORLD = {
     // price is per started 10 minutes left.
     speedUpFromShare: 0.5,
     gemsPer10Min: 1,
+    // v1.1 (docs/design/branch-speedup.md): coins cut stepHours off the build;
+    // the price is minutes of current production, maxMin when just started
+    // down to minMin near the end, so it is always within reach.
+    // maxShare: coins cut at most this share of a branch's build (the build
+    // lasts at least 1 - maxShare of it from its start; videos and gems still
+    // finish it). 1 = no limit. 0.7 (docs/work-log/sim-routes/report.md 3,
+    // producer left it to Claude 2026-12-03): heavy players bought most of
+    // the build time with spare coins and reached World's Richest on day 9;
+    // the price alone barely slowed them.
+    coinSpeed: { stepHours: 0.05, maxMin: 5, minMin: 1, maxShare: 0.7 },
+    // One rewarded video cuts this share of the time left (counts toward ADS.dailyCap).
+    adSpeedShare: 0.1,
     // Daily city orders: each done order gives one city point to a branch.
     orders: [
         { kind: 'taps', target: 300 },
@@ -95,8 +109,8 @@ export const WORLD_PAGE = {
     pillText: { x: 4, y: 1, w: -8, h: -4 },
     card: { x: 30, y: 610, w: 663.3, h: 635.3 },
     cityPlate: { x: 190.7, y: 590, w: 336, h: 71.3 },
-    cityName: { x: 231, y: 593, w: 260, h: 61 },
-    laurels: [{ x: 149.3, y: 605.3, w: 69.3, h: 93.3 }, { x: 502, y: 605.3, w: 68.7, h: 93.3 }],
+    // On the strip's face, above its thick lower edge.
+    cityName: { x: 231, y: 594, w: 260, h: 52 },
     stars: [226, 280, 334, 390, 442],
     star: { y: 658.7, w: 52, h: 52 },
     perks: { x: 36, y: 714.7, w: 648, h: 146.7 },
@@ -124,6 +138,21 @@ export const WORLD_PAGE = {
     buildText: { x: 380, y: 1157, w: 132, h: 52 },
     buildCoin: { x: 510.7, y: 1161.3, w: 51.3, h: 49.3 },
     buildCost: { x: 564, y: 1159, w: 104, h: 50 },
+    // While a branch builds, the build button's place holds two coin
+    // speed-up buttons: one step (held: repeats) and up to done. Two lines
+    // each: the time cut, then the coin and the price.
+    coinStep: { x: 358.7, y: 1142.7, w: 156, h: 85.3 },
+    coinMax: { x: 522, y: 1142.7, w: 156, h: 85.3 },
+    coinLine: { x: 4, y: 3, w: 148, h: 40 },
+    coinIcon: { x: 10, y: 46, w: 34, h: 34 },
+    coinCost: { x: 46, y: 44, w: 104, h: 38 },
+    // While the chosen branch builds, the left half of the perks block (the
+    // pizza and its name) shows the time left, large, over a progress bar
+    // (the order rows' track and fill).
+    // Kept clear of the block's top rim: at y 726 the 40 px text touched it (1.1 emulator check).
+    buildLeft: { x: 50, y: 742, w: 306, h: 52 },
+    buildTrack: { x: 56, y: 800, w: 294, h: 34 },
+    buildFill: { x: 58.7, y: 802, w: 288.6, h: 30 },
     // A button that cannot be pressed now.
     disabledTint: '#A9A39C',
     // Branches open so far and the World's Richest rule, on the open sea
@@ -131,6 +160,56 @@ export const WORLD_PAGE = {
     // player is World's Richest.
     gate: { x: 262, y: 530, w: 226, h: 54 },
     gateText: { x: 270, y: 532, w: 210, h: 50 },
+};
+
+// The world page full screen (docs/design/nav-pages-full.md 2c): the map
+// full width at the top of the list, the chosen city's card under it (what
+// to do now and the buttons), then today's city orders. Design px in the
+// list; map parts keep their F1 spots, scaled from mapFrom to the map's size.
+export const WORLD_FULL = {
+    map: { w: 688, h: 460 },
+    // Where the F1 map sat on the old sheet; CITY_MAP is measured on it.
+    mapFrom: { x: 34, y: 165.3, w: 652.7, h: 436 },
+    pillStyle: { size: 17, color: '#35150C', bold: true },
+    gap: 12,
+    cardH: 340,
+    card: {
+        name: { x: 30, y: 20, w: 360, h: 52 },
+        stars: { x: 404, y: 22, size: 48, pitch: 52 },
+        pizza: { x: 26, y: 80, w: 118, h: 112 },
+        pizzaName: { x: 152, y: 84, w: 196, h: 104 },
+        rule: { x: 356, y: 88, w: 4, h: 96 },
+        bonusFrame: { x: 372, y: 84, w: 104, h: 104 },
+        bonusIcon: { x: 382, y: 94, w: 84, h: 84 },
+        bonusName: { x: 484, y: 84, w: 180, h: 48 },
+        bonusValue: { x: 484, y: 134, w: 180, h: 52 },
+        buildLeft: { x: 26, y: 88, w: 322, h: 48 },
+        buildTrack: { x: 34, y: 146, w: 306, h: 28 },
+        now: { x: 26, y: 198, w: 636, h: 36 },
+        speed: { x: 24, y: 242, w: 316, h: 78 },
+        build: { x: 348, y: 242, w: 316, h: 78 },
+        coinStep: { x: 348, y: 242, w: 154, h: 78 },
+        coinMax: { x: 510, y: 242, w: 154, h: 78 },
+        // Inside a button: the words, then an icon and a price beside them.
+        text: { x: 12, y: 4, w: 170, h: 70 },
+        icon: { x: 186, y: 22, w: 36, h: 36 },
+        cost: { x: 224, y: 4, w: 84, h: 70 },
+        coinLine: { x: 4, y: 2, w: 146, h: 38 },
+        coinIcon: { x: 14, y: 42, w: 30, h: 30 },
+        coinCost: { x: 46, y: 38, w: 100, h: 36 },
+    },
+    sectionGap: 18,
+    stripH: 58,
+    stripGap: 10,
+    noteH: 44,
+    rowH: 104,
+    rowGap: 10,
+    row: {
+        icon: { x: 18, y: 14, w: 84, h: 76 },
+        title: { x: 126, y: 10, w: 240, h: 84 },
+        value: { x: 380, y: 10, w: 284, h: 38 },
+        track: { x: 380, y: 56, w: 284, h: 30 },
+    },
 };
 
 // Each city on the F1 map: where its marker stands, its name tag, and the
@@ -153,16 +232,26 @@ export const CITY_MAP: Record<string, { marker: { x: number; y: number }; pill: 
 export const WORLD_STYLE = {
     title: { size: 44, color: '#FFF3D8', bold: true, outline: '#1E4A1A', outlineWidth: 2 },
     pill: { size: 16, color: '#35150C', bold: true },
-    cityName: { size: 44, color: '#FFF5DE', bold: true, outline: '#1E4A1A', outlineWidth: 2 },
+    // On the kit section strip: its white with the dark green shadow.
+    cityName: { size: 40, color: '#FFFFFF', bold: true, shadow: '#08735F', shadowOffset: { x: 0, y: -2 } },
     pizzaName: { size: 30, color: '#35150C', bold: true },
     bonusName: { size: 24, color: '#35150C', bold: true },
     bonusValue: { size: 42, color: '#078019', bold: true },
+    // The building branch's time left (as large as the bonus value).
+    buildLeft: { size: 40, color: '#35150C', bold: true },
+    // Coin speed-up buttons: not smaller than the panel's body text (24).
+    coinLine: { size: 26, color: '#FFF6E3', bold: true, outline: '#1D5A12', outlineWidth: 2 },
     orderTitle: { size: 24, color: '#35150C', bold: true },
     orderValue: { size: 24, color: '#35150C', bold: true },
     claim: { size: 24, color: '#078019', bold: true },
     gate: { size: 19, color: '#35150C', bold: true },
     button: { size: 32, color: '#FFF6E3', bold: true, outline: '#1D5A12', outlineWidth: 2 },
 };
+
+// Coin speed-up buttons (docs/design/branch-speedup.md 4): holding the
+// single step repeats it after holdDelaySec, then every holdRepeatSec; the
+// time left counts down to its new value over tickSec after a purchase.
+export const WORLD_SPEED_UI = { holdDelaySec: 0.4, holdRepeatSec: 0.15, tickSec: 0.4 };
 
 export const WORLD_TEXT = {
     title: t('全球分店', 'World Branches'),
@@ -180,6 +269,16 @@ export const WORLD_TEXT = {
     noCoins: (cost: string) => t(`开店要 ${cost} 金币，钱不够。`, `A branch costs ${cost} coins. Not enough.`),
     noGems: t('钻石不够', 'Not enough gems'),
     speedLater: t('建到一半以后才能用钻石加速', 'Gems can speed up the second half of a build'),
+    // Video speed-up price tag on the left button: the share it cuts.
+    adSpeed: (pct: number) => `-${pct}%`,
+    // Coin speed-up buttons: what each cuts (the price shows beside the coin).
+    // Top line of the coin buttons: the time cut, or the time to done.
+    coinCut: (cut: string) => t(`-${cut}`, `-${cut}`),
+    coinAll: (left: string) => t(left, left),
+    noCoinsSpeed: (cost: string) => t(`加速要 ${cost} 金币，钱不够。`, `Speeding up costs ${cost} coins. Not enough.`),
+    // Coins have cut all they may (WORLD.coinSpeed.maxShare): the buttons' line, and the tap's toast.
+    coinCapped: t('金币已加速到顶', 'Coin limit reached'),
+    coinCappedToast: t('金币只能加速到这里，看视频或用钻石继续加速', 'Coins can speed it up no further. Watch a video or use gems.'),
     orders: { taps: t('点披萨', 'Tap pizzas'), levels: t('升级', 'Buy upgrades'), drones: t('接无人机', 'Catch drones') } as Record<'taps' | 'levels' | 'drones', string>,
     claim: t('领取', 'Claim'),
     claimed: t('已领', 'Done'),
@@ -189,6 +288,17 @@ export const WORLD_TEXT = {
     star: (city: string, stars: number) => t(`${city}分店升到 ${stars} 星！`, `${city} branch reached ${stars} stars!`),
     // The map's gate note, two lines.
     gate: (open: number, all: number) => t(`分店已开 ${open}/${all}\n全部开张才能登顶世界首富`, `Branches open: ${open}/${all}\nOpen all for World's Richest`),
+    // The city card's line saying what to do now (nav-pages-full.md 2b).
+    nowLocked: (amount: string) => t(`身价到 ${amount} 就能在这里开分店`, `Reach ${amount} in sales to build here`),
+    nowBuild: t('在这里开分店：加成永久保留，重开也不丢', 'Build here: the bonus lasts, even after a restart'),
+    nowBusy: t('另一家分店在建，一次只能建一家', 'Another branch is building; one at a time'),
+    nowBuilding: t('建造中，可以用视频、金币或钻石加速', 'Building: speed it up with a video, coins or gems'),
+    nowStars: t('完成下面的城市订单，给分店升星', 'Finish the city orders below to add stars'),
+    nowMax: t('五星分店，加成已满', 'Five stars: this branch is maxed'),
+    ordersHead: t('今日城市订单', "Today's city orders"),
+    ordersNote: t('每单 +1 城市点，攒够升一星', 'Each gives a city point toward a star'),
+    // Header chip: branches open.
+    chip: (open: number, all: number) => `${open}/${all}`,
     // News when the sales are there but branches are not.
     waiting: (left: number) => t(`身价够当世界首富了！还差 ${left} 家全球分店开张。`, `Rich enough for World's Richest! Open ${left} more world ${left === 1 ? 'branch' : 'branches'} first.`),
 };

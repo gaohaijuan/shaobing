@@ -1,11 +1,12 @@
-import { BlockInputEvents, Label, Node, Sprite, Tween, UIOpacity } from 'cc';
-import { DIALOG_FRAME, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, KIT_DIALOG, PAGE_BACK } from '../config/heritageLayout';
+import { BlockInputEvents, Label, LabelOutline, Node, Sprite, Tween, UIOpacity } from 'cc';
+import { CORNER_CLOTH, DIALOG_FRAME, DIM, HERITAGE_SPRITES, HERITAGE_TEXT_STYLE, KIT_DIALOG, PAGE_BACK } from '../config/heritageLayout';
 import { FeedbackId } from '../config/audio';
 import { LocalRect } from '../config/mainLayout';
-import { PageElement } from '../config/popupPages';
+import { KIT_CLOSE, KIT_FRAME, KIT_LOCK, KIT_REWARD, PageElement } from '../config/popupPages';
+import { KitFrameRects } from '../core/kitFrame';
 import { ScreenMetrics } from '../core/layout';
 import { overlayIn, overlayOut } from './anim';
-import { addLabel, addRichText, addSprite, hex, makeNode, onTap, Rect } from './ui';
+import { addLabel, addRichText, addSprite, hex, makeNode, onTap, Rect, richBold } from './ui';
 
 // Modal dialogs in the kit frame (dialog-family A: mint title rail, cream
 // card, one or two buttons). One shows at a time; later ones wait in a queue.
@@ -15,11 +16,19 @@ export function rel(r: LocalRect, origin: LocalRect): Rect {
     return { x: r.x - origin.x, y: r.y - origin.y, w: r.w, h: r.h };
 }
 
-export function addDim(parent: Node, rect: Rect): Node {
+// A checkered cloth draped over a frame's top-left corner.
+export function addCornerCloth(sheet: Node, at: (r: LocalRect) => Rect, frameRect: LocalRect, kind: keyof typeof CORNER_CLOTH): Node {
+    const c = CORNER_CLOTH[kind];
+    const node = makeNode('Cloth', sheet, at({ x: frameRect.x + c.x, y: frameRect.y + c.y, w: c.w, h: c.h }));
+    addSprite(node, c.sprite);
+    return node;
+}
+
+export function addDim(parent: Node, rect: Rect, opacity = DIM.opacity): Node {
     const o = DIM.overscan;
     const dim = makeNode('Dim', parent, { x: rect.x - o, y: rect.y, w: rect.w + 2 * o, h: rect.h });
     addSprite(dim, HERITAGE_SPRITES.dim).color = hex('#000000');
-    dim.addComponent(UIOpacity).opacity = DIM.opacity;
+    dim.addComponent(UIOpacity).opacity = opacity;
     dim.addComponent(BlockInputEvents);
     return dim;
 }
@@ -52,6 +61,29 @@ export function mountSheet(parent: Node, m: ScreenMetrics, box: LocalRect, page:
     return { sheet: addSheet(parent, 'Sheet', box, 360, area.y + area.h / 2, scale), scale };
 }
 
+// A page built in code moved onto the kit frame (公共组件批次 2): the frame
+// with its mint rail, the title on the rail and the kit close button at the
+// rail's right end (hidden when the page leaves by the bottom menu instead).
+export function addKitFrame(sheet: Node, at: (r: LocalRect) => Rect, k: KitFrameRects, title: string, withClose: boolean): { title: Label; close: Node } {
+    addSprite(makeNode('Panel', sheet, at(k.frame)), KIT_FRAME.sprite).type = Sprite.Type.SLICED;
+    const close = makeNode('Close', sheet, at(k.close));
+    addSprite(close, KIT_CLOSE.sprite);
+    close.active = withClose;
+    const label = addLabel(makeNode('Title', sheet, at(withClose ? k.titleClear(k.close.x) : k.title)), title, KIT_FRAME.titleStyle);
+    return { title: label, close };
+}
+
+// The kit reward tile (公共组件): the icon in its well, the amount in its pill.
+export function addRewardTile(parent: Node, name: string, at: { x: number; y: number }, icon: string, count: string): Node {
+    const R = KIT_REWARD;
+    const tile = makeNode(name, parent, { x: at.x, y: at.y, w: R.w, h: R.h });
+    addSprite(tile, R.sprite);
+    const s = Math.min(R.well.w, R.well.h) * 0.8;
+    addSprite(makeNode('Icon', tile, { x: R.well.x + (R.well.w - s) / 2, y: R.well.y + (R.well.h - s) / 2, w: s, h: s }), icon);
+    addLabel(makeNode('Count', tile, R.pill), count, R.count);
+    return tile;
+}
+
 // H3 and R2 set their mixed-colour lines in bold, like the Labels.
 export const bold = (text: string) => `<b>${text}</b>`;
 
@@ -72,11 +104,21 @@ export interface DialogSpec {
     title: string;
     // Rich text centred in the body area.
     body?: string;
+    // The body starts this far below the body area's top, for content drawn
+    // above it (a reward tile).
+    bodyTop?: number;
     bodyHeight: number;
     // Custom content, placed with R2's absolute coordinates.
     content?: (sheet: Node, at: (r: LocalRect) => Rect) => void;
     // One button, or [secondary, primary] as in R2.
     buttons: DialogButton[];
+    // How dark the screen behind goes (0–255; DIM.opacity when left out).
+    dim?: number;
+    // A checkered cloth over the frame's top-left corner.
+    cloth?: keyof typeof CORNER_CLOTH;
+    // The Android back key leaves a one-button dialog as its button does;
+    // set this where an answer is required (the age question).
+    noBack?: boolean;
 }
 
 // A popup drawn from measured art (config/popupPages): sprites and Label
@@ -96,6 +138,18 @@ export interface PageSpec {
     decorate?: (nodes: Map<string, Node>) => void;
     // Shortens an element from the right to this share of its width (bars).
     widths?: Record<string, number>;
+    // A row not open yet: its sprites lose their colour and darken, its
+    // words go grey (with core/kitFrame lockBadge beside them).
+    grey?: readonly string[];
+    // How dark the screen behind goes (0–255; DIM.opacity when left out).
+    dim?: number;
+    // The tap the Android back key runs, where the page's way out is not an
+    // element called close / button_close (Settings' Done, the restart
+    // dialog's Later; Codex test round 13).
+    backTap?: string;
+    // Sits this many design px above the screen's middle (still kept inside
+    // the safe area), where the mock-up does not centre the window.
+    raise?: number;
 }
 
 type Spec = DialogSpec | PageSpec;
@@ -104,6 +158,8 @@ export class Dialogs {
     private readonly root: Node;
     private current: Node | null = null;
     private queue: Spec[] = [];
+    // What the Android back key does in the open dialog, if anything.
+    private backAction: (() => void) | null = null;
 
     constructor(parent: Node, private readonly m: ScreenMetrics, private readonly feedback: (id: FeedbackId) => void) {
         this.root = makeNode('Dialogs', parent, { x: 0, y: 0, w: 720, h: m.visibleHeight });
@@ -111,6 +167,16 @@ export class Dialogs {
 
     get isOpen(): boolean {
         return this.current !== null;
+    }
+
+    // Android back key: closes the open dialog the way its close button or
+    // single button would (UI audit P1: back did nothing on the shop, daily,
+    // settings and info dialogs). Returns false where an answer is required.
+    back(): boolean {
+        if (!this.current || !this.backAction) return false;
+        this.feedback('button');
+        this.backAction();
+        return true;
     }
 
     show(spec: Spec): void {
@@ -144,6 +210,7 @@ export class Dialogs {
     close(): void {
         const old = this.current;
         this.current = null;
+        this.backAction = null;
         if (old) overlayOut(old, 'dialog', () => old.destroy());
         const next = this.queue.shift();
         if (next) this.open(next);
@@ -158,7 +225,7 @@ export class Dialogs {
 
         const overlay = makeNode('Dialog', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         this.current = overlay;
-        addDim(overlay, { x: 0, y: -DIM.overscan, w: 720, h: this.m.visibleHeight + 2 * DIM.overscan });
+        addDim(overlay, { x: 0, y: -DIM.overscan, w: 720, h: this.m.visibleHeight + 2 * DIM.overscan }, spec.dim);
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         const scale = Math.min(1, usable / box.h);
         const half = box.h * scale / 2;
@@ -169,10 +236,12 @@ export class Dialogs {
 
         const K = KIT_DIALOG;
         addSprite(makeNode('Panel', sheet, at(box)), K.frame);
+        if (spec.cloth) addCornerCloth(sheet, at, box, spec.cloth);
         addLabel(makeNode('Title', sheet, at({ ...K.title, x: F.left + K.title.x, y: F.top + K.title.y })), spec.title, K.titleStyle);
         if (spec.body !== undefined) {
-            const body = addRichText(makeNode('Body', sheet, at({ ...F.body, h: spec.bodyHeight })), T.body, 'center');
-            body.string = bold(spec.body);
+            const top = spec.bodyTop ?? 0;
+            const body = addRichText(makeNode('Body', sheet, at({ ...F.body, y: F.body.y + top, h: spec.bodyHeight - top })), T.body, 'center');
+            body.string = richBold(T.body, spec.body);
         }
         spec.content?.(sheet, at);
 
@@ -192,6 +261,11 @@ export class Dialogs {
                 this.close();
             });
         });
+        const only = spec.buttons.length === 1 && !spec.noBack ? spec.buttons[0] : null;
+        this.backAction = only ? () => {
+            if (only.onTap?.() === false) return;
+            this.close();
+        } : null;
 
         if (this.instant) return;
         this.feedback('dialog');
@@ -214,11 +288,11 @@ export class Dialogs {
 
         const overlay = makeNode('Dialog', this.root, { x: 0, y: 0, w: 720, h: this.m.visibleHeight });
         this.current = overlay;
-        addDim(overlay, { x: 0, y: -DIM.overscan, w: 720, h: this.m.visibleHeight + 2 * DIM.overscan });
+        addDim(overlay, { x: 0, y: -DIM.overscan, w: 720, h: this.m.visibleHeight + 2 * DIM.overscan }, spec.dim);
         const usable = this.m.visibleHeight - this.m.safeTop - this.m.safeBottom;
         const scale = Math.min(1, usable / box.h);
         const half = box.h * scale / 2;
-        const cy = Math.min(this.m.visibleHeight - this.m.safeBottom - half, Math.max(this.m.safeTop + half, this.m.visibleHeight / 2));
+        const cy = Math.min(this.m.visibleHeight - this.m.safeBottom - half, Math.max(this.m.safeTop + half, this.m.visibleHeight / 2 - (spec.raise ?? 0)));
         const sheet = addSheet(overlay, 'Sheet', box, 360, cy, scale);
 
         const nodes = new Map<string, Node>();
@@ -227,7 +301,7 @@ export class Dialogs {
             nodes.set(e.id, node);
             const text = spec.texts[e.id];
             if (e.kind === 'text') {
-                if (e.rich) addRichText(node, e.style, e.align).string = bold(text ?? '');
+                if (e.rich) addRichText(node, e.style, e.align).string = richBold(e.style, text ?? '');
                 // A wrapping block shrinks as a whole, so its lines share one size.
                 else addLabel(node, text ?? '', e.style, e.align).enableWrapText = !!e.wrap;
                 continue;
@@ -245,11 +319,32 @@ export class Dialogs {
                 this.close();
             });
         }
+        // Back works like the page's close button, where it has one.
+        const closeId = spec.backTap ?? Object.keys(spec.taps).find(id => id === 'close' || id === 'button_close');
+        this.backAction = closeId ? () => {
+            if (spec.taps[closeId]() === false) return;
+            this.close();
+        } : null;
         // Text tints, for greyed-out rows.
         for (const [id, color] of Object.entries(spec.tint ?? {})) {
             const n = nodes.get(id);
             const label = n?.getComponent(Label);
             if (label) label.color = hex(color);
+        }
+        for (const id of spec.grey ?? []) {
+            const n = nodes.get(id);
+            // addSprite puts the sprite on a child node.
+            const sprite = n?.getComponentInChildren(Sprite);
+            if (sprite) {
+                sprite.grayscale = true;
+                sprite.color = hex(KIT_LOCK.tint);
+            }
+            const label = n?.getComponent(Label);
+            if (label) {
+                label.color = hex(KIT_LOCK.text);
+                const outline = n!.getComponent(LabelOutline);
+                if (outline) outline.enabled = false;
+            }
         }
         spec.decorate?.(nodes);
 

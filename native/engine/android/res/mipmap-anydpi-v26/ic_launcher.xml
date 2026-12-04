@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Adaptive icon (Pizza Baron, approved 2026-11-30): layers from store/icon/adaptive via tools/art/make_icon_layers.py. -->
+<!-- Adaptive icon (Pizza Baron, approved 2026-12-02: a hand tapping a pizza for coins): layers from store/icon/adaptive via tools/art/make_icon_set.py. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />

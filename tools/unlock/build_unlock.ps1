@@ -61,8 +61,12 @@ if (-not $SkipWeb) {
     # 旧的网页版直接永久删除（主人规矩：不留待删除目录）。
     if (Test-Path $webDir) { Remove-Item $webDir -Recurse -Force }
     Copy-Item $build $webDir -Recurse
-    # 全解锁网页版用自己的端口（8766），存档和普通试玩版（8765）互不影响。
-    $launch = (Get-Content (Join-Path $PlayRoot 'launch.ps1') -Raw -Encoding UTF8) -replace "Join-Path \`$root 'web'", "Join-Path `$root 'web_unlock'" -replace '8765', '8766'
+    # 测试窗口标题写游戏名（基准 01：Windows 试玩窗口要标清是哪个游戏），不用 Cocos 默认的“Cocos Creator | shaobing”。
+    $index = Join-Path $webDir 'index.html'
+    [IO.File]::WriteAllText($index, ([IO.File]::ReadAllText($index) -replace '<title>[^<]*</title>', "<title>$GameName 全解锁测试</title>"), (New-Object Text.UTF8Encoding $false))
+    # 全解锁网页版用自己的端口，存档和普通试玩版（8765）互不影响。8766 被喷喷小龙占用，
+    # 2026-12-02 Codex 把披萨全解锁迁到 18766（存档已迁），重新出包也要保持 18766。
+    $launch = (Get-Content (Join-Path $PlayRoot 'launch.ps1') -Raw -Encoding UTF8) -replace "Join-Path \`$root 'web'", "Join-Path `$root 'web_unlock'" -replace '8765', '18766'
     [IO.File]::WriteAllText((Join-Path $PlayRoot 'launch_unlock.ps1'), $launch, (New-Object Text.UTF8Encoding $true))
     # 双击不弹命令行：快捷方式指向 wscript，VBS 以隐藏窗口跑启动脚本（起服务 + 开浏览器）。
     $vbs = "Set sh = CreateObject(`"WScript.Shell`")`r`nsh.Run `"powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"`"$PlayRoot\launch_unlock.ps1`"`"`", 0, False`r`n"

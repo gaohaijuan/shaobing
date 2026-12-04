@@ -327,9 +327,14 @@ describe('achievements page', () => {
 
 describe('popup art wiring', () => {
     it('draws only sprites that exist in the popups bundle', () => {
-        const all = [...Object.values(POPUP_PAGES).flat(), ...BREAKTHROUGH_FX.row, ...BREAKTHROUGH_FX.bread];
+        const all = [...Object.values(POPUP_PAGES).flat(), ...BREAKTHROUGH_FX.row, ...BREAKTHROUGH_FX.bread.map(g => ({ kind: 'sprite' as const, sprite: g.sprite }))];
         for (const e of all) {
             if (e.kind !== 'sprite') continue;
+            // Shared kit parts (ui/...) ship in resources and are always loaded.
+            if (e.sprite.startsWith('ui/')) {
+                expect(existsSync(`../../assets/resources/${e.sprite}.png`)).toBe(true);
+                continue;
+            }
             const name = e.sprite.replace(/^popups\//, '');
             expect(POPUP_FRAMES).toContain(name);
             expect(existsSync(`../../assets/bundles/popups/${name}.png`)).toBe(true);

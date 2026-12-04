@@ -93,10 +93,13 @@ export const SCENE_LAYOUT = {
         // taller than the body for the dough in the air). Beside a conveyor
         // oven he packs instead: takes a pizza from the left, boxes it,
         // shuts the lid, pushes the box to the right (242 x 212 texture
-        // pixels, the head as large as in the tossing frames).
+        // pixels, the head as large as in the tossing frames). Only the
+        // middle-tier shop (shop2) has conveyor ovens, so the packing spot
+        // is its counter: 16.3 lower since its open kitchen (shop-depth
+        // mid_a) has the counter top at y 721.3 instead of the old sill 705.
         {
             id: 'master', sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_${i}`), rect: B(264.6816, 432.6922, 107.3333, 115.3333), frameSec: 0.2, headroom: 21.3333, peak: 2,
-            packing: { sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_pack${i}`), window: B(243, 422.1, 121, 106), frameSec: 0.3 },
+            packing: { sprites: [1, 2, 3, 4].map(i => `stage-stall/staff_master_pack${i}`), window: B(243, 438.4, 121, 106), frameSec: 0.3 },
         },
     ] as SceneProp[],
     // In front of the whole queue, and in front of the equipment at the stall.
@@ -221,10 +224,12 @@ export const SCENE_TOOLS: Partial<Record<ToolId, { frames: string[]; rect: Layou
     // baked: the one in the middle packs them rather than tossing dough.
     // 制作人 2026-11-30“流水线是悬空的”：后排的脚原来停在窗台上方十几像素，
     // 整台往下放到后脚落在窗台后面（像站在店里地上），和第一家店的机器一样。
-    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(147, 442.48, 98, 78.12), mirror: true, packing: true },
+    // 中档开放厨房（shop-depth mid_a）柜台面比旧窗台低 16.3，机器跟着整体下移
+    // 同样的量：脚仍在柜台面下 13 左右，像站在柜台后面的厨房地上。
+    tunnel: { frames: run('stage-shop/shop_tunnel'), rect: B(147, 458.78, 98, 78.12), mirror: true, packing: true },
     // The line's frames are taller (room for the arm), the machine itself
     // where the tunnel oven was; lowered 20 so its back feet sit behind the sill.
-    line: { frames: run('stage-shop/shop_line'), rect: B(147, 432.105, 98, 96.495), mirror: true, packing: true },
+    line: { frames: run('stage-shop/shop_line'), rect: B(147, 448.405, 98, 96.495), mirror: true, packing: true },
 };
 
 // The business moves with its equipment (producer feedback 2026-11-22 and
@@ -309,6 +314,9 @@ export interface VehicleDef {
     // Wheels drawn over the body (the rover) rather than under it.
     wheelsInFront?: boolean;
     cargo?: { x: number; y: number; w: number; h: number; states: string[] };
+    // A load put on at the door (the rover's boxes): it drives in empty and
+    // leaves with this (producer 2026-12-02: 过来是空车，到门前才装满).
+    load?: { x: number; y: number; w: number; h: number; sprite: string };
 }
 // Approved V1B / V3 / M1, measured in docs/work-log/stage-motion-slices/slices.md
 // (texture pixels there, design pixels here).
@@ -328,6 +336,8 @@ export const VEHICLES: Record<VehicleId, VehicleDef> = {
         body: 'stage-global/rover_body', wheel: 'stage-global/rover_wheel', w: 148, h: 47.3333,
         wheels: [{ x: 18, y: 44.6667 }, { x: 63.3333, y: 44.6667 }, { x: 106, y: 44.6667 }, { x: 132.6667, y: 44.6667 }], wheelSize: 15.3333,
         wheelsInFront: true,
+        // The box stack cut from the approved rover (texture 132,21 to 217,54).
+        load: { x: 88, y: 14, w: 56.6667, h: 22, sprite: 'stage-global/rover_cargo' },
     },
 };
 
@@ -360,6 +370,8 @@ export const TRAFFIC = {
     dip: 2.5, dipSec: 0.12,
     // A courier sets off this often (during a frenzy: this often).
     courierSec: 7, courierSecBusy: 2.6, courierWaitSec: 0.6, courierSpeed: 240,
+    // A courier's load drops onto it from this high, this fast, at the door.
+    loadDrop: 14, loadDropSec: 0.22,
     // A flyer crosses this slowly, this often, bobbing a little.
     flyerSec: 16, flyerEverySec: 24, flyerBob: 4, flyerBobSec: 1.6,
 };
@@ -404,28 +416,39 @@ export const STAGES: readonly SceneStage[] = [
         crowd: { min: 3, max: 5, rush: 6, decades: 3 },
     },
     // Producer 2026-11-29: "直接从街边小店跳到了（独栋花园餐厅），中间应该少了
-    // 2 个场景过渡" — the shop takes the unit next door (approved S3A:
-    // two fronts under one sign, a long serving window with the conveyor
-    // oven in it), then a whole row is ours (approved S4B: a two-storey
-    // restaurant with its own front door), and only then the garden
-    // building. Measured in docs/work-log/stage-steps-slices/layout.json.
+    // 2 个场景过渡" — two steps between the small shop and the flagship.
+    // Since shop-depth (approved mid_a / top1, 2026-12-01) both are open
+    // kitchens behind a waist-high marble counter on the street, in the same
+    // row of houses: the middle tier takes the unit next door, the top tier
+    // the whole building (dining rooms upstairs). Customers are served
+    // across the counter, nobody walks in. Measured in
+    // docs/work-log/shop-depth/layout.json; both counters stand on the same
+    // line (y 759.3), so moving up from one to the other does not jump.
+    // 中档：开放厨房，机器 | 师傅 | 学徒仍按旧窗口的 x 排在柜台左半，
+    // 只随柜台面下移 16.3；柜台右半空出来给取餐的顾客。
     {
         id: 'shop2', fromTool: 'tunnel', tools: ['tunnel', 'line'], bundle: 'stage-shop', background: 'bg_shop2', cart: false,
         door: null,
         window: {
-            staff: [B(351, 430.1, 89.76, 103.53), B(254.5, 419.5, 83, 89.5674)],
-            sill: null, sillRect: B(128, G(705), 316, 36), sillFrom: { x: 128, y: 705, w: 316, h: 36 },
+            staff: [B(351, 446.4, 89.76, 103.53), B(254.5, 435.8, 83, 89.5674)],
+            sill: null, sillRect: B(130, G(721.3333), 340, 38.6667), sillFrom: { x: 130, y: 721.3333, w: 340, h: 38.6667 },
         },
-        groundY: G(755), customerScale: 0.8, queueX: 459,
+        groundY: G(772), customerScale: 0.8, queueX: 470,
         crowd: { min: 4, max: 6, rush: 9, decades: 2 },
     },
-    // The restaurant's door is 80 high: people are about 70 in the queue
-    // and 55 in the doorway; scooters leave from the glass left of the door.
+    // 顶档：三座砖炉在后墙，没有门，和中档一样隔着柜台卖。这张画里的人和柜台
+    // 比中档略小，顾客 0.76、员工按中档的 0.95 倍；师傅站在左边炉子前抛面饼，
+    // 学徒在中间炉子前递盒。送餐摩托停在柜台左端（冰柜前）再开走。
     {
         id: 'diner', fromTool: 'fleet', tools: [], bundle: 'stage-shop', background: 'bg_diner', cart: false,
-        door: { x: 420, y: G(740), scale: 0.54 }, window: null, groundY: G(755), customerScale: 0.68, queueX: 468,
-        crowd: { min: 5, max: 7, rush: 10, decades: 2 },
-        courier: { vehicle: 'scooter', startX: 280, scale: 0.9 },
+        door: null,
+        window: {
+            staff: [B(352, 459.6, 85.27, 98.35), B(260.6, 449.55, 78.85, 85.09)],
+            sill: null, sillRect: B(124, G(730.6667), 346, 29.3333), sillFrom: { x: 124, y: 730.6667, w: 346, h: 29.3333 },
+        },
+        groundY: G(772), customerScale: 0.76, queueX: 470,
+        crowd: { min: 5, max: 7, rush: 9, decades: 2 },
+        courier: { vehicle: 'scooter', startX: 140, scale: 1 },
     },
     // From here on the backgrounds were redrawn for the short street band
     // (docs/work-log/stage-motion-slices): the whole building shows between

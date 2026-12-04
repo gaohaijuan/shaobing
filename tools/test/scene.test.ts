@@ -264,7 +264,7 @@ describe('street scene', () => {
         expect(solar['stage-factory']).not.toContain('bg_factory');
         expect(by('flagship')['stage-factory']).toEqual(expect.arrayContaining(['bg_flagship', 'scooter_body', 'scooter_wheel']));
         const moon = by('space');
-        expect(moon['stage-global']).toEqual(expect.arrayContaining(['bg_space', 'rover_body', 'customer_alien_green_stand']));
+        expect(moon['stage-global']).toEqual(expect.arrayContaining(['bg_space', 'rover_body', 'rover_cargo', 'customer_alien_green_stand']));
         for (const st of STAGES) for (const list of Object.values(stageFrames(st))) expect(new Set(list).size).toBe(list.length);
         // Every machine runs on three frames.
         for (const st of STAGES) for (const id of st.tools) expect(SCENE_TOOLS[id]!.frames.length, id).toBe(3);
@@ -287,10 +287,9 @@ describe('street scene', () => {
             // People shrink going in: the doorway is further away than the queue.
             expect(st.door.scale, st.id).toBeLessThan(st.customerScale ?? 1);
         }
-        // The street stages serve at the pick-up point.
-        expect(STAGES.find(st => st.id === 'stall')!.door).toBeNull();
-        expect(STAGES.find(st => st.id === 'shop')!.door).toBeNull();
-        expect(STAGES.find(st => st.id === 'shop2')!.door).toBeNull();
+        // The street stages serve at the pick-up point; so do the middle and
+        // top tier shops (shop-depth: open kitchens behind a counter, no door).
+        for (const id of ['stall', 'shop', 'shop2', 'diner']) expect(STAGES.find(st => st.id === id)!.door, id).toBeNull();
     });
 
     it('runs the goods from left to right: machine, staff, pick-up point, customer', () => {
@@ -301,6 +300,9 @@ describe('street scene', () => {
         expect(L.counter.x).toBeGreaterThan(staffRight);
         expect(L.counter.x).toBeGreaterThan(shop.window!.sillRect.x + shop.window!.sillRect.w);
         expect(L.counter.x).toBeGreaterThan(L.stallCart.x + L.stallCart.w);
+        // At every counter stage the customer is handed the box right of
+        // the staff behind it.
+        for (const st of STAGES.filter(x => x.window)) for (const r of st.window!.staff) expect(pickupX(st), st.id).toBeGreaterThan(r.x + r.w);
         // The one who hands the box over is the staff member nearest it, drawn
         // facing right, holding the box out on the customer's side; the empty
         // hands after it are a frame of their own, and neither is in the loop.

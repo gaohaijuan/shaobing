@@ -27,6 +27,10 @@ export const PASS = {
     // Season XP for each source.
     xp: { login: 10, task: 15, weekly: 100, order: 10, festivalStage: 60 },
     premiumGems: 600,
+    // A look already owned pays this many gems instead: with one season theme
+    // so far, season 2 (from 2026-11-30) offers season 1's looks again, which
+    // used to give nothing.
+    ownedLookGems: 30,
 };
 
 // One theme a season, in turn.
@@ -78,7 +82,8 @@ export const PASS_PAGE = {
     remainingDays: { x: 318, y: 293.1, w: 120, h: 29.8 },
     track: { x: 224, y: 457.3, w: 426.7, h: 70.7 },
     fill: { x: 236.7, y: 467.3, w: 401.3, h: 50 },
-    levelBadge: { x: 68, y: 419.3, w: 166.7, h: 134.7 },
+    // The kit's mint level badge (2026-12-01), round, on the old badge's centre.
+    levelBadge: { x: 91.3, y: 426.7, w: 120, h: 120 },
     level: { x: 108.7, y: 459.9, w: 92.6, h: 52 },
     xp: { x: 300, y: 475.2, w: 274, h: 31.4 },
     rewardArea: { x: 32.7, y: 556, w: 656, h: 458.7 },
@@ -114,9 +119,11 @@ export const PASS_PAGE = {
     pageDot: { y: 1000, w: 19.1, h: 19.9, pitch: 34 },
     pageLeft: { x: 205.1, y: 987, w: 35.2, h: 43.6 },
     pageRight: { x: 478.2, y: 987, w: 35.2, h: 43.6 },
-    premiumButton: { x: 62.7, y: 1049.8, w: 592.2, h: 117.1 },
-    price: { x: 113.2, y: 1075.8, w: 492, h: 55.9 },
-    alternate: { x: 200, y: 1169.9, w: 320, h: 39.8 },
+    // 优化稿 16 (UI round 4): the button 24 wider and 20 lower, closer to the
+    // frame's foot; the gem line under it follows.
+    premiumButton: { x: 50.7, y: 1069.8, w: 616.2, h: 117.1 },
+    price: { x: 113.2, y: 1095.8, w: 492, h: 55.9 },
+    alternate: { x: 200, y: 1189.9, w: 320, h: 39.8 },
     // A drag this far (design px) turns the page.
     swipe: 60,
     disabledTint: '#A9A39C',
@@ -158,6 +165,7 @@ export const PASS_TEXT = {
     gotIngredient: (name: string, n: number) => t(`获得 ${name} ×${n}`, `Got ${name} ×${n}`),
     newIngredient: (name: string) => t(`新配料：${name}！`, `New ingredient: ${name}!`),
     gotLook: (name: string) => t(`获得外观：${name}`, `New look: ${name}`),
+    ownedLook: (name: string, gems: number) => t(`已有外观「${name}」，换成 ${gems} 钻石`, `Already own ${name}: ${gems} gems instead`),
     levelUp: (n: number) => t(`季票升到 ${n} 级，有奖励可以领！`, `Season Pass Lv.${n}! A reward is ready.`),
     newSeason: (name: string) => t(`新的一季开始了：${name}`, `A new season begins: ${name}`),
 };

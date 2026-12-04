@@ -1,16 +1,17 @@
-import { EventTouch, Label, Mask, Node, Sprite, UITransform } from 'cc';
+import { Label, Node, Sprite, UITransform } from 'cc';
 import { SPEND_CONFIRM_TEXT } from '../config/news';
 import { ConfirmSpend } from './confirm';
 import { FeedbackId } from '../config/audio';
-import { LocalRect } from '../config/mainLayout';
-import { INGREDIENT_KIND_TEXT, INGREDIENTS, IngredientDef, PANTRY, PANTRY_BUNDLE, PANTRY_FRAMES, PANTRY_PAGE, PANTRY_STYLE, PANTRY_TEXT, RARITIES, RARITY_NAME } from '../config/pantry';
+import { INGREDIENT_KIND_TEXT, INGREDIENTS, IngredientDef, PANTRY, PANTRY_BUNDLE, PANTRY_FRAMES, PANTRY_FULL, PANTRY_TEXT, RARITIES, RARITY_NAME } from '../config/pantry';
+import { FULL_PAGE, PAGE_ART } from '../config/fullPage';
+import { formatNumber } from '../core/format';
 import { Game } from '../core/game';
 import { levelUpCost, PantryDrop } from '../core/pantry';
 import { ScreenMetrics } from '../core/layout';
 import { Platform } from '../platform/Platform';
-import { mountSheet, rel } from './Dialog';
-import { closePanel, isClosing, overlayIn } from './anim';
-import { addLabel, addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite } from './ui';
+import { buildFullPage, FullPageFrame, label, loadPageArt, ScrollList } from './FullPage';
+import { isClosing, pageIn, pageOut } from './anim';
+import { addSprite, hex, loadBundleFrames, makeNode, onTap, placeNode, Rect, resizeSprite, setSprite } from './ui';
 
 export interface PantryHost {
     toast(text: string, mode?: 'now' | 'front' | 'queue'): void;
@@ -18,40 +19,33 @@ export interface PantryHost {
     confirm: ConfirmSpend;
     feedback(id: FeedbackId): void;
     save(): void;
-    // Set: shown as a page between the news bar and the bottom menu, without
-    // its close button (view/Dialog mountSheet).
+    // The page area between the news bar and the bottom menu.
     page?: Rect | null;
 }
 
-interface CardView {
+interface TileView {
     def: IngredientDef;
-    level: Label | null;
-    bonus: Label | null;
+    info: Label;
     fill: Node | null;
     shards: Label;
 }
 
-// The pantry (approved I4): the free daily crate, every ingredient by rarity
-// in a scrolling list, and the day's market. Tapping an ingredient levels it
-// up when its shards allow, or says how to get more. Built on first open,
-// once the pantry and popups bundles are in.
+// The pantry as a full-screen page (docs/design/nav-pages-full.md): the free
+// daily crate on the hero card (open it, or come back tomorrow), every
+// ingredient by rarity three to a row, the day's market at the end. Tapping
+// an ingredient levels it up when its shards allow, or says how to get more.
 export class PantryPanel {
     private readonly root: Node;
     private built = false;
     private loading: Promise<boolean> | null = null;
-    private box: LocalRect = { x: 0, y: 0, w: 720, h: 0 };
-    private sheet!: Node;
-    private content!: Node;
-    private openLabel!: Label;
-    private openButton!: Sprite;
+    private page!: FullPageFrame;
+    private kicker!: Label;
     private pity!: Label;
-    private cards: CardView[] = [];
-    private offers: Node[] = [];
-    private offset = 0;
-    private dragStartY = 0;
-    private dragStartOffset = 0;
-    private dragged = false;
-    private scale = 1;
+    private button!: Sprite;
+    private buttonText!: Label;
+    private list!: ScrollList;
+    private tiles: TileView[] = [];
+    private crateShown: boolean | null = null;
 
     constructor(parent: Node, private readonly game: Game, private readonly m: ScreenMetrics, private readonly host: PantryHost) {
         this.root = makeNode('Pantry', parent, { x: 0, y: 0, w: 720, h: m.visibleHeight });
@@ -62,10 +56,9 @@ export class PantryPanel {
         return this.root.active && !isClosing(this.root);
     }
 
-    // Waits for the popups bundle (passed in) and its own art.
     open(popups: Promise<boolean>): void {
-        this.loading ??= Promise.all([popups, loadBundleFrames(PANTRY_BUNDLE, PANTRY_FRAMES)]).then(([ok, missing]) => {
-            if (missing.length > 0) console.warn(`MISSING_FRAMES ${missing.join(',')}`);
+        this.loading ??= Promise.all([popups, loadBundleFrames(PANTRY_BUNDLE, PANTRY_FRAMES), loadPageArt('pantry')]).then(([ok, missing, bg]) => {
+            if (missing.length + bg.length > 0) console.warn(`MISSING_FRAMES ${[...missing, ...bg].join(',')}`);
             return ok && missing.length === 0;
         });
         void this.loading.then(ok => {
@@ -78,196 +71,187 @@ export class PantryPanel {
                 this.built = true;
             }
             this.root.active = true;
-            overlayIn(this.root, 'panel');
-            this.host.feedback('dialog');
+            pageIn(this.root);
             this.rebuild();
         });
     }
 
     close(): void {
-        closePanel(this.root);
+        pageOut(this.root);
+    }
+
+    // Each frame while open: the gems, and the crate after midnight.
+    update(): void {
+        if (!this.root.active || !this.built) return;
+        this.page.chipText.string = formatNumber(this.game.state.perm.gems);
+        if (this.game.crateReady(Platform.now()) !== this.crateShown) this.refreshCrate();
     }
 
     private build(): void {
-        const P = PANTRY_PAGE;
-        const S = PANTRY_STYLE;
+        const F = FULL_PAGE;
+        const P = PANTRY_FULL;
+        const H = P.hero;
+        const S = F.style;
         const T = PANTRY_TEXT;
-        this.box = { x: 0, y: P.plate.y, w: 720, h: P.panel.y + P.panel.h - P.plate.y };
-        const mounted = mountSheet(this.root, this.m, this.box, this.host.page ?? null);
-        this.scale = mounted.scale;
-        const sheet = mounted.sheet;
-        this.sheet = sheet;
-        const at = (r: LocalRect) => rel(r, this.box);
-        const sprite = (name: string, r: LocalRect, path: string, sliced = false) => {
-            const s = addSprite(makeNode(name, sheet, at(r)), path);
-            if (sliced) s.type = Sprite.Type.SLICED;
-            return s;
-        };
+        const area = this.host.page ?? { x: 0, y: 0, w: 720, h: this.m.visibleHeight };
+        this.page = buildFullPage(this.root, area, 'pantry', T.title, 'popups/icon_gem');
+        const root = this.page.root;
 
-        sprite('Panel', P.panel, 'popups/panel_green_gold', true);
-        P.clasps.forEach((r, i) => sprite(`Clasp${i}`, r, 'popups/panel_clasp'));
-        sprite('Plate', P.plate, 'popups/plate_heading', true);
-        addLabel(makeNode('Title', sheet, at(P.title)), T.title, S.title);
-        const close = makeNode('Close', sheet, at(P.close));
-        addSprite(close, 'popups/button_close');
-        // A page leaves by the bottom menu.
-        close.active = !this.host.page;
-        onTap(close, () => {
-            this.host.feedback('button');
-            this.close();
-        });
-
-        sprite('CratePanel', P.cratePanel, 'popups/row_settings', true);
-        const crate = makeNode('Crate', sheet, at(P.crate));
+        const hero = makeNode('Hero', root, { x: F.margin, y: this.page.top, w: area.w - 2 * F.margin, h: P.heroH });
+        addSprite(hero, PAGE_ART.hero);
+        const crate = makeNode('Crate', hero, H.crate);
         addSprite(crate, `${PANTRY_BUNDLE}/crate`);
+        this.kicker = label(hero, 'Kicker', H.kicker, S.heroText, '', 'left');
+        label(hero, 'Name', H.name, S.heroTitle, T.crate, 'left');
+        this.pity = label(hero, 'Pity', H.pity, S.heroGood, '', 'left');
         // The crate's odds are public (longterm.md B).
-        onTap(crate, () => {
-            const w = PANTRY.crate.weights;
-            const total = RARITIES.reduce((a, r) => a + w[r], 0);
-            const pct = (r: keyof typeof w) => Math.round(w[r] / total * 100);
-            this.host.toast(T.odds(pct('common'), pct('rare'), pct('legendary')), 'now');
-        });
-        sprite('CrateRule', P.crateRule, 'popups/setting_divider');
-        addLabel(makeNode('CrateTitle', sheet, at(P.crateTitle)), T.crate, S.crateTitle).overflow = Label.Overflow.SHRINK;
-        const open = makeNode('Open', sheet, at(P.crateOpen));
-        this.openButton = addSprite(open, 'popups/button_confirm');
-        this.openButton.type = Sprite.Type.SLICED;
-        this.openLabel = addLabel(makeNode('OpenText', sheet, at(P.crateOpenText)), T.open, S.open);
-        this.openLabel.overflow = Label.Overflow.SHRINK;
-        onTap(open, () => this.openCrate());
-        this.pity = addLabel(makeNode('Pity', sheet, at(P.pity)), '', S.pity);
-        this.pity.overflow = Label.Overflow.SHRINK;
-
-        const view = at(P.viewport);
-        const viewport = makeNode('List', sheet, view);
-        viewport.addComponent(Mask);
-        this.content = makeNode('Content', viewport, { x: 0, y: 0, w: view.w, h: view.h });
-        viewport.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
-            this.dragStartY = e.getUILocation().y;
-            this.dragStartOffset = this.offset;
-            this.dragged = false;
-        });
-        viewport.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
-            const dy = (e.getUILocation().y - this.dragStartY) / this.scale;
-            if (Math.abs(dy) > 8) this.dragged = true;
-            this.scrollTo(this.dragStartOffset + dy);
+        const w = PANTRY.crate.weights;
+        const total = RARITIES.reduce((a, r) => a + w[r], 0);
+        const pct = (r: keyof typeof w) => Math.round(w[r] / total * 100);
+        const odds = label(hero, 'Odds', H.odds, S.rowNote, T.oddsShort(pct('common'), pct('rare'), pct('legendary')), 'left');
+        odds.enableWrapText = true;
+        const button = makeNode('Open', hero, H.button);
+        this.button = addSprite(button, PAGE_ART.button);
+        this.buttonText = label(button, 'Text', { x: 0, y: 0, w: H.button.w, h: H.button.h }, S.button, '');
+        onTap(button, () => {
+            this.host.feedback('button');
+            this.openCrate();
         });
 
-        sprite('MarketPanel', P.marketPanel, 'popups/row_settings', true);
-        sprite('MarketRibbon', P.marketRibbon, `${PANTRY_BUNDLE}/ribbon_market`, true);
-        addLabel(makeNode('MarketTitle', sheet, at(P.marketTitle)), T.market, S.ribbon);
+        const top = this.page.top + P.heroH + F.gap;
+        this.list = new ScrollList(root, { x: F.margin, y: top, w: area.w - 2 * F.margin, h: area.h - top - F.bottomPad });
     }
 
-    // Everything from the current state; the list keeps its scroll.
     private rebuild(): void {
+        this.page.chipText.string = formatNumber(this.game.state.perm.gems);
         this.refreshCrate();
         this.rebuildList();
-        this.rebuildMarket();
     }
 
     private refreshCrate(): void {
-        const now = Platform.now();
-        const ready = this.game.crateReady(now);
-        this.openLabel.string = ready ? PANTRY_TEXT.open : PANTRY_TEXT.opened;
-        this.openButton.color = hex(ready ? '#FFFFFF' : PANTRY_PAGE.soldTint);
+        const T = PANTRY_TEXT;
+        const ready = this.game.crateReady(Platform.now());
+        this.crateShown = ready;
+        this.kicker.string = ready ? T.ready : T.tomorrow;
+        this.buttonText.string = ready ? T.open : T.opened;
+        setSprite(this.button, ready ? PAGE_ART.button : PAGE_ART.buttonOff);
         const p = this.game.state.perm.pantry;
-        this.pity.string = PANTRY_TEXT.pity(Math.max(1, PANTRY.crate.pityDays - p.sinceLegendary));
+        this.pity.string = T.pity(Math.max(1, PANTRY.crate.pityDays - p.sinceLegendary));
     }
 
+    // The hint, then each rarity's strip and tiles, then the market.
     private rebuildList(): void {
-        const P = PANTRY_PAGE;
-        const S = PANTRY_STYLE;
-        const levels = this.game.state.perm.pantry.levels;
-        this.content.removeAllChildren();
-        this.cards = [];
-        let y = 0;
-        const parts: (() => void)[] = [];
+        const P = PANTRY_FULL;
+        const S = FULL_PAGE.style;
+        const T = PANTRY_TEXT;
+        const width = this.list.viewport.getComponent(UITransform)!.width;
+        const rowsOf = (n: number) => Math.ceil(n / 3);
+        const section = (n: number) => P.stripH + P.stripGap + rowsOf(n) * (P.tile.h + P.tileGap.y) - P.tileGap.y + P.sectionGap;
+        const offers = this.game.marketOffers(Platform.now());
+        let height = P.hintH;
+        for (const r of RARITIES) height += section(INGREDIENTS.filter(i => i.rarity === r).length);
+        height += section(offers.length);
+        this.list.clear();
+        this.list.setHeight(height);
+        const content = this.list.content;
+        this.tiles = [];
+
+        label(content, 'Hint', { x: 0, y: 0, w: width, h: P.hintH - 8 }, { ...S.about, color: '#FFFFFF', outline: '#3A1E0C', outlineWidth: 2 }, T.hint);
+        let y = P.hintH;
+        const strip = (key: string, text: string) => {
+            const s = makeNode(`Strip_${key}`, content, { x: 0, y, w: width, h: P.stripH });
+            addSprite(s, P.stripSprite[key]);
+            label(s, 'Text', { x: 0, y: 0, w: width, h: P.stripH - 4 }, { size: 30, color: '#FFFFFF', bold: true, outline: '#14463C', outlineWidth: 2 }, text);
+            y += P.stripH + P.stripGap;
+        };
+        const tileAt = (i: number): Rect => ({
+            x: (i % 3) * (P.tile.w + P.tileGap.x) + (width - (3 * P.tile.w + 2 * P.tileGap.x)) / 2,
+            y: y + Math.floor(i / 3) * (P.tile.h + P.tileGap.y),
+            w: P.tile.w, h: P.tile.h,
+        });
         for (const rarity of RARITIES) {
             const defs = INGREDIENTS.filter(i => i.rarity === rarity);
-            const rows = Math.ceil(defs.length / 2);
-            const bandY = y + P.ribbonToBand;
-            const bandH = P.bandToCard + rows * P.rowPitch - (P.rowPitch - P.card.h) + P.cardToBandEnd;
-            const top = y;
-            parts.push(() => {
-                const band = addSprite(makeNode(`Band_${rarity}`, this.content, { x: P.bandX, y: bandY, w: P.bandW, h: bandH }), 'popups/row_settings');
-                band.type = Sprite.Type.SLICED;
-                const ribbon = addSprite(makeNode(`Ribbon_${rarity}`, this.content, { x: P.ribbon.x, y: top, w: P.ribbon.w, h: P.ribbon.h }), `${PANTRY_BUNDLE}/ribbon_${rarity}`);
-                ribbon.type = Sprite.Type.SLICED;
-                addLabel(makeNode(`RibbonText_${rarity}`, this.content, { x: P.ribbon.x, y: top, w: P.ribbon.w, h: P.ribbon.h - 4 }), RARITY_NAME[rarity], S.ribbon);
-                defs.forEach((def, i) => {
-                    const x = P.columns[i % 2];
-                    const cy = bandY + P.bandToCard + Math.floor(i / 2) * P.rowPitch;
-                    this.cards.push(this.buildCard(def, levels[def.id] ?? 0, { x, y: cy, w: P.card.w, h: P.card.h }));
-                });
-            });
-            y = bandY + bandH + P.bandToRibbon;
+            strip(rarity, RARITY_NAME[rarity]);
+            defs.forEach((def, i) => this.tiles.push(this.buildTile(def, tileAt(i))));
+            y += rowsOf(defs.length) * (P.tile.h + P.tileGap.y) - P.tileGap.y + P.sectionGap;
         }
-        const w = this.content.getComponent(UITransform)!.width;
-        placeNode(this.content, { x: 0, y: 0, w, h: Math.max(P.viewport.h, y) });
-        for (const build of parts) build();
-        this.scrollTo(this.offset);
+        strip('market', T.market);
+        offers.forEach((o, i) => this.buildOffer(o, tileAt(i)));
     }
 
-    private buildCard(def: IngredientDef, level: number, rect: LocalRect): CardView {
-        const P = PANTRY_PAGE;
-        const S = PANTRY_STYLE;
-        const card = makeNode(`Ingredient_${def.id}`, this.content, rect);
-        const frame = addSprite(card, `${PANTRY_BUNDLE}/frame_${def.rarity}`);
-        frame.type = Sprite.Type.SLICED;
-        const owned = level > 0;
-        const icon = addSprite(makeNode('Icon', card, P.icon), `${PANTRY_BUNDLE}/ing_${def.id}`);
-        if (!owned) {
-            icon.color = hex(P.lockedTint);
-            addSprite(makeNode('Lock', card, P.lock), 'ui/badge_lock');
-        }
-        addSprite(makeNode('Rule', card, P.rule), 'popups/setting_divider');
-        addLabel(makeNode('Name', card, P.name), def.name, S.name, 'left').overflow = Label.Overflow.SHRINK;
-        const track = addSprite(makeNode('Track', card, P.track), owned ? 'popups/bar_task_track' : `${PANTRY_BUNDLE}/bar_locked`);
-        track.type = Sprite.Type.SLICED;
-        let levelLabel: Label | null = null;
-        let bonus: Label | null = null;
+    private buildTile(def: IngredientDef, rect: Rect): TileView {
+        const P = PANTRY_FULL;
+        const R = P.tileParts;
+        const S = FULL_PAGE.style;
+        const level = this.game.state.perm.pantry.levels[def.id] ?? 0;
+        const tile = makeNode(`Ingredient_${def.id}`, this.list.content, rect);
+        addSprite(tile, PAGE_ART.tile);
+        const icon = addSprite(makeNode('Icon', tile, R.icon), `${PANTRY_BUNDLE}/ing_${def.id}`);
+        label(tile, 'Name', R.name, { ...S.rowName, size: 24 }, def.name);
         let fill: Node | null = null;
-        if (owned) {
-            addSprite(makeNode('LevelPill', card, P.levelPill), `${PANTRY_BUNDLE}/level_pill`).type = Sprite.Type.SLICED;
-            levelLabel = addLabel(makeNode('Level', card, P.level), '', S.level);
-            bonus = addLabel(makeNode('Bonus', card, P.bonus), '', S.bonus, 'left');
-            bonus.overflow = Label.Overflow.SHRINK;
-            fill = makeNode('Fill', card, P.fill);
+        if (level <= 0) {
+            icon.color = hex(P.lockedTint);
+            addSprite(makeNode('Lock', tile, R.lock), 'ui/kit/lock_badge');
+        } else {
+            addSprite(makeNode('Track', tile, R.track), 'popups/bar_task_track').type = Sprite.Type.SLICED;
+            fill = makeNode('Fill', tile, R.track);
             addSprite(fill, 'popups/bar_task_fill').type = Sprite.Type.SLICED;
         }
-        const shards = addLabel(makeNode('Shards', card, P.shards), '', S.shards);
-        const view: CardView = { def, level: levelLabel, bonus, fill, shards };
-        this.refreshCard(view);
-        onTap(card, () => {
-            if (this.dragged) return;
+        const info = label(tile, 'Info', R.info, { ...S.rowText, size: 20 }, '');
+        const shards = label(tile, 'Shards', R.shards, { ...S.chipSmall, size: 18 }, '');
+        const view: TileView = { def, info, fill, shards };
+        this.refreshTile(view);
+        onTap(tile, () => {
+            if (this.list.dragged) return;
             this.host.feedback('button');
-            this.onCardTap(def);
+            this.onTileTap(def);
         });
         return view;
     }
 
-    private refreshCard(v: CardView): void {
-        const P = PANTRY_PAGE;
+    private refreshTile(v: TileView): void {
+        const P = PANTRY_FULL;
         const T = PANTRY_TEXT;
         const p = this.game.state.perm.pantry;
         const level = p.levels[v.def.id] ?? 0;
         if (level <= 0) {
-            v.shards.string = `0/${PANTRY.levelCost[0]}`;
+            v.info.string = T.find;
+            v.shards.string = '';
             return;
         }
-        v.level!.string = T.level(level);
-        v.bonus!.string = INGREDIENT_KIND_TEXT[v.def.kind](`${Math.round(v.def.per * level * 100)}%`);
+        v.info.string = `${T.level(level)} · ${INGREDIENT_KIND_TEXT[v.def.kind](`${Math.round(v.def.per * level * 100)}%`)}`;
         const cost = levelUpCost(this.game.state, v.def.id);
         const have = p.shards[v.def.id] ?? 0;
         v.shards.string = cost === null ? T.maxed : `${have}/${cost}`;
         const share = cost === null ? 1 : Math.min(1, have / cost);
-        const r = { ...P.fill, w: Math.max(P.fill.h, P.fill.w * share) };
-        placeNode(v.fill!, r);
-        resizeSprite(v.fill!, r.w, r.h);
+        const r = P.tileParts.track;
+        const w = Math.max(r.h, r.w * share);
+        placeNode(v.fill!, { ...r, w });
+        resizeSprite(v.fill!, w, r.h);
         v.fill!.active = share > 0;
     }
 
-    private onCardTap(def: IngredientDef): void {
+    private buildOffer(o: { id: string; price: number; shards: number; bought: boolean }, rect: Rect): void {
+        const P = PANTRY_FULL;
+        const R = P.tileParts;
+        const S = FULL_PAGE.style;
+        const tile = makeNode(`Offer_${o.id}`, this.list.content, rect);
+        addSprite(tile, PAGE_ART.tile);
+        addSprite(makeNode('Icon', tile, R.icon), `${PANTRY_BUNDLE}/ing_${o.id}`);
+        label(tile, 'Qty', R.qty, { ...S.rowName, size: 24 }, PANTRY_TEXT.shardsQty(o.shards));
+        const price = makeNode('Price', tile, R.price);
+        const chip = addSprite(price, PAGE_ART.chip);
+        addSprite(makeNode('Gem', price, R.priceIcon), 'popups/icon_gem');
+        label(price, 'Cost', R.priceText, S.chipSmall, String(o.price));
+        if (o.bought) chip.color = hex(P.soldTint);
+        onTap(tile, () => {
+            if (this.list.dragged) return;
+            this.host.feedback('button');
+            this.buy(o.id, o.bought, o.price);
+        });
+    }
+
+    private onTileTap(def: IngredientDef): void {
         const T = PANTRY_TEXT;
         const p = this.game.state.perm.pantry;
         if (!p.levels[def.id]) {
@@ -283,12 +267,15 @@ export class PantryPanel {
         this.host.feedback('buy');
         this.host.toast(T.upgraded(def.name, p.levels[def.id]), 'now');
         this.host.save();
-        for (const c of this.cards) if (c.def.id === def.id) this.refreshCard(c);
+        for (const t of this.tiles) if (t.def.id === def.id) this.refreshTile(t);
     }
 
     private openCrate(): void {
         const drops = this.game.openCrate(Platform.now());
-        if (!drops) return;
+        if (!drops) {
+            this.host.toast(PANTRY_TEXT.tomorrow, 'now');
+            return;
+        }
         this.host.feedback('achievement');
         this.host.toast(PANTRY_TEXT.drops(drops.map(d => this.dropText(d)).join(', ')), 'now');
         this.host.save();
@@ -298,30 +285,6 @@ export class PantryPanel {
     private dropText(d: PantryDrop): string {
         const name = INGREDIENTS.find(i => i.id === d.id)!.name;
         return d.isNew ? PANTRY_TEXT.dropNew(name) : PANTRY_TEXT.dropShards(name, d.shards);
-    }
-
-    private rebuildMarket(): void {
-        const P = PANTRY_PAGE;
-        const S = PANTRY_STYLE;
-        for (const n of this.offers) n.destroy();
-        this.offers = [];
-        const at = (r: LocalRect) => rel(r, this.box);
-        this.game.marketOffers(Platform.now()).forEach((o, i) => {
-            const card = makeNode(`Offer${i}`, this.sheet, at({ x: P.offers[i], y: P.offerY, ...P.offer }));
-            addSprite(card, `${PANTRY_BUNDLE}/market_card`).type = Sprite.Type.SLICED;
-            addSprite(makeNode('Icon', card, P.offerIcon), `${PANTRY_BUNDLE}/ing_${o.id}`);
-            addLabel(makeNode('Qty', card, P.offerQty), `×${o.shards}`, S.qty, 'right');
-            const price = addSprite(makeNode('Price', card, P.offerPrice), 'popups/button_gem');
-            price.type = Sprite.Type.SLICED;
-            addSprite(makeNode('Gem', card, P.offerGem), 'popups/icon_gem');
-            addLabel(makeNode('Cost', card, P.offerCost), String(o.price), S.cost);
-            if (o.bought) price.color = hex(P.soldTint);
-            onTap(card, () => {
-                this.host.feedback('button');
-                this.buy(o.id, o.bought, o.price);
-            });
-            this.offers.push(card);
-        });
     }
 
     private buy(id: string, bought: boolean, price: number): void {
@@ -343,13 +306,5 @@ export class PantryPanel {
             this.host.save();
             this.rebuild();
         });
-    }
-
-    // Content is top-aligned at offset 0; positive offsets reveal lower rows.
-    private scrollTo(offset: number): void {
-        const contentH = this.content.getComponent(UITransform)!.height;
-        const max = Math.max(0, contentH - PANTRY_PAGE.viewport.h);
-        this.offset = Math.min(max, Math.max(0, offset));
-        this.content.setPosition(0, (PANTRY_PAGE.viewport.h - contentH) / 2 + this.offset);
     }
 }

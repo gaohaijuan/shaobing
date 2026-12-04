@@ -1,0 +1,3 @@
+The monochrome layer of an Android adaptive app icon for the first attached reference image (our approved app icon): one simple solid flat white silhouette, no inner details, no outlines, no shading: one big round pizza disc, a pointing hand with its index finger touching the centre of the disc from the upper left, and two small round coins above the disc, the shapes together centred and fitting inside a centred circle whose diameter is 60 percent of the square.
+
+Background: one flat pure magenta #FF00FF everywhere else. Square 1:1, 1024x1024. No text, no letters, no numbers, no watermark.

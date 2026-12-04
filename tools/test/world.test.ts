@@ -41,9 +41,9 @@ describe('world branches', () => {
         expect(cityStatus(g.state, naples)).toBe('building');
         g.state.perm.lifetimeEarned = 1e30;
         expect(g.startBuild(T0, 'newyork')).toBe(false);
-        g.tick(T0 + naples.hours * HOUR - 1000);
+        g.tick(T0 + naples.hours * WORLD.buildHoursMult * HOUR - 1000);
         expect(cityStatus(g.state, naples)).toBe('building');
-        g.tick(T0 + naples.hours * HOUR);
+        g.tick(T0 + naples.hours * WORLD.buildHoursMult * HOUR);
         expect(cityStatus(g.state, naples)).toBe('open');
         expect(g.drainEvents().some(e => e.type === 'branchOpened' && e.city === 'naples')).toBe(true);
         expect(g.state.perm.world.built.naples).toEqual({ stars: 1, points: 0 });
@@ -52,14 +52,14 @@ describe('world branches', () => {
     it('finishes a build while away', () => {
         const g = game();
         g.startBuild(T0, 'naples');
-        g.settleOffline(T0 + CITIES[0].hours * HOUR + HOUR);
+        g.settleOffline(T0 + CITIES[0].hours * WORLD.buildHoursMult * HOUR + HOUR);
         expect(cityStatus(g.state, CITIES[0])).toBe('open');
     });
 
     it('lets gems save the second half of the wait only', () => {
         const g = game();
         g.startBuild(T0, 'naples');
-        const total = CITIES[0].hours * HOUR;
+        const total = CITIES[0].hours * WORLD.buildHoursMult * HOUR;
         expect(speedUpGems(g.state, T0 + 1000)).toBeNull();
         expect(g.speedUpBuild(T0 + 1000)).toBe(false);
         const t = T0 + total / 2;
@@ -146,10 +146,10 @@ describe('world richest gate (N-gate4, producer 2026-11-28)', () => {
         for (const c of CITIES) if (c !== last) g.state.perm.world.built[c.id] = { stars: 1, points: 0 };
         expect(g.branchesToTycoon()).toBe(1);
         expect(g.startBuild(T0, last.id)).toBe(true);
-        g.tick(T0 + last.hours * HOUR - 1000);
+        g.tick(T0 + last.hours * WORLD.buildHoursMult * HOUR - 1000);
         expect(g.state.perm.tycoonAt).toBeNull();
         g.drainEvents();
-        g.tick(T0 + last.hours * HOUR);
+        g.tick(T0 + last.hours * WORLD.buildHoursMult * HOUR);
         const types = g.drainEvents().map(e => e.type);
         expect(types).toEqual(expect.arrayContaining(['branchOpened', 'rankUp', 'tycoon']));
         expect(types.filter(t => t === 'tycoon')).toHaveLength(1);

@@ -1,0 +1,11 @@
+A single decorative sticker for a cozy casual mobile idle game about running a pizza business. It sits on the top-left corner of the Settings popup, half over the mint green title bar, exactly where the white chef hat with a red tomato sits in the first attached image (the target design of that popup).
+
+The sticker: a puffy white chef's toque (#FFFFFF face, soft cool-grey folds #E3E6EA, a pale cream band #FFF3DC at the bottom) leaning slightly to the left, with one glossy ripe red tomato (#E8402A face, #B52B1A lower edge, a small green leafy stem #3FA548) tucked against the lower right of the hat band. The hat is the main shape and fills about 75% of the sticker; the tomato is about a third of the hat's width.
+
+Match the rendering of the attached reference parts exactly: the same soft, clean, slightly glossy casual-game interface style as the mint title bar, warm cream panel and polished gold rim of the popup frame in the second attached image and the small white chef hat icon in the third attached image, with top-left lighting, one small soft highlight on the upper edge and a slightly darker lower edge of the same hue for thickness. Bold, simple, rounded shapes that read clearly at about 120 by 104 pixels on a phone screen, a clean darker outline of the same hue around the whole sticker, no thin fiddly details.
+
+Three-quarter front view, tilted about 12 degrees counter-clockwise like a sticker pinned on a corner, centered in the image, filling about 70% of the image height, with wide empty magenta margins on every side.
+
+Background: one flat pure magenta #FF00FF everywhere around the sticker, with no gradient, no vignette, no floor and no shadow on the background.
+
+No text, no letters, no numbers, no watermark, no logos, no cast shadows, do not reference or imitate any existing game. Square 1:1 image.

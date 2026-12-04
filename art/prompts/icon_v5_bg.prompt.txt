@@ -1,0 +1,3 @@
+The background layer of an Android adaptive app icon, matching the first attached reference image (our approved app icon): only its bright turquoise-mint sunburst, light mint #7FF0D8 in the centre fading to deep teal #0A9C8A at the edges, with soft straight radial rays from the exact centre, full-bleed edge to edge. Nothing else: no hand, no pizza, no coins, no plus signs, no objects at all.
+
+Match the colours and the soft glossy rendering of the attached reference images (the first is our approved app icon, the second our style anchor). Square 1:1, 1024x1024. No text, no letters, no numbers, no watermark, no logos, no UI, no frame.

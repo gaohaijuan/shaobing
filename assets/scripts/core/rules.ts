@@ -1,7 +1,7 @@
 import { BOND_MULT, BOND_TIERS, BONDS, BondDef, BREAKTHROUGH, ECONOMY, ITEMS, ItemDef, ItemId, itemDef, STAFF, TAP, TOOLS } from '../config/items';
 import { GOLDEN, HOLD, OFFLINE, PRESTIGE, RANKS, RUSH_HOURS, TYCOON_REWARD } from '../config/balance';
 import { BLAZE, COMBO, CRIT, isSkillId, SkillDef, skillDef, SkillId } from '../config/craft';
-import { perkDef, PerkEffect } from '../config/perks';
+import { PERKS, PerkBranch, PerkDef, perkDef, PerkEffect } from '../config/perks';
 import { dynastyPerkDef } from '../config/dynasty';
 import { routeDef } from '../config/routes';
 import { LEGACY } from '../config/upgrades';
@@ -96,8 +96,24 @@ function perkEffects(state: GameState): PerkEffect[] {
 }
 
 // A recipe's level, 0 when it has none.
+// The lunch and dinner rush multiplier, recipes included (Rush Hour Pro and
+// Legendary Line add to it).
+export function rushMult(state: GameState): number {
+    return RUSH_HOURS.mult + perkEffectsOf(state, 'rush').reduce((a, e) => a + e.add, 0);
+}
+
 export function perkLevel(state: GameState, id: string): number {
     return state.perm.perkLevels[id] ?? 0;
+}
+
+// Recipe levels owned in one branch: what opens the deeper recipes there
+// (docs/design/decisions.md 传承支线解锁).
+export function branchLevels(state: GameState, branch: PerkBranch): number {
+    return PERKS.reduce((sum, def) => def.branch === branch ? sum + perkLevel(state, def.id) : sum, 0);
+}
+
+export function perkUnlocked(state: GameState, def: PerkDef): boolean {
+    return branchLevels(state, def.branch) >= (def.unlockLevels ?? 0);
 }
 
 function effectProduct(state: GameState, kind: 'pointBonus' | 'worldBonus'): number {
@@ -257,7 +273,7 @@ export function computeRates(state: GameState, ctx: RateContext): Rates {
     if (boost) online *= BOOST.mult;
     const tapBuff = activeBuffMult(state, 'livestream', ctx.now);
     const rush = isRushHour(ctx.hour);
-    if (rush) online *= RUSH_HOURS.mult + perkEffectsOf(state, 'rush').reduce((a, e) => a + e.add, 0);
+    if (rush) online *= rushMult(state);
     const cps = baseCps * online;
 
     const L = state.run.tapLevel;

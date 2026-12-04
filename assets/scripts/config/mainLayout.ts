@@ -158,7 +158,7 @@ export const MAIN_LAYOUT = {
     goalFill: QT(557, 333.5, 135, 19),
     goalLabel: QT(557, 331, 135, 24),
     // On a menu button: its top right corner.
-    legacyDot: QB(0, 1153, 25, 25),
+    legacyDot: QB(0, 1149, 25, 25),
 
     // The street: the pizza on its board, 火力全开 left of it (glow while
     // ready, base, cooldown track and ring, flame, name plate) and the tech
@@ -214,12 +214,16 @@ export const MAIN_LAYOUT = {
     // and its icon rides `lift` higher.
     tabbar: QB(0, 1138, 720, 121),
     menuLift: 6,
+    // Each button's name under it (producer 2026-12-01: "在底部按钮下边放菜单
+    // 名"): the plates and icons shrink a little to make room above the
+    // screen's bottom.
     tabs: [0, 1, 2, 3, 4].map(i => {
         const cx = 84.5 + i * 138.6;
         return {
-            button: QB(cx - 66.5, 1161, 133, 92),
-            buttonOn: QB(cx - 70.5, 1151, 141, 102),
-            icon: QB(cx - 52, 1137, 104, 96),
+            button: QB(cx - 61, 1153, 122, 80),
+            buttonOn: QB(cx - 65, 1145, 130, 90),
+            icon: QB(cx - 46, 1135, 92, 85),
+            label: QB(cx - 69, 1234, 138, 30),
         };
     }),
 };
@@ -273,6 +277,9 @@ export const GUIDE_HAND = {
     // (to the left when the point is near the right edge, the hand mirrored).
     away: { x: 26, y: 30 },
     mirrorFromX: 560,
+    // A point this close to the screen's bottom (the bottom menu): the hand
+    // turns upside down and presses from above, so it is not cut off.
+    flipBottom: 220,
     moveSec: 0.35, holdSec: 0.2, pauseSec: 0.45,
     ringSec: 0.5, ringFrom: 0.45, ringTo: 1.2,
 };
@@ -323,7 +330,13 @@ export const MENU = [
 export type MenuId = (typeof MENU)[number]['id'];
 // Cream buttons, the open page's lit green (stall-soft); a locked system's
 // button and icon are dimmed.
-export const MENU_STYLE = { off: A('menu_button'), on: A('menu_button_on'), lockedTint: '#A39C93' };
+export const MENU_STYLE = {
+    off: A('menu_button'), on: A('menu_button_on'), lockedTint: '#A39C93',
+    // The names under the buttons: white on the street, the open page's in
+    // the lit button's cream.
+    label: { size: 24, color: '#FFFFFF', bold: true, display: true, outline: '#5A2E12', outlineWidth: 2 },
+    labelOn: { size: 24, color: '#FFF6DC', bold: true, display: true, outline: '#0B3324', outlineWidth: 2 },
+};
 
 // The upgrade frame's rail, relative to its top-left corner: the three tabs
 // (equal widths; the chosen one on the cream tab that joins the content

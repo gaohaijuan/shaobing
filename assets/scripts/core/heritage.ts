@@ -4,7 +4,7 @@ import { t } from '../config/locale';
 import { PERKS, PerkBranch, perkCost, perkDef, PerkEffect } from '../config/perks';
 import { ROUTES, RouteId } from '../config/routes';
 import { formatNumber } from './format';
-import { perkLevel, prestigeOwed, prestigeWorthwhile, recipeEarned } from './rules';
+import { branchLevels, perkLevel, perkUnlocked, prestigeOwed, prestigeWorthwhile, recipeEarned } from './rules';
 import { GameState } from './state';
 
 // What the heritage (传承) panel shows. Pure so it can be tested without the
@@ -26,8 +26,8 @@ export interface PerkNode {
     // the next one (empty once maxed).
     now: string;
     next: string;
-    // For locked recipes: the recipe that needs a level first.
-    requiresName?: string;
+    // For locked recipes: the branch's recipe levels needed, and owned now.
+    unlockAt?: { need: number; have: number; branch: string };
 }
 
 export interface PerkColumn {
@@ -117,7 +117,7 @@ export function perkEffectText(e: PerkEffect): string {
 function perkState(state: GameState, id: string): PerkNode {
     const def = perkDef(id)!;
     const level = perkLevel(state, id);
-    const unlocked = !def.requires || perkLevel(state, def.requires) > 0;
+    const unlocked = perkUnlocked(state, def);
     const maxed = level >= def.maxLevel;
     const cost = maxed ? 0 : perkCost(def, level);
     const s: PerkState = maxed ? 'maxed' : !unlocked ? 'locked' : cost <= state.perm.prestigePoints ? 'buyable' : 'short';
@@ -125,7 +125,7 @@ function perkState(state: GameState, id: string): PerkNode {
         id, name: def.name, level, maxLevel: def.maxLevel, cost, state: s,
         now: level > 0 ? perkEffectText(def.at(level)) : '',
         next: maxed ? '' : perkEffectText(def.at(level + 1)),
-        requiresName: !unlocked ? perkDef(def.requires!)?.name : undefined,
+        unlockAt: !unlocked ? { need: def.unlockLevels ?? 0, have: branchLevels(state, def.branch), branch: BRANCH_TITLES[def.branch] } : undefined,
     };
 }
 

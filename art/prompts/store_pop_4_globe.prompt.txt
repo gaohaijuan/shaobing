@@ -1,0 +1,9 @@
+One hero object for a store screenshot of our own casual idle tycoon game about selling pizza: a glossy cartoon Earth globe with little pizza shops popping up around it and our small delivery airship flying past. Square image 1200x1200.
+
+The globe: bright blue oceans and green continents, a soft highlight on its top left, five or six tiny pizza shop buildings with red-and-white awnings standing on different continents, two or three small gold location pins with a pizza slice on them. The airship: the same design as the attached airship reference, small, flying across the upper right in front of the globe. The globe fills about 75 percent of the frame width.
+
+Background: one flat pure magenta #FF00FF everywhere around the object, with no gradient, no vignette, no floor and no cast shadow on the background, so the object can be cut out. Leave a clear margin of magenta on every side; nothing touches the image edges.
+
+Match the rendering of the attached reference images exactly (the first is our style anchor sheet, the second our in-game airship, which this must follow): smooth glossy soft-3D casual mobile game style, top-left lighting, warm saturated colours, soft inner shading, crisp clean edges, no fuzzy or ragged borders, no thick black outlines. It must look like it came out of the same game.
+
+No text, no letters, no numbers, no logo, no watermark, no UI, no frame. Our own original game art: do not imitate any existing game, brand or character.

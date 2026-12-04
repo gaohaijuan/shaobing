@@ -1,0 +1,9 @@
+One decorative strip for the bottom of our store screenshots, for our own casual idle tycoon game about pizza: a wide band of thick melted mozzarella cheese, as one single finished image, landscape 2160x720 (3:1).
+
+The band: the lower 70 percent of the image is a smooth, glossy, creamy cheese surface, warm cream white #FFF6DC with soft pale-yellow #FBE7A8 shading, flat and calm so text can be written on it later. Its top edge is a soft, gently rolling wave of melted cheese, like a slow molten wave flowing from left to right: two or three broad low rounded crests across the whole width, a thin bright glossy highlight running along the wave's top lip, a slightly darker warm cream underside, and a few short stretchy cheese strands and two or three small round drips hanging over the wave lip. The wave crest is highest at the left and right ends and dips lowest just right of the centre.
+
+Background: everything above the cheese wave is one flat pure magenta #FF00FF, with no gradient, no vignette and no shadow on the background, so the band can be cut out.
+
+Match the rendering of the attached reference images exactly (the first is our approved title logo, whose melted-cheese plate is exactly the material and colour wanted; the second is our style anchor sheet): smooth glossy soft-3D casual game style, top-left lighting, wet glossy cheese highlights, crisp clean edges, no fuzzy or ragged borders, no thick outlines.
+
+The band runs edge to edge across the full width and down to the bottom edge. No text, no letters, no numbers, no logo, no watermark, no objects, no pizza, no characters.

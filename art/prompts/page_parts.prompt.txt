@@ -1,0 +1,16 @@
+A single sprite sheet of five interface parts for a cozy casual mobile idle game about running a pizza business. They must belong to the same family as the attached reference parts: the cream porcelain dialog frame with its mint green title bar, the mint section strip, the reward tile with its recessed well, and the bright green button. Same soft, clean, slightly glossy faces, one small soft highlight along the top edge, a slightly darker lower edge of the same hue for thickness, polished warm gold rims #E8B04A with a thin darker gold-brown outer line #D9A35A.
+
+The five parts, laid out in three rows with wide empty magenta gaps so no two parts touch:
+1. Top row, spanning about 90% of the image width — page header band: a long horizontal mint green band (#14C3A2 face, #0E9E84 lower edge, a pale mint highlight line along the top) with a polished gold rim, rounded ends, and a small gold ornament notch at each end. Completely flat and empty in the middle so a title can be written on it later. Aspect about 7 : 1.
+2. Middle row left, about 55% of the image width — hero card: a large cream porcelain card (#FDEBC8 face, #F2D9AA lower edge) with a polished gold rim and a slightly recessed lighter rounded well (#FFF6E2, soft inner shadow) filling most of its face. Empty. Aspect about 2.2 : 1.
+3. Middle row right, about 30% of the image width — grid tile: a square cream card with gold rim and a recessed lighter well in its upper two thirds, the lower third flat cream for a label. Empty. Aspect 1 : 1.15 (slightly taller than wide).
+4. Bottom row left, about 60% of the image width — list row card: a long cream card with gold rim; at its left end a square recessed well for an icon, the rest flat cream for text. Empty. Aspect about 5 : 1.
+5. Bottom row right, about 28% of the image width — value chip: a rounded dark caramel pill (#7A4A24 face, #5C3518 lower edge, one soft highlight) with a thin gold rim, its left end a round cream socket for a small icon, the rest empty for a number. Aspect about 3 : 1.
+
+Front view, flat on, no perspective tilt, each part centered in its own area.
+
+Match the rendering of the attached reference parts exactly: the same soft, clean, slightly glossy interface style, top lighting with one small soft highlight per part. Interface parts stay calm and flat-faced, not jelly-like.
+
+Background: one flat pure magenta #FF00FF everywhere around and between the parts, with no gradient, no vignette, no floor and no shadow on the background.
+
+No text, no letters, no numbers, no icons inside the parts, no watermark, no logos, no cast shadows, do not reference or imitate any existing game. Wide 3:2 image.

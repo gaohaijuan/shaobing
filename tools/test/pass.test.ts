@@ -103,6 +103,13 @@ describe('season pass', () => {
         g.state.run.earned = 1e12;
         g.prestige(T0, null);
         expect(g.state.perm.looks).toHaveLength(1);
+        // Season 2 offers the same look again: gems instead of nothing.
+        g.state.perm.pass.paid = [];
+        const gems = g.state.perm.gems;
+        const again = g.claimPass(T0, 'premium', lookLevel)!;
+        expect(again.gems).toBe(PASS.ownedLookGems);
+        expect(g.state.perm.gems).toBe(gems + PASS.ownedLookGems);
+        expect(g.state.perm.looks).toHaveLength(1);
     });
 
     it('starts over each four-week season', () => {

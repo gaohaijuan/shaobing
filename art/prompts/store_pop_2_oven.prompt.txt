@@ -1,0 +1,9 @@
+One hero object for a store screenshot of our own casual idle tycoon game about selling pizza: our domed stone pizza oven, glowing and busy, with a freshly baked pizza on a wooden peel sliding out of its mouth. Square image 1200x1200.
+
+The oven: the same domed brick-and-stone oven as in the attached oven reference, warm orange fire glowing inside the arched mouth, a soft wisp of white steam curling up from the top, a small stack of gold coins on its ledge. The wooden peel holds a bubbling margherita pizza and sticks out toward the lower left. The oven fills about 80 percent of the frame height, slightly turned toward the viewer.
+
+Background: one flat pure magenta #FF00FF everywhere around the object, with no gradient, no vignette, no floor and no cast shadow on the background, so the object can be cut out. Leave a clear margin of magenta on every side; nothing touches the image edges.
+
+Match the rendering of the attached reference images exactly (the first is our style anchor sheet, the second our in-game stone oven, which this must closely follow in shape, colours and materials): smooth glossy soft-3D casual mobile game style, top-left lighting, warm saturated colours, soft inner shading, crisp clean edges, no fuzzy or ragged borders, no thick black outlines. It must look like it came out of the same game.
+
+No text, no letters, no numbers, no logo, no watermark, no UI, no frame. Our own original game art: do not imitate any existing game, brand or character.

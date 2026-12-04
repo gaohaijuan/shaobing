@@ -1,0 +1,9 @@
+One hero object for a store screenshot of our own casual idle tycoon game about selling pizza: a shining golden trophy cup for the richest pizza boss in the world, standing on a heap of gold coins. Square image 1200x1200.
+
+The trophy: the same design as the attached trophy reference (shape, handles, base and colours), drawn larger and in more detail, a small pizza slice emblem on its front, a small golden crown with red gems on top. Around its base a low pile of thick glossy gold coins and two closed pizza boxes. Four or five small white four-point sparkles around it. The trophy and coin pile fill about 85 percent of the frame height.
+
+Background: one flat pure magenta #FF00FF everywhere around the object, with no gradient, no vignette, no floor and no cast shadow on the background, so the object can be cut out. Leave a clear margin of magenta on every side; nothing touches the image edges.
+
+Match the rendering of the attached reference images exactly (the first is our style anchor sheet, the second our in-game World's Richest trophy, whose design this must keep): smooth glossy soft-3D casual mobile game style, top-left lighting, warm saturated colours, soft inner shading, crisp clean edges, no fuzzy or ragged borders, no thick black outlines. It must look like it came out of the same game.
+
+No text, no letters, no numbers, no logo, no watermark, no UI, no frame. Our own original game art: do not imitate any existing game, brand or character.

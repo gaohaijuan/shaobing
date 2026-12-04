@@ -1,3 +1,5 @@
+import { FeatureId } from '../config/featureQueue';
+import { advanceUnlocks, markSeen } from './featureQueue';
 import { ItemId } from '../config/items';
 import { ACHIEVEMENT_CHECK_SEC, CHOICE, GOLDEN, TYCOON_AT } from '../config/balance';
 import { SHAOBING_KINDS } from '../config/collection';
@@ -15,7 +17,7 @@ import { dynastyPerkDef } from '../config/dynasty';
 import { AD_BOX, ADS, BOOST } from '../config/ads';
 import { DAILY_TASKS, DailyReward, EARN_TASK_MIN, GEM_SHOP, LOGIN_REWARDS, PRODUCTS, TaskKind, WEEKLY } from '../config/shop';
 import { cardOwned, cardUnlocked } from './cards';
-import { cityStatus, nextStarCost, speedUpGems, worldUnlocked } from './world';
+import { buildHours, cityStatus, coinSpeedBatch, coinSpeedOffer, nextStarCost, speedUpGems, worldUnlocked } from './world';
 import { labUnlocked, studyCost, studyGems, studyMs, studyStatus } from './lab';
 import { canClaimPass, PASS_MAX_XP, passLevel, passReward, PassTrack, passUnlocked, seasonOf } from './pass';
 import { festivalDef, festivalOf, festivalOn, festivalRate, festivalUnlocked, stallCost } from './festival';
@@ -26,7 +28,7 @@ import { kindPrice, kindUnlocked } from './collection';
 import { unitOf } from './format';
 import {
     blazeRate, blazeSeconds, computeRates, dronesUnlocked, luckFactor, goldenDurationMult, goldenIntervalMult, goldenVisibleMult, holdTapsPerSec, isSkillVisible, levelCost,
-    offlineTerms, tapTraits, perkEffectsOf, perkLevel, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, recipeEarned, storyRank, Target,
+    offlineTerms, tapTraits, perkEffectsOf, perkLevel, perkUnlocked, prestigeOwed, prestigeWorthwhile, rankIndex, Rates, recipeEarned, storyRank, Target,
 } from './rules';
 import { Buff, emptyCounts, FestivalState, GameState, newFestival, newGame, newPass, newRun } from './state';
 
@@ -42,6 +44,8 @@ export type GameEvent =
     | { type: 'tycoon' }
     // Rich enough for World's Richest, but branches are still to open.
     | { type: 'tycoonWaiting'; branchesLeft: number }
+    // Gems in (delta > 0, source) or out (delta < 0, item), for analytics.
+    | { type: 'gems'; delta: number; reason: string }
     | { type: 'collected'; kind: string }
     // A world branch finished building.
     | { type: 'branchOpened'; city: string }
@@ -59,7 +63,9 @@ export type GameEvent =
     | { type: 'achievement'; id: string }
     | { type: 'choice'; choice: ChoiceId }
     // 火力全开 tapped the shaobing.
-    | { type: 'autoTap'; tap: TapResult };
+    | { type: 'autoTap'; tap: TapResult }
+    // The unlock queue opened a system (core/featureQueue).
+    | { type: 'featureOpened'; id: FeatureId };
 
 export interface PassGrant {
     reward: PassReward;
@@ -255,7 +261,7 @@ export class Game {
         const perm = this.state.perm;
         const def = SHAOBING_KINDS.find(k => k.id === kind);
         const price = def ? kindPrice(def) : null;
-        if (price === null || perm.collection.includes(kind) || !this.spendGems(price)) return false;
+        if (price === null || perm.collection.includes(kind) || !this.spendGems(price, 'collection')) return false;
         perm.collection.push(kind);
         perm.skin = kind;
         return true;
@@ -287,6 +293,11 @@ export class Game {
         this.state.lastActiveAt = now;
         this.rollDay(now);
         this.tickBlaze(now, dt / 1000);
+        const opened = advanceUnlocks(this.state, dt / 1000, () => ({
+            restartWorthwhile: this.prestigePreview().worthwhile,
+            festivalOn: this.festivalState(now) !== null,
+        }));
+        if (opened) this.events.push({ type: 'featureOpened', id: opened });
 
         const kept: Buff[] = [];
         const ended: Buff[] = [];
@@ -316,6 +327,12 @@ export class Game {
             this.goldenBox = this.rng.next() < AD_BOX.share ? 'ad' : 'plain';
             this.events.push({ type: 'goldenSpawn', until: this.goldenVisibleUntil, box: this.goldenBox });
         }
+    }
+
+    // The player opened a system's page: its intro is behind them and the
+    // queue may move on (core/featureQueue). True the first time only.
+    seeFeature(id: FeatureId): boolean {
+        return markSeen(this.state, id);
     }
 
     // ---- Achievements ----
@@ -648,7 +665,7 @@ export class Game {
                 this.state.blaze.readyAt = Math.min(this.state.blaze.readyAt, now);
                 return { kind: 'blazeReady' };
             case 'gems':
-                this.state.perm.gems += r.amount;
+                this.addGems(r.amount, 'ad_box');
                 return { kind: 'gems', amount: r.amount };
         }
     }
@@ -707,6 +724,7 @@ export class Game {
         const gems = studyGems(this.state, now);
         if (gems === null || this.state.perm.gems < gems) return false;
         this.state.perm.gems -= gems;
+        this.gemsSpent(gems, 'study_speedup');
         this.state.run.study!.endsAt = now;
         this.finishStudy(now);
         return true;
@@ -736,7 +754,7 @@ export class Game {
         const cost = this.branchCost(now);
         if (cost > this.state.run.coins) return false;
         this.state.run.coins -= cost;
-        w.building = { city, startedAt: now, endsAt: now + c.hours * WORLD.buildHoursMult * 3_600_000 };
+        w.building = { city, startedAt: now, endsAt: now + buildHours(c) * 3_600_000 };
         return true;
     }
 
@@ -745,7 +763,51 @@ export class Game {
         const gems = speedUpGems(this.state, now);
         if (gems === null || this.state.perm.gems < gems) return false;
         this.state.perm.gems -= gems;
+        this.gemsSpent(gems, 'branch_speedup');
         this.state.perm.world.building!.endsAt = now;
+        this.finishBuild(now);
+        return true;
+    }
+
+    // Coins to cut the build by one step (docs/design/branch-speedup.md),
+    // or null when nothing is building.
+    coinSpeedOffer(now: number): { cost: number; cutMs: number } | null {
+        return coinSpeedOffer(this.state, now, this.rates(now).baseCps);
+    }
+
+    speedUpBuildCoins(now: number): boolean {
+        const offer = this.coinSpeedOffer(now);
+        if (!offer || offer.cost > this.state.run.coins) return false;
+        this.state.run.coins -= offer.cost;
+        this.state.perm.world.building!.endsAt -= offer.cutMs;
+        this.finishBuild(now);
+        return true;
+    }
+
+    // The most coin steps affordable now (coins: the run's), or the whole
+    // rest of the build with coins = Infinity.
+    coinSpeedBatch(now: number, coins = this.state.run.coins): { steps: number; cost: number; cutMs: number; done: boolean } | null {
+        return coinSpeedBatch(this.state, now, this.rates(now).baseCps, coins);
+    }
+
+    // Buys every step the coins pay for ("speed up to done"); false when not even one.
+    speedUpBuildCoinsBatch(now: number): boolean {
+        const batch = this.coinSpeedBatch(now);
+        if (!batch || batch.steps === 0) return false;
+        this.state.run.coins -= batch.cost;
+        this.state.perm.world.building!.endsAt -= batch.cutMs;
+        this.finishBuild(now);
+        return true;
+    }
+
+    // After a watched video (the view counts it toward the daily cap): the
+    // build loses WORLD.adSpeedShare of the time left; under a minute left
+    // finishes it.
+    adSpeedUpBuild(now: number): boolean {
+        const b = this.state.perm.world.building;
+        if (!b || b.endsAt <= now) return false;
+        const left = (b.endsAt - now) * (1 - WORLD.adSpeedShare);
+        b.endsAt = left < 60_000 ? now : now + left;
         this.finishBuild(now);
         return true;
     }
@@ -848,6 +910,7 @@ export class Game {
         const offer = this.marketOffers(now).find(o => o.id === id);
         if (!offer || offer.bought || this.state.perm.gems < offer.price) return null;
         this.state.perm.gems -= offer.price;
+        this.gemsSpent(offer.price, 'pantry_offer');
         this.state.perm.pantry.bought.push(id);
         return addDrop(this.state, ingredientDef(id)!, offer.shards);
     }
@@ -896,7 +959,7 @@ export class Game {
         const out: PassGrant = { reward, gems: 0, coins: 0, drop: null };
         if ('gems' in reward) {
             out.gems = reward.gems;
-            this.state.perm.gems += reward.gems;
+            this.addGems(reward.gems, 'pass');
         } else if ('cpsSec' in reward) {
             out.coins = this.rates(now).baseCps * reward.cpsSec;
             this.earn(out.coins);
@@ -904,13 +967,16 @@ export class Game {
             out.drop = addDrop(this.state, ingredientDef(reward.ingredient)!, reward.shards);
         } else if (!this.state.perm.looks.includes(reward.look)) {
             this.state.perm.looks.push(reward.look);
+        } else {
+            out.gems = PASS.ownedLookGems;
+            this.addGems(out.gems, 'pass');
         }
         return out;
     }
 
     buyPassWithGems(now: number): boolean {
         const p = this.passState(now);
-        if (!passUnlocked(this.state) || p.premium || !this.spendGems(PASS.premiumGems)) return false;
+        if (!passUnlocked(this.state) || p.premium || !this.spendGems(PASS.premiumGems, 'pass')) return false;
         p.premium = true;
         return true;
     }
@@ -964,7 +1030,7 @@ export class Game {
     buyFestivalWarp(now: number): number {
         const f = this.festivalState(now);
         const W = FESTIVAL.warp;
-        if (!f || f.warps >= W.perFestival || !this.spendGems(W.gems)) return 0;
+        if (!f || f.warps >= W.perFestival || !this.spendGems(W.gems, 'festival_warp')) return 0;
         f.warps++;
         const coins = festivalRate(this.state) * W.sec;
         this.addFestivalCoins(now, coins);
@@ -1009,7 +1075,7 @@ export class Game {
     private grant(now: number, r: DailyReward): { gems: number; coins: number } {
         const gems = r.gems ?? 0;
         const coins = (r.cpsSec ?? 0) * this.rates(now).baseCps;
-        this.state.perm.gems += gems;
+        if (gems > 0) this.addGems(gems, 'login');
         this.earn(coins);
         return { gems, coins };
     }
@@ -1031,7 +1097,7 @@ export class Game {
         if (!task || task.claimed || task.progress < task.target) return 0;
         const d = this.state.daily;
         d.claimed.push(kind);
-        this.state.perm.gems += task.gems;
+        this.addGems(task.gems, 'task');
         if (d.claimed.length === WEEKLY.tasksPerDay) d.weekDays++;
         this.addPassXp(now, PASS.xp.task);
         return task.gems;
@@ -1044,7 +1110,7 @@ export class Game {
     claimWeekly(now: number): number {
         if (!this.weeklyReady()) return 0;
         this.state.daily.weekDays -= WEEKLY.days;
-        this.state.perm.gems += WEEKLY.gems;
+        this.addGems(WEEKLY.gems, 'weekly');
         this.addPassXp(now, PASS.xp.weekly);
         return WEEKLY.gems;
     }
@@ -1056,16 +1122,26 @@ export class Game {
         return GEM_SHOP.warpsPerDay - this.state.daily.warps;
     }
 
-    private spendGems(gems: number): boolean {
+    private spendGems(gems: number, item: string): boolean {
         if (gems > this.state.perm.gems) return false;
         this.state.perm.gems -= gems;
+        this.gemsSpent(gems, item);
         return true;
+    }
+
+    private addGems(gems: number, source: string): void {
+        this.state.perm.gems += gems;
+        this.events.push({ type: 'gems', delta: gems, reason: source });
+    }
+
+    private gemsSpent(gems: number, item: string): void {
+        if (gems > 0) this.events.push({ type: 'gems', delta: -gems, reason: item });
     }
 
     // Instant production; returns the coins, or 0 when not allowed.
     buyWarp(now: number, id: string): number {
         const w = GEM_SHOP.warps.find(x => x.id === id);
-        if (!w || this.warpsLeft(now) <= 0 || !this.spendGems(w.gems)) return 0;
+        if (!w || this.warpsLeft(now) <= 0 || !this.spendGems(w.gems, 'warp')) return 0;
         this.state.daily.warps++;
         const coins = this.rates(now).baseCps * w.seconds;
         this.earn(coins);
@@ -1074,14 +1150,14 @@ export class Game {
 
     refillBlaze(now: number): boolean {
         if (this.state.run.skills.blaze < 1 || this.blazeStatus(now).cooldownSec <= 0) return false;
-        if (!this.spendGems(GEM_SHOP.blazeRefillGems)) return false;
+        if (!this.spendGems(GEM_SHOP.blazeRefillGems, 'blaze_refill')) return false;
         this.state.blaze.readyAt = now;
         return true;
     }
 
     buyLicence(): boolean {
         const next = GEM_SHOP.licences[this.state.perm.licences];
-        if (!next || !this.spendGems(next.gems)) return false;
+        if (!next || !this.spendGems(next.gems, 'licence')) return false;
         this.state.perm.licences++;
         return true;
     }
@@ -1111,13 +1187,13 @@ export class Game {
         if (productId === PRODUCTS.vip.id) {
             if (perm.vip) return false;
             perm.vip = true;
-            perm.gems += PRODUCTS.vip.gems;
+            this.addGems(PRODUCTS.vip.gems, 'iap');
             return true;
         }
         if (productId === PRODUCTS.starter.id) {
             if (perm.starter) return false;
             perm.starter = true;
-            perm.gems += PRODUCTS.starter.gems;
+            this.addGems(PRODUCTS.starter.gems, 'iap');
             perm.licences = Math.min(GEM_SHOP.licences.length, perm.licences + PRODUCTS.starter.licences);
             return true;
         }
@@ -1129,7 +1205,7 @@ export class Game {
         }
         const pack = PRODUCTS.gemPacks.find(p => p.id === productId);
         if (!pack) return false;
-        perm.gems += pack.gems;
+        this.addGems(pack.gems, 'iap');
         return true;
     }
 
@@ -1286,7 +1362,7 @@ export class Game {
         if (!def) return false;
         const level = perkLevel(this.state, id);
         if (level >= def.maxLevel) return false;
-        if (def.requires && perkLevel(this.state, def.requires) === 0) return false;
+        if (!perkUnlocked(this.state, def)) return false;
         const cost = perkCost(def, level);
         if (cost > perm.prestigePoints) return false;
         perm.prestigePoints -= cost;

@@ -1,0 +1,13 @@
+A square mobile app icon for our own casual idle tycoon game about selling pizza to become the richest person in the world. The hero is our margherita pizza from the first attached reference image, seen from slightly above at a three-quarter angle so its thick golden crust shows, filling about 85 percent of the icon, lower and centre.
+
+The tap: from the top-left edge of the icon, one cartoon hand of our Pizza Baron (the fourth reference image: navy pinstripe suit sleeve, white shirt cuff with a round gold cufflink) reaches down and its index finger taps the very centre of the pizza. Only the hand and the end of the sleeve are visible, no face. Where the finger touches, a small white-gold ring of light; four or five shiny gold coins burst up from that spot and fly out to both sides, and three bold white "+" signs float up with them as tap feedback. The plus signs are simple thick rounded crosses, the only symbols in the image.
+
+On the pizza: bright red tomato sauce, glossy melted mozzarella pools, exactly three large green basil leaves, and a big shiny gold crown with three red gems (the third reference image) worn on the upper-right edge of the pizza like a king wears a crown: tilted about 15 degrees outward, sitting on the crust at the pizza's top-right, about 35 percent of the pizza's width, clearly the second biggest thing in the icon after the pizza, fully visible and not cut by the frame or covered by the hand or coins.
+
+Background: a bright turquoise-mint sunburst, light mint #7FF0D8 in the centre fading to deep teal #0A9C8A at the corners, with soft radial rays, so the warm pizza, the gold and the navy sleeve stand out. No scene, no street, no table, no face.
+
+Match the rendering of the attached reference images exactly (first our in-game pizza, second our style anchor sheet, third our crown icon, fourth our approved Baron art): smooth glossy soft-3D casual game style, top-left lighting, one small white highlight per object, a soft rim light, rich saturated colours, tactile materials (crisp blistered crust, wet glossy sauce, stretchy melted cheese, polished gold). Clean slightly darker edges of the same hue for a strong silhouette, no thick black outlines.
+
+Full-bleed square 1:1, 1024x1024, close-up; keep the crown, the coins and the fingertip away from the four corners; the hand comes from the top-left so it does not cover the crown (the store rounds them). It must still read as "a hand tapping a pizza for coins" at 48 by 48 pixels.
+
+No text, no letters, no numbers, no watermark, no logos, no UI, no frame, no border. Do not reference or imitate any existing game, brand or known character.
