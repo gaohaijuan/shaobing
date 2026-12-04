@@ -15,7 +15,7 @@
 4. 什么时候开 PR 由 Claude 定：一件能单独验收的事做完（修好一个问题、做完一项功能、接好一批美术、改完一份文档）就开并合并。不攒大 PR，不混无关改动；规则或数值的文档和代码同一个 PR。做到一半要换机器（Windows / 真机）可以先推分支、不合并。
 
 ## 3. CI（.github/workflows/ci.yml）
-- 只在向 master 提 PR 时跑一个 job：安装 tools/test 依赖 → 核心类型检查（`tsc --noEmit -p .`）→ 单测（vitest）。
+- 只在向 master 提 PR 时跑一个 job：安装 tools/test 依赖 → 核心类型检查（`tsc --noEmit -p .`）→ 单测（vitest）。整局节奏模拟这类几分钟的测试用 `describe.skipIf(!!process.env.CI)` 在 CI 跳过，合并前本地跑全量 `npx vitest run`。
 - 界面层类型检查要 Cocos 的类型声明 tools/cc-types（不进仓库），只在本地跑 `npm run typecheck`。
 - 不在每次 push 跑、不设定时任务、不做构建矩阵、不跑真机和界面自动化、不卡覆盖率。要加检查项，先证明它拦得住真实出现过的问题。
 
