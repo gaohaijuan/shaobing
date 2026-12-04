@@ -1,0 +1,35 @@
+name: CI
+
+# 只在向 master 提 PR 时跑。规则见 docs/standards/WORKFLOW.md 第 3 节，不要往这里加 job。
+on:
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/test/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci --prefix tools/test --no-audit --no-fund
+
+      # 界面层要 Cocos 类型声明（tools/cc-types，不进仓库），只在本地查
+      - name: 核心类型检查
+        working-directory: tools/test
+        run: npx tsc --noEmit -p .
+
+      - name: 单元测试
+        working-directory: tools/test
+        run: npx vitest run

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
@@ -30,7 +31,9 @@ function badSpreads(): string[] {
 }
 
 describe('build safety', () => {
-    it('spreads only arrays in game code', () => {
+    // Needs the Cocos typings (tools/cc-types, untracked): without them every
+    // cc type is unresolved and each spread looks bad. Not on CI; run locally.
+    it.skipIf(!existsSync(resolve(__dirname, '../cc-types/cc.d.ts')))('spreads only arrays in game code', () => {
         expect(badSpreads()).toEqual([]);
     });
 });

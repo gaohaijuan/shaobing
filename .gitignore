@@ -23,3 +23,8 @@ __pycache__/
 .playwright-mcp/
 # Codex 出图原图（tools/art_gen.ps1），定稿才进 art/approved/
 art/raw/
+# 密钥与签名（不进仓库）
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist
