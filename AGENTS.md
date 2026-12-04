@@ -1,8 +1,8 @@
 # 卖披萨成为世界首富（Pizza Baron）— 项目约束（所有会话必读）
 
 > AGENTS.md 与 CLAUDE.md 必须逐字相同。本文件和 docs/ 下的文档是本项目的有效规则。
-> **工作室统一基线优先**：/home/dev/.agents/skills/game-studio-pipeline/references/12-studio-baseline.md（及它引用的 03、04、07、08、10b、11 各节）是全工作室标准（制作人 2026-11-29：“全部按新给的基准走，以前的要求全部作废”）；本文件与基线冲突时以基线为准，自查与待办见 docs/baseline-audit.md。
-> 开始任何工作前按顺序读：本文件 → docs/standards/CURRENT.md → docs/baseline-audit.md → 与任务相关的标准文档。
+> **开发流程（制作人 2026-12-04 定）**：不再按工作室技能手册 game-studio-pipeline 走（含其中的 GitHub 管理规范），改走标准 GitHub 流程（照 crazyniu/hungrybirds）：私有仓库 + 分支 + PR + CI + squash 合并，细则见 docs/standards/WORKFLOW.md。本文件其余条款中引用工作室基线的地方，以本文件和 docs/ 为准。
+> 开始任何工作前按顺序读：本文件 → docs/standards/WORKFLOW.md → docs/standards/CURRENT.md → 与任务相关的标准文档。
 
 ## 1. 项目是什么
 海外手机游戏（Google Play + Apple App Store，不做微信版），竖屏点击增量 + 放置成长（参考 Cookie Clicker 的核心循环，主题是披萨）。
@@ -16,13 +16,13 @@
 |---|---|---|
 | 用户（制作人） | 定方向；选风格、验收每批图（每轮最多 3 张）；确认数值方案；试玩；决定发布 | — |
 | Claude（主程 + 总指挥，Linux） | 规格与数值；**仓库里的全部改动**（代码、配置、场景、.meta、文档）；自己写英文出图提示词（art/prompts/）并在 Windows 终端用 tools/art_gen.ps1 调 Codex 画图；验收、拆图、去底、登记 art/kit.json、用共用组件拼页面；测试（单测、Windows 网页版、真机与模拟器）；商店资料、截图与宣传图、后台表单、送审与被拒处理；亲自验收 Codex 交来的图 | 不替用户批准视觉；不替用户决定发布 |
-| Codex（Windows） | **只做两件事**（基线第 50 条）：① 照 Claude 写好的提示词画图（tools/art_gen.ps1 内部调 codex exec，不再收出图任务单）；② 跑既定打包脚本，失败只回传日志 | 不改仓库代码和配置、不编提示词、不切图、不去底、不测试、不做其它需要判断的工作；不碰 master；不发布 |
+| Codex（Windows） | ① 照 Claude 写好的提示词画图（tools/art_gen.ps1）；② 跑既定打包脚本，失败只回传日志；③ 按 Claude 写的测试单做检查和测试（Windows 网页版测试窗口 + 调试接口截图，出差异与 bug 清单；制作人 2026-12-03：检查和测试交 Codex，Claude 验收） | 不改仓库代码和配置、不编提示词、不切图、不去底；不碰 master、不合并 PR；不发布 |
 
 Codex 会话不得再派生会话；问题与汇报回给派任务的 Claude。
 
 ## 3. 铁律
-1. **界面用已有部件拼，缺件才补画**（基线第 41 条、game-studio-pipeline 03 第 7 节，2026-11-30 第 2 版）：本项目已有的界面图（经营页 V3 一族、art/kit.json 登记的部件）继续用，不重做、不再出整页效果图和逐页部件图；新页面、新弹窗先写一页规格给用户确认，再用现有部件拼；缺件时照已有部件的尺寸、九宫和可写区补画，附已有部件当参考，同类一次画整套。
-2. **位图只由 Codex 画，提示词自己写**（基线第 50、54、55 条）：美术素材只能由 Codex 内置作图生成，必须是有质感的位图；提示词按 03 第 1 节六块写成英文，存 art/prompts/<名字>.prompt.txt，用 tools/art_gen.ps1 一条命令画一张（附风格锚图）；要改图就改提示词重画；每轮最多 3 张给用户。代码只负责摆放和写字，以及拆图、去底、缩放、测量、排版对比，不画色块。
+1. **界面用已有部件拼，缺件才补画**（2026-11-30 第 2 版）：本项目已有的界面图（经营页 V3 一族、art/kit.json 登记的部件）继续用，不重做、不再出整页效果图和逐页部件图；新页面、新弹窗先写一页规格给用户确认，再用现有部件拼；缺件时照已有部件的尺寸、九宫和可写区补画，附已有部件当参考，同类一次画整套。
+2. **位图只由 Codex 画，提示词自己写**：美术素材只能由 Codex 内置作图生成，必须是有质感的位图；提示词按 03 第 1 节六块写成英文，存 art/prompts/<名字>.prompt.txt，用 tools/art_gen.ps1 一条命令画一张（附风格锚图）；要改图就改提示词重画；每轮最多 3 张给用户。代码只负责摆放和写字，以及拆图、去底、缩放、测量、排版对比，不画色块。
 3. **文字不烘进图**：玩家可见文字一律用 Label（多语言靠它）。
 4. **改动归属**：仓库里的改动都由 Claude 做；Codex 只交图片原图和打包产物。
 5. **数值集中**：所有价格、产量、倍率、时长只来自 assets/scripts/config/ 下的数据，代码里不散落数字。
@@ -45,17 +45,21 @@ Codex 会话不得再派生会话；问题与汇报回给派任务的 Claude。
 - 其余资源按 Asset Bundle 拆分（stage-shop、stage-factory、stage-global、collection、popups、audio），随安装包本地加载；以后需要时可改为远程包（CDN），只改 Bundle 配置，不改代码。
 - 图片压缩、合图；音频 mp3。
 
-## 6. 协作与分支
-- 中心仓库在 Claude 机器：ssh://dev@192.168.1.252:2222/home/dev/orca/projects/claude-work/shaobing（密钥 C:/Users/Administrator/.ssh/orca_claude_251；旧的 251 已停用）。
-- 一个任务一个分支，按主题命名；Codex 只交图（推到出图分支或 scp 到 Claude 机器），由 Claude 验收后合并到 master。
-- 证据（截图、报告）用 scp 回传到 Claude 机器 /tmp/<任务名>_<时间>/，单图 ≤3MB；给用户看的截图只给一张、一个尺寸。
+## 6. 协作与分支（GitHub 流程，细则 docs/standards/WORKFLOW.md）
+- 仓库：GitHub 私有仓库 https://github.com/gaohaijuan/shaobing，`master` 是唯一主干、始终能跑；252 上的 /home/dev/orca/projects/claude-work/shaobing 是它的本地副本（远端 origin）。
+- 一件事一个分支、一个 PR：从最新 master 开 `claude/<主题>-<月日>` → 提交 → `git push -u origin <分支>` → `gh pr create`（标题 `类型(范围): 说明`，正文：改了什么 / 怎么验证的（命令和结果数字）/ Closes #n）→ CI 绿了 `gh pr merge --squash --delete-branch` → 本地 `git pull`。
+- 什么时候开 PR 由 Claude 定：一件能单独验收的事做完就开并合并；不攒大 PR、不混无关改动；规则或数值的文档和代码同一个 PR。做到一半要换机器可以先推分支不合并。
+- 问题记 issue：复核或测试发现的问题，一次开一个总单，按 P1/P2/P3 分级，每条写现象、复现、期望、验收标准，附带提交号的源码链接；PR 用 `Closes #n` 关闭。
+- 发版：送审的包打 tag `v主.次.修`，GitHub Release 写构建号和这一版改了什么。
+- 不提交：构建产物、缓存、node_modules、art/raw 原图、任何密钥、签名文件和 google-services.json。
+- Codex 只交图和测试结果（scp 到 Claude 机器或推 `codex/<主题>` 分支），由 Claude 验收后走 PR 合并。证据（截图、报告）用 scp 回传到 Claude 机器 /tmp/<任务名>_<时间>/，单图 ≤3MB。
 - 提交信息用 `类型(范围): 说明`（如 `feat(经营页): …`、`fix(统计): …`、`docs(规则): …`），说明用中文；新写的注释写“为什么”，中文优先；文档、任务单、报告、给用户的汇报用中文（汇报几行写 原因 / 改了什么 / 检查结果 / 还有哪些没处理）；不使用 emoji。
 
 ## 7. 标准文档索引
 | 文档 | 内容 |
 |---|---|
-| game-studio-pipeline 12（工作室基线） | 全工作室标准，冲突时以它为准 |
-| docs/baseline-audit.md | 本项目对照基线的逐条结果与待办 |
+| docs/standards/WORKFLOW.md | GitHub 流程：分支、PR、CI、issue、发版 |
+| docs/baseline-audit.md | 旧工作室基线的对照记录（2026-12-04 起不再作为规则，仅供参考） |
 | docs/standards/CURRENT.md | 当前焦点、引擎版本、进行中任务、已批准资产 |
 | docs/standards/ART.md | 作图规范、提示词模板、自检表、切图与命名 |
 | docs/standards/VERIFICATION.md | 构建、测试、取证、汇报与回传 |
